@@ -1178,7 +1178,8 @@ body.native-app #offlineBtn, body.native-app #voiceBtn { display: none; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(10, 14, 26, 0.94) 0%, rgba(10, 14, 26, 0.78) 54%, rgba(10, 14, 26, 0.14) 100%);
+  z-index: 2;
+  background: linear-gradient(90deg, rgba(10, 14, 26, 0.96) 0%, rgba(10, 14, 26, 0.86) 46%, rgba(10, 14, 26, 0.08) 76%, rgba(10, 14, 26, 0) 100%);
   pointer-events: none;
 }
 .tmh-fx {
@@ -1189,19 +1190,11 @@ body.native-app #offlineBtn, body.native-app #voiceBtn { display: none; }
   z-index: 1;
   pointer-events: none;
 }
-.tmh-avatar {
-  position: relative;
-  z-index: 2;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  border: 1.5px solid rgba(255, 209, 59, 0.55);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
-}
 .tmh-body {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   max-width: 60%;
+  padding-left: 2px;
 }
 .tmh-body .coach-kicker { color: #22e59b; font-size: 10.5px; margin-bottom: 2px; }
 .tmh-body .coach-msg { color: #ffffff; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -9,7 +9,7 @@
         { tone: 2, hanzi: "麻", pinyin: "má", meaning: "hemp / numb", hint: "35 · Rising up" },
         { tone: 3, hanzi: "马", pinyin: "mǎ", meaning: "horse", hint: "214 · Dip & rise" },
         { tone: 4, hanzi: "骂", pinyin: "mà", meaning: "scold", hint: "51 · Sharp drop" },
-        { tone: 0, hanzi: "吗", pinyin: "ma", meaning: "question particle", hint: "Light & short" }
+        { tone: 0, hanzi: "好吗", pinyin: "hǎo·ma", meaning: "okay? (neutral ma)", hint: "Light & short", speakText: "好吗？" }
       ]
     },
     shi: {
@@ -22,14 +22,14 @@
         { tone: 0, hanzi: "认识", pinyin: "rèn·shi", meaning: "know (neutral shi)", hint: "Light & short", speakText: "认识" }
       ]
     },
-    tang: {
-      label: "tang",
+    ba: {
+      label: "ba",
       tones: [
-        { tone: 1, hanzi: "汤", pinyin: "tāng", meaning: "soup", hint: "55 · High flat" },
-        { tone: 2, hanzi: "糖", pinyin: "táng", meaning: "sugar / candy", hint: "35 · Rising up" },
-        { tone: 3, hanzi: "躺", pinyin: "tǎng", meaning: "lie down", hint: "214 · Dip & rise" },
-        { tone: 4, hanzi: "烫", pinyin: "tàng", meaning: "scalding hot", hint: "51 · Sharp drop" },
-        { tone: 0, hanzi: "亮堂", pinyin: "liàng·tang", meaning: "bright (neutral tang)", hint: "Light & short", speakText: "亮堂" }
+        { tone: 1, hanzi: "八", pinyin: "bā", meaning: "eight", hint: "55 · High flat" },
+        { tone: 2, hanzi: "拔", pinyin: "bá", meaning: "pull out", hint: "35 · Rising up" },
+        { tone: 3, hanzi: "把", pinyin: "bǎ", meaning: "hold / grasp", hint: "214 · Dip & rise" },
+        { tone: 4, hanzi: "爸", pinyin: "bà", meaning: "dad / father", hint: "51 · Sharp drop" },
+        { tone: 0, hanzi: "好吧", pinyin: "hǎo·ba", meaning: "okay then (neutral ba)", hint: "Light & short", speakText: "好吧。" }
       ]
     }
   };
