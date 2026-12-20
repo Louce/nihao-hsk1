@@ -472,7 +472,7 @@
         refreshCoachBanner(activeTabId);
       }
 
-      // Theme & Speed (Default to sleek Duolingo Dark on first launch if unset, or respect saved pref)
+      // Theme & Speed (Default to crisp Warm Paper Light like the website, with high-contrast OLED Dark toggle)
       const themeBtn = document.getElementById("themeBtn");
       function syncNativeTheme(dark) {
         themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
@@ -480,15 +480,15 @@
           try { window.AndroidTheme.setDark(!!dark); } catch (_) {}
         }
       }
-      const savedTheme = localStorage.getItem("nihao_min_dark");
-      const startDark = savedTheme === null ? true : savedTheme === "1";
+      const savedTheme = localStorage.getItem("nihao_theme_v3");
+      const startDark = savedTheme !== "0";
       if (startDark) document.body.classList.add("dark");
       syncNativeTheme(startDark);
 
       themeBtn.onclick = () => {
         haptic("tap");
         const dark = document.body.classList.toggle("dark");
-        localStorage.setItem("nihao_min_dark", dark ? "1" : "0");
+        localStorage.setItem("nihao_theme_v3", dark ? "1" : "0");
         syncNativeTheme(dark);
         if (canvasCtrl) canvasCtrl.redraw();
       };

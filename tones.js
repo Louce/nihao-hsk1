@@ -19,7 +19,7 @@
         { tone: 2, hanzi: "十", pinyin: "shí", meaning: "ten", hint: "35 · Rising up" },
         { tone: 3, hanzi: "史", pinyin: "shǐ", meaning: "history", hint: "214 · Dip & rise" },
         { tone: 4, hanzi: "是", pinyin: "shì", meaning: "to be / yes", hint: "51 · Sharp drop" },
-        { tone: 0, hanzi: "识", pinyin: "shi", meaning: "know (rènshi)", hint: "Light & short" }
+        { tone: 0, hanzi: "认识", pinyin: "rèn·shi", meaning: "know (neutral shi)", hint: "Light & short", speakText: "认识" }
       ]
     },
     tang: {
@@ -29,7 +29,7 @@
         { tone: 2, hanzi: "糖", pinyin: "táng", meaning: "sugar / candy", hint: "35 · Rising up" },
         { tone: 3, hanzi: "躺", pinyin: "tǎng", meaning: "lie down", hint: "214 · Dip & rise" },
         { tone: 4, hanzi: "烫", pinyin: "tàng", meaning: "scalding hot", hint: "51 · Sharp drop" },
-        { tone: 0, hanzi: "堂", pinyin: "tang", meaning: "bright (liàngtang)", hint: "Light & short" }
+        { tone: 0, hanzi: "亮堂", pinyin: "liàng·tang", meaning: "bright (neutral tang)", hint: "Light & short", speakText: "亮堂" }
       ]
     }
   };
@@ -449,7 +449,7 @@
         tile.appendChild(meaningEl);
         tile.appendChild(hintEl);
 
-        bindTileActivation(tile, item.hanzi);
+        bindTileActivation(tile, item.speakText || item.hanzi);
         gridEl.appendChild(tile);
       });
     }
@@ -521,7 +521,7 @@
         tile.appendChild(hanziRow);
         tile.appendChild(meaningEl);
 
-        bindTileActivation(tile, item.hanzi);
+        bindTileActivation(tile, item.speakText || item.hanzi);
         gridEl.appendChild(tile);
       });
     }

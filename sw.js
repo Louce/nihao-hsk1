@@ -1,4 +1,4 @@
-const CACHE_NAME = "nihao-hsk1-offline-v2";
+const CACHE_NAME = "nihao-hsk1-offline-v3";
 const CORE_SHELL = [
   "./",
   "./index.html",
