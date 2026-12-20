@@ -1,0 +1,80 @@
+const CACHE_NAME = "nihao-hsk1-offline-v1";
+const CORE_SHELL = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./tones.js",
+  "./hsk.js",
+  "./canvas.js",
+  "./manifest.json",
+  "./assets/offline-manifest.js",
+  "./assets/precache-list.json",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_SHELL)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+// Cache-first for offline speed; falls back to network and stores dynamically
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match("./index.html"));
+    })
+  );
+});
+
+// Allows the UI's "Save Offline" button to precache ALL bundled MP3s & stroke JSONs with live progress
+self.addEventListener("message", (event) => {
+  if (!event.data || event.data.type !== "PRECACHE_ALL") return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const res = await fetch("./assets/precache-list.json");
+    const urls = await res.json();
+    let done = 0;
+    const total = urls.length;
+    const notify = async (finished) => {
+      const clients = await self.clients.matchAll();
+      clients.forEach((c) => c.postMessage({ type: "PRECACHE_PROGRESS", done, total, finished }));
+    };
+
+    const BATCH = 12;
+    for (let i = 0; i < urls.length; i += BATCH) {
+      const slice = urls.slice(i, i + BATCH);
+      await Promise.all(slice.map(async (u) => {
+        try {
+          const hit = await cache.match(u);
+          if (!hit) await cache.add(u);
+        } catch (_) {}
+        done++;
+      }));
+      await notify(false);
+    }
+    await notify(true);
+  })());
+});

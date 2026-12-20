@@ -1,0 +1,25 @@
+{
+  "name": "Nǐ Hǎo — HSK 1 Chinese Studio",
+  "short_name": "Nǐ Hǎo HSK 1",
+  "description": "Offline-ready HSK 1 Chinese learning app with Neural Mandarin audio, tone pairs, 3D SRS flashcards, mock exams, and animated stroke-order writing canvas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f0e6",
+  "theme_color": "#1f7660",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

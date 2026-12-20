@@ -1,0 +1,1624 @@
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "nihao_hsk1_mastered";
+  const SRS_KEY = "nihao_hsk1_srs";
+  const AUTO_AUDIO_KEY = "nihao_hsk1_auto_audio";
+  const DAY_MS = 86400000;
+  const MIN_MS = 60000;
+
+  const UNITS = [
+    "Pronouns & Qs",
+    "Numbers",
+    "People",
+    "Time & Space",
+    "Places & Things",
+    "Verbs",
+    "Adjectives",
+    "Grammar Tags"
+  ];
+
+  const HSK1_WORDS = [
+    // Pronouns & Qs (15)
+    { h: "我", p: "wǒ", m: "I, me", u: "Pronouns & Qs" },
+    { h: "你", p: "nǐ", m: "you", u: "Pronouns & Qs" },
+    { h: "他", p: "tā", m: "he, him", u: "Pronouns & Qs" },
+    { h: "她", p: "tā", m: "she, her", u: "Pronouns & Qs" },
+    { h: "我们", p: "wǒmen", m: "we, us", u: "Pronouns & Qs" },
+    { h: "这", p: "zhè", m: "this", u: "Pronouns & Qs" },
+    { h: "那", p: "nà", m: "that", u: "Pronouns & Qs" },
+    { h: "哪", p: "nǎ", m: "which", u: "Pronouns & Qs" },
+    { h: "哪儿", p: "nǎr", m: "where", u: "Pronouns & Qs" },
+    { h: "谁", p: "shéi", m: "who", u: "Pronouns & Qs" },
+    { h: "什么", p: "shénme", m: "what", u: "Pronouns & Qs" },
+    { h: "多少", p: "duōshao", m: "how many, how much", u: "Pronouns & Qs" },
+    { h: "几", p: "jǐ", m: "how many (small number)", u: "Pronouns & Qs" },
+    { h: "怎么", p: "zěnme", m: "how", u: "Pronouns & Qs" },
+    { h: "怎么样", p: "zěnmeyàng", m: "how about, how is it", u: "Pronouns & Qs" },
+
+    // Numbers (10)
+    { h: "一", p: "yī", m: "one", u: "Numbers" },
+    { h: "二", p: "èr", m: "two", u: "Numbers" },
+    { h: "三", p: "sān", m: "three", u: "Numbers" },
+    { h: "四", p: "sì", m: "four", u: "Numbers" },
+    { h: "五", p: "wǔ", m: "five", u: "Numbers" },
+    { h: "六", p: "liù", m: "six", u: "Numbers" },
+    { h: "七", p: "qī", m: "seven", u: "Numbers" },
+    { h: "八", p: "bā", m: "eight", u: "Numbers" },
+    { h: "九", p: "jiǔ", m: "nine", u: "Numbers" },
+    { h: "十", p: "shí", m: "ten", u: "Numbers" },
+
+    // People (13)
+    { h: "人", p: "rén", m: "person, people", u: "People" },
+    { h: "爸爸", p: "bàba", m: "dad, father", u: "People" },
+    { h: "妈妈", p: "māma", m: "mom, mother", u: "People" },
+    { h: "儿子", p: "érzi", m: "son", u: "People" },
+    { h: "女儿", p: "nǚ'ér", m: "daughter", u: "People" },
+    { h: "朋友", p: "péngyou", m: "friend", u: "People" },
+    { h: "老师", p: "lǎoshī", m: "teacher", u: "People" },
+    { h: "学生", p: "xuésheng", m: "student", u: "People" },
+    { h: "同学", p: "tóngxué", m: "classmate", u: "People" },
+    { h: "医生", p: "yīshēng", m: "doctor", u: "People" },
+    { h: "先生", p: "xiānsheng", m: "Mr., sir", u: "People" },
+    { h: "小姐", p: "xiǎojiě", m: "Miss, young lady", u: "People" },
+    { h: "名字", p: "míngzi", m: "name", u: "People" },
+
+    // Time & Space (19)
+    { h: "今天", p: "jīntiān", m: "today", u: "Time & Space" },
+    { h: "明天", p: "míngtiān", m: "tomorrow", u: "Time & Space" },
+    { h: "昨天", p: "zuótiān", m: "yesterday", u: "Time & Space" },
+    { h: "上午", p: "shàngwǔ", m: "morning", u: "Time & Space" },
+    { h: "中午", p: "zhōngwǔ", m: "noon", u: "Time & Space" },
+    { h: "下午", p: "xiàwǔ", m: "afternoon", u: "Time & Space" },
+    { h: "年", p: "nián", m: "year", u: "Time & Space" },
+    { h: "月", p: "yuè", m: "month", u: "Time & Space" },
+    { h: "日", p: "rì", m: "day, date", u: "Time & Space" },
+    { h: "星期", p: "xīngqī", m: "week", u: "Time & Space" },
+    { h: "点", p: "diǎn", m: "o'clock", u: "Time & Space" },
+    { h: "分钟", p: "fēnzhōng", m: "minute", u: "Time & Space" },
+    { h: "现在", p: "xiànzài", m: "now", u: "Time & Space" },
+    { h: "时候", p: "shíhou", m: "time, moment", u: "Time & Space" },
+    { h: "上", p: "shàng", m: "up, on, above", u: "Time & Space" },
+    { h: "下", p: "xià", m: "down, under, next", u: "Time & Space" },
+    { h: "前面", p: "qiánmiàn", m: "front, ahead", u: "Time & Space" },
+    { h: "后面", p: "hòumiàn", m: "back, behind", u: "Time & Space" },
+    { h: "里", p: "lǐ", m: "inside, in", u: "Time & Space" },
+
+    // Places & Things (32)
+    { h: "中国", p: "Zhōngguó", m: "China", u: "Places & Things" },
+    { h: "北京", p: "Běijīng", m: "Beijing", u: "Places & Things" },
+    { h: "家", p: "jiā", m: "home, family", u: "Places & Things" },
+    { h: "学校", p: "xuéxiào", m: "school", u: "Places & Things" },
+    { h: "饭店", p: "fàndiàn", m: "restaurant, hotel", u: "Places & Things" },
+    { h: "商店", p: "shāngdiàn", m: "store, shop", u: "Places & Things" },
+    { h: "医院", p: "yīyuàn", m: "hospital", u: "Places & Things" },
+    { h: "火车站", p: "huǒchēzhàn", m: "train station", u: "Places & Things" },
+    { h: "桌子", p: "zhuōzi", m: "table, desk", u: "Places & Things" },
+    { h: "椅子", p: "yǐzi", m: "chair", u: "Places & Things" },
+    { h: "电脑", p: "diànnǎo", m: "computer", u: "Places & Things" },
+    { h: "电视", p: "diànshì", m: "television", u: "Places & Things" },
+    { h: "电话", p: "diànhuà", m: "telephone", u: "Places & Things" },
+    { h: "电影", p: "diànyǐng", m: "movie", u: "Places & Things" },
+    { h: "飞机", p: "fēijī", m: "airplane", u: "Places & Things" },
+    { h: "出租车", p: "chūzūchē", m: "taxi", u: "Places & Things" },
+    { h: "书", p: "shū", m: "book", u: "Places & Things" },
+    { h: "汉语", p: "Hànyǔ", m: "Chinese language", u: "Places & Things" },
+    { h: "字", p: "zì", m: "Chinese character", u: "Places & Things" },
+    { h: "水", p: "shuǐ", m: "water", u: "Places & Things" },
+    { h: "茶", p: "chá", m: "tea", u: "Places & Things" },
+    { h: "米饭", p: "mǐfàn", m: "cooked rice", u: "Places & Things" },
+    { h: "菜", p: "cài", m: "dish, vegetable", u: "Places & Things" },
+    { h: "水果", p: "shuǐguǒ", m: "fruit", u: "Places & Things" },
+    { h: "苹果", p: "píngguǒ", m: "apple", u: "Places & Things" },
+    { h: "杯子", p: "bēizi", m: "cup, glass", u: "Places & Things" },
+    { h: "钱", p: "qián", m: "money", u: "Places & Things" },
+    { h: "衣服", p: "yīfu", m: "clothes", u: "Places & Things" },
+    { h: "天气", p: "tiānqì", m: "weather", u: "Places & Things" },
+    { h: "猫", p: "māo", m: "cat", u: "Places & Things" },
+    { h: "狗", p: "gǒu", m: "dog", u: "Places & Things" },
+    { h: "东西", p: "dōngxi", m: "thing, stuff", u: "Places & Things" },
+
+    // Verbs (31)
+    { h: "是", p: "shì", m: "to be", u: "Verbs" },
+    { h: "有", p: "yǒu", m: "to have, there is", u: "Verbs" },
+    { h: "在", p: "zài", m: "to be at/in", u: "Verbs" },
+    { h: "做", p: "zuò", m: "to do, to make", u: "Verbs" },
+    { h: "吃", p: "chī", m: "to eat", u: "Verbs" },
+    { h: "喝", p: "hē", m: "to drink", u: "Verbs" },
+    { h: "睡觉", p: "shuìjiào", m: "to sleep", u: "Verbs" },
+    { h: "打电话", p: "dǎ diànhuà", m: "to make a phone call", u: "Verbs" },
+    { h: "看", p: "kàn", m: "to look, watch, read", u: "Verbs" },
+    { h: "看见", p: "kànjiàn", m: "to see", u: "Verbs" },
+    { h: "听", p: "tīng", m: "to listen", u: "Verbs" },
+    { h: "说话", p: "shuōhuà", m: "to speak, talk", u: "Verbs" },
+    { h: "读", p: "dú", m: "to read aloud", u: "Verbs" },
+    { h: "写", p: "xiě", m: "to write", u: "Verbs" },
+    { h: "学习", p: "xuéxí", m: "to study, learn", u: "Verbs" },
+    { h: "工作", p: "gōngzuò", m: "to work", u: "Verbs" },
+    { h: "买", p: "mǎi", m: "to buy", u: "Verbs" },
+    { h: "开", p: "kāi", m: "to open, to drive", u: "Verbs" },
+    { h: "坐", p: "zuò", m: "to sit, take (transport)", u: "Verbs" },
+    { h: "住", p: "zhù", m: "to live, reside", u: "Verbs" },
+    { h: "去", p: "qù", m: "to go", u: "Verbs" },
+    { h: "来", p: "lái", m: "to come", u: "Verbs" },
+    { h: "回", p: "huí", m: "to return", u: "Verbs" },
+    { h: "想", p: "xiǎng", m: "to want, think, miss", u: "Verbs" },
+    { h: "喜欢", p: "xǐhuan", m: "to like", u: "Verbs" },
+    { h: "爱", p: "ài", m: "to love", u: "Verbs" },
+    { h: "认识", p: "rènshi", m: "to know (someone)", u: "Verbs" },
+    { h: "会", p: "huì", m: "can, know how to", u: "Verbs" },
+    { h: "能", p: "néng", m: "can, be able to", u: "Verbs" },
+    { h: "下雨", p: "xiàyǔ", m: "to rain", u: "Verbs" },
+    { h: "叫", p: "jiào", m: "to be called", u: "Verbs" },
+
+    // Adjectives (9)
+    { h: "好", p: "hǎo", m: "good, well", u: "Adjectives" },
+    { h: "大", p: "dà", m: "big, large", u: "Adjectives" },
+    { h: "小", p: "xiǎo", m: "small, little", u: "Adjectives" },
+    { h: "多", p: "duō", m: "many, much", u: "Adjectives" },
+    { h: "少", p: "shǎo", m: "few, little", u: "Adjectives" },
+    { h: "热", p: "rè", m: "hot", u: "Adjectives" },
+    { h: "冷", p: "lěng", m: "cold", u: "Adjectives" },
+    { h: "高兴", p: "gāoxìng", m: "happy, glad", u: "Adjectives" },
+    { h: "漂亮", p: "piàoliang", m: "pretty, beautiful", u: "Adjectives" },
+
+    // Grammar Tags (23)
+    { h: "不", p: "bù", m: "no, not", u: "Grammar Tags" },
+    { h: "没", p: "méi", m: "not (have), didn't", u: "Grammar Tags" },
+    { h: "很", p: "hěn", m: "very", u: "Grammar Tags" },
+    { h: "太", p: "tài", m: "too, excessively", u: "Grammar Tags" },
+    { h: "都", p: "dōu", m: "all, both", u: "Grammar Tags" },
+    { h: "和", p: "hé", m: "and", u: "Grammar Tags" },
+    { h: "的", p: "de", m: "possessive / modifier particle", u: "Grammar Tags" },
+    { h: "了", p: "le", m: "completed action / change particle", u: "Grammar Tags" },
+    { h: "吗", p: "ma", m: "yes-no question particle", u: "Grammar Tags" },
+    { h: "呢", p: "ne", m: "follow-up question particle", u: "Grammar Tags" },
+    { h: "喂", p: "wèi", m: "hello (on the phone)", u: "Grammar Tags" },
+    { h: "请", p: "qǐng", m: "please, invite", u: "Grammar Tags" },
+    { h: "谢谢", p: "xièxie", m: "thank you", u: "Grammar Tags" },
+    { h: "不客气", p: "bú kèqi", m: "you're welcome", u: "Grammar Tags" },
+    { h: "对不起", p: "duìbuqǐ", m: "sorry", u: "Grammar Tags" },
+    { h: "没关系", p: "méi guānxi", m: "it doesn't matter", u: "Grammar Tags" },
+    { h: "再见", p: "zàijiàn", m: "goodbye", u: "Grammar Tags" },
+    { h: "个", p: "gè", m: "general measure word", u: "Grammar Tags" },
+    { h: "岁", p: "suì", m: "years old", u: "Grammar Tags" },
+    { h: "块", p: "kuài", m: "yuan (currency unit)", u: "Grammar Tags" },
+    { h: "本", p: "běn", m: "measure word for books", u: "Grammar Tags" },
+    { h: "些", p: "xiē", m: "some, a few", u: "Grammar Tags" },
+    { h: "一点儿", p: "yìdiǎnr", m: "a little bit", u: "Grammar Tags" }
+  ];
+
+  // Authentic HSK 1 contextual chunks for core words (unit fallback covers the rest)
+  const EXAMPLES = {
+    // Pronouns & Qs
+    "我": { h: "我是学生。", p: "Wǒ shì xuésheng.", m: "I am a student." },
+    "你": { h: "你好吗？", p: "Nǐ hǎo ma?", m: "How are you?" },
+    "他": { h: "他是我的朋友。", p: "Tā shì wǒ de péngyou.", m: "He is my friend." },
+    "她": { h: "她是我的老师。", p: "Tā shì wǒ de lǎoshī.", m: "She is my teacher." },
+    "我们": { h: "我们去学校。", p: "Wǒmen qù xuéxiào.", m: "We are going to school." },
+    "这": { h: "这是我的书。", p: "Zhè shì wǒ de shū.", m: "This is my book." },
+    "那": { h: "那是他的杯子。", p: "Nà shì tā de bēizi.", m: "That is his cup." },
+    "哪": { h: "你去哪一个商店？", p: "Nǐ qù nǎ yī gè shāngdiàn?", m: "Which store are you going to?" },
+    "哪儿": { h: "你在哪儿？", p: "Nǐ zài nǎr?", m: "Where are you?" },
+    "谁": { h: "他是谁？", p: "Tā shì shéi?", m: "Who is he?" },
+    "什么": { h: "这是什么？", p: "Zhè shì shénme?", m: "What is this?" },
+    "多少": { h: "这个多少钱？", p: "Zhège duōshao qián?", m: "How much is this?" },
+    "几": { h: "现在几点？", p: "Xiànzài jǐ diǎn?", m: "What time is it now?" },
+    "怎么": { h: "这个字怎么读？", p: "Zhège zì zěnme dú?", m: "How is this character read?" },
+    "怎么样": { h: "今天天气怎么样？", p: "Jīntiān tiānqì zěnmeyàng?", m: "How is the weather today?" },
+
+    // Numbers
+    "一": { h: "我买一个苹果。", p: "Wǒ mǎi yī gè píngguǒ.", m: "I am buying one apple." },
+    "二": { h: "现在十二点。", p: "Xiànzài shí'èr diǎn.", m: "It is twelve o'clock now." },
+    "三": { h: "我有三本书。", p: "Wǒ yǒu sān běn shū.", m: "I have three books." },
+
+    // People
+    "人": { h: "这里人很多。", p: "Zhèlǐ rén hěn duō.", m: "There are many people here." },
+    "爸爸": { h: "爸爸在工作。", p: "Bàba zài gōngzuò.", m: "Dad is working." },
+    "妈妈": { h: "我爱妈妈。", p: "Wǒ ài māma.", m: "I love Mom." },
+    "朋友": { h: "他是我的好朋友。", p: "Tā shì wǒ de hǎo péngyou.", m: "He is my good friend." },
+    "老师": { h: "李老师很好。", p: "Lǐ lǎoshī hěn hǎo.", m: "Teacher Li is very nice." },
+    "学生": { h: "我们都是学生。", p: "Wǒmen dōu shì xuésheng.", m: "We are all students." },
+    "医生": { h: "他在医院当医生。", p: "Tā zài yīyuàn dāng yīshēng.", m: "He works as a doctor at the hospital." },
+    "先生": { h: "王先生，请坐。", p: "Wáng xiānsheng, qǐng zuò.", m: "Mr. Wang, please sit." },
+    "小姐": { h: "张小姐在看书。", p: "Zhāng xiǎojiě zài kànshū.", m: "Miss Zhang is reading." },
+    "名字": { h: "你叫什么名字？", p: "Nǐ jiào shénme míngzi?", m: "What is your name?" },
+
+    // Time & Space
+    "今天": { h: "今天天气很好。", p: "Jīntiān tiānqì hěn hǎo.", m: "The weather is great today." },
+    "明天": { h: "明天我去北京。", p: "Míngtiān wǒ qù Běijīng.", m: "I am going to Beijing tomorrow." },
+    "昨天": { h: "昨天下雨了。", p: "Zuótiān xiàyǔ le.", m: "It rained yesterday." },
+    "年": { h: "我住在北京三年了。", p: "Wǒ zhù zài Běijīng sān nián le.", m: "I have lived in Beijing for three years." },
+    "月": { h: "今天三月十日。", p: "Jīntiān sānyuè shírì.", m: "Today is March 10th." },
+    "日": { h: "明天是五月一日。", p: "Míngtiān shì wǔyuè yīrì.", m: "Tomorrow is May 1st." },
+    "星期": { h: "今天星期三。", p: "Jīntiān xīngqīsān.", m: "Today is Wednesday." },
+    "点": { h: "现在上午九点。", p: "Xiànzài shàngwǔ jiǔ diǎn.", m: "It is 9 AM now." },
+    "分钟": { h: "请等五分钟。", p: "Qǐng děng wǔ fēnzhōng.", m: "Please wait five minutes." },
+    "现在": { h: "我现在在家。", p: "Wǒ xiànzài zài jiā.", m: "I am at home now." },
+    "时候": { h: "你什么时候回家？", p: "Nǐ shénme shíhou huí jiā?", m: "When are you going home?" },
+    "上": { h: "书在桌子上。", p: "Shū zài zhuōzi shàng.", m: "The book is on the table." },
+    "下": { h: "小猫在椅子下面。", p: "Xiǎo māo zài yǐzi xiàmiàn.", m: "The little cat is under the chair." },
+    "前面": { h: "商店在前面。", p: "Shāngdiàn zài qiánmiàn.", m: "The shop is ahead." },
+    "后面": { h: "医院在学校后面。", p: "Yīyuàn zài xuéxiào hòumiàn.", m: "The hospital is behind the school." },
+    "里": { h: "杯子里有水。", p: "Bēizi lǐ yǒu shuǐ.", m: "There is water in the cup." },
+
+    // Places & Things
+    "中国": { h: "我想去中国学习。", p: "Wǒ xiǎng qù Zhōngguó xuéxí.", m: "I want to go to China to study." },
+    "北京": { h: "北京很大。", p: "Běijīng hěn dà.", m: "Beijing is very big." },
+    "家": { h: "我回家吃饭。", p: "Wǒ huí jiā chīfàn.", m: "I am going home to eat." },
+    "学校": { h: "我们去学校吧。", p: "Wǒmen qù xuéxiào ba.", m: "Let's go to school." },
+    "饭店": { h: "这家饭店菜很好吃。", p: "Zhè jiā fàndiàn cài hěn hǎochī.", m: "This restaurant's food is delicious." },
+    "商店": { h: "我去商店买水果。", p: "Wǒ qù shāngdiàn mǎi shuǐguǒ.", m: "I am going to the store to buy fruit." },
+    "医院": { h: "爸爸去医院了。", p: "Bàba qù yīyuàn le.", m: "Dad went to the hospital." },
+    "火车站": { h: "我去火车站接朋友。", p: "Wǒ qù huǒchēzhàn jiē péngyou.", m: "I am going to the train station to meet a friend." },
+    "书": { h: "我喜欢看书。", p: "Wǒ xǐhuan kànshū.", m: "I like reading books." },
+    "汉语": { h: "我会说汉语。", p: "Wǒ huì shuō Hànyǔ.", m: "I can speak Chinese." },
+    "字": { h: "这个汉字很漂亮。", p: "Zhège Hànzì hěn piàoliang.", m: "This Chinese character is pretty." },
+    "水": { h: "我想喝水。", p: "Wǒ xiǎng hē shuǐ.", m: "I want to drink water." },
+    "茶": { h: "请喝茶。", p: "Qǐng hē chá.", m: "Please have some tea." },
+    "米饭": { h: "我吃米饭。", p: "Wǒ chī mǐfàn.", m: "I eat cooked rice." },
+    "菜": { h: "今天的菜很好。", p: "Jīntiān de cài hěn hǎo.", m: "Today's dishes are very good." },
+    "天气": { h: "今天天气很热。", p: "Jīntiān tiānqì hěn rè.", m: "The weather is hot today." },
+    "钱": { h: "这件衣服多少钱？", p: "Zhè jiàn yīfu duōshao qián?", m: "How much are these clothes?" },
+
+    // Verbs
+    "是": { h: "这是我的电脑。", p: "Zhè shì wǒ de diànnǎo.", m: "This is my computer." },
+    "有": { h: "我有一只小猫。", p: "Wǒ yǒu yī zhī xiǎo māo.", m: "I have a little cat." },
+    "在": { h: "妈妈在家做饭。", p: "Māma zài jiā zuòfàn.", m: "Mom is cooking at home." },
+    "做": { h: "你在做什么？", p: "Nǐ zài zuò shénme?", m: "What are you doing?" },
+    "吃": { h: "我想吃苹果。", p: "Wǒ xiǎng chī píngguǒ.", m: "I want to eat an apple." },
+    "喝": { h: "我喜欢喝茶。", p: "Wǒ xǐhuan hē chá.", m: "I like drinking tea." },
+    "睡觉": { h: "太晚了，我想睡觉。", p: "Tài wǎn le, wǒ xiǎng shuìjiào.", m: "It is late; I want to sleep." },
+    "打电话": { h: "我在给朋友打电话。", p: "Wǒ zài gěi péngyou dǎ diànhuà.", m: "I am calling a friend." },
+    "看": { h: "晚上我看电视。", p: "Wǎnshang wǒ kàn diànshì.", m: "I watch TV in the evening." },
+    "看见": { h: "我看见小狗了。", p: "Wǒ kànjiàn xiǎo gǒu le.", m: "I saw the little dog." },
+    "听": { h: "请听老师说话。", p: "Qǐng tīng lǎoshī shuōhuà.", m: "Please listen to the teacher speak." },
+    "说话": { h: "朋友在和我说话。", p: "Péngyou zài hé wǒ shuōhuà.", m: "My friend is talking with me." },
+    "读": { h: "请跟我读。", p: "Qǐng gēn wǒ dú.", m: "Please read aloud after me." },
+    "写": { h: "我会写我的名字。", p: "Wǒ huì xiě wǒ de míngzi.", m: "I can write my name." },
+    "学习": { h: "我每天学习汉语。", p: "Wǒ měitiān xuéxí Hànyǔ.", m: "I study Chinese every day." },
+    "工作": { h: "她在学校工作。", p: "Tā zài xuéxiào gōngzuò.", m: "She works at the school." },
+    "买": { h: "我想买一件衣服。", p: "Wǒ xiǎng mǎi yī jiàn yīfu.", m: "I want to buy clothes." },
+    "开": { h: "爸爸会开车。", p: "Bàba huì kāichē.", m: "Dad knows how to drive." },
+    "坐": { h: "我坐飞机去中国。", p: "Wǒ zuò fēijī qù Zhōngguó.", m: "I take a plane to China." },
+    "住": { h: "我住在北京。", p: "Wǒ zhù zài Běijīng.", m: "I live in Beijing." },
+    "去": { h: "我明天去商店。", p: "Wǒ míngtiān qù shāngdiàn.", m: "I am going to the store tomorrow." },
+    "来": { h: "欢迎你来我家。", p: "Huānyíng nǐ lái wǒ jiā.", m: "Welcome to my home." },
+    "回": { h: "下午五点我回家。", p: "Xiàwǔ wǔ diǎn wǒ huí jiā.", m: "I return home at 5 PM." },
+    "想": { h: "我想喝一点儿水。", p: "Wǒ xiǎng hē yìdiǎnr shuǐ.", m: "I want to drink a little water." },
+    "喜欢": { h: "我喜欢看电影。", p: "Wǒ xǐhuan kàn diànyǐng.", m: "I like watching movies." },
+    "爱": { h: "我爱我的家人。", p: "Wǒ ài wǒ de jiārén.", m: "I love my family." },
+    "认识": { h: "很高兴认识你。", p: "Hěn gāoxìng rènshi nǐ.", m: "Nice to meet you." },
+    "会": { h: "我会说一点儿汉语。", p: "Wǒ huì shuō yìdiǎnr Hànyǔ.", m: "I can speak a little Chinese." },
+    "能": { h: "你明天能来吗？", p: "Nǐ míngtiān néng lái ma?", m: "Can you come tomorrow?" },
+    "下雨": { h: "外面下雨了。", p: "Wàimiàn xiàyǔ le.", m: "It is raining outside." },
+    "叫": { h: "我叫王明。", p: "Wǒ jiào Wáng Míng.", m: "My name is Wang Ming." },
+
+    // Adjectives
+    "好": { h: "早上好！", p: "Zǎoshang hǎo!", m: "Good morning!" },
+    "大": { h: "这个苹果很大。", p: "Zhège píngguǒ hěn dà.", m: "This apple is very big." },
+    "小": { h: "这只小猫很可爱。", p: "Zhè zhī xiǎo māo hěn kě'ài.", m: "This little cat is cute." },
+    "多": { h: "我有很多书。", p: "Wǒ yǒu hěn duō shū.", m: "I have many books." },
+    "少": { h: "杯子里的水很少。", p: "Bēizi lǐ de shuǐ hěn shǎo.", m: "There is very little water in the cup." },
+    "热": { h: "今天很热。", p: "Jīntiān hěn rè.", m: "Today is very hot." },
+    "冷": { h: "冬天天气很冷。", p: "Dōngtiān tiānqì hěn lěng.", m: "Winter weather is very cold." },
+    "高兴": { h: "我今天很高兴。", p: "Wǒ jīntiān hěn gāoxìng.", m: "I am very happy today." },
+    "漂亮": { h: "这件衣服很漂亮。", p: "Zhè jiàn yīfu hěn piàoliang.", m: "These clothes are very pretty." },
+
+    // Grammar Tags
+    "不": { h: "我不是医生。", p: "Wǒ bú shì yīshēng.", m: "I am not a doctor." },
+    "没": { h: "我昨天没看电视。", p: "Wǒ zuótiān méi kàn diànshì.", m: "I didn't watch TV yesterday." },
+    "很": { h: "汉语很有意思。", p: "Hànyǔ hěn yǒuyìsi.", m: "Chinese is very interesting." },
+    "太": { h: "太好了！", p: "Tài hǎo le!", m: "Great! / Wonderful!" },
+    "都": { h: "他们都喜欢茶。", p: "Tāmen dōu xǐhuan chá.", m: "They all like tea." },
+    "和": { h: "我和朋友去看电影。", p: "Wǒ hé péngyou qù kàn diànyǐng.", m: "My friend and I go to see a movie." },
+    "的": { h: "这是老师的杯子。", p: "Zhè shì lǎoshī de bēizi.", m: "This is the teacher's cup." },
+    "了": { h: "我买水果了。", p: "Wǒ mǎi shuǐguǒ le.", m: "I bought fruit." },
+    "吗": { h: "你是老师吗？", p: "Nǐ shì lǎoshī ma?", m: "Are you a teacher?" },
+    "呢": { h: "我很好，你呢？", p: "Wǒ hěn hǎo, nǐ ne?", m: "I am fine, and you?" },
+    "喂": { h: "喂，请问李老师在吗？", p: "Wèi, qǐngwèn Lǐ lǎoshī zài ma?", m: "Hello, is Teacher Li there?" },
+    "请": { h: "请坐，请喝茶。", p: "Qǐng zuò, qǐng hē chá.", m: "Please sit down and have some tea." },
+    "谢谢": { h: "谢谢你的帮助。", p: "Xièxie nǐ de bāngzhù.", m: "Thank you for your help." },
+    "不客气": { h: "不客气，再见！", p: "Bú kèqi, zàijiàn!", m: "You're welcome, goodbye!" },
+    "对不起": { h: "对不起，我来晚了。", p: "Duìbuqǐ, wǒ lái wǎn le.", m: "Sorry, I am late." },
+    "没关系": { h: "没关系，请进。", p: "Méi guānxi, qǐng jìn.", m: "It doesn't matter, please come in." },
+    "再见": { h: "老师，再见！", p: "Lǎoshī, zàijiàn!", m: "Goodbye, Teacher!" },
+    "个": { h: "我买了一个杯子。", p: "Wǒ mǎi le yī gè bēizi.", m: "I bought a cup." },
+    "岁": { h: "他今年二十岁。", p: "Tā jīnnián èrshí suì.", m: "He is twenty years old this year." },
+    "块": { h: "这个苹果五块钱。", p: "Zhège píngguǒ wǔ kuài qián.", m: "This apple costs five yuan." },
+    "本": { h: "桌上有一本书。", p: "Zhuō shàng yǒu yī běn shū.", m: "There is a book on the desk." },
+    "些": { h: "我买了一些水果。", p: "Wǒ mǎi le yìxiē shuǐguǒ.", m: "I bought some fruit." },
+    "一点儿": { h: "我会说一点儿汉语。", p: "Wǒ huì shuō yìdiǎnr Hànyǔ.", m: "I can speak a little Chinese." }
+  };
+
+  function getExample(w) {
+    if (EXAMPLES[w.h]) return EXAMPLES[w.h];
+    if (w.u === "Numbers") {
+      return {
+        h: "现在" + w.h + "点。",
+        p: "Xiànzài " + w.p + " diǎn.",
+        m: "It is " + w.m + " o'clock now."
+      };
+    }
+    if (w.u === "People") {
+      return {
+        h: "这是我的" + w.h + "。",
+        p: "Zhè shì wǒ de " + w.p + ".",
+        m: "This is my " + w.m + "."
+      };
+    }
+    if (w.u === "Time & Space") {
+      return {
+        h: w.h + "天气很好。",
+        p: w.p + " tiānqì hěn hǎo.",
+        m: "The weather is nice (" + w.m + ")."
+      };
+    }
+    if (w.u === "Places & Things") {
+      return {
+        h: "我喜欢" + w.h + "。",
+        p: "Wǒ xǐhuan " + w.p + ".",
+        m: "I like " + w.m + "."
+      };
+    }
+    if (w.u === "Adjectives") {
+      return {
+        h: "这个很" + w.h + "。",
+        p: "Zhège hěn " + w.p + ".",
+        m: "This one is very " + w.m + "."
+      };
+    }
+    return {
+      h: "这是" + w.h + "。",
+      p: "Zhè shì " + w.p + ".",
+      m: "This is " + w.m + "."
+    };
+  }
+
+  const EXAM_QUESTIONS = [
+    // Part 1: Listening (6)
+    {
+      section: "Listening",
+      audio: "你好，请问李老师在吗？",
+      pinyin: "Nǐ hǎo, qǐngwèn Lǐ lǎoshī zài ma?",
+      prompt: "Who is the speaker asking for?",
+      options: [
+        "Teacher Li (李老师)",
+        "Doctor Wang (王医生)",
+        "Mom (妈妈)",
+        "A classmate (同学)"
+      ],
+      answer: 0,
+      note: "李老师 (Lǐ lǎoshī) means Teacher Li; 在吗 asks if someone is there."
+    },
+    {
+      section: "Listening",
+      audio: "今天天气很热，我想喝水。",
+      pinyin: "Jīntiān tiānqì hěn rè, wǒ xiǎng hē shuǐ.",
+      prompt: "What does the speaker want to do?",
+      options: [
+        "Eat cooked rice (吃米饭)",
+        "Drink water (喝水)",
+        "Drink tea (喝茶)",
+        "Go to sleep (睡觉)"
+      ],
+      answer: 1,
+      note: "天气很热 (weather is hot) → 想喝水 (want to drink water)."
+    },
+    {
+      section: "Listening",
+      audio: "现在下午三点十分。",
+      pinyin: "Xiànzài xiàwǔ sān diǎn shí fēn.",
+      prompt: "What time is it right now?",
+      options: [
+        "3:10 AM",
+        "2:10 PM",
+        "3:10 PM",
+        "10:03 PM"
+      ],
+      answer: 2,
+      note: "下午 (xiàwǔ) is afternoon; 三点十分 is 3:10."
+    },
+    {
+      section: "Listening",
+      audio: "这个杯子多少钱？二十五块。",
+      pinyin: "Zhège bēizi duōshao qián? Èrshíwǔ kuài.",
+      prompt: "How much does the cup cost?",
+      options: [
+        "15 yuan (十五块)",
+        "20 yuan (二十块)",
+        "25 yuan (二十五块)",
+        "35 yuan (三十五块)"
+      ],
+      answer: 2,
+      note: "杯子 (cup) costs 二十五块 (25 yuan)."
+    },
+    {
+      section: "Listening",
+      audio: "我坐飞机去北京。",
+      pinyin: "Wǒ zuò fēijī qù Běijīng.",
+      prompt: "How is the speaker traveling to Beijing?",
+      options: [
+        "By train (火车)",
+        "By taxi (出租车)",
+        "By airplane (飞机)",
+        "By car"
+      ],
+      answer: 2,
+      note: "坐飞机 (zuò fēijī) means to take an airplane."
+    },
+    {
+      section: "Listening",
+      audio: "小猫在桌子下面。",
+      pinyin: "Xiǎo māo zài zhuōzi xiàmiàn.",
+      prompt: "Where is the little cat?",
+      options: [
+        "On the chair (椅子上)",
+        "Under the table (桌子下面)",
+        "Behind the desk (桌子后面)",
+        "Inside the school (学校里)"
+      ],
+      answer: 1,
+      note: "小猫 (little cat) is 在桌子下面 (under the table)."
+    },
+
+    // Part 2: Reading (6)
+    {
+      section: "Reading",
+      sentence: "他 _____ 我的好朋友。",
+      pinyin: "Tā _____ wǒ de hǎo péngyou.",
+      prompt: "Choose the correct word to complete the sentence:",
+      options: [
+        "是 (shì)",
+        "有 (yǒu)",
+        "在 (zài)",
+        "去 (qù)"
+      ],
+      answer: 0,
+      note: "他是我的好朋友 (He is my good friend) uses 是 (to be)."
+    },
+    {
+      section: "Reading",
+      sentence: "你叫 _____ 名字？",
+      pinyin: "Nǐ jiào _____ míngzi?",
+      prompt: "Choose the right question word:",
+      options: [
+        "谁 (shéi)",
+        "哪儿 (nǎr)",
+        "什么 (shénme)",
+        "多少 (duōshao)"
+      ],
+      answer: 2,
+      note: "你叫什么名字？ means \"What is your name?\""
+    },
+    {
+      section: "Reading",
+      sentence: "我买了三 _____ 苹果。",
+      pinyin: "Wǒ mǎi le sān _____ píngguǒ.",
+      prompt: "Choose the correct measure word:",
+      options: [
+        "本 (běn)",
+        "个 (gè)",
+        "岁 (suì)",
+        "点 (diǎn)"
+      ],
+      answer: 1,
+      note: "个 (gè) is the general measure word used for fruit like 苹果."
+    },
+    {
+      section: "Reading",
+      sentence: "昨天晚上八点我 _____ 电视了。",
+      pinyin: "Zuótiān wǎnshang bā diǎn wǒ _____ diànshì le.",
+      prompt: "Choose the matching verb:",
+      options: [
+        "听 (tīng)",
+        "看 (kàn)",
+        "读 (dú)",
+        "写 (xiě)"
+      ],
+      answer: 1,
+      note: "看电视 (kàn diànshì) means to watch TV."
+    },
+    {
+      section: "Reading",
+      sentence: "爸爸在医院工作，他是 _____ 。",
+      pinyin: "Bàba zài yīyuàn gōngzuò, tā shì _____ .",
+      prompt: "Which profession fits the sentence?",
+      options: [
+        "老师 (lǎoshī)",
+        "学生 (xuésheng)",
+        "医生 (yīshēng)",
+        "小姐 (xiǎojiě)"
+      ],
+      answer: 2,
+      note: "Working at a 医院 (hospital) matches 医生 (doctor)."
+    },
+    {
+      section: "Reading",
+      sentence: "A: 对不起！　B: _____ 。",
+      pinyin: "A: Duìbuqǐ!   B: _____ .",
+      prompt: "Choose the natural response:",
+      options: [
+        "不客气 (bú kèqi)",
+        "没关系 (méi guānxi)",
+        "再见 (zàijiàn)",
+        "谢谢 (xièxie)"
+      ],
+      answer: 1,
+      note: "没关系 (It doesn't matter / No problem) is the standard reply to 对不起 (Sorry)."
+    }
+  ];
+
+  const VALID_WORDS = new Set(HSK1_WORDS.map(function (w) { return w.h; }));
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function loadMastered() {
+    const set = new Set();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          for (let i = 0; i < arr.length; i++) {
+            if (VALID_WORDS.has(arr[i])) set.add(arr[i]);
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore storage errors in restricted contexts
+    }
+    return set;
+  }
+
+  function saveMastered(set) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function loadSrs() {
+    const map = Object.create(null);
+    try {
+      const raw = localStorage.getItem(SRS_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === "object") {
+          const keys = Object.keys(obj);
+          for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            const rec = obj[k];
+            if (VALID_WORDS.has(k) && rec && typeof rec.due === "number") {
+              map[k] = {
+                due: rec.due,
+                interval: typeof rec.interval === "number" ? rec.interval : 0,
+                reps: typeof rec.reps === "number" ? rec.reps : 0,
+                ease: typeof rec.ease === "number" ? Math.min(3.0, Math.max(1.3, rec.ease)) : 2.5
+              };
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore storage errors
+    }
+    return map;
+  }
+
+  function saveSrs(map) {
+    try {
+      localStorage.setItem(SRS_KEY, JSON.stringify(map));
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function loadAutoAudio() {
+    try {
+      return localStorage.getItem(AUTO_AUDIO_KEY) !== "0";
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function saveAutoAudio(val) {
+    try {
+      localStorage.setItem(AUTO_AUDIO_KEY, val ? "1" : "0");
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function getNextIntervals(rec) {
+    const reps = rec ? rec.reps : 0;
+    const prevInterval = rec ? rec.interval : 0;
+    const ease = rec && typeof rec.ease === "number" ? Math.min(3.0, Math.max(1.3, rec.ease)) : 2.5;
+    const goodDays = reps === 0 ? 1 : (reps === 1 ? 6 : Math.max(2, Math.round((prevInterval || 1) * ease)));
+    const easyDays = reps === 0 ? 4 : Math.max(goodDays + 1, Math.round(goodDays * 1.3));
+    return { goodDays: goodDays, easyDays: easyDays, ease: ease };
+  }
+
+  window.initHskModule = function (root, api) {
+    if (!root) return;
+    const safeApi = api || {};
+    const speak = typeof safeApi.speak === "function" ? safeApi.speak : function () {};
+    const showToast = typeof safeApi.showToast === "function" ? safeApi.showToast : function () {};
+    const burstConfetti = typeof safeApi.burstConfetti === "function" ? safeApi.burstConfetti : function () {};
+    const openCanvas = typeof safeApi.openCanvas === "function" ? safeApi.openCanvas : function () {};
+    const openTones = typeof safeApi.openTones === "function" ? safeApi.openTones : function () {};
+    const onProgress = typeof safeApi.onProgress === "function" ? safeApi.onProgress : function () {};
+    const colorize = typeof safeApi.colorize === "function"
+      ? safeApi.colorize
+      : function (hanzi, pinyin) {
+          return { hanziHtml: esc(hanzi), pinyinHtml: esc(pinyin) };
+        };
+
+    function colorizeExamText(hz, py) {
+      if (!/^[A-Z]:/.test(hz)) return colorize(hz, py);
+      const hzParts = hz.split(/([A-Z]:\s*)/);
+      const pyParts = py.split(/([A-Z]:\s*)/);
+      let hOut = "";
+      let pOut = "";
+      for (let i = 0; i < hzParts.length; i++) {
+        const hp = hzParts[i];
+        const pp = pyParts[i] || "";
+        if (/^[A-Z]:\s*$/.test(hp)) {
+          hOut += esc(hp);
+          pOut += esc(pp);
+        } else if (hp || pp) {
+          const c = colorize(hp, pp);
+          hOut += c.hanziHtml;
+          pOut += c.pinyinHtml;
+        }
+      }
+      return { hanziHtml: hOut, pinyinHtml: pOut };
+    }
+
+    const mastered = loadMastered();
+    const srs = loadSrs();
+    // Ensure SRS reps >= 1 always count toward mastered
+    const srsKeys = Object.keys(srs);
+    for (let i = 0; i < srsKeys.length; i++) {
+      if (srs[srsKeys[i]].reps >= 1) mastered.add(srsKeys[i]);
+    }
+
+    const HABITS_KEY = "nihao_hsk1_habits_v1";
+    function todayKey() {
+      const d = new Date();
+      return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    }
+    function loadHabits() {
+      try {
+        const raw = localStorage.getItem(HABITS_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && obj.day === todayKey() && obj.done) return obj.done;
+        }
+      } catch (_) {}
+      return {};
+    }
+    function saveHabits(done) {
+      try { localStorage.setItem(HABITS_KEY, JSON.stringify({ day: todayKey(), done: done })); } catch (_) {}
+    }
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function pickDistractors(targetWord, count) {
+      const sameUnit = HSK1_WORDS.filter(function (w) { return w.h !== targetWord.h && w.m !== targetWord.m && w.u === targetWord.u; });
+      const others = HSK1_WORDS.filter(function (w) { return w.h !== targetWord.h && w.m !== targetWord.m && w.u !== targetWord.u; });
+      const pool = shuffleArr(sameUnit).concat(shuffleArr(others));
+      const out = [];
+      const seenM = new Set([targetWord.m]);
+      for (let i = 0; i < pool.length && out.length < count; i++) {
+        if (!seenM.has(pool[i].m)) {
+          seenM.add(pool[i].m);
+          out.push(pool[i]);
+        }
+      }
+      return out;
+    }
+
+    function buildSingleDynamicQuestion(section) {
+      const w = HSK1_WORDS[Math.floor(Math.random() * HSK1_WORDS.length)];
+      const dist = pickDistractors(w, 3);
+      const ex = EXAMPLES[w.h];
+
+      if (section === "Listening") {
+        const kind = Math.random();
+        if (kind < 0.45 && ex && ex.m) {
+          // Hear a full HSK 1 sentence -> pick its English meaning
+          const otherKeys = shuffleArr(Object.keys(EXAMPLES).filter(function (k) {
+            return k !== w.h && EXAMPLES[k] && EXAMPLES[k].m && EXAMPLES[k].m !== ex.m;
+          }));
+          const uniqueMeanings = [ex.m];
+          for (let i = 0; i < otherKeys.length && uniqueMeanings.length < 4; i++) {
+            const mText = EXAMPLES[otherKeys[i]].m;
+            if (uniqueMeanings.indexOf(mText) === -1) uniqueMeanings.push(mText);
+          }
+          const choices = shuffleArr(uniqueMeanings);
+          return {
+            key: "L_SENT_" + w.h,
+            section: "Listening",
+            audio: ex.h,
+            pinyin: ex.p,
+            prompt: "Listen to the HSK 1 sentence. What does it mean?",
+            options: choices,
+            answer: choices.indexOf(ex.m),
+            note: ex.h + " (" + ex.p + ") = " + ex.m
+          };
+        } else if (kind < 0.78) {
+          // Hear an HSK 1 word -> pick its English meaning
+          const choices = shuffleArr([w.m].concat(dist.map(function (d) { return d.m; })));
+          return {
+            key: "L_WM_" + w.h,
+            section: "Listening",
+            audio: w.h,
+            pinyin: w.p,
+            prompt: "Listen to the word. Which meaning matches?",
+            options: choices,
+            answer: choices.indexOf(w.m),
+            note: w.h + " (" + w.p + ") means \"" + w.m + "\"."
+          };
+        } else {
+          // Hear an HSK 1 word -> pick matching Hanzi + Pinyin
+          const fmt = function (x) { return x.h + " (" + x.p + ")"; };
+          const correctStr = fmt(w);
+          const choices = shuffleArr([correctStr].concat(dist.map(fmt)));
+          return {
+            key: "L_WH_" + w.h,
+            section: "Listening",
+            audio: w.h,
+            pinyin: w.p,
+            prompt: "Listen carefully. Which Chinese word did you hear?",
+            options: choices,
+            answer: choices.indexOf(correctStr),
+            note: w.h + " (" + w.p + ") = " + w.m
+          };
+        }
+      }
+
+      // Reading
+      const rKind = Math.random();
+      if (rKind < 0.5 && ex && ex.m && ex.h.indexOf(w.h) !== -1) {
+        const blankedH = ex.h.replace(w.h, "_____");
+        const fmt = function (x) { return x.h + " (" + x.p + ")"; };
+        const correctStr = fmt(w);
+        const choices = shuffleArr([correctStr].concat(dist.map(fmt)));
+        return {
+          key: "R_BLANK_" + w.h,
+          section: "Reading",
+          sentence: blankedH,
+          pinyin: "Meaning: " + ex.m,
+          prompt: "Fill in the missing HSK 1 word:",
+          options: choices,
+          answer: choices.indexOf(correctStr),
+          note: ex.h + " (" + ex.p + ") = " + ex.m
+        };
+      }
+      const choices = shuffleArr([w.m].concat(dist.map(function (d) { return d.m; })));
+      return {
+        key: "R_WM_" + w.h,
+        section: "Reading",
+        sentence: w.h,
+        pinyin: w.p,
+        prompt: "What does this HSK 1 word mean?",
+        options: choices,
+        answer: choices.indexOf(w.m),
+        note: w.h + " (" + w.p + ") = " + w.m + (ex && ex.m ? " · Example: " + ex.h + " (" + ex.m + ")" : "")
+      };
+    }
+
+    function generateExamSet(mode) {
+      if (mode === "endless") {
+        return [buildSingleDynamicQuestion(Math.random() < 0.5 ? "Listening" : "Reading")];
+      }
+      const half = mode === "full40" ? 20 : 10;
+      const curatedL = shuffleArr(EXAM_QUESTIONS.filter(function (q) { return q.section === "Listening"; }));
+      const curatedR = shuffleArr(EXAM_QUESTIONS.filter(function (q) { return q.section === "Reading"; }));
+      const seenKeys = new Set();
+      const listenQs = curatedL.slice(0, Math.min(4, half));
+      let guard = 0;
+      while (listenQs.length < half && guard++ < 200) {
+        const q = buildSingleDynamicQuestion("Listening");
+        if (!seenKeys.has(q.key)) { seenKeys.add(q.key); listenQs.push(q); }
+      }
+      const readQs = curatedR.slice(0, Math.min(4, half));
+      guard = 0;
+      while (readQs.length < half && guard++ < 200) {
+        const q = buildSingleDynamicQuestion("Reading");
+        if (!seenKeys.has(q.key)) { seenKeys.add(q.key); readQs.push(q); }
+      }
+      return shuffleArr(listenQs).concat(shuffleArr(readQs));
+    }
+
+    const state = {
+      tab: "words", // "words" | "cards" | "exam" | "roadmap"
+      query: "",
+      unit: "all",  // "all" | "unlearned" | unit name
+      mastered: mastered,
+      srs: srs,
+      habits: loadHabits(),
+      autoAudio: loadAutoAudio(),
+      cardIndex: 0,
+      currentCardHanzi: null,
+      cardFlipped: false,
+      exam: {
+        mode: "mock20", // "mock20" | "full40" | "endless"
+        questions: generateExamSet("mock20"),
+        index: 0,
+        answers: [], // array of { choice, correct, section }
+        streak: 0,
+        finished: false
+      }
+    };
+
+    function notifyProgress() {
+      onProgress(state.mastered.size, HSK1_WORDS.length);
+    }
+
+    function getFilteredWords() {
+      const q = state.query.trim().toLowerCase();
+      return HSK1_WORDS.filter(function (w) {
+        if (state.unit === "unlearned" && state.mastered.has(w.h)) return false;
+        if (state.unit !== "all" && state.unit !== "unlearned" && w.u !== state.unit) return false;
+        if (!q) return true;
+        return (
+          w.h.toLowerCase().indexOf(q) !== -1 ||
+          w.p.toLowerCase().indexOf(q) !== -1 ||
+          w.m.toLowerCase().indexOf(q) !== -1
+        );
+      });
+    }
+
+    function getCardQueue() {
+      const filtered = getFilteredWords();
+      const now = Date.now();
+      const due = [];
+      const learning = [];
+      const unseen = [];
+      const scheduled = [];
+
+      for (let i = 0; i < filtered.length; i++) {
+        const w = filtered[i];
+        const rec = state.srs[w.h];
+        if (!rec) {
+          unseen.push(w);
+        } else if (rec.due <= now) {
+          due.push(w);
+        } else if (rec.reps === 0) {
+          learning.push(w);
+        } else {
+          scheduled.push(w);
+        }
+      }
+
+      due.sort(function (a, b) {
+        return state.srs[a.h].due - state.srs[b.h].due;
+      });
+      learning.sort(function (a, b) {
+        return state.srs[a.h].due - state.srs[b.h].due;
+      });
+      scheduled.sort(function (a, b) {
+        return state.srs[a.h].due - state.srs[b.h].due;
+      });
+
+      return {
+        list: due.concat(unseen, learning, scheduled),
+        dueCount: due.length,
+        learningCount: learning.length,
+        activeCount: due.length + unseen.length
+      };
+    }
+
+    function toggleMastered(hanzi) {
+      const adding = !state.mastered.has(hanzi);
+      const now = Date.now();
+      if (adding) {
+        state.mastered.add(hanzi);
+        if (!state.srs[hanzi] || state.srs[hanzi].reps < 1) {
+          state.srs[hanzi] = { due: now + DAY_MS, interval: 1, reps: 1, ease: 2.5 };
+        }
+        showToast("Mastered: " + hanzi);
+      } else {
+        state.mastered.delete(hanzi);
+        if (state.srs[hanzi]) {
+          state.srs[hanzi] = { due: now, interval: 0, reps: 0, ease: state.srs[hanzi].ease || 2.5 };
+        }
+      }
+      saveSrs(state.srs);
+      saveMastered(state.mastered);
+      notifyProgress();
+      updateHeaderCounter();
+    }
+
+    function rateCard(w, rating) {
+      const now = Date.now();
+      const prev = state.srs[w.h];
+      const next = getNextIntervals(prev);
+      let rec;
+
+      if (rating === "again") {
+        rec = { due: now + MIN_MS, interval: 0, reps: 0, ease: Math.max(1.3, +(next.ease - 0.2).toFixed(2)) };
+        state.mastered.delete(w.h);
+      } else if (rating === "good") {
+        rec = {
+          due: now + next.goodDays * DAY_MS,
+          interval: next.goodDays,
+          reps: (prev ? prev.reps : 0) + 1,
+          ease: next.ease
+        };
+        state.mastered.add(w.h);
+      } else {
+        rec = {
+          due: now + next.easyDays * DAY_MS,
+          interval: next.easyDays,
+          reps: (prev ? prev.reps : 0) + 1,
+          ease: Math.min(3.0, +(next.ease + 0.15).toFixed(2))
+        };
+        state.mastered.add(w.h);
+      }
+
+      state.srs[w.h] = rec;
+      saveSrs(state.srs);
+      saveMastered(state.mastered);
+      notifyProgress();
+      updateHeaderCounter();
+
+      const label = rating === "again"
+        ? "Again in 1m"
+        : (rating === "good" ? "Good · " + rec.interval + "d" : "Easy · " + rec.interval + "d");
+      showToast(w.h + " → " + label);
+    }
+
+    // Build static outer shell once so search input retains focus cleanly
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="row" style="margin-bottom:16px">' +
+          '<div>' +
+            '<h2>HSK 1 Certificate</h2>' +
+            '<div class="small muted" id="hsk-progress-text"></div>' +
+          '</div>' +
+          '<div class="seg" role="tablist" aria-label="HSK 1 Modes">' +
+            '<button type="button" data-tab="words" class="active">Words</button>' +
+            '<button type="button" data-tab="cards">3D Cards</button>' +
+            '<button type="button" data-tab="exam">Quiz &amp; Exam</button>' +
+            '<button type="button" data-tab="roadmap">Roadmap</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="hsk-panel-words"></div>' +
+        '<div id="hsk-panel-cards" style="display:none"></div>' +
+        '<div id="hsk-panel-exam" style="display:none"></div>' +
+        '<div id="hsk-panel-roadmap" style="display:none"></div>' +
+      '</div>';
+
+    const progressTextEl = root.querySelector("#hsk-progress-text");
+    const segBtns = root.querySelectorAll(".seg button[data-tab]");
+    const panelWords = root.querySelector("#hsk-panel-words");
+    const panelCards = root.querySelector("#hsk-panel-cards");
+    const panelExam = root.querySelector("#hsk-panel-exam");
+    const panelRoadmap = root.querySelector("#hsk-panel-roadmap");
+
+    function updateHeaderCounter() {
+      progressTextEl.textContent = state.mastered.size + " / " + HSK1_WORDS.length + " words mastered";
+    }
+
+    function renderWordsControls() {
+      let optionsHtml =
+        '<option value="all">All Units (' + HSK1_WORDS.length + ')</option>' +
+        '<option value="unlearned">Unlearned Only</option>';
+      for (let i = 0; i < UNITS.length; i++) {
+        optionsHtml += '<option value="' + esc(UNITS[i]) + '">' + esc(UNITS[i]) + '</option>';
+      }
+
+      panelWords.innerHTML =
+        '<div class="row">' +
+          '<input class="input" id="hsk-search" type="search" placeholder="Search hanzi, pinyin, or English..." style="flex:1;min-width:200px" />' +
+          '<select class="select" id="hsk-unit" aria-label="Filter by unit">' + optionsHtml + '</select>' +
+        '</div>' +
+        '<p class="small muted" style="margin:10px 0 14px">' +
+          'Classic HSK 2.0 covers 152 core words; updated HSK 3.0 expands Level 1 to 300 words (check chinesetest.cn).' +
+        '</p>' +
+        '<div id="hsk-word-grid"></div>';
+
+      const searchEl = panelWords.querySelector("#hsk-search");
+      const unitEl = panelWords.querySelector("#hsk-unit");
+      searchEl.value = state.query;
+      unitEl.value = state.unit;
+
+      searchEl.addEventListener("input", function (e) {
+        state.query = e.target.value;
+        state.cardIndex = 0;
+        state.cardFlipped = false;
+        renderWordsGrid();
+      });
+
+      unitEl.addEventListener("change", function (e) {
+        state.unit = e.target.value;
+        state.cardIndex = 0;
+        state.cardFlipped = false;
+        renderWordsGrid();
+      });
+
+      renderWordsGrid();
+    }
+
+    function renderWordsGrid() {
+      const container = panelWords.querySelector("#hsk-word-grid");
+      if (!container) return;
+      const list = getFilteredWords();
+
+      if (list.length === 0) {
+        container.innerHTML =
+          '<div class="banner">No matching HSK 1 words. Try clearing your search or switching units.</div>';
+        return;
+      }
+
+      let html = '<div class="grid-3">';
+      for (let i = 0; i < list.length; i++) {
+        const w = list[i];
+        const done = state.mastered.has(w.h);
+        const c = colorize(w.h, w.p);
+        html +=
+          '<div class="tile' + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '">' +
+            '<div class="row" style="align-items:flex-start">' +
+              '<div class="hanzi">' + c.hanziHtml + '</div>' +
+              '<span class="tag">' + esc(w.u) + '</span>' +
+            '</div>' +
+            '<div class="pinyin" style="margin-top:4px">' + c.pinyinHtml + '</div>' +
+            '<div class="small muted" style="margin:4px 0 12px">' + esc(w.m) + '</div>' +
+            '<div class="gap">' +
+              '<button type="button" class="btn btn-icon btn-soft" data-act="speak" title="Listen" aria-label="Listen">🔊</button>' +
+              '<button type="button" class="btn btn-icon btn-soft" data-act="write" title="Write character" aria-label="Write character">✍️</button>' +
+              '<button type="button" class="btn btn-icon ' + (done ? "btn-primary" : "btn-soft") + '" data-act="toggle" title="Mark mastered" aria-label="Mark mastered">✓</button>' +
+            '</div>' +
+          '</div>';
+      }
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    panelWords.addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const tile = btn.closest(".tile[data-hanzi]");
+      if (!tile) return;
+      const hanzi = tile.getAttribute("data-hanzi");
+      const word = HSK1_WORDS.find(function (item) { return item.h === hanzi; });
+      if (!word) return;
+
+      const act = btn.getAttribute("data-act");
+      if (act === "speak") {
+        speak(word.h);
+      } else if (act === "write") {
+        openCanvas(word.h, word.p, word.m);
+      } else if (act === "toggle") {
+        toggleMastered(word.h);
+        if (state.unit === "unlearned") {
+          renderWordsGrid();
+        } else {
+          const isDone = state.mastered.has(word.h);
+          tile.classList.toggle("done", isDone);
+          btn.classList.toggle("btn-primary", isDone);
+          btn.classList.toggle("btn-soft", !isDone);
+        }
+      }
+    });
+
+    function renderCards(playAuto) {
+      const queue = getCardQueue();
+      const list = queue.list;
+      if (list.length === 0) {
+        panelCards.innerHTML =
+          '<div class="banner">No words match your current filter. Adjust the filter in Words to study 3D cards.</div>';
+        return;
+      }
+
+      if (state.cardIndex >= list.length) state.cardIndex = 0;
+      if (state.cardIndex < 0) state.cardIndex = list.length - 1;
+
+      const w = list[state.cardIndex];
+      state.currentCardHanzi = w.h;
+      const done = state.mastered.has(w.h);
+      const c = colorize(w.h, w.p);
+      const ex = getExample(w);
+      const exColor = colorize(ex.h, ex.p);
+      const next = getNextIntervals(state.srs[w.h]);
+
+      panelCards.innerHTML =
+        '<div class="row">' +
+          '<div class="gap">' +
+            '<span class="small muted">Card ' + (state.cardIndex + 1) + ' of ' + list.length + (state.unit !== "all" ? " (" + esc(state.unit) + ")" : "") + '</span>' +
+            '<span class="tag' + (queue.dueCount > 0 ? " accent" : "") + '">Due: ' + queue.dueCount + '</span>' +
+            (queue.learningCount > 0 ? '<span class="tag gold">Retry 1m: ' + queue.learningCount + '</span>' : '') +
+          '</div>' +
+          '<button type="button" class="btn btn-pill" data-card="auto-audio" aria-pressed="' + (state.autoAudio ? "true" : "false") + '"' +
+            (state.autoAudio ? "" : ' style="background:var(--soft);color:var(--muted)"') + '>🔊 Auto-Audio</button>' +
+        '</div>' +
+        '<div class="fc-stage">' +
+          '<div class="fc-inner' + (state.cardFlipped ? " flipped" : "") + '" id="hsk-fc-inner" tabindex="0" role="button" aria-label="Flip flashcard">' +
+            '<div class="fc-face">' +
+              '<span class="tag">' + esc(w.u) + '</span>' +
+              '<div class="hanzi-xl" style="margin:8px 0 4px">' + c.hanziHtml + '</div>' +
+              '<div class="small muted">Tap card to reveal</div>' +
+            '</div>' +
+            '<div class="fc-face fc-back" style="padding:18px 22px">' +
+              '<div class="hanzi">' + c.hanziHtml + '</div>' +
+              '<div class="pinyin" style="font-size:19px">' + c.pinyinHtml + '</div>' +
+              '<div style="font-weight:700;margin-top:2px">' + esc(w.m) + '</div>' +
+              '<div class="ctx-box" data-card="speak-ctx" role="button" tabindex="0" title="Listen to example sentence" aria-label="Listen to example sentence">' +
+                '<div>🔊 ' + exColor.hanziHtml + '</div>' +
+                '<div class="small muted">' + exColor.pinyinHtml + ' · ' + esc(ex.m) + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="srs-row" id="hsk-srs-row" style="display:' + (state.cardFlipped ? "flex" : "none") + '">' +
+          '<button type="button" class="btn btn-again" data-srs="again">Again (1m)</button>' +
+          '<button type="button" class="btn btn-good" data-srs="good">Good (' + next.goodDays + 'd)</button>' +
+          '<button type="button" class="btn btn-easy" data-srs="easy">Easy (' + next.easyDays + 'd)</button>' +
+        '</div>' +
+        '<div class="gap" style="justify-content:center;margin-top:14px">' +
+          '<button type="button" class="btn btn-soft" data-card="prev">← Prev</button>' +
+          '<button type="button" class="btn btn-icon btn-soft" data-card="speak" title="Listen" aria-label="Listen">🔊</button>' +
+          '<button type="button" class="btn btn-icon btn-soft" data-card="write" title="Write character" aria-label="Write character">✍️</button>' +
+          '<button type="button" class="btn btn-icon ' + (done ? "btn-primary" : "btn-soft") + '" data-card="toggle" title="Mark mastered" aria-label="Mark mastered">✓</button>' +
+          '<button type="button" class="btn btn-soft" data-card="next">Next →</button>' +
+        '</div>';
+
+      if (playAuto && state.autoAudio && !state.cardFlipped) {
+        speak(w.h);
+      }
+    }
+
+    function flipCurrentCard() {
+      const cardInner = panelCards.querySelector("#hsk-fc-inner");
+      const srsRow = panelCards.querySelector("#hsk-srs-row");
+      if (!cardInner) return;
+      state.cardFlipped = !state.cardFlipped;
+      cardInner.classList.toggle("flipped", state.cardFlipped);
+      if (srsRow) srsRow.style.display = state.cardFlipped ? "flex" : "none";
+    }
+
+    function resolveCurrentCard(queue) {
+      if (state.currentCardHanzi) {
+        const found = HSK1_WORDS.find(function (item) { return item.h === state.currentCardHanzi; });
+        if (found) return found;
+      }
+      if (!queue || queue.list.length === 0) return null;
+      return queue.list[Math.min(state.cardIndex, queue.list.length - 1)];
+    }
+
+    panelCards.addEventListener("click", function (e) {
+      const ctxBox = e.target.closest('[data-card="speak-ctx"]');
+      if (ctxBox) {
+        const w = resolveCurrentCard(getCardQueue());
+        if (w) speak(getExample(w).h);
+        return;
+      }
+
+      const cardInner = e.target.closest("#hsk-fc-inner");
+      if (cardInner) {
+        flipCurrentCard();
+        return;
+      }
+
+      const srsBtn = e.target.closest("button[data-srs]");
+      if (srsBtn) {
+        const queue = getCardQueue();
+        const w = resolveCurrentCard(queue);
+        if (!w) return;
+        const idx = queue.list.findIndex(function (x) { return x.h === w.h; });
+        const rating = srsBtn.getAttribute("data-srs");
+        const wasActive = idx >= 0 && idx < queue.activeCount;
+        rateCard(w, rating);
+
+        const nextQueue = getCardQueue();
+        state.cardFlipped = false;
+        if (nextQueue.dueCount > 0) {
+          state.cardIndex = 0;
+        } else if (wasActive && nextQueue.activeCount > 0) {
+          state.cardIndex = Math.min(Math.max(0, idx), nextQueue.activeCount - 1);
+        } else if (nextQueue.list.length > 0) {
+          state.cardIndex = ((idx >= 0 ? idx : state.cardIndex) + 1) % nextQueue.list.length;
+        }
+        renderCards(true);
+        return;
+      }
+
+      const btn = e.target.closest("button[data-card]");
+      if (!btn) return;
+      const act = btn.getAttribute("data-card");
+
+      if (act === "auto-audio") {
+        state.autoAudio = !state.autoAudio;
+        saveAutoAudio(state.autoAudio);
+        showToast(state.autoAudio ? "Auto-Audio ON" : "Auto-Audio OFF");
+        renderCards(state.autoAudio);
+        return;
+      }
+
+      const queue = getCardQueue();
+      const list = queue.list;
+      if (list.length === 0) return;
+
+      const w = resolveCurrentCard(queue);
+      if (act === "prev") {
+        state.cardIndex = (state.cardIndex - 1 + list.length) % list.length;
+        state.cardFlipped = false;
+        renderCards(true);
+      } else if (act === "next") {
+        state.cardIndex = (state.cardIndex + 1) % list.length;
+        state.cardFlipped = false;
+        renderCards(true);
+      } else if (act === "speak" && w) {
+        speak(w.h);
+      } else if (act === "write" && w) {
+        openCanvas(w.h, w.p, w.m);
+      } else if (act === "toggle" && w) {
+        toggleMastered(w.h);
+        renderCards(false);
+      }
+    });
+
+    panelCards.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target && e.target.getAttribute("data-card") === "speak-ctx") {
+        e.preventDefault();
+        e.stopPropagation();
+        const queue = getCardQueue();
+        const w = queue.list[state.cardIndex];
+        if (w) speak(getExample(w).h);
+        return;
+      }
+      if (e.target && e.target.id === "hsk-fc-inner") {
+        e.preventDefault();
+        flipCurrentCard();
+      }
+    });
+
+    function computeExamScores() {
+      let listenCorrect = 0, listenTotal = 0;
+      let readCorrect = 0, readTotal = 0;
+      for (let i = 0; i < state.exam.answers.length; i++) {
+        const ans = state.exam.answers[i];
+        if (!ans) continue;
+        if (ans.section === "Listening") {
+          listenTotal++;
+          if (ans.correct) listenCorrect++;
+        } else {
+          readTotal++;
+          if (ans.correct) readCorrect++;
+        }
+      }
+      const listenScore = Math.round((listenCorrect / Math.max(1, listenTotal)) * 100);
+      const readScore = Math.round((readCorrect / Math.max(1, readTotal)) * 100);
+      return {
+        listenCorrect: listenCorrect,
+        listenTotal: listenTotal,
+        readCorrect: readCorrect,
+        readTotal: readTotal,
+        listenScore: listenScore,
+        readScore: readScore,
+        total: listenScore + readScore
+      };
+    }
+
+    function resetExam(mode) {
+      state.exam.mode = mode || state.exam.mode;
+      state.exam.questions = generateExamSet(state.exam.mode);
+      state.exam.index = 0;
+      state.exam.answers = [];
+      state.exam.streak = 0;
+      state.exam.finished = false;
+      renderExam();
+      const first = state.exam.questions[0];
+      if (first && first.section === "Listening") speak(first.audio);
+    }
+
+    function renderExam() {
+      const ex = state.exam;
+      const totalQ = ex.questions.length;
+      const isEndless = ex.mode === "endless";
+      const modeSelectHtml =
+        '<div class="row" style="margin-bottom:12px">' +
+          '<select class="select" id="hsk-exam-mode" aria-label="Quiz mode">' +
+            '<option value="mock20"' + (ex.mode === "mock20" ? " selected" : "") + '>20 Qs · Fresh Mock (10L + 10R)</option>' +
+            '<option value="full40"' + (ex.mode === "full40" ? " selected" : "") + '>40 Qs · Full HSK 1 Exam (20L + 20R)</option>' +
+            '<option value="endless"' + (ex.mode === "endless" ? " selected" : "") + '>∞ Endless Practice Drill</option>' +
+          '</select>' +
+          '<div class="gap">' +
+            (ex.streak > 0 ? '<span class="tag gold">🔥 Streak ' + ex.streak + '</span>' : '') +
+            '<button type="button" class="btn btn-soft" data-exam="retake">↻ New Questions</button>' +
+          '</div>' +
+        '</div>';
+
+      if (ex.finished) {
+        const res = computeExamScores();
+        const passed = res.total >= 120;
+        panelExam.innerHTML =
+          modeSelectHtml +
+          '<div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>' +
+          '<div class="tile" style="text-align:center;padding:26px">' +
+            '<span class="tag ' + (passed ? "" : "accent") + '">' + (passed ? "HSK 1 Passed (≥ 120)" : "Needs Review (< 120)") + '</span>' +
+            '<div class="hanzi-xl" style="margin:12px 0 4px">' + res.total + ' <span class="small muted" style="font-size:20px">/ 200</span></div>' +
+            '<p class="small muted" style="margin:0 0 18px">' +
+              'Listening: <strong>' + res.listenScore + '/100</strong> (' + res.listenCorrect + '/' + res.listenTotal + ') · ' +
+              'Reading: <strong>' + res.readScore + '/100</strong> (' + res.readCorrect + '/' + res.readTotal + ')' +
+            '</p>' +
+            '<button type="button" class="btn btn-primary" data-exam="retake">Generate Fresh Exam</button>' +
+          '</div>';
+        return;
+      }
+
+      const q = ex.questions[ex.index];
+      const answered = ex.answers[ex.index];
+      const pct = isEndless ? 100 : Math.round(((ex.index + (answered ? 1 : 0)) / totalQ) * 100);
+      const totalCorrect = ex.answers.filter(function (a) { return a && a.correct; }).length;
+      const totalDone = ex.answers.filter(Boolean).length;
+
+      let promptBlock = '';
+      if (q.section === "Listening") {
+        if (answered) {
+          const ac = colorizeExamText(q.audio, q.pinyin);
+          promptBlock =
+            '<div class="gap" style="margin-bottom:10px">' +
+              '<button type="button" class="btn btn-pill" data-exam="play">🔊 Play Audio</button>' +
+              '<span class="small">' + ac.hanziHtml + ' <span class="muted">·</span> ' + ac.pinyinHtml + '</span>' +
+            '</div>';
+        } else {
+          promptBlock =
+            '<div class="gap" style="margin-bottom:10px">' +
+              '<button type="button" class="btn btn-pill" data-exam="play">🔊 Play Audio</button>' +
+              '<span class="small muted">Listen carefully, then choose the answer.</span>' +
+            '</div>';
+        }
+      } else {
+        const isMeaningHint = q.pinyin && q.pinyin.indexOf("Meaning:") === 0;
+        const rc = isMeaningHint
+          ? { hanziHtml: esc(q.sentence), pinyinHtml: esc(q.pinyin) }
+          : colorizeExamText(q.sentence, q.pinyin);
+        promptBlock =
+          '<div style="margin-bottom:10px">' +
+            '<div class="hanzi" style="font-size:24px">' + rc.hanziHtml + '</div>' +
+            '<div class="small muted">' + rc.pinyinHtml + '</div>' +
+          '</div>';
+      }
+
+      let optsHtml = '<div class="opts">';
+      for (let i = 0; i < q.options.length; i++) {
+        let cls = "btn opt";
+        if (answered) {
+          if (i === q.answer) cls += " correct";
+          else if (i === answered.choice && !answered.correct) cls += " wrong";
+        }
+        optsHtml +=
+          '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+            esc(q.options[i]) +
+          '</button>';
+      }
+      optsHtml += '</div>';
+
+      let feedbackHtml = '';
+      if (answered) {
+        feedbackHtml =
+          '<div class="banner ' + (answered.correct ? "ok" : "warn") + '">' +
+            (answered.correct ? "✓ Correct — " : "✗ Not quite — ") + esc(q.note) +
+          '</div>' +
+          '<div class="row" style="justify-content:flex-end;margin-top:14px">' +
+            '<button type="button" class="btn btn-primary" data-exam="next">' +
+              (isEndless || ex.index + 1 < totalQ ? "Next Question →" : "Finish Exam") +
+            '</button>' +
+          '</div>';
+      }
+
+      panelExam.innerHTML =
+        modeSelectHtml +
+        '<div class="row">' +
+          '<span class="tag ' + (q.section === "Listening" ? "" : "gold") + '">' + q.section + '</span>' +
+          '<span class="small muted">' + (isEndless ? ('Q#' + (ex.index + 1) + ' · Score ' + totalCorrect + '/' + totalDone) : ('Question ' + (ex.index + 1) + ' of ' + totalQ)) + '</span>' +
+        '</div>' +
+        '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
+        promptBlock +
+        '<h3>' + esc(q.prompt) + '</h3>' +
+        optsHtml +
+        feedbackHtml;
+    }
+
+    panelExam.addEventListener("change", function (e) {
+      if (e.target && e.target.id === "hsk-exam-mode") {
+        resetExam(e.target.value);
+      }
+    });
+
+    panelExam.addEventListener("click", function (e) {
+      const optBtn = e.target.closest("button[data-opt]");
+      if (optBtn) {
+        const idx = state.exam.index;
+        if (state.exam.answers[idx]) return;
+        const choice = Number(optBtn.getAttribute("data-opt"));
+        const q = state.exam.questions[idx];
+        const ok = choice === q.answer;
+        state.exam.answers[idx] = { choice: choice, correct: ok, section: q.section };
+        if (ok) {
+          state.exam.streak++;
+          if (state.exam.streak % 5 === 0) {
+            burstConfetti();
+            showToast("🔥 " + state.exam.streak + " correct in a row!");
+          }
+        } else {
+          state.exam.streak = 0;
+        }
+        renderExam();
+        return;
+      }
+
+      const actBtn = e.target.closest("button[data-exam]");
+      if (!actBtn) return;
+      const act = actBtn.getAttribute("data-exam");
+
+      if (act === "play") {
+        const q = state.exam.questions[state.exam.index];
+        if (q && q.audio) speak(q.audio);
+      } else if (act === "next") {
+        if (state.exam.mode === "endless") {
+          const nextSection = state.exam.index % 2 === 0 ? "Reading" : "Listening";
+          state.exam.questions.push(buildSingleDynamicQuestion(nextSection));
+          state.exam.index++;
+          renderExam();
+          const nextQ = state.exam.questions[state.exam.index];
+          if (nextQ && nextQ.section === "Listening") speak(nextQ.audio);
+        } else if (state.exam.index + 1 < state.exam.questions.length) {
+          state.exam.index++;
+          renderExam();
+          const nextQ = state.exam.questions[state.exam.index];
+          if (nextQ && nextQ.section === "Listening") speak(nextQ.audio);
+        } else {
+          state.exam.finished = true;
+          renderExam();
+          const res = computeExamScores();
+          if (res.total >= 120) {
+            burstConfetti();
+            showToast("Passed HSK 1 Mock Exam! (" + res.total + "/200)");
+          } else {
+            showToast("Score: " + res.total + "/200 — keep practicing!");
+          }
+        }
+      } else if (act === "retake") {
+        resetExam(state.exam.mode);
+      }
+    });
+
+    function renderRoadmap() {
+      const doneCount = state.mastered.size;
+      const act1Pct = Math.min(100, Math.round((doneCount / 60) * 100));
+      const act2Pct = Math.min(100, Math.round((doneCount / HSK1_WORDS.length) * 100));
+      const habits = [
+        { id: "tones", label: "5 min · Repeat 4 Tones & Pairs out loud" },
+        { id: "srs", label: "10 min · Clear Due 3D SRS Cards" },
+        { id: "quiz", label: "5 min · Answer 10 Quiz questions" },
+        { id: "gf", label: "Daily · Say 1–2 Mandarin phrases to your girlfriend" }
+      ];
+      let habitHtml = '<div class="gap" style="margin-top:10px">';
+      for (let i = 0; i < habits.length; i++) {
+        const hb = habits[i];
+        const checked = !!state.habits[hb.id];
+        habitHtml +=
+          '<button type="button" class="btn ' + (checked ? "btn-primary" : "btn-soft") + '" data-habit="' + hb.id + '">' +
+            (checked ? "✓ " : "○ ") + esc(hb.label) +
+          '</button>';
+      }
+      habitHtml += '</div>';
+
+      panelRoadmap.innerHTML =
+        '<div class="tile" style="margin-bottom:14px">' +
+          '<div class="row">' +
+            '<div><h3>Today\'s 15-Minute Routine</h3><div class="small muted">Consistency beats cramming — check off each step daily.</div></div>' +
+            '<span class="tag">' + Object.keys(state.habits).filter(function (k) { return state.habits[k]; }).length + ' / 4 Today</span>' +
+          '</div>' +
+          habitHtml +
+        '</div>' +
+        '<div style="display:grid;gap:12px">' +
+          '<div class="tile">' +
+            '<div class="row">' +
+              '<div><span class="tag">Act 1 · Weeks 1–3</span><h3 style="margin-top:6px">Sound &amp; First 60 HSK 1 Words</h3><div class="small muted">Lock in 4 Tones, 16 Tone Pairs, and say 5 daily phrases to your girlfriend.</div></div>' +
+              '<button type="button" class="btn btn-primary" data-jump="tones">Open Tones →</button>' +
+            '</div>' +
+            '<div class="prog-track" style="margin:10px 0 4px"><div class="prog-fill" style="width:' + act1Pct + '%"></div></div>' +
+            '<div class="small muted">' + Math.min(doneCount, 60) + ' / 60 starter words (' + act1Pct + '%)</div>' +
+          '</div>' +
+          '<div class="tile">' +
+            '<div class="row">' +
+              '<div><span class="tag">Act 2 · Weeks 4–8</span><h3 style="margin-top:6px">HSK 1 Certificate Boss Prep</h3><div class="small muted">Finish all 152 core words, trace daily on Canvas, and consistently score 160+/200 on the 40-question Exam. (Verify HSK 2.0 vs 3.0 at chinesetest.cn.)</div></div>' +
+              '<div class="gap">' +
+                '<button type="button" class="btn btn-soft" data-jump="cards">3D Cards</button>' +
+                '<button type="button" class="btn btn-primary" data-jump="exam">40-Q Exam →</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="prog-track" style="margin:10px 0 4px"><div class="prog-fill" style="width:' + act2Pct + '%"></div></div>' +
+            '<div class="small muted">' + doneCount + ' / ' + HSK1_WORDS.length + ' HSK 1 core words (' + act2Pct + '%)</div>' +
+          '</div>' +
+          '<div class="tile">' +
+            '<div class="row">' +
+              '<div><span class="tag gold">Act 3 · Months 3–6</span><h3 style="margin-top:6px">Daily Conversation (HSK 2–3 · 600–1,000 Words)</h3><div class="small muted">10 min daily SRS + 15 min beginner Mandarin listening + casual 10-minute voice chats with your girlfriend.</div></div>' +
+              '<button type="button" class="btn btn-soft" data-jump="endless">∞ Drill →</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tile">' +
+            '<div class="row">' +
+              '<div><span class="tag gold">Act 4 · Months 7–12</span><h3 style="margin-top:6px">Smooth Fluency (HSK 4+ · 1,200+ Words)</h3><div class="small muted">Watch shows with Chinese subtitles and chat naturally with your girlfriend, friends, and locals without translating.</div></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    panelRoadmap.addEventListener("click", function (e) {
+      const hb = e.target.closest("button[data-habit]");
+      if (hb) {
+        const id = hb.getAttribute("data-habit");
+        state.habits[id] = !state.habits[id];
+        saveHabits(state.habits);
+        renderRoadmap();
+        const doneAll = Object.keys(state.habits).filter(function (k) { return state.habits[k]; }).length;
+        if (doneAll === 4) { burstConfetti(); showToast("🎉 All 4 daily habits done today!"); }
+        return;
+      }
+      const jmp = e.target.closest("button[data-jump]");
+      if (!jmp) return;
+      const dest = jmp.getAttribute("data-jump");
+      if (dest === "tones") openTones();
+      else if (dest === "cards") switchTab("cards");
+      else if (dest === "exam") { state.exam.mode = "full40"; state.exam.questions = generateExamSet("full40"); state.exam.index = 0; state.exam.answers = []; state.exam.finished = false; switchTab("exam"); }
+      else if (dest === "endless") { state.exam.mode = "endless"; state.exam.questions = generateExamSet("endless"); state.exam.index = 0; state.exam.answers = []; state.exam.finished = false; switchTab("exam"); }
+    });
+
+    function switchTab(tab) {
+      state.tab = tab;
+      for (let i = 0; i < segBtns.length; i++) {
+        segBtns[i].classList.toggle("active", segBtns[i].getAttribute("data-tab") === tab);
+      }
+      panelWords.style.display = tab === "words" ? "block" : "none";
+      panelCards.style.display = tab === "cards" ? "block" : "none";
+      panelExam.style.display = tab === "exam" ? "block" : "none";
+      panelRoadmap.style.display = tab === "roadmap" ? "block" : "none";
+
+      if (tab === "words") {
+        renderWordsGrid();
+      } else if (tab === "cards") {
+        renderCards(true);
+      } else if (tab === "exam") {
+        renderExam();
+        const q = state.exam.questions[state.exam.index];
+        if (!state.exam.finished && !state.exam.answers[state.exam.index] && q && q.section === "Listening") {
+          speak(q.audio);
+        }
+      } else if (tab === "roadmap") {
+        renderRoadmap();
+      }
+    }
+
+    for (let i = 0; i < segBtns.length; i++) {
+      segBtns[i].addEventListener("click", function () {
+        switchTab(this.getAttribute("data-tab"));
+      });
+    }
+
+    updateHeaderCounter();
+    notifyProgress();
+    renderWordsControls();
+  };
+})();
