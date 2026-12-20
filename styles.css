@@ -1035,6 +1035,98 @@ body.native-app #offlineBtn, body.native-app #voiceBtn { display: none; }
   }
 }
 
+/* Ultra-Calm 1-Line Princess Coach Pill (Progressive Disclosure) */
+.coach-slim {
+  padding: 10px 14px;
+  gap: 12px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+.coach-slim .mascot-wrap { width: 52px; height: 52px; border-radius: 16px; }
+.coach-slim .coach-kicker { font-size: 10px; margin-bottom: 1px; }
+.coach-slim .coach-msg { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coach-more { font-size: 12px; font-weight: 800; color: var(--primary); flex-shrink: 0; }
+
+/* Quiet Tone Label (no noisy background pill) */
+.tone-mini-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.02em; opacity: 0.9; }
+
+/* Zen Minimal Word Cards (Tap card -> Word Detail Bottom Sheet) */
+.word-zen { cursor: pointer; padding: 14px 14px 13px !important; }
+.word-zen-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.word-zen-mean { margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zen-dot {
+  width: 26px; height: 26px; border-radius: 50%; padding: 0;
+  border: 1.5px solid var(--border-hi); background: transparent; color: transparent;
+  display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  transition: all 0.22s var(--spring);
+}
+.zen-dot svg { width: 13px; height: 13px; stroke-width: 2.6; }
+.zen-dot.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+body.dark .zen-dot.on { color: #0e1a16; }
+
+/* Progressive Disclosure Glassmorphic Bottom Sheet */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(12, 15, 13, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease);
+}
+.sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  background: var(--solid);
+  border: 1px solid var(--border-hi);
+  border-bottom: none;
+  border-radius: 28px 28px 0 0;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.28);
+  transform: translateY(100%);
+  transition: transform 0.34s var(--spring);
+}
+.sheet-backdrop.open .sheet { transform: translateY(0); }
+.sheet-handle { display: flex; justify-content: center; margin-bottom: 14px; }
+.sheet-handle span { width: 40px; height: 4px; border-radius: 999px; background: var(--border-hi); }
+.sheet-coach-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.sheet-avatar { width: 60px; height: 60px; border-radius: 18px; object-fit: cover; border: 1.5px solid rgba(228, 183, 100, 0.45); }
+.sheet-section { padding: 12px 14px; border-radius: 16px; background: var(--soft); margin-top: 10px; }
+.sheet-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); margin-bottom: 6px; }
+.sheet-tone-list { display: grid; gap: 4px; font-size: 13px; }
+
+/* Zen Canvas Declutter */
+.cv-custom-form.hidden { display: none !important; }
+.cv-word-tap { cursor: pointer; display: inline-flex; flex-direction: column; }
+.cv-tools-zen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 6px 0 12px;
+}
+.cv-tools-zen .btn {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  padding: 8px 4px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+}
+.cv-tools-zen .btn:hover, .cv-tools-zen .btn.active, .cv-tools-zen .btn.is-playing {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.banner.hidden { display: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

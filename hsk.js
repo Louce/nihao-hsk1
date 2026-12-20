@@ -1017,10 +1017,10 @@
     // Build static outer shell once so search input retains focus cleanly
     root.innerHTML =
       '<div class="card">' +
-        '<div class="row" style="margin-bottom:14px">' +
-          '<div>' +
-            '<h2>HSK 1 Certificate</h2>' +
-            '<div class="small muted" id="hsk-progress-text"></div>' +
+        '<div class="row" style="margin-bottom:12px">' +
+          '<div class="gap" style="align-items:baseline;gap:10px">' +
+            '<h2>HSK 1</h2>' +
+            '<span class="small muted" id="hsk-progress-text"></span>' +
           '</div>' +
           '<div class="seg" role="tablist" aria-label="HSK 1 Modes">' +
             '<button type="button" role="tab" aria-selected="true" data-tab="words" class="active">Words</button>' +
@@ -1043,7 +1043,7 @@
     const panelRoadmap = root.querySelector("#hsk-panel-roadmap");
 
     function updateHeaderCounter() {
-      progressTextEl.textContent = state.mastered.size + " / " + HSK1_WORDS.length + " words mastered";
+      progressTextEl.textContent = state.mastered.size + " / " + HSK1_WORDS.length + " mastered";
     }
 
     function syncUnitChips() {
@@ -1111,19 +1111,75 @@
         const done = state.mastered.has(w.h);
         const c = colorize(w.h, w.p);
         html +=
-          '<div class="tile word-tile' + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '">' +
-            '<div class="hanzi">' + c.hanziHtml + '</div>' +
-            '<div class="pinyin" style="margin-top:4px">' + c.pinyinHtml + '</div>' +
-            '<div class="small muted" style="margin:4px 0 12px">' + esc(w.m) + '</div>' +
-            '<div class="gap">' +
-              '<button type="button" class="btn btn-icon btn-soft" data-act="speak" title="Listen" aria-label="Listen">' + ico("speaker") + '</button>' +
-              '<button type="button" class="btn btn-icon btn-soft" data-act="write" title="Write character" aria-label="Write character">' + ico("pen") + '</button>' +
-              '<button type="button" class="btn btn-icon ' + (done ? "btn-primary" : "btn-soft") + '" data-act="toggle" title="' + (done ? "Mastered" : "Mark mastered") + '" aria-label="Mark mastered" aria-pressed="' + (done ? "true" : "false") + '">' + ico("check") + '</button>' +
+          '<div class="tile word-tile word-zen' + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '" role="button" tabindex="0">' +
+            '<div class="word-zen-top">' +
+              '<div class="hanzi">' + c.hanziHtml + '</div>' +
+              '<button type="button" class="zen-dot' + (done ? " on" : "") + '" data-act="toggle" title="' + (done ? "Mastered" : "Mark mastered") + '" aria-label="Toggle mastered" aria-pressed="' + (done ? "true" : "false") + '">' + ico("check") + '</button>' +
             '</div>' +
+            '<div class="pinyin" style="margin-top:3px">' + c.pinyinHtml + '</div>' +
+            '<div class="small muted word-zen-mean">' + esc(w.m) + '</div>' +
           '</div>';
       }
       html += '</div>';
       container.innerHTML = html;
+    }
+
+    function openWordDetailSheet(word, tile) {
+      const done = state.mastered.has(word.h);
+      const c = colorize(word.h, word.p);
+      const ex = getExample(word);
+      const exC = colorize(ex.h, ex.p);
+      const rec = state.srs[word.h];
+      let srsStatus = "New · Not scheduled yet";
+      if (rec) {
+        const diff = rec.due - Date.now();
+        if (diff <= 0) srsStatus = "SM-2 · Due for review now";
+        else if (rec.interval >= 1) srsStatus = "SM-2 · Next review in " + rec.interval + "d";
+        else srsStatus = "SM-2 · Retry in 1 min";
+      }
+      speak(word.h);
+      if (typeof api.openSheet !== "function") return;
+      api.openSheet(
+        '<div class="row" style="align-items:flex-start">' +
+          '<div>' +
+            '<span class="tag">' + esc(word.u) + '</span>' +
+            '<div class="hanzi-xl" style="font-size:48px;margin-top:6px">' + c.hanziHtml + '</div>' +
+            '<div class="pinyin" style="font-size:19px">' + c.pinyinHtml + '</div>' +
+            '<div style="font-weight:800;margin-top:2px;font-size:16px">' + esc(word.m) + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-sky btn-icon-lg" id="wdSpeak" aria-label="Play word audio">' + ico("speaker") + '</button>' +
+        '</div>' +
+        '<div class="ctx-box" id="wdCtx" role="button" tabindex="0" style="margin-top:14px">' +
+          '<div style="display:flex;align-items:center;gap:8px">' + ico("speaker") + '<span>' + exC.hanziHtml + '</span></div>' +
+          '<div class="small muted" style="margin-top:3px">' + exC.pinyinHtml + ' · ' + esc(ex.m) + '</div>' +
+        '</div>' +
+        '<div class="small muted" style="margin-top:10px">' + esc(srsStatus) + '</div>' +
+        '<div class="gap" style="margin-top:14px;flex-wrap:nowrap">' +
+          '<button type="button" class="btn btn-soft" id="wdWrite" style="flex:1">' + ico("pen") + '<span>Write</span></button>' +
+          '<button type="button" class="btn ' + (done ? "btn-primary" : "btn-soft") + '" id="wdToggle" style="flex:1">' + ico("check") + '<span>' + (done ? "Mastered" : "Mark Mastered") + '</span></button>' +
+        '</div>',
+        function (sheetEl) {
+          const sp = sheetEl.querySelector("#wdSpeak");
+          const cx = sheetEl.querySelector("#wdCtx");
+          const wr = sheetEl.querySelector("#wdWrite");
+          const tg = sheetEl.querySelector("#wdToggle");
+          if (sp) sp.onclick = function () { haptic("tap"); speak(word.h); };
+          if (cx) cx.onclick = function () { haptic("tap"); speak(ex.h); };
+          if (wr) wr.onclick = function () { haptic("tap"); openCanvas(word.h, word.p, word.m); };
+          if (tg) tg.onclick = function () {
+            toggleMastered(word.h);
+            const nowDone = state.mastered.has(word.h);
+            tg.className = "btn " + (nowDone ? "btn-primary" : "btn-soft");
+            tg.innerHTML = ico("check") + '<span>' + (nowDone ? "Mastered" : "Mark Mastered") + '</span>';
+            if (state.unit === "unlearned") renderWordsGrid();
+            else if (tile) {
+              tile.classList.toggle("done", nowDone);
+              const dot = tile.querySelector(".zen-dot");
+              if (dot) dot.classList.toggle("on", nowDone);
+            }
+          };
+        }
+      );
     }
 
     panelWords.addEventListener("click", function (e) {
@@ -1142,34 +1198,27 @@
         return;
       }
 
-      const btn = e.target.closest("button[data-act]");
-      if (!btn) return;
-      const tile = btn.closest(".tile[data-hanzi]");
+      const tile = e.target.closest(".tile[data-hanzi]");
       if (!tile) return;
       const hanzi = tile.getAttribute("data-hanzi");
       const word = HSK1_WORDS.find(function (item) { return item.h === hanzi; });
       if (!word) return;
 
-      const act = btn.getAttribute("data-act");
-      if (act === "speak") {
-        haptic("tap");
-        speak(word.h);
-      } else if (act === "write") {
-        haptic("tap");
-        openCanvas(word.h, word.p, word.m);
-      } else if (act === "toggle") {
+      const btn = e.target.closest("button[data-act]");
+      if (btn && btn.getAttribute("data-act") === "toggle") {
         toggleMastered(word.h);
         if (state.unit === "unlearned") {
           renderWordsGrid();
         } else {
           const isDone = state.mastered.has(word.h);
           tile.classList.toggle("done", isDone);
-          btn.classList.toggle("btn-primary", isDone);
-          btn.classList.toggle("btn-soft", !isDone);
+          btn.classList.toggle("on", isDone);
           btn.setAttribute("aria-pressed", isDone ? "true" : "false");
-          btn.setAttribute("title", isDone ? "Mastered" : "Mark mastered");
         }
+        return;
       }
+      haptic("tick");
+      openWordDetailSheet(word, tile);
     });
 
     let touchStartX = 0;

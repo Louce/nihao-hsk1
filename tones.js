@@ -347,8 +347,8 @@
     subEl.textContent = "Tap any card to hear the pitch contour and watch it draw.";
 
     headerLeft.appendChild(titleEl);
-    headerLeft.appendChild(legendEl);
     headerLeft.appendChild(subEl);
+    subEl.style.display = "none";
 
     var segEl = document.createElement("div");
     segEl.className = "seg";
@@ -415,16 +415,9 @@
         var topTag = document.createElement("div");
         topTag.className = "row";
         var toneTag = document.createElement("span");
-        toneTag.className = "tag t" + item.tone;
+        toneTag.className = "tone-mini-lbl t" + item.tone;
         toneTag.textContent = TONE_META[item.tone].title;
-
-        var speakCue = document.createElement("span");
-        speakCue.className = "tone-speak-hint t" + item.tone;
-        speakCue.setAttribute("aria-hidden", "true");
-        speakCue.innerHTML = safeApi.icon("speaker");
-
         topTag.appendChild(toneTag);
-        topTag.appendChild(speakCue);
 
         var svg = createSvg(item.tone);
 

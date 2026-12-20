@@ -586,10 +586,30 @@
     headerRow.className = "cv-header";
 
     var wordCol = document.createElement("div");
-    wordCol.className = "cv-word-col";
+    wordCol.className = "cv-word-col cv-word-tap";
+    wordCol.setAttribute("role", "button");
+    wordCol.setAttribute("tabindex", "0");
+    wordCol.title = "Tap to hear pronunciation";
+
+    var hanziRow = document.createElement("div");
+    hanziRow.className = "gap";
+    hanziRow.style.gap = "8px";
 
     var hanziEl = document.createElement("div");
     hanziEl.className = "hanzi cv-hanzi";
+
+    var speakBtn = document.createElement("button");
+    speakBtn.type = "button";
+    speakBtn.className = "btn btn-soft btn-icon";
+    speakBtn.style.width = "32px";
+    speakBtn.style.height = "32px";
+    speakBtn.style.borderRadius = "999px";
+    speakBtn.title = "Pronounce word";
+    speakBtn.setAttribute("aria-label", "Pronounce word");
+    speakBtn.innerHTML = '<span class="cv-ico" aria-hidden="true">' + safeApi.icon("speaker") + "</span>";
+
+    hanziRow.appendChild(hanziEl);
+    hanziRow.appendChild(speakBtn);
 
     var metaRow = document.createElement("div");
     metaRow.className = "cv-meta";
@@ -608,24 +628,45 @@
     metaRow.appendChild(sepEl);
     metaRow.appendChild(meaningEl);
 
-    wordCol.appendChild(hanziEl);
+    wordCol.appendChild(hanziRow);
     wordCol.appendChild(metaRow);
 
-    var speakBtn = document.createElement("button");
-    speakBtn.type = "button";
-    speakBtn.className = "btn btn-sky btn-icon-lg";
-    speakBtn.title = "Pronounce word";
-    speakBtn.setAttribute("aria-label", "Pronounce word");
-    speakBtn.innerHTML = '<span class="cv-ico" aria-hidden="true">' + safeApi.icon("speaker") + "</span>";
+    // Compact Boxes | Freehand mode switch tucked cleanly into header right
+    var seg = document.createElement("div");
+    seg.className = "seg";
+    seg.style.width = "auto";
+    seg.setAttribute("role", "group");
+    seg.setAttribute("aria-label", "Writing grid mode");
+
+    var boxesBtn = document.createElement("button");
+    boxesBtn.type = "button";
+    boxesBtn.className = "active";
+    boxesBtn.textContent = "Boxes";
+    boxesBtn.setAttribute("aria-pressed", "true");
+
+    var freehandBtn = document.createElement("button");
+    freehandBtn.type = "button";
+    freehandBtn.textContent = "Free";
+    freehandBtn.setAttribute("aria-pressed", "false");
+
+    seg.appendChild(boxesBtn);
+    seg.appendChild(freehandBtn);
 
     headerRow.appendChild(wordCol);
-    headerRow.appendChild(speakBtn);
+    headerRow.appendChild(seg);
 
-    // 2. Quick-pick Horizontal Chip Bar (.chip-row) + compact custom word bar with Go button
+    // 2. Quick-pick Horizontal Chip Bar (.chip-row) with progressive "+ Custom" toggle chip
     var chipRow = document.createElement("div");
     chipRow.className = "chip-row";
     chipRow.setAttribute("role", "group");
     chipRow.setAttribute("aria-label", "Starter words");
+
+    var customToggleChip = document.createElement("button");
+    customToggleChip.type = "button";
+    customToggleChip.className = "chip";
+    customToggleChip.textContent = "+ Custom";
+    customToggleChip.title = "Type any custom Chinese word";
+    chipRow.appendChild(customToggleChip);
 
     var chipEntries = [];
     for (var w = 0; w < STARTER_WORDS.length; w++) {
@@ -639,6 +680,8 @@
         chip.setAttribute("aria-pressed", "false");
         chip.addEventListener("click", function () {
           safeApi.haptic("tap");
+          customForm.classList.add("hidden");
+          customToggleChip.classList.remove("active");
           loadWord(item.hanzi, item.pinyin, item.meaning);
         });
         chipRow.appendChild(chip);
@@ -647,7 +690,7 @@
     }
 
     var customForm = document.createElement("form");
-    customForm.className = "cv-custom-form";
+    customForm.className = "cv-custom-form hidden";
     customForm.setAttribute("autocomplete", "off");
 
     var customInput = document.createElement("input");
@@ -659,37 +702,22 @@
 
     var goBtn = document.createElement("button");
     goBtn.type = "submit";
-    goBtn.className = "btn btn-soft cv-go-btn";
+    goBtn.className = "btn btn-primary cv-go-btn";
     goBtn.textContent = "Go";
 
     customForm.appendChild(customInput);
     customForm.appendChild(goBtn);
 
-    // 3. Compact Controls row: Boxes | Freehand segmented switch + 4-column balanced utility strip
-    var controlsRow = document.createElement("div");
-    controlsRow.className = "cv-controls";
+    customToggleChip.addEventListener("click", function () {
+      safeApi.haptic("tap");
+      var open = !customForm.classList.toggle("hidden");
+      customToggleChip.classList.toggle("active", open);
+      if (open) customInput.focus();
+    });
 
-    var seg = document.createElement("div");
-    seg.className = "seg";
-    seg.setAttribute("role", "group");
-    seg.setAttribute("aria-label", "Writing grid mode");
-
-    var boxesBtn = document.createElement("button");
-    boxesBtn.type = "button";
-    boxesBtn.className = "active";
-    boxesBtn.textContent = "Boxes";
-    boxesBtn.setAttribute("aria-pressed", "true");
-
-    var freehandBtn = document.createElement("button");
-    freehandBtn.type = "button";
-    freehandBtn.textContent = "Freehand";
-    freehandBtn.setAttribute("aria-pressed", "false");
-
-    seg.appendChild(boxesBtn);
-    seg.appendChild(freehandBtn);
-
+    // 3. Quiet 4-icon thumb toolbar directly below the canvas
     var toolsStrip = document.createElement("div");
-    toolsStrip.className = "cv-tools";
+    toolsStrip.className = "cv-tools-zen";
     toolsStrip.setAttribute("role", "toolbar");
     toolsStrip.setAttribute("aria-label", "Canvas tools");
 
@@ -718,30 +746,27 @@
     toolsStrip.appendChild(undoBtn);
     toolsStrip.appendChild(clearBtn);
 
-    controlsRow.appendChild(seg);
-    controlsRow.appendChild(toolsStrip);
-
-    // 4. HERO Canvas Container right in the center
+    // 4. HERO Canvas Container front and center
     var canvasWrap = document.createElement("div");
     canvasWrap.className = "canvas-wrap";
 
-    // 5. Feedback Banner directly underneath canvas
+    // 5. Progressive Feedback Banner (hidden when idle, revealed on check/action)
     var bannerEl = document.createElement("div");
-    bannerEl.className = "banner";
+    bannerEl.className = "banner hidden";
     bannerEl.setAttribute("role", "status");
     bannerEl.setAttribute("aria-live", "polite");
 
-    // 6. Full-width Chunky Feather Green Primary CTA directly underneath banner
+    // 6. Calm Primary Check CTA in thumb reach
     var checkBtn = document.createElement("button");
     checkBtn.type = "button";
     checkBtn.className = "btn btn-primary btn-duo-cta";
-    setBtnIconLabel(checkBtn, "check", "CHECK WRITING");
+    setBtnIconLabel(checkBtn, "check", "Check Writing");
 
     card.appendChild(headerRow);
     card.appendChild(chipRow);
     card.appendChild(customForm);
-    card.appendChild(controlsRow);
     card.appendChild(canvasWrap);
+    card.appendChild(toolsStrip);
     card.appendChild(bannerEl);
     card.appendChild(checkBtn);
     root.appendChild(card);
@@ -771,6 +796,11 @@
     updateGuideBtn();
 
     function setBanner(message, tone, opts) {
+      if (!message) {
+        bannerEl.className = "banner hidden";
+        bannerEl.textContent = "";
+        return;
+      }
       bannerEl.className = "banner" + (tone ? " " + tone : "");
       if (!opts || (!opts.icon && !opts.stars)) {
         bannerEl.textContent = message;
@@ -1227,11 +1257,11 @@
 
       updateWordDisplay(initialized);
       buildPads();
-      setBanner('Trace "' + state.hanzi + '" in the grid, then tap Check Writing.', "");
+      setBanner("", "");
     }
 
     // Event bindings
-    speakBtn.addEventListener("click", function () {
+    wordCol.addEventListener("click", function () {
       safeApi.haptic("tap");
       safeApi.speak(state.hanzi);
     });
@@ -1248,6 +1278,8 @@
       safeApi.haptic("tap");
       customInput.value = "";
       customInput.blur();
+      customForm.classList.add("hidden");
+      customToggleChip.classList.remove("active");
       var matched = findStarter(val);
       if (matched) {
         loadWord(matched.hanzi, matched.pinyin, matched.meaning);

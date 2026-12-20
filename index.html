@@ -40,13 +40,6 @@
 
       <div class="top-right">
         <div id="eq" class="eq" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="gem-pill" title="HSK 1 words mastered">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2L4.5 9.5L12 22L19.5 9.5L12 2Z" opacity="0.24"></path>
-            <path d="M12 2L4.5 9.5L12 22L19.5 9.5L12 2ZM12 4.9L16.7 9.6L12 17.8L7.3 9.6L12 4.9Z"></path>
-          </svg>
-          <span id="ringTxt">0/152</span>
-        </div>
         <button id="voiceBtn" class="btn btn-soft" title="Switch Neural Mandarin voice (Xiaoxiao / Yunxi)">Xiaoxiao</button>
         <button id="speedBtn" class="btn btn-soft" title="Audio speed">0.75×</button>
         <button id="offlineBtn" class="btn btn-soft btn-icon" title="Save all audio &amp; strokes offline" aria-label="Save offline"></button>
@@ -55,9 +48,9 @@
     </header>
 
     <main>
-      <!-- Flagship Animated 2D Vector Mascot & Science-Backed Learning Coach -->
-      <div class="coach-hero" id="coachHero">
-        <div class="mascot-wrap" id="mascotWrap" role="button" tabindex="0" title="Tap Princess Mei to practice!">
+      <!-- Calm 1-Line Princess Coach Pill (Tap for Progressive Disclosure Study Guide Sheet) -->
+      <div class="coach-hero coach-slim" id="coachHero" role="button" tabindex="0" aria-label="Open study guide and memory details">
+        <div class="mascot-wrap" id="mascotWrap">
           <img src="assets/art/mascot.webp" alt="Blonde Princess Mandarin Tutor" class="mascot-img" />
           <svg class="mascot-fx" viewBox="0 0 180 180" aria-hidden="true">
             <defs>
@@ -72,15 +65,10 @@
                 <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
               </linearGradient>
             </defs>
-            <!-- Soft glowing jade magic aura over her calligraphy brush tip -->
             <circle class="fx-aura" cx="28" cy="96" r="24" fill="url(#brushAura)"/>
-            <!-- Silky light sheen sweep -->
             <rect class="fx-sheen" x="-80" y="0" width="52" height="180" fill="url(#lensSheen)" transform="skewX(-22)"/>
-            <!-- Floating anime sparkles -->
             <g class="ag-spark-1" fill="#fae198"><path d="M 28 70 L 30.2 75.8 L 36 78 L 30.2 80.2 L 28 86 L 25.8 80.2 L 20 78 L 25.8 75.8 Z"/></g>
             <g class="ag-spark-2" fill="#6ee7b7"><path d="M 150 38 L 151.8 42.2 L 156 44 L 151.8 45.8 L 150 50 L 148.2 45.8 L 144 44 L 148.2 42.2 Z"/></g>
-            <g class="ag-spark-3" fill="#7cb4e2"><path d="M 46 42 L 47.4 45.6 L 51 47 L 47.4 48.4 L 46 52 L 44.6 48.4 L 41 47 L 44.6 45.6 Z"/></g>
-            <!-- Speaking soundwave arcs -->
             <g class="mp-waves" stroke="#7cb4e2" stroke-width="3.2" fill="none" stroke-linecap="round">
               <path class="mp-wave-1" d="M 154 78 Q 164 90 154 102"/>
               <path class="mp-wave-2" d="M 162 70 Q 174 90 162 110"/>
@@ -88,19 +76,24 @@
           </svg>
         </div>
         <div class="coach-body">
-          <div class="coach-kicker" id="coachKicker">SCIENCE-BACKED MANDARIN</div>
-          <p class="coach-msg" id="coachMsg">Color-coded tones + SM-2 memory scheduling + live stroke order — all 100% offline.</p>
-          <div class="coach-pills" id="coachPills">
-            <span class="coach-chip jade">Dual-Coded Tones</span>
-            <span class="coach-chip gold" id="coachDueChip">SM-2 Active</span>
-          </div>
+          <div class="coach-kicker" id="coachKicker">PRINCESS MEI · STUDY COACH</div>
+          <p class="coach-msg" id="coachMsg">Tap any tone to train your ear · 0/152 HSK 1</p>
         </div>
+        <span class="coach-more" aria-hidden="true">Details ›</span>
       </div>
 
       <section id="view-tones" class="view active"></section>
       <section id="view-hsk" class="view"></section>
       <section id="view-canvas" class="view"></section>
     </main>
+
+    <!-- Progressive Disclosure Bottom Sheet (Calm on surface, rich detail on tap) -->
+    <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+      <div class="sheet" id="appSheet" role="dialog" aria-modal="true">
+        <div class="sheet-handle"><span></span></div>
+        <div id="sheetBody"></div>
+      </div>
+    </div>
 
     <!-- Native Duolingo-Style Docked Bottom Navigation -->
     <nav class="bottom-nav" id="bottomNav" role="tablist" aria-label="Main Navigation">
@@ -214,34 +207,91 @@
         if (msg && cm) cm.textContent = msg;
       }
 
-      function refreshCoachBanner(tabId) {
-        const hero = document.getElementById("coachHero");
-        const kicker = document.getElementById("coachKicker");
-        const msg = document.getElementById("coachMsg");
-        const dueChip = document.getElementById("coachDueChip");
-        if (!hero) return;
-        // Show full animated mascot coach on Tones; keep HSK & Canvas focused & uncluttered!
-        hero.style.display = tabId === "tones" ? "flex" : "none";
-        if (kicker) kicker.textContent = "DUAL-CODING · SM-2 MEMORY";
+      let masteredStat = { done: 0, total: 152 };
+      const sheetBackdrop = document.getElementById("sheetBackdrop");
+      const sheetBody = document.getElementById("sheetBody");
+
+      function openSheet(html, onBind) {
+        if (!sheetBackdrop || !sheetBody) return;
+        sheetBody.innerHTML = html;
+        sheetBackdrop.classList.add("open");
+        sheetBackdrop.setAttribute("aria-hidden", "false");
+        if (typeof onBind === "function") onBind(sheetBody);
+      }
+
+      function closeSheet() {
+        if (!sheetBackdrop) return;
+        sheetBackdrop.classList.remove("open");
+        sheetBackdrop.setAttribute("aria-hidden", "true");
+      }
+
+      if (sheetBackdrop) {
+        sheetBackdrop.addEventListener("click", (e) => {
+          if (e.target === sheetBackdrop) { haptic("tick"); closeSheet(); }
+        });
+      }
+
+      function getDueCount() {
         try {
           const srs = JSON.parse(localStorage.getItem("nihao_hsk1_srs") || "{}");
           const now = Date.now();
           let due = 0;
           for (const k in srs) { if (srs[k] && srs[k].due <= now) due++; }
-          if (dueChip) dueChip.textContent = due > 0 ? (due + " SRS Due Now") : "SM-2 Ready";
-          if (msg && due > 0) {
-            msg.textContent = "You have " + due + " word" + (due > 1 ? "s" : "") + " right at the forgetting curve — drill tones or jump into 3D Cards!";
-          }
-        } catch (_) {}
+          return due;
+        } catch (_) { return 0; }
       }
 
-      const mascotWrap = document.getElementById("mascotWrap");
-      if (mascotWrap) {
-        mascotWrap.onclick = () => {
-          haptic("ok");
-          cheerMascot("你好！(Nǐ hǎo!) Say it out loud — active voice recall locks tones 3× faster.");
-          speak("你好");
-        };
+      function refreshCoachBanner(tabId) {
+        const hero = document.getElementById("coachHero");
+        const msg = document.getElementById("coachMsg");
+        if (!hero) return;
+        hero.style.display = tabId === "tones" ? "flex" : "none";
+        const due = getDueCount();
+        if (msg) {
+          msg.textContent = due > 0
+            ? `${due} SRS card${due > 1 ? "s" : ""} due now · ${masteredStat.done}/${masteredStat.total} HSK 1`
+            : `Tap any tone to train your ear · ${masteredStat.done}/${masteredStat.total} HSK 1`;
+        }
+      }
+
+      function openCoachGuideSheet() {
+        const due = getDueCount();
+        haptic("tap");
+        cheerMascot();
+        speak("你好");
+        openSheet(
+          `<div class="sheet-coach-head">
+            <img src="assets/art/mascot.webp" alt="Princess Mei" class="sheet-avatar" />
+            <div>
+              <h3>Princess Mei · Study Guide</h3>
+              <div class="small muted">${masteredStat.done}/${masteredStat.total} HSK 1 mastered · ${due} SM-2 due now</div>
+            </div>
+          </div>
+          <div class="sheet-section">
+            <div class="sheet-label">Tone Color-Coding (Dual-Coding Memory)</div>
+            <div class="sheet-tone-list">
+              <div><strong class="t1">1st Flat (55)</strong> · High &amp; steady — mā (妈)</div>
+              <div><strong class="t2">2nd Rising (35)</strong> · Question lift — má (麻)</div>
+              <div><strong class="t3">3rd Dipping (214)</strong> · Low dip &amp; rise — mǎ (马)</div>
+              <div><strong class="t4">4th Falling (51)</strong> · Crisp drop — mà (骂)</div>
+              <div><strong class="t0">Neutral</strong> · Short &amp; light — ma (吗)</div>
+            </div>
+          </div>
+          <div class="sheet-section">
+            <div class="sheet-label">Why You Learn Faster Here</div>
+            <p class="small muted" style="margin:0">Every character uses tone dual-coding, two-syllable flow pairs, SM-2 spaced repetition intervals, audio-first recall, and animated official stroke order — all 100% offline.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-duo-cta" id="sheetCloseBtn" style="margin-top:12px">Got it</button>`,
+          (el) => {
+            const cb = el.querySelector("#sheetCloseBtn");
+            if (cb) cb.onclick = () => { haptic("tick"); closeSheet(); };
+          }
+        );
+      }
+
+      const coachHeroEl = document.getElementById("coachHero");
+      if (coachHeroEl) {
+        coachHeroEl.onclick = openCoachGuideSheet;
       }
 
       function speakFallback(text) {
@@ -418,7 +468,8 @@
       }, { passive: true });
 
       function updateProgress(done, total) {
-        document.getElementById("ringTxt").textContent = `${done}/${total}`;
+        masteredStat = { done, total };
+        refreshCoachBanner(activeTabId);
       }
 
       // Theme & Speed (Default to sleek Duolingo Dark on first launch if unset, or respect saved pref)
@@ -494,9 +545,12 @@
         colorize,
         haptic,
         icons: ICONS,
+        openSheet,
+        closeSheet,
         onProgress: updateProgress,
         openTones: () => switchTab("tones"),
         openCanvas: (hanzi, pinyin, meaning) => {
+          closeSheet();
           if (canvasCtrl) canvasCtrl.loadWord(hanzi, pinyin, meaning);
           switchTab("canvas");
         }
