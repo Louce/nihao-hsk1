@@ -407,6 +407,7 @@
     // Part 1: Listening (6)
     {
       section: "Listening",
+      wordHanzi: "老师",
       audio: "你好，请问李老师在吗？",
       pinyin: "Nǐ hǎo, qǐngwèn Lǐ lǎoshī zài ma?",
       prompt: "Who is the speaker asking for?",
@@ -421,6 +422,7 @@
     },
     {
       section: "Listening",
+      wordHanzi: "水",
       audio: "今天天气很热，我想喝水。",
       pinyin: "Jīntiān tiānqì hěn rè, wǒ xiǎng hē shuǐ.",
       prompt: "What does the speaker want to do?",
@@ -435,6 +437,7 @@
     },
     {
       section: "Listening",
+      wordHanzi: "下午",
       audio: "现在下午三点十分。",
       pinyin: "Xiànzài xiàwǔ sān diǎn shí fēn.",
       prompt: "What time is it right now?",
@@ -449,6 +452,7 @@
     },
     {
       section: "Listening",
+      wordHanzi: "杯子",
       audio: "这个杯子多少钱？二十五块。",
       pinyin: "Zhège bēizi duōshao qián? Èrshíwǔ kuài.",
       prompt: "How much does the cup cost?",
@@ -463,6 +467,7 @@
     },
     {
       section: "Listening",
+      wordHanzi: "飞机",
       audio: "我坐飞机去北京。",
       pinyin: "Wǒ zuò fēijī qù Běijīng.",
       prompt: "How is the speaker traveling to Beijing?",
@@ -477,6 +482,7 @@
     },
     {
       section: "Listening",
+      wordHanzi: "桌子",
       audio: "小猫在桌子下面。",
       pinyin: "Xiǎo māo zài zhuōzi xiàmiàn.",
       prompt: "Where is the little cat?",
@@ -493,6 +499,7 @@
     // Part 2: Reading (6)
     {
       section: "Reading",
+      wordHanzi: "是",
       sentence: "他 _____ 我的好朋友。",
       pinyin: "Tā _____ wǒ de hǎo péngyou.",
       prompt: "Choose the correct word to complete the sentence:",
@@ -507,6 +514,7 @@
     },
     {
       section: "Reading",
+      wordHanzi: "什么",
       sentence: "你叫 _____ 名字？",
       pinyin: "Nǐ jiào _____ míngzi?",
       prompt: "Choose the right question word:",
@@ -521,6 +529,7 @@
     },
     {
       section: "Reading",
+      wordHanzi: "个",
       sentence: "我买了三 _____ 苹果。",
       pinyin: "Wǒ mǎi le sān _____ píngguǒ.",
       prompt: "Choose the correct measure word:",
@@ -535,6 +544,7 @@
     },
     {
       section: "Reading",
+      wordHanzi: "看",
       sentence: "昨天晚上八点我 _____ 电视了。",
       pinyin: "Zuótiān wǎnshang bā diǎn wǒ _____ diànshì le.",
       prompt: "Choose the matching verb:",
@@ -549,6 +559,7 @@
     },
     {
       section: "Reading",
+      wordHanzi: "医生",
       sentence: "爸爸在医院工作，他是 _____ 。",
       pinyin: "Bàba zài yīyuàn gōngzuò, tā shì _____ .",
       prompt: "Which profession fits the sentence?",
@@ -563,6 +574,7 @@
     },
     {
       section: "Reading",
+      wordHanzi: "没关系",
       sentence: "A: 对不起！　B: _____ 。",
       pinyin: "A: Duìbuqǐ!   B: _____ .",
       prompt: "Choose the natural response:",
@@ -578,6 +590,31 @@
   ];
 
   const VALID_WORDS = new Set(HSK1_WORDS.map(function (w) { return w.h; }));
+  const WORD_MAP = Object.create(null);
+  for (let i = 0; i < HSK1_WORDS.length; i++) {
+    WORD_MAP[HSK1_WORDS[i].h] = HSK1_WORDS[i];
+  }
+
+  const MULTI_CHAR_WORDS = HSK1_WORDS
+    .filter(function (w) { return w.h.length > 1; })
+    .map(function (w) { return w.h; });
+  const EXTRA_COMPOUNDS = [
+    "下面", "上面", "里面", "外面", "汉字", "一个", "这个", "那个",
+    "十点", "九点", "八点", "七点", "四点", "三点", "五点", "几点",
+    "十二", "二十", "星期六", "星期三", "看书", "开车", "吃饭", "做饭",
+    "一些", "早上", "晚上", "每天", "今年", "冬天", "家人", "好吃", "有意思"
+  ];
+  const ALL_COMPOUNDS = MULTI_CHAR_WORDS.concat(EXTRA_COMPOUNDS);
+
+  const VOWELS = "aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ";
+  const SYL_RE_SRC = "(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[" + VOWELS + "]+(?:ng(?![" + VOWELS + "])|n(?![" + VOWELS + "]))?(?:r(?![" + VOWELS + "]))?";
+
+  const HABIT_LIST = [
+    { id: "tones", label: "5 min · Repeat 4 Tones & Pairs out loud" },
+    { id: "srs", label: "10 min · Clear Due 3D SRS Cards" },
+    { id: "quiz", label: "5 min · Answer 10 Quiz questions" },
+    { id: "gf", label: "Daily · Say 1–2 Mandarin phrases to your girlfriend" }
+  ];
 
   function esc(str) {
     return String(str)
@@ -587,91 +624,94 @@
       .replace(/"/g, "&quot;");
   }
 
-  function loadMastered() {
-    const set = new Set();
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          for (let i = 0; i < arr.length; i++) {
-            if (VALID_WORDS.has(arr[i])) set.add(arr[i]);
-          }
+  function stripToneMarks(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/[āáǎà]/g, "a")
+      .replace(/[ēéěè]/g, "e")
+      .replace(/[īíǐì]/g, "i")
+      .replace(/[ōóǒò]/g, "o")
+      .replace(/[ūúǔù]/g, "u")
+      .replace(/[ǖǘǚǜü]/g, "v");
+  }
+
+  function isStandaloneInExample(w, ex) {
+    if (!ex || !ex.h || !ex.m || ex.h.indexOf(w.h) === -1) return false;
+    let pos = ex.h.indexOf(w.h);
+    while (pos !== -1) {
+      const end = pos + w.h.length;
+      for (let i = 0; i < ALL_COMPOUNDS.length; i++) {
+        const comp = ALL_COMPOUNDS[i];
+        if (comp.length <= w.h.length) continue;
+        let cPos = ex.h.indexOf(comp);
+        while (cPos !== -1) {
+          const cEnd = cPos + comp.length;
+          if (pos >= cPos && end <= cEnd) return false;
+          cPos = ex.h.indexOf(comp, cPos + 1);
         }
       }
-    } catch (_) {
-      // Ignore storage errors in restricted contexts
+      pos = ex.h.indexOf(w.h, pos + 1);
     }
-    return set;
+    if (w.h.length === 1 && ex.p) {
+      const tokens = ex.p
+        .split(/[，。？！,?!；;\s]+/)
+        .filter(Boolean)
+        .map(stripToneMarks);
+      const targetToken = stripToneMarks(w.p);
+      if (tokens.indexOf(targetToken) === -1) return false;
+    }
+    return true;
   }
 
-  function saveMastered(set) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
-    } catch (_) {
-      // Ignore storage errors
-    }
-  }
-
-  function loadSrs() {
-    const map = Object.create(null);
-    try {
-      const raw = localStorage.getItem(SRS_KEY);
-      if (raw) {
-        const obj = JSON.parse(raw);
-        if (obj && typeof obj === "object") {
-          const keys = Object.keys(obj);
-          for (let i = 0; i < keys.length; i++) {
-            const k = keys[i];
-            const rec = obj[k];
-            if (VALID_WORDS.has(k) && rec && typeof rec.due === "number") {
-              map[k] = {
-                due: rec.due,
-                interval: typeof rec.interval === "number" ? rec.interval : 0,
-                reps: typeof rec.reps === "number" ? rec.reps : 0,
-                ease: typeof rec.ease === "number" ? Math.min(3.0, Math.max(1.3, rec.ease)) : 2.5
-              };
-            }
-          }
-        }
+  function buildBlankPinyin(fullH, fullP, targetH) {
+    const sylRe = new RegExp(SYL_RE_SRC, "gi");
+    const syls = String(fullP || "").match(sylRe) || [];
+    const chars = Array.from(String(fullH || ""));
+    const charSyl = new Array(chars.length).fill(null);
+    let si = 0;
+    for (let ci = 0; ci < chars.length && si < syls.length; ci++) {
+      if (!/[\u4e00-\u9fff]/.test(chars[ci])) continue;
+      const s = syls[si++];
+      charSyl[ci] = s;
+      if (ci + 1 < chars.length && chars[ci + 1] === "儿" && /r$/i.test(s) && !/^[eēéěè]r$/i.test(s)) {
+        ci++;
       }
-    } catch (_) {
-      // Ignore storage errors
     }
-    return map;
+    const targetLen = Array.from(String(targetH || "")).length;
+    const segPinyins = [];
+    const fullStr = String(fullH || "");
+    let cursor = 0;
+    let pos = fullStr.indexOf(targetH);
+    while (pos !== -1) {
+      const segSyls = [];
+      for (let i = cursor; i < pos; i++) {
+        if (charSyl[i]) segSyls.push(charSyl[i]);
+      }
+      segPinyins.push(segSyls.join(" "));
+      cursor = pos + targetLen;
+      pos = fullStr.indexOf(targetH, cursor);
+    }
+    const tailSyls = [];
+    for (let i = cursor; i < chars.length; i++) {
+      if (charSyl[i]) tailSyls.push(charSyl[i]);
+    }
+    segPinyins.push(tailSyls.join(" "));
+    return segPinyins.join(" _____ ");
   }
 
-  function saveSrs(map) {
-    try {
-      localStorage.setItem(SRS_KEY, JSON.stringify(map));
-    } catch (_) {
-      // Ignore storage errors
-    }
-  }
-
-  function loadAutoAudio() {
-    try {
-      return localStorage.getItem(AUTO_AUDIO_KEY) !== "0";
-    } catch (_) {
-      return true;
-    }
-  }
-
-  function saveAutoAudio(val) {
-    try {
-      localStorage.setItem(AUTO_AUDIO_KEY, val ? "1" : "0");
-    } catch (_) {
-      // Ignore storage errors
-    }
-  }
-
-  function getNextIntervals(rec) {
+  function getNextIntervals(rec, nowTs) {
+    const now = typeof nowTs === "number" ? nowTs : Date.now();
     const reps = rec ? rec.reps : 0;
     const prevInterval = rec ? rec.interval : 0;
     const ease = rec && typeof rec.ease === "number" ? Math.min(3.0, Math.max(1.3, rec.ease)) : 2.5;
+    const isEarly = !!(rec && reps >= 1 && rec.due > now);
+    if (isEarly) {
+      const steadyDays = Math.max(1, prevInterval || 1);
+      return { goodDays: steadyDays, easyDays: steadyDays, ease: ease, isEarly: true };
+    }
     const goodDays = reps === 0 ? 1 : (reps === 1 ? 6 : Math.max(2, Math.round((prevInterval || 1) * ease)));
     const easyDays = reps === 0 ? 4 : Math.max(goodDays + 1, Math.round(goodDays * 1.3));
-    return { goodDays: goodDays, easyDays: easyDays, ease: ease };
+    return { goodDays: goodDays, easyDays: easyDays, ease: ease, isEarly: false };
   }
 
   const FALLBACK_ICONS = {
@@ -691,9 +731,10 @@
   const CHOICE_KEYS = ["A", "B", "C", "D"];
 
   window.initHskModule = function (root, api) {
-    if (!root) return;
+    if (!root) return null;
     const safeApi = api || {};
     const speak = typeof safeApi.speak === "function" ? safeApi.speak : function () {};
+    const stopAudio = typeof safeApi.stopAudio === "function" ? safeApi.stopAudio : function () {};
     const showToast = typeof safeApi.showToast === "function" ? safeApi.showToast : function () {};
     const burstConfetti = typeof safeApi.burstConfetti === "function" ? safeApi.burstConfetti : function () {};
     const openCanvas = typeof safeApi.openCanvas === "function" ? safeApi.openCanvas : function () {};
@@ -701,14 +742,99 @@
     const onProgress = typeof safeApi.onProgress === "function" ? safeApi.onProgress : function () {};
     const haptic = typeof safeApi.haptic === "function" ? safeApi.haptic : function () {};
     const earnXp = typeof safeApi.earnXp === "function" ? safeApi.earnXp : function () {};
+    const openSheet = typeof safeApi.openSheet === "function" ? safeApi.openSheet : null;
     const apiIcons = safeApi.icons && typeof safeApi.icons === "object" ? safeApi.icons : {};
+    const hanko = safeApi.hanko && typeof safeApi.hanko === "object" ? safeApi.hanko : null;
+
+    const store = {
+      get: function (key) {
+        try {
+          if (safeApi.storage) {
+            if (typeof safeApi.storage.getItem === "function") return safeApi.storage.getItem(key);
+            if (typeof safeApi.storage.get === "function") return safeApi.storage.get(key);
+          }
+          return localStorage.getItem(key);
+        } catch (_) {
+          return null;
+        }
+      },
+      set: function (key, val) {
+        try {
+          if (safeApi.storage) {
+            if (typeof safeApi.storage.setItem === "function") { safeApi.storage.setItem(key, val); return; }
+            if (typeof safeApi.storage.set === "function") { safeApi.storage.set(key, val); return; }
+          }
+          localStorage.setItem(key, val);
+        } catch (_) {
+          // Ignore storage errors in restricted contexts
+        }
+      }
+    };
+
+    function loadMastered() {
+      const set = new Set();
+      try {
+        const raw = store.get(STORAGE_KEY);
+        if (raw) {
+          const arr = typeof raw === "string" ? JSON.parse(raw) : raw;
+          if (Array.isArray(arr)) {
+            for (let i = 0; i < arr.length; i++) {
+              if (VALID_WORDS.has(arr[i])) set.add(arr[i]);
+            }
+          }
+        }
+      } catch (_) {}
+      return set;
+    }
+
+    function saveMastered(set) {
+      store.set(STORAGE_KEY, JSON.stringify(Array.from(set)));
+    }
+
+    function loadSrs() {
+      const map = Object.create(null);
+      try {
+        const raw = store.get(SRS_KEY);
+        if (raw) {
+          const obj = typeof raw === "string" ? JSON.parse(raw) : raw;
+          if (obj && typeof obj === "object") {
+            const keys = Object.keys(obj);
+            for (let i = 0; i < keys.length; i++) {
+              const k = keys[i];
+              const rec = obj[k];
+              if (VALID_WORDS.has(k) && rec && typeof rec.due === "number") {
+                map[k] = {
+                  due: rec.due,
+                  interval: typeof rec.interval === "number" ? rec.interval : 0,
+                  reps: typeof rec.reps === "number" ? rec.reps : 0,
+                  ease: typeof rec.ease === "number" ? Math.min(3.0, Math.max(1.3, rec.ease)) : 2.5
+                };
+              }
+            }
+          }
+        }
+      } catch (_) {}
+      return map;
+    }
+
+    function saveSrs(map) {
+      store.set(SRS_KEY, JSON.stringify(map));
+    }
+
+    function loadAutoAudio() {
+      const raw = store.get(AUTO_AUDIO_KEY);
+      return raw !== "0" && raw !== 0 && raw !== false;
+    }
+
+    function saveAutoAudio(val) {
+      store.set(AUTO_AUDIO_KEY, val ? "1" : "0");
+    }
 
     function getSandhiTip(hanzi, pinyin) {
       const notes = [];
-      const clauses = String(hanzi || "").split(/[，。？！,?!\s]+/);
-      const pyClauses = String(pinyin || "").split(/[，。？！,?!]+/);
-      const V = "aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ";
-      const sylRe = new RegExp("(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[" + V + "]+(?:ng(?![ " + V + "])|n(?![ " + V + "]))?(?:r(?![ " + V + "]))?", "gi");
+      const clauses = String(hanzi || "").split(/[，。？！,?!；;]+/);
+      const pyClauses = String(pinyin || "").split(/[，。？！,?!；;]+/);
+      const sylRe = new RegExp(SYL_RE_SRC, "gi");
       let found33 = "";
       for (let c = 0; c < clauses.length && !found33; c++) {
         const hzChars = Array.from(clauses[c]).filter(function (ch) { return /[\u4e00-\u9fff]/.test(ch); });
@@ -733,15 +859,16 @@
       if (found33) {
         notes.push("<strong>Tone Flow:</strong> " + esc(found33) + " has two 3rd tones — spoken as rising 2nd + 3rd naturally.");
       }
-      if (/一/.test(hanzi) && /\b(yí|yì)/i.test(pinyin)) {
+      if (/一/.test(hanzi) && /(^|[^a-zA-Z])(yí|yì)/i.test(pinyin)) {
         notes.push("<strong>Tone Flow:</strong> 一 (yī) shifts to <strong>yí</strong> before 4th tone, or <strong>yì</strong> before 1st/2nd/3rd.");
       }
-      if (/不/.test(hanzi) && /\bbú\b/i.test(pinyin)) {
+      if (/不/.test(hanzi) && /(^|[^a-zA-Z])bú(?![a-zA-Z])/i.test(pinyin)) {
         notes.push("<strong>Tone Flow:</strong> 不 (bù) shifts to rising <strong>bú</strong> before a 4th tone.");
       }
       if (!notes.length) return "";
       return '<div class="sandhi-tip">' + ico("sparkle") + '<div>' + notes.join("<br>") + '</div></div>';
     }
+
     function ico(name) {
       return apiIcons[name] || FALLBACK_ICONS[name] || "";
     }
@@ -755,7 +882,7 @@
         };
 
     function colorizeExamText(hz, py) {
-      if (!/^[A-Z]:/.test(hz)) return colorize(hz, py);
+      if (!/[A-Z]:/.test(hz)) return colorize(hz, py);
       const hzParts = hz.split(/([A-Z]:\s*)/);
       const pyParts = py.split(/([A-Z]:\s*)/);
       let hOut = "";
@@ -775,6 +902,45 @@
       return { hanziHtml: hOut, pinyinHtml: pOut };
     }
 
+    function colorizeReadingBlank(hz, py) {
+      const hzSegs = String(hz || "").split("_____");
+      const pySegs = String(py || "").split("_____");
+      let hOut = "";
+      let pOut = "";
+      for (let i = 0; i < hzSegs.length; i++) {
+        if (i > 0) {
+          hOut += '<span class="blank-slot">_____</span>';
+          pOut += "_____";
+        }
+        const hs = hzSegs[i];
+        const ps = pySegs[i] || "";
+        if (hs || ps) {
+          const c = colorizeExamText(hs, ps);
+          hOut += c.hanziHtml;
+          pOut += c.pinyinHtml;
+        }
+      }
+      return { hanziHtml: hOut, pinyinHtml: pOut };
+    }
+
+    function colorizeOption(opt) {
+      const text = String(opt || "");
+      const hpMatch = text.match(/^([\u4e00-\u9fff]+)\s*\(([^)]+)\)$/);
+      if (hpMatch) {
+        const oc = colorize(hpMatch[1], hpMatch[2]);
+        return oc.hanziHtml + " (" + oc.pinyinHtml + ")";
+      }
+      const ehMatch = text.match(/^(.*?)\(([\u4e00-\u9fff]+)\)(.*)$/);
+      if (ehMatch) {
+        const found = WORD_MAP[ehMatch[2]];
+        if (found) {
+          const oc = colorize(found.h, found.p);
+          return esc(ehMatch[1]) + "(" + oc.hanziHtml + ")" + esc(ehMatch[3]);
+        }
+      }
+      return esc(text);
+    }
+
     const mastered = loadMastered();
     const srs = loadSrs();
     // Ensure SRS reps >= 1 always count toward mastered
@@ -790,16 +956,18 @@
     }
     function loadHabits() {
       try {
-        const raw = localStorage.getItem(HABITS_KEY);
+        const raw = store.get(HABITS_KEY);
         if (raw) {
-          const obj = JSON.parse(raw);
-          if (obj && obj.day === todayKey() && obj.done) return obj.done;
+          const obj = typeof raw === "string" ? JSON.parse(raw) : raw;
+          if (obj && obj.day === todayKey() && obj.done && typeof obj.done === "object") {
+            return obj.done;
+          }
         }
       } catch (_) {}
       return {};
     }
     function saveHabits(done) {
-      try { localStorage.setItem(HABITS_KEY, JSON.stringify({ day: todayKey(), done: done })); } catch (_) {}
+      store.set(HABITS_KEY, JSON.stringify({ day: todayKey(), done: done }));
     }
 
     function shuffleArr(arr) {
@@ -812,22 +980,54 @@
     }
 
     function pickDistractors(targetWord, count) {
-      const sameUnit = HSK1_WORDS.filter(function (w) { return w.h !== targetWord.h && w.m !== targetWord.m && w.u === targetWord.u; });
-      const others = HSK1_WORDS.filter(function (w) { return w.h !== targetWord.h && w.m !== targetWord.m && w.u !== targetWord.u; });
+      const targetPy = targetWord.p.toLowerCase();
+      const sameUnit = HSK1_WORDS.filter(function (w) {
+        return w.h !== targetWord.h && w.m !== targetWord.m && w.p.toLowerCase() !== targetPy && w.u === targetWord.u;
+      });
+      const others = HSK1_WORDS.filter(function (w) {
+        return w.h !== targetWord.h && w.m !== targetWord.m && w.p.toLowerCase() !== targetPy && w.u !== targetWord.u;
+      });
       const pool = shuffleArr(sameUnit).concat(shuffleArr(others));
       const out = [];
       const seenM = new Set([targetWord.m]);
+      const seenP = new Set([targetPy]);
       for (let i = 0; i < pool.length && out.length < count; i++) {
-        if (!seenM.has(pool[i].m)) {
+        const py = pool[i].p.toLowerCase();
+        if (!seenM.has(pool[i].m) && !seenP.has(py)) {
           seenM.add(pool[i].m);
+          seenP.add(py);
           out.push(pool[i]);
         }
       }
       return out;
     }
 
+    function pickQuizWord() {
+      if (Math.random() < 0.4) {
+        const now = Date.now();
+        const weak = [];
+        for (let i = 0; i < HSK1_WORDS.length; i++) {
+          const w = HSK1_WORDS[i];
+          const rec = srs[w.h];
+          const isDue = !!(rec && rec.due <= now);
+          const isLowEase = !!(rec && typeof rec.ease === "number" && rec.ease < 2.5);
+          const isUnmastered = !mastered.has(w.h);
+          if (isDue || isLowEase) {
+            weak.push(w);
+            weak.push(w);
+          } else if (isUnmastered) {
+            weak.push(w);
+          }
+        }
+        if (weak.length > 0) {
+          return weak[Math.floor(Math.random() * weak.length)];
+        }
+      }
+      return HSK1_WORDS[Math.floor(Math.random() * HSK1_WORDS.length)];
+    }
+
     function buildSingleDynamicQuestion(section) {
-      const w = HSK1_WORDS[Math.floor(Math.random() * HSK1_WORDS.length)];
+      const w = pickQuizWord();
       const dist = pickDistractors(w, 3);
       const ex = EXAMPLES[w.h];
 
@@ -846,6 +1046,7 @@
           const choices = shuffleArr(uniqueMeanings);
           return {
             key: "L_SENT_" + w.h,
+            wordHanzi: w.h,
             section: "Listening",
             audio: ex.h,
             pinyin: ex.p,
@@ -859,6 +1060,7 @@
           const choices = shuffleArr([w.m].concat(dist.map(function (d) { return d.m; })));
           return {
             key: "L_WM_" + w.h,
+            wordHanzi: w.h,
             section: "Listening",
             audio: w.h,
             pinyin: w.p,
@@ -874,6 +1076,7 @@
           const choices = shuffleArr([correctStr].concat(dist.map(fmt)));
           return {
             key: "L_WH_" + w.h,
+            wordHanzi: w.h,
             section: "Listening",
             audio: w.h,
             pinyin: w.p,
@@ -887,15 +1090,18 @@
 
       // Reading
       const rKind = Math.random();
-      if (rKind < 0.5 && ex && ex.m && ex.h.indexOf(w.h) !== -1) {
-        const blankedH = ex.h.replace(w.h, "_____");
+      if (rKind < 0.5 && isStandaloneInExample(w, ex)) {
+        const blankedH = ex.h.split(w.h).join("_____");
+        const blankedP = buildBlankPinyin(ex.h, ex.p, w.h);
         const fmt = function (x) { return x.h + " (" + x.p + ")"; };
         const correctStr = fmt(w);
         const choices = shuffleArr([correctStr].concat(dist.map(fmt)));
         return {
           key: "R_BLANK_" + w.h,
+          wordHanzi: w.h,
           section: "Reading",
           sentence: blankedH,
+          blankPinyin: blankedP,
           pinyin: "Meaning: " + ex.m,
           prompt: "Fill in the missing HSK 1 word:",
           options: choices,
@@ -906,6 +1112,7 @@
       const choices = shuffleArr([w.m].concat(dist.map(function (d) { return d.m; })));
       return {
         key: "R_WM_" + w.h,
+        wordHanzi: w.h,
         section: "Reading",
         sentence: w.h,
         pinyin: w.p,
@@ -923,18 +1130,28 @@
       const half = mode === "full40" ? 20 : 10;
       const curatedL = shuffleArr(EXAM_QUESTIONS.filter(function (q) { return q.section === "Listening"; }));
       const curatedR = shuffleArr(EXAM_QUESTIONS.filter(function (q) { return q.section === "Reading"; }));
-      const seenKeys = new Set();
       const listenQs = curatedL.slice(0, Math.min(4, half));
-      let guard = 0;
-      while (listenQs.length < half && guard++ < 200) {
-        const q = buildSingleDynamicQuestion("Listening");
-        if (!seenKeys.has(q.key)) { seenKeys.add(q.key); listenQs.push(q); }
-      }
       const readQs = curatedR.slice(0, Math.min(4, half));
+      const seenKeys = new Set();
+      for (let i = 0; i < listenQs.length; i++) {
+        const pk = listenQs[i].audio || listenQs[i].sentence;
+        if (pk) seenKeys.add(pk);
+      }
+      for (let i = 0; i < readQs.length; i++) {
+        const pk = readQs[i].audio || readQs[i].sentence;
+        if (pk) seenKeys.add(pk);
+      }
+      let guard = 0;
+      while (listenQs.length < half && guard++ < 300) {
+        const q = buildSingleDynamicQuestion("Listening");
+        const pk = q.audio || q.sentence;
+        if (pk && !seenKeys.has(pk)) { seenKeys.add(pk); listenQs.push(q); }
+      }
       guard = 0;
-      while (readQs.length < half && guard++ < 200) {
+      while (readQs.length < half && guard++ < 300) {
         const q = buildSingleDynamicQuestion("Reading");
-        if (!seenKeys.has(q.key)) { seenKeys.add(q.key); readQs.push(q); }
+        const pk = q.audio || q.sentence;
+        if (pk && !seenKeys.has(pk)) { seenKeys.add(pk); readQs.push(q); }
       }
       return shuffleArr(listenQs).concat(shuffleArr(readQs));
     }
@@ -945,6 +1162,7 @@
       unit: "all",  // "all" | "unlearned" | unit name
       mastered: mastered,
       srs: srs,
+      habitsDay: todayKey(),
       habits: loadHabits(),
       autoAudio: loadAutoAudio(),
       cardIndex: 0,
@@ -954,11 +1172,21 @@
         mode: "mock20", // "mock20" | "full40" | "endless"
         questions: generateExamSet("mock20"),
         index: 0,
-        answers: [], // array of { choice, correct, section }
+        answers: [], // array of { choice, correct, section, queuedSrs }
         streak: 0,
         finished: false
       }
     };
+
+    function ensureTodayHabits() {
+      const today = todayKey();
+      if (state.habitsDay !== today) {
+        state.habitsDay = today;
+        state.habits = loadHabits();
+        return true;
+      }
+      return false;
+    }
 
     function notifyProgress() {
       onProgress(state.mastered.size, HSK1_WORDS.length);
@@ -1044,13 +1272,25 @@
     function rateCard(w, rating) {
       const now = Date.now();
       const prev = state.srs[w.h];
-      const next = getNextIntervals(prev);
+      const next = getNextIntervals(prev, now);
       let rec;
 
       if (rating === "again") {
-        rec = { due: now + MIN_MS, interval: 0, reps: 0, ease: Math.max(1.3, +(next.ease - 0.2).toFixed(2)) };
+        const isLapse = !!(prev && prev.reps >= 1);
+        const nextEase = isLapse ? Math.max(1.3, +(next.ease - 0.2).toFixed(2)) : next.ease;
+        rec = { due: now + MIN_MS, interval: 0, reps: 0, ease: nextEase };
         state.mastered.delete(w.h);
         haptic("tap");
+      } else if (next.isEarly) {
+        const steadyInterval = Math.max(1, prev.interval || 1);
+        rec = {
+          due: now + steadyInterval * DAY_MS,
+          interval: steadyInterval,
+          reps: prev.reps,
+          ease: next.ease
+        };
+        state.mastered.add(w.h);
+        haptic("ok");
       } else if (rating === "good") {
         rec = {
           due: now + next.goodDays * DAY_MS,
@@ -1081,6 +1321,24 @@
         ? "Again in 1m"
         : (rating === "good" ? "Good · " + rec.interval + "d" : "Easy · " + rec.interval + "d");
       showToast(w.h + " · " + label);
+    }
+
+    function lapseWordFromQuiz(hanzi) {
+      if (!hanzi || !VALID_WORDS.has(hanzi)) return false;
+      const now = Date.now();
+      const prev = state.srs[hanzi];
+      const prevEase = prev && typeof prev.ease === "number" ? Math.min(3.0, Math.max(1.3, prev.ease)) : 2.5;
+      const nextEase = (prev && prev.reps >= 1) ? Math.max(1.3, +(prevEase - 0.2).toFixed(2)) : prevEase;
+      state.srs[hanzi] = { due: now, interval: 0, reps: 0, ease: nextEase };
+      state.mastered.delete(hanzi);
+      state.currentCardHanzi = null;
+      state.cardIndex = 0;
+      state.cardFlipped = false;
+      saveSrs(state.srs);
+      saveMastered(state.mastered);
+      notifyProgress();
+      updateHeaderCounter();
+      return true;
     }
 
     // Build static outer shell once so search input retains focus cleanly
@@ -1156,14 +1414,15 @@
       searchEl.addEventListener("input", function (e) {
         state.query = e.target.value;
         state.cardIndex = 0;
+        state.currentCardHanzi = null;
         state.cardFlipped = false;
-        renderWordsGrid();
+        renderWordsGrid(false);
       });
 
-      renderWordsGrid();
+      renderWordsGrid(true);
     }
 
-    function renderWordsGrid() {
+    function renderWordsGrid(animate) {
       const container = panelWords.querySelector("#hsk-word-grid");
       if (!container) return;
       const list = getFilteredWords();
@@ -1178,12 +1437,17 @@
       for (let i = 0; i < list.length; i++) {
         const w = list[i];
         const done = state.mastered.has(w.h);
+        const hasHanko = !!(hanko && typeof hanko.has === "function" && hanko.has(w.h));
+        const pop = !!animate && i < 20;
         const c = colorize(w.h, w.p);
         html +=
-          '<div class="tile word-tile word-zen' + (i < 20 ? " card-pop" : "") + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '" role="button" tabindex="0"' + (i < 20 ? ' style="--stagger:' + Math.min(i, 12) + '"' : '') + '>' +
+          '<div class="tile word-tile word-zen' + (pop ? " card-pop" : "") + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '" role="button" tabindex="0"' + (pop ? ' style="--stagger:' + Math.min(i, 12) + '"' : '') + '>' +
             '<div class="word-zen-top">' +
               '<div class="hanzi">' + c.hanziHtml + '</div>' +
-              '<button type="button" class="zen-dot' + (done ? " on" : "") + '" data-act="toggle" title="' + (done ? "Mastered" : "Mark mastered") + '" aria-label="Toggle mastered" aria-pressed="' + (done ? "true" : "false") + '">' + ico("check") + '</button>' +
+              '<div style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0">' +
+                (hasHanko ? '<span class="hanko-mini" title="Calligraphy Mastered">优</span>' : '') +
+                '<button type="button" class="zen-dot' + (done ? " on" : "") + '" data-act="toggle" title="' + (done ? "Mastered" : "Mark mastered") + '" aria-label="Toggle mastered" aria-pressed="' + (done ? "true" : "false") + '">' + ico("check") + '</button>' +
+              '</div>' +
             '</div>' +
             '<div class="pinyin" style="margin-top:3px">' + c.pinyinHtml + '</div>' +
             '<div class="small muted word-zen-mean">' + esc(w.m) + '</div>' +
@@ -1202,13 +1466,19 @@
       let srsStatus = "New · Not scheduled yet";
       if (rec) {
         const diff = rec.due - Date.now();
-        if (diff <= 0) srsStatus = "SM-2 · Due for review now";
-        else if (rec.interval >= 1) srsStatus = "SM-2 · Next review in " + rec.interval + "d";
-        else srsStatus = "SM-2 · Retry in 1 min";
+        if (diff <= 0) {
+          srsStatus = "SM-2 · Due for review now";
+        } else if (rec.interval >= 1 || rec.reps >= 1) {
+          const daysLeft = Math.max(1, Math.ceil(diff / DAY_MS));
+          srsStatus = "SM-2 · Next review in " + daysLeft + "d";
+        } else {
+          const minsLeft = Math.max(1, Math.ceil(diff / MIN_MS));
+          srsStatus = "SM-2 · Retry in " + minsLeft + " min";
+        }
       }
       speak(word.h);
-      if (typeof api.openSheet !== "function") return;
-      api.openSheet(
+      if (!openSheet) return;
+      openSheet(
         '<div class="row" style="align-items:flex-start">' +
           '<div>' +
             '<span class="tag">' + esc(word.u) + '</span>' +
@@ -1240,20 +1510,33 @@
             el.classList.add("audio-pulse");
           }
           if (sp) sp.onclick = function () { haptic("tap"); pulseEl(sp); speak(word.h); };
-          if (cx) cx.onclick = function () { haptic("tap"); pulseEl(cx); speak(ex.h); };
+          if (cx) {
+            const playCtx = function () { haptic("tap"); pulseEl(cx); speak(ex.h); };
+            cx.onclick = playCtx;
+            cx.onkeydown = function (ev) {
+              if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                playCtx();
+              }
+            };
+          }
           if (wr) wr.onclick = function () { haptic("tap"); openCanvas(word.h, word.p, word.m); };
           if (tg) tg.onclick = function () {
             const wasDone = state.mastered.has(word.h);
             toggleMastered(word.h);
             const nowDone = state.mastered.has(word.h);
-            if (!wasDone && nowDone) earnXp(10, "+10 XP · 掌握!", tg);
+            if (!wasDone && nowDone) earnXp(10, "+10 XP · 掌握!", tg, "master_" + word.h);
             tg.className = "btn " + (nowDone ? "btn-primary" : "btn-soft");
             tg.innerHTML = ico("check") + '<span>' + (nowDone ? "Mastered" : "Mark Mastered") + '</span>';
-            if (state.unit === "unlearned") renderWordsGrid();
+            if (state.unit === "unlearned") renderWordsGrid(false);
             else if (tile) {
               tile.classList.toggle("done", nowDone);
               const dot = tile.querySelector(".zen-dot");
-              if (dot) dot.classList.toggle("on", nowDone);
+              if (dot) {
+                dot.classList.toggle("on", nowDone);
+                dot.setAttribute("aria-pressed", nowDone ? "true" : "false");
+                dot.title = nowDone ? "Mastered" : "Mark mastered";
+              }
             }
           };
         }
@@ -1267,33 +1550,35 @@
         haptic("tap");
         state.unit = nextUnit;
         state.cardIndex = 0;
+        state.currentCardHanzi = null;
         state.cardFlipped = false;
         syncUnitChips();
         try {
           chip.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
         } catch (_) {}
-        renderWordsGrid();
+        renderWordsGrid(true);
         return;
       }
 
       const tile = e.target.closest(".tile[data-hanzi]");
       if (!tile) return;
       const hanzi = tile.getAttribute("data-hanzi");
-      const word = HSK1_WORDS.find(function (item) { return item.h === hanzi; });
+      const word = WORD_MAP[hanzi];
       if (!word) return;
 
       const btn = e.target.closest("button[data-act]");
       if (btn && btn.getAttribute("data-act") === "toggle") {
         const wasDone = state.mastered.has(word.h);
         toggleMastered(word.h);
-        if (!wasDone && state.mastered.has(word.h)) earnXp(10, "+10 XP", btn);
+        if (!wasDone && state.mastered.has(word.h)) earnXp(10, "+10 XP", btn, "master_" + word.h);
         if (state.unit === "unlearned") {
-          renderWordsGrid();
+          renderWordsGrid(false);
         } else {
           const isDone = state.mastered.has(word.h);
           tile.classList.toggle("done", isDone);
           btn.classList.toggle("on", isDone);
           btn.setAttribute("aria-pressed", isDone ? "true" : "false");
+          btn.title = isDone ? "Mastered" : "Mark mastered";
         }
         return;
       }
@@ -1301,16 +1586,42 @@
       openWordDetailSheet(word, tile);
     });
 
+    panelWords.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target && (e.target.tagName === "BUTTON" || e.target.tagName === "INPUT")) return;
+      const tile = e.target && e.target.closest ? e.target.closest(".word-zen[data-hanzi]") : null;
+      if (!tile) return;
+      e.preventDefault();
+      const hanzi = tile.getAttribute("data-hanzi");
+      const word = WORD_MAP[hanzi];
+      if (!word) return;
+      haptic("tick");
+      openWordDetailSheet(word, tile);
+    });
+
     let touchStartX = 0;
     let touchStartY = 0;
+    let touchMaxDx = 0;
     let touchActive = false;
     let suppressCardClickUntil = 0;
+
+    function findCardIndex(list) {
+      if (state.currentCardHanzi) {
+        const idx = list.findIndex(function (x) { return x.h === state.currentCardHanzi; });
+        if (idx !== -1) return idx;
+      }
+      if (list.length === 0) return -1;
+      return Math.max(0, Math.min(state.cardIndex, list.length - 1));
+    }
 
     function advanceCard(delta, animateDir) {
       const queue = getCardQueue();
       const list = queue.list;
       if (list.length === 0) return;
-      state.cardIndex = (state.cardIndex + delta + list.length) % list.length;
+      const curIdx = findCardIndex(list);
+      const nextIdx = (curIdx + delta + list.length) % list.length;
+      state.cardIndex = nextIdx;
+      state.currentCardHanzi = list[nextIdx].h;
       state.cardFlipped = false;
       renderCards(true);
       if (animateDir && !prefersReducedMotion()) {
@@ -1331,11 +1642,18 @@
       const queue = getCardQueue();
       const list = queue.list;
       if (list.length === 0) {
+        state.currentCardHanzi = null;
         panelCards.innerHTML =
           '<div class="banner">No words match your current filter. Adjust the filter in Words to study 3D cards.</div>';
         return;
       }
 
+      if (state.currentCardHanzi) {
+        const pinnedIdx = list.findIndex(function (x) { return x.h === state.currentCardHanzi; });
+        if (pinnedIdx !== -1) {
+          state.cardIndex = pinnedIdx;
+        }
+      }
       if (state.cardIndex >= list.length) state.cardIndex = 0;
       if (state.cardIndex < 0) state.cardIndex = list.length - 1;
 
@@ -1345,7 +1663,7 @@
       const c = colorize(w.h, w.p);
       const ex = getExample(w);
       const exColor = colorize(ex.h, ex.p);
-      const next = getNextIntervals(state.srs[w.h]);
+      const next = getNextIntervals(state.srs[w.h], Date.now());
 
       panelCards.innerHTML =
         '<div class="row">' +
@@ -1405,9 +1723,8 @@
     }
 
     function resolveCurrentCard(queue) {
-      if (state.currentCardHanzi) {
-        const found = HSK1_WORDS.find(function (item) { return item.h === state.currentCardHanzi; });
-        if (found) return found;
+      if (state.currentCardHanzi && WORD_MAP[state.currentCardHanzi]) {
+        return WORD_MAP[state.currentCardHanzi];
       }
       if (!queue || queue.list.length === 0) return null;
       return queue.list[Math.min(state.cardIndex, queue.list.length - 1)];
@@ -1424,6 +1741,7 @@
       }
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      touchMaxDx = 0;
       touchActive = true;
     }, { passive: true });
 
@@ -1431,6 +1749,7 @@
       if (!touchActive || !e.touches || e.touches.length !== 1) return;
       const dx = e.touches[0].clientX - touchStartX;
       const dy = e.touches[0].clientY - touchStartY;
+      touchMaxDx = Math.max(touchMaxDx, Math.abs(dx));
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
         const stage = panelCards.querySelector(".fc-stage");
         if (stage) {
@@ -1452,8 +1771,10 @@
       if (!e.changedTouches || e.changedTouches.length === 0) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      if (Math.abs(dx) > 12 || touchMaxDx > 12) {
         suppressCardClickUntil = Date.now() + 350;
+      }
+      if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.15) {
         haptic("tap");
         if (dx < 0) {
           advanceCard(1, 1);
@@ -1465,6 +1786,7 @@
 
     panelCards.addEventListener("touchcancel", function () {
       touchActive = false;
+      if (touchMaxDx > 12) suppressCardClickUntil = Date.now() + 350;
       const stage = panelCards.querySelector(".fc-stage");
       if (stage) {
         stage.style.transition = "transform 0.3s var(--spring)";
@@ -1494,22 +1816,45 @@
         const queue = getCardQueue();
         const w = resolveCurrentCard(queue);
         if (!w) return;
-        const idx = queue.list.findIndex(function (x) { return x.h === w.h; });
+        const curIdx = findCardIndex(queue.list);
+        const nextCandidate = queue.list.length > 1
+          ? queue.list[(curIdx + 1) % queue.list.length].h
+          : null;
         const rating = srsBtn.getAttribute("data-srs");
-        const wasActive = idx >= 0 && idx < queue.activeCount;
+        const wasActive = curIdx >= 0 && curIdx < queue.activeCount;
         rateCard(w, rating);
         if (rating === "good" || rating === "easy") {
-          earnXp(rating === "easy" ? 12 : 8, rating === "easy" ? "+12 XP" : "+8 XP", srsBtn);
+          earnXp(rating === "easy" ? 12 : 8, rating === "easy" ? "+12 XP" : "+8 XP", srsBtn, "srs_" + w.h + "_" + todayKey());
         }
 
         const nextQueue = getCardQueue();
         state.cardFlipped = false;
-        if (nextQueue.dueCount > 0) {
+        if (nextQueue.list.length === 0) {
           state.cardIndex = 0;
-        } else if (wasActive && nextQueue.activeCount > 0) {
-          state.cardIndex = Math.min(Math.max(0, idx), nextQueue.activeCount - 1);
-        } else if (nextQueue.list.length > 0) {
-          state.cardIndex = ((idx >= 0 ? idx : state.cardIndex) + 1) % nextQueue.list.length;
+          state.currentCardHanzi = null;
+        } else {
+          let targetIdx = 0;
+          const candIdx = nextCandidate
+            ? nextQueue.list.findIndex(function (x) { return x.h === nextCandidate; })
+            : -1;
+          if (wasActive && nextQueue.dueCount > 0 && nextQueue.list[0].h !== w.h) {
+            targetIdx = 0;
+          } else if (wasActive && nextQueue.activeCount > 0) {
+            if (candIdx !== -1 && candIdx < nextQueue.activeCount && nextQueue.list[candIdx].h !== w.h) {
+              targetIdx = candIdx;
+            } else {
+              targetIdx = 0;
+            }
+          } else if (candIdx !== -1 && nextQueue.list[candIdx].h !== w.h) {
+            targetIdx = candIdx;
+          } else {
+            const fallbackIdx = Math.min(Math.max(0, curIdx), nextQueue.list.length - 1);
+            targetIdx = (nextQueue.list[fallbackIdx].h === w.h && nextQueue.list.length > 1)
+              ? (fallbackIdx + 1) % nextQueue.list.length
+              : fallbackIdx;
+          }
+          state.cardIndex = targetIdx;
+          state.currentCardHanzi = nextQueue.list[targetIdx].h;
         }
         renderCards(true);
         return;
@@ -1546,7 +1891,19 @@
         haptic("tap");
         openCanvas(w.h, w.p, w.m);
       } else if (act === "toggle" && w) {
+        const wasDone = state.mastered.has(w.h);
         toggleMastered(w.h);
+        if (!wasDone && state.mastered.has(w.h)) {
+          earnXp(10, "+10 XP", btn, "master_" + w.h);
+        }
+        const updatedQueue = getCardQueue();
+        const stillPresent = updatedQueue.list.some(function (x) { return x.h === w.h; });
+        if (stillPresent) {
+          state.currentCardHanzi = w.h;
+        } else {
+          state.currentCardHanzi = null;
+          state.cardFlipped = false;
+        }
         renderCards(false);
       }
     });
@@ -1692,9 +2049,17 @@
         }
       } else {
         const isMeaningHint = q.pinyin && q.pinyin.indexOf("Meaning:") === 0;
-        const rc = isMeaningHint
-          ? { hanziHtml: esc(q.sentence), pinyinHtml: esc(q.pinyin) }
-          : colorizeExamText(q.sentence, q.pinyin);
+        let rc;
+        if (isMeaningHint && q.blankPinyin) {
+          const blankCol = colorizeReadingBlank(q.sentence, q.blankPinyin);
+          rc = { hanziHtml: blankCol.hanziHtml, pinyinHtml: esc(q.pinyin) };
+        } else if (isMeaningHint) {
+          rc = { hanziHtml: esc(q.sentence), pinyinHtml: esc(q.pinyin) };
+        } else if (q.sentence && q.sentence.indexOf("_____") !== -1) {
+          rc = colorizeReadingBlank(q.sentence, q.pinyin);
+        } else {
+          rc = colorizeExamText(q.sentence, q.pinyin);
+        }
         promptBlock =
           '<div style="margin:10px 0 12px">' +
             '<div class="hanzi" style="font-size:24px">' + rc.hanziHtml + '</div>' +
@@ -1712,19 +2077,23 @@
         optsHtml +=
           '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
             '<span class="opt-key">' + (CHOICE_KEYS[i] || String(i + 1)) + '</span>' +
-            '<span class="opt-text">' + esc(q.options[i]) + '</span>' +
+            '<span class="opt-text">' + colorizeOption(q.options[i]) + '</span>' +
           '</button>';
       }
       optsHtml += '</div>';
 
       let feedbackHtml = '';
       if (answered) {
+        const srsPill = (!answered.correct && answered.queuedSrs)
+          ? '<div style="margin-top:6px"><span class="tag" style="background:var(--solid);color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 35%, transparent)">Queued for 3D Card review</span></div>'
+          : '';
         feedbackHtml =
           '<div class="banner ' + (answered.correct ? "ok" : "err") + '" style="display:flex;align-items:flex-start;gap:10px">' +
             '<span style="flex-shrink:0;display:inline-flex;margin-top:2px">' + (answered.correct ? ico("check") : ico("x")) + '</span>' +
             '<div>' +
               '<div style="font-weight:800">' + (answered.correct ? "Correct!" : "Not quite") + '</div>' +
               '<div class="small" style="margin-top:2px">' + esc(q.note) + '</div>' +
+              srsPill +
             '</div>' +
           '</div>' +
           '<button type="button" class="btn btn-primary" data-exam="next" style="width:100%;margin-top:12px;padding:13px 16px;text-transform:uppercase;font-weight:800;letter-spacing:0.05em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
@@ -1761,7 +2130,7 @@
         const choice = Number(optBtn.getAttribute("data-opt"));
         const q = state.exam.questions[idx];
         const ok = choice === q.answer;
-        state.exam.answers[idx] = { choice: choice, correct: ok, section: q.section };
+        let queuedSrs = false;
         if (ok) {
           state.exam.streak++;
           if (state.exam.streak % 5 === 0) {
@@ -1776,7 +2145,11 @@
         } else {
           haptic("err");
           state.exam.streak = 0;
+          if (q.wordHanzi) {
+            queuedSrs = lapseWordFromQuiz(q.wordHanzi);
+          }
         }
+        state.exam.answers[idx] = { choice: choice, correct: ok, section: q.section, queuedSrs: queuedSrs };
         renderExam();
         return;
       }
@@ -1793,7 +2166,16 @@
         haptic("tap");
         if (state.exam.mode === "endless") {
           const nextSection = state.exam.index % 2 === 0 ? "Reading" : "Listening";
-          state.exam.questions.push(buildSingleDynamicQuestion(nextSection));
+          const recentPrompts = new Set(
+            state.exam.questions.slice(-12).map(function (item) { return item.audio || item.sentence; })
+          );
+          let candidate = buildSingleDynamicQuestion(nextSection);
+          for (let tries = 0; tries < 20; tries++) {
+            const pk = candidate.audio || candidate.sentence;
+            if (!recentPrompts.has(pk)) break;
+            candidate = buildSingleDynamicQuestion(nextSection);
+          }
+          state.exam.questions.push(candidate);
           state.exam.index++;
           renderExam();
           const nextQ = state.exam.questions[state.exam.index];
@@ -1834,25 +2216,20 @@
     });
 
     function renderRoadmap() {
+      ensureTodayHabits();
       const doneCount = state.mastered.size;
       const act1Pct = Math.min(100, Math.round((doneCount / 60) * 100));
       const act2Pct = Math.min(100, Math.round((doneCount / HSK1_WORDS.length) * 100));
-      const habits = [
-        { id: "tones", label: "5 min · Repeat 4 Tones & Pairs out loud" },
-        { id: "srs", label: "10 min · Clear Due 3D SRS Cards" },
-        { id: "quiz", label: "5 min · Answer 10 Quiz questions" },
-        { id: "gf", label: "Daily · Say 1–2 Mandarin phrases to your girlfriend" }
-      ];
-      const doneHabits = habits.filter(function (hb) { return !!state.habits[hb.id]; }).length;
-      const habitPct = Math.round((doneHabits / habits.length) * 100);
+      const doneHabits = HABIT_LIST.filter(function (hb) { return !!state.habits[hb.id]; }).length;
+      const habitPct = Math.round((doneHabits / HABIT_LIST.length) * 100);
 
       let habitHtml = '<div style="display:grid;gap:8px;margin-top:12px">';
-      for (let i = 0; i < habits.length; i++) {
-        const hb = habits[i];
+      for (let i = 0; i < HABIT_LIST.length; i++) {
+        const hb = HABIT_LIST[i];
         const checked = !!state.habits[hb.id];
         habitHtml +=
           '<button type="button" class="btn quest-btn' + (checked ? " done" : "") + '" data-habit="' + hb.id + '" aria-pressed="' + (checked ? "true" : "false") + '" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left">' +
-            '<span class="quest-ico" aria-hidden="true" style="width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;flex-shrink:0;border:2px solid ' + (checked ? "var(--primary)" : "var(--border-hi)") + ';background:' + (checked ? "var(--primary)" : "transparent") + ';color:' + (checked ? "#fff" : "transparent") + '">' +
+            '<span class="quest-ico' + (checked ? " done" : "") + '" aria-hidden="true">' +
               ico("check") +
             '</span>' +
             '<span style="flex:1">' + esc(hb.label) + '</span>' +
@@ -1886,12 +2263,12 @@
               '<h3>Today\'s 15-Minute Quests</h3>' +
               '<div class="small muted">Consistency beats cramming — check off each step daily.</div>' +
             '</div>' +
-            '<span class="tag' + (doneHabits === 4 ? "" : " gold") + '" style="display:inline-flex;align-items:center;gap:5px">' +
-              (doneHabits === 4 ? ico("trophy") : ico("sparkle")) +
-              '<span>' + doneHabits + ' / 4 Today</span>' +
+            '<span id="hsk-habit-badge" class="tag' + (doneHabits === HABIT_LIST.length ? "" : " gold") + '" style="display:inline-flex;align-items:center;gap:5px">' +
+              (doneHabits === HABIT_LIST.length ? ico("trophy") : ico("sparkle")) +
+              '<span>' + doneHabits + ' / ' + HABIT_LIST.length + ' Today</span>' +
             '</span>' +
           '</div>' +
-          '<div class="duo-prog" role="progressbar" aria-valuenow="' + habitPct + '" aria-valuemin="0" aria-valuemax="100" style="margin-top:12px"><div class="duo-prog-fill" style="width:' + habitPct + '%"></div></div>' +
+          '<div id="hsk-habit-prog" class="duo-prog" role="progressbar" aria-valuenow="' + habitPct + '" aria-valuemin="0" aria-valuemax="100" style="margin-top:12px"><div id="hsk-habit-fill" class="duo-prog-fill" style="width:' + habitPct + '%"></div></div>' +
           habitHtml +
         '</div>' +
         '<div style="display:grid;gap:12px">' +
@@ -1963,20 +2340,44 @@
     panelRoadmap.addEventListener("click", function (e) {
       const hb = e.target.closest("button[data-habit]");
       if (hb) {
+        ensureTodayHabits();
         const id = hb.getAttribute("data-habit");
         const nextVal = !state.habits[id];
         state.habits[id] = nextVal;
         saveHabits(state.habits);
-        renderRoadmap();
-        const doneAll = Object.keys(state.habits).filter(function (k) { return state.habits[k]; }).length;
-        if (doneAll === 4 && nextVal) {
+
+        const doneAll = HABIT_LIST.filter(function (item) { return !!state.habits[item.id]; }).length;
+        const today = todayKey();
+        if (doneAll === HABIT_LIST.length && nextVal) {
           haptic("celebrate");
-          earnXp(25, "+25 XP · ALL QUESTS!", hb);
+          earnXp(25, "+25 XP · ALL QUESTS!", hb, "quest_" + id + "_" + today);
           burstConfetti();
           showToast("All 4 daily quests done today!");
         } else {
-          if (nextVal) earnXp(10, "+10 XP", hb);
+          if (nextVal) earnXp(10, "+10 XP", hb, "quest_" + id + "_" + today);
           haptic(nextVal ? "ok" : "tap");
+        }
+
+        // Update quest buttons, progress bar, and badge in place (no Pagoda hero flicker)
+        const allBtns = panelRoadmap.querySelectorAll("button[data-habit]");
+        for (let i = 0; i < allBtns.length; i++) {
+          const btnEl = allBtns[i];
+          const bid = btnEl.getAttribute("data-habit");
+          const isChecked = !!state.habits[bid];
+          btnEl.classList.toggle("done", isChecked);
+          btnEl.setAttribute("aria-pressed", isChecked ? "true" : "false");
+          const qIco = btnEl.querySelector(".quest-ico");
+          if (qIco) qIco.classList.toggle("done", isChecked);
+        }
+        const habitPct = Math.round((doneAll / HABIT_LIST.length) * 100);
+        const progEl = panelRoadmap.querySelector("#hsk-habit-prog");
+        const fillEl = panelRoadmap.querySelector("#hsk-habit-fill");
+        const badgeEl = panelRoadmap.querySelector("#hsk-habit-badge");
+        if (progEl) progEl.setAttribute("aria-valuenow", String(habitPct));
+        if (fillEl) fillEl.style.width = habitPct + "%";
+        if (badgeEl) {
+          badgeEl.className = "tag" + (doneAll === HABIT_LIST.length ? "" : " gold");
+          badgeEl.innerHTML = (doneAll === HABIT_LIST.length ? ico("trophy") : ico("sparkle")) + '<span>' + doneAll + ' / ' + HABIT_LIST.length + ' Today</span>';
         }
         return;
       }
@@ -2006,6 +2407,7 @@
     });
 
     function switchTab(tab) {
+      stopAudio();
       state.tab = tab;
       for (let i = 0; i < segBtns.length; i++) {
         const active = segBtns[i].getAttribute("data-tab") === tab;
@@ -2019,7 +2421,7 @@
 
       if (tab === "words") {
         syncUnitChips();
-        renderWordsGrid();
+        renderWordsGrid(true);
       } else if (tab === "cards") {
         renderCards(true);
       } else if (tab === "exam") {
@@ -2033,6 +2435,18 @@
       }
     }
 
+    function openDueCards() {
+      state.unit = "all";
+      state.query = "";
+      state.cardIndex = 0;
+      state.currentCardHanzi = null;
+      state.cardFlipped = false;
+      const searchEl = panelWords.querySelector("#hsk-search");
+      if (searchEl) searchEl.value = "";
+      syncUnitChips();
+      switchTab("cards");
+    }
+
     for (let i = 0; i < segBtns.length; i++) {
       segBtns[i].addEventListener("click", function () {
         haptic("tap");
@@ -2043,5 +2457,14 @@
     updateHeaderCounter();
     notifyProgress();
     renderWordsControls();
+
+    return {
+      openDueCards: openDueCards,
+      refresh: function () {
+        if (state.tab === "words") renderWordsGrid(false);
+        else if (state.tab === "cards") renderCards(false);
+        else if (state.tab === "roadmap") renderRoadmap();
+      }
+    };
   };
 })();

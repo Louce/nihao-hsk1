@@ -18,8 +18,8 @@
 
   var CJK_FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", "Heiti SC", sans-serif';
   var BOX_SIZE = 240;
-  var WIDE_WIDTH = 640;
-  var WIDE_HEIGHT = 240;
+  var WIDE_MAX_WIDTH = 640;
+  var WIDE_DEFAULT_HEIGHT = 220;
   var MAX_CHARS = 8;
 
   var FALLBACK_ICONS = {
@@ -83,49 +83,6 @@
     return fallback;
   }
 
-  function ensureCanvasStyles() {
-    if (document.getElementById("canvas-duo-styles")) return;
-    var style = document.createElement("style");
-    style.id = "canvas-duo-styles";
-    style.textContent =
-      ":where(.cv-header){display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}" +
-      ":where(.cv-word-col){display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}" +
-      ":where(.cv-hanzi){font-size:34px;font-weight:800;line-height:1.15;letter-spacing:0.02em;word-break:break-word;}" +
-      ":where(.cv-meta){display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;min-width:0;}" +
-      ":where(.btn-icon-lg){width:52px;height:52px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}" +
-      ":where(.btn-sky){background:var(--sky,#1cb0f6);color:#fff;border:2px solid var(--sky-dark,#1899d6);border-bottom-width:4px;}" +
-      ":where(.btn-sky:hover){color:#fff;filter:brightness(1.04);}" +
-      ":where(.btn-sky:active){transform:translateY(2px);border-bottom-width:2px;}" +
-      ":where(.chip-row){display:flex;align-items:center;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}" +
-      ":where(.chip-row)::-webkit-scrollbar{display:none;}" +
-      ":where(.chip){flex:0 0 auto;cursor:pointer;border:2px solid var(--border-hi,rgba(0,0,0,0.14));border-bottom-width:4px;background:var(--solid,#fff);color:var(--text,#3c3c3c);border-radius:14px;padding:6px 14px;font-size:15px;font-weight:700;white-space:nowrap;transition:transform 0.14s ease,background 0.18s ease,border-color 0.18s ease,color 0.18s ease;}" +
-      ":where(.chip:active){transform:translateY(2px);border-bottom-width:2px;}" +
-      ":where(.chip.active){background:var(--primary,#58cc02);border-color:var(--primary-dark,#46a302);color:#fff;}" +
-      ":where(.cv-custom-form){display:flex;align-items:center;gap:8px;margin-top:6px;}" +
-      ":where(.cv-custom-input){flex:1 1 auto;min-width:0;padding:8px 13px;border-radius:13px;font-size:14px;}" +
-      ":where(.cv-go-btn){flex:0 0 auto;padding:8px 16px;border-radius:13px;font-weight:800;letter-spacing:0.02em;}" +
-      ":where(.cv-controls){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;}" +
-      ":where(.cv-tools){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 320px;}" +
-      ":where(.cv-tool-btn){display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:13px;font-size:13px;font-weight:700;white-space:nowrap;min-width:0;}" +
-      ":where(.cv-tool-btn.active){background:var(--primary-soft,rgba(88,204,2,0.14));color:var(--primary,#58cc02);border-color:var(--primary,#58cc02);}" +
-      ":where(.cv-tool-btn.is-playing){background:var(--sky-soft,rgba(28,176,246,0.16));color:var(--sky,#1cb0f6);border-color:var(--sky,#1cb0f6);}" +
-      ":where(.cv-ico){display:inline-flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;}" +
-      ":where(.cv-ico svg){display:block;flex-shrink:0;}" +
-      ":where(.cv-banner-inner){display:inline-flex;flex-wrap:wrap;align-items:center;gap:7px;}" +
-      ":where(.cv-stars){display:inline-flex;align-items:center;gap:2px;color:var(--gold,#ffc800);}" +
-      ":where(.cv-stars svg){width:16px;height:16px;fill:currentColor;display:block;}" +
-      ":where(.btn-duo-cta){width:100%;margin-top:12px;padding:14px 20px;border-radius:16px;font-size:15px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;}" +
-      "@media (max-width:680px){" +
-      ":where(.cv-hanzi){font-size:28px;}" +
-      ":where(.btn-icon-lg){width:46px;height:46px;}" +
-      ":where(.cv-controls){flex-direction:column;align-items:stretch;gap:8px;margin-top:10px;}" +
-      ":where(.cv-tools){gap:6px;width:100%;flex:none;}" +
-      ":where(.cv-tool-btn){flex-direction:column;gap:3px;padding:8px 4px;font-size:11.5px;line-height:1.1;}" +
-      ":where(.cv-tool-btn svg){width:17px;height:17px;}" +
-      "}";
-    document.head.appendChild(style);
-  }
-
   function findStarter(hanzi) {
     for (var i = 0; i < STARTER_WORDS.length; i++) {
       if (STARTER_WORDS[i].hanzi === hanzi) {
@@ -146,6 +103,12 @@
     frame.classList.remove("flash");
     void frame.offsetWidth;
     frame.classList.add("flash");
+  }
+
+  function dist2D(ax, ay, bx, by) {
+    var dx = bx - ax;
+    var dy = by - ay;
+    return Math.sqrt(dx * dx + dy * dy);
   }
 
   function drawStrokePath(ctx, points, lineWidth) {
@@ -171,6 +134,90 @@
     var last = points[points.length - 1];
     ctx.lineTo(last.x, last.y);
     ctx.stroke();
+  }
+
+  function drawCalligraphyStroke(ctx, points, baseWidth) {
+    if (!points || points.length === 0) return;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    var minW = baseWidth * 0.56;
+    var maxW = baseWidth * 1.18;
+
+    if (points.length === 1) {
+      ctx.beginPath();
+      ctx.arc(points[0].x, points[0].y, baseWidth * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    var n = points.length;
+    var widths = new Array(n);
+    widths[0] = baseWidth * 1.12;
+    var smoothV = 0.22;
+
+    for (var i = 1; i < n; i++) {
+      var dist = dist2D(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
+      var dt =
+        typeof points[i].t === "number" && typeof points[i - 1].t === "number"
+          ? points[i].t - points[i - 1].t
+          : 16;
+      dt = Math.max(4, Math.min(80, dt));
+      var rawV = dist / dt;
+      smoothV = smoothV * 0.66 + rawV * 0.34;
+      var norm = Math.max(0, Math.min(1, (smoothV - 0.14) / 1.65));
+      widths[i] = maxW - norm * (maxW - minW);
+    }
+
+    if (n >= 3 && widths[n - 1] < baseWidth * 0.96) {
+      widths[n - 1] = Math.max(minW, widths[n - 1] * 0.86);
+    }
+
+    function strokeTaperedQuad(x0, y0, cx, cy, x1, y1, w0, w1) {
+      var segLen = dist2D(x0, y0, cx, cy) + dist2D(cx, cy, x1, y1);
+      var steps = Math.max(1, Math.min(6, Math.ceil(Math.max(segLen / 7, Math.abs(w1 - w0) / 0.4))));
+      var px = x0;
+      var py = y0;
+      for (var s = 1; s <= steps; s++) {
+        var u = s / steps;
+        var inv = 1 - u;
+        var nx = inv * inv * x0 + 2 * inv * u * cx + u * u * x1;
+        var ny = inv * inv * y0 + 2 * inv * u * cy + u * u * y1;
+        ctx.lineWidth = w0 + (w1 - w0) * ((s - 0.5) / steps);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+        px = nx;
+        py = ny;
+      }
+    }
+
+    if (n === 2) {
+      var mx2 = (points[0].x + points[1].x) * 0.5;
+      var my2 = (points[0].y + points[1].y) * 0.5;
+      strokeTaperedQuad(points[0].x, points[0].y, mx2, my2, points[1].x, points[1].y, widths[0], widths[1]);
+      return;
+    }
+
+    var prevX = points[0].x;
+    var prevY = points[0].y;
+    var prevW = widths[0];
+
+    for (var j = 1; j < n - 1; j++) {
+      var midX = (points[j].x + points[j + 1].x) * 0.5;
+      var midY = (points[j].y + points[j + 1].y) * 0.5;
+      var midW = (widths[j] + widths[j + 1]) * 0.5;
+      strokeTaperedQuad(prevX, prevY, points[j].x, points[j].y, midX, midY, prevW, midW);
+      prevX = midX;
+      prevY = midY;
+      prevW = midW;
+    }
+
+    var last = points[n - 1];
+    var tailCx = (prevX + last.x) * 0.5;
+    var tailCy = (prevY + last.y) * 0.5;
+    strokeTaperedQuad(prevX, prevY, tailCx, tailCy, last.x, last.y, prevW, widths[n - 1]);
   }
 
   function drawCenteredText(ctx, text, cx, cy, fontSize, strokeWidth) {
@@ -249,15 +296,20 @@
     ctx.restore();
   }
 
-  function getWideFontSize(charCount) {
+  function getWideFontSize(charCount, padWidth, padHeight) {
     var count = Math.max(1, charCount);
-    return Math.min(168, Math.floor(520 / count));
+    var w = padWidth || WIDE_MAX_WIDTH;
+    var h = padHeight || WIDE_DEFAULT_HEIGHT;
+    var maxByH = Math.round(h * 0.72);
+    var maxByW = Math.floor((w - 28) / count);
+    return Math.max(44, Math.min(168, maxByH, maxByW));
   }
 
   function getInkWidth(pad) {
     if (!pad.wide) return 10;
-    var count = Array.from(pad.text).length;
-    return Math.max(6, Math.min(10, Math.round(11 - count)));
+    var boxes = getPadBoxes(pad);
+    var size = boxes.length > 0 ? boxes[0].size : 140;
+    return Math.max(5.5, Math.min(10, Math.round((size / BOX_SIZE) * 10 * 10) / 10));
   }
 
   var strokeCache = new Map();
@@ -326,30 +378,37 @@
       return inFlightStrokes.get(ch);
     }
 
-    var code = ch.charCodeAt(0).toString(16).padStart(4, "0");
+    var cp = typeof ch.codePointAt === "function" ? ch.codePointAt(0) : ch.charCodeAt(0);
+    var code = cp.toString(16).padStart(4, "0");
     var offlineList = Array.isArray(window.OFFLINE_STROKES) ? window.OFFLINE_STROKES : null;
     var hasBundled = offlineList && offlineList.indexOf(code) !== -1;
-    var primaryUrl = hasBundled ? ("./assets/strokes/" + code + ".json") : ("/strokes?char=" + encodeURIComponent(ch));
+    var primaryUrl = hasBundled ? "./assets/strokes/" + code + ".json" : "/strokes?char=" + encodeURIComponent(ch);
 
     var req = fetch(primaryUrl)
       .then(function (res) {
-        if (!res.ok) {
-          if (hasBundled && location.protocol.startsWith("http")) {
-            return fetch("/strokes?char=" + encodeURIComponent(ch)).then(function (r2) {
-              return r2.ok ? r2.json() : null;
-            });
-          }
-          if (res.status === 404) strokeCache.set(ch, null);
-          return null;
+        if (res.ok) return res.json();
+        if (hasBundled && location.protocol.startsWith("http")) {
+          return fetch("/strokes?char=" + encodeURIComponent(ch)).then(function (r2) {
+            if (r2.ok) return r2.json();
+            if (r2.status === 404) strokeCache.set(ch, null);
+            return null;
+          });
         }
-        return res.json();
+        if (res.status === 404) {
+          strokeCache.set(ch, null);
+        }
+        return null;
       })
       .then(function (json) {
+        if (!json) return null;
         var prepared = prepareStrokeData(ch, json);
-        strokeCache.set(ch, prepared);
+        if (prepared) {
+          strokeCache.set(ch, prepared);
+        }
         return prepared;
       })
       .catch(function () {
+        // Never cache null on transient network errors
         return null;
       })
       .then(function (result) {
@@ -363,13 +422,15 @@
 
   function getPadBoxes(pad) {
     if (!pad.wide) {
-      return [{ char: pad.text, ox: 0, oy: 0, size: pad.width }];
+      return [{ char: pad.text, ox: 0, oy: 0, size: Math.min(pad.width, pad.height) }];
     }
     var chars = Array.from(pad.text);
-    var fontSize = getWideFontSize(chars.length);
-    var boxSize = Math.min(pad.height, Math.round(fontSize * (BOX_SIZE / 172)));
-    var step = Math.min(fontSize, Math.floor((pad.width - 24) / Math.max(1, chars.length)));
-    var totalSpan = (chars.length - 1) * step + boxSize;
+    var count = Math.max(1, chars.length);
+    var availW = Math.max(80, pad.width - 24);
+    var boxSize = Math.min(pad.height - 12, Math.floor(availW / count));
+    boxSize = Math.max(48, Math.min(BOX_SIZE, boxSize));
+    var step = Math.min(boxSize, Math.floor(availW / count));
+    var totalSpan = (count - 1) * step + boxSize;
     var startX = (pad.width - totalSpan) * 0.5;
     var oy = (pad.height - boxSize) * 0.5;
 
@@ -412,6 +473,37 @@
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       drawStrokePath(ctx, pts, Math.max(8, box.size * 0.044));
+      ctx.restore();
+    }
+  }
+
+  function drawDilatedStroke(ctx, stroke, box, dilateWidth, color) {
+    if (stroke.path2d) {
+      var scale = box.size / 1024;
+      ctx.save();
+      ctx.translate(box.ox, box.oy);
+      ctx.scale(scale, scale);
+      ctx.translate(0, 900);
+      ctx.scale(1, -1);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = dilateWidth / Math.max(0.05, scale);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.miterLimit = 2;
+      ctx.fill(stroke.path2d);
+      ctx.stroke(stroke.path2d);
+      ctx.restore();
+      return;
+    }
+    if (stroke.median.length > 0) {
+      var pts = stroke.median.map(function (pt) {
+        return mapStrokePt(pt, box);
+      });
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      drawStrokePath(ctx, pts, Math.max(8, box.size * 0.044) + dilateWidth);
       ctx.restore();
     }
   }
@@ -515,11 +607,14 @@
   }
 
   window.initCanvasModule = function (root, api) {
-    ensureCanvasStyles();
+    if (!root) return null;
 
     var safeApi = {
       speak: function (text) {
         if (api && typeof api.speak === "function") api.speak(text);
+      },
+      stopAudio: function () {
+        if (api && typeof api.stopAudio === "function") api.stopAudio();
       },
       showToast: function (msg) {
         if (api && typeof api.showToast === "function") api.showToast(msg);
@@ -538,9 +633,22 @@
           } catch (_) {}
         }
       },
-      earnXp: function (pts, label, el) {
+      earnXp: function (pts, label, el, dedupeKey) {
         if (api && typeof api.earnXp === "function") {
-          api.earnXp(pts, label, el);
+          api.earnXp(pts, label, el, dedupeKey);
+        }
+      },
+      hanko: {
+        has: function (hz) {
+          return !!(api && api.hanko && typeof api.hanko.has === "function" && api.hanko.has(hz));
+        },
+        mark: function (hz) {
+          if (api && api.hanko && typeof api.hanko.mark === "function") {
+            api.hanko.mark(hz);
+          }
+        },
+        count: function () {
+          return api && api.hanko && typeof api.hanko.count === "function" ? api.hanko.count() : 0;
         }
       },
       icon: function (name) {
@@ -575,18 +683,19 @@
       pendingChipScroll: false
     };
 
+    var rewardedWords = new Set();
+
     // Reusable offscreen canvases for offline pixel-mask scoring
     var refCanvas = document.createElement("canvas");
     var usrCanvas = document.createElement("canvas");
     var refCtx = refCanvas.getContext("2d", { willReadFrequently: true });
     var usrCtx = usrCanvas.getContext("2d", { willReadFrequently: true });
 
-    // Build tactile Duolingo-grade layout inside root
     root.innerHTML = "";
     var card = document.createElement("div");
     card.className = "card";
 
-    // 1. Header row: large tone-colored hanzi + pinyin + meaning on left, chunky Sky Blue circular Speaker on right
+    // 1. Header row: tone-colored hanzi + pinyin + meaning on left, Boxes | Free switch on right
     var headerRow = document.createElement("div");
     headerRow.className = "cv-header";
 
@@ -636,7 +745,6 @@
     wordCol.appendChild(hanziRow);
     wordCol.appendChild(metaRow);
 
-    // Compact Boxes | Freehand mode switch tucked cleanly into header right
     var seg = document.createElement("div");
     seg.className = "seg";
     seg.style.width = "auto";
@@ -660,7 +768,7 @@
     headerRow.appendChild(wordCol);
     headerRow.appendChild(seg);
 
-    // 2. Quick-pick Horizontal Chip Bar (.chip-row) with progressive "+ Custom" toggle chip
+    // 2. Quick-pick Horizontal Chip Bar with progressive "+ Custom" toggle chip
     var chipRow = document.createElement("div");
     chipRow.className = "chip-row";
     chipRow.setAttribute("role", "group");
@@ -755,13 +863,13 @@
     var canvasWrap = document.createElement("div");
     canvasWrap.className = "canvas-wrap";
 
-    // 5. Progressive Feedback Banner (hidden when idle, revealed on check/action)
+    // 5. Progressive Feedback Banner
     var bannerEl = document.createElement("div");
     bannerEl.className = "banner hidden";
     bannerEl.setAttribute("role", "status");
     bannerEl.setAttribute("aria-live", "polite");
 
-    // 6. Calm Primary Check CTA in thumb reach
+    // 6. Primary Check CTA
     var checkBtn = document.createElement("button");
     checkBtn.type = "button";
     checkBtn.className = "btn btn-primary btn-duo-cta";
@@ -775,6 +883,18 @@
     card.appendChild(bannerEl);
     card.appendChild(checkBtn);
     root.appendChild(card);
+
+    function clearSeals(targetPad) {
+      if (targetPad && targetPad.frame) {
+        var one = targetPad.frame.querySelector(".cv-seal-stamp");
+        if (one) one.remove();
+        return;
+      }
+      for (var i = 0; i < state.pads.length; i++) {
+        var stamp = state.pads[i].frame.querySelector(".cv-seal-stamp");
+        if (stamp) stamp.remove();
+      }
+    }
 
     function updateAnimateBtn() {
       if (state.animPlaying) {
@@ -886,20 +1006,65 @@
       updateActiveChip(shouldScrollChip);
     }
 
+    function computeOfficialCount(pad) {
+      if (!pad.strokeDataList || pad.strokeDataList.length === 0) return null;
+      var total = 0;
+      for (var i = 0; i < pad.strokeDataList.length; i++) {
+        if (!pad.strokeDataList[i] || !pad.strokeDataList[i].count) return null;
+        total += pad.strokeDataList[i].count;
+      }
+      return total;
+    }
+
     function updateStrokeLabel(pad) {
       var count = pad.strokes.length;
-      if (pad.officialCount && !pad.wide) {
+      var official = pad.officialCount;
+      if (official) {
         if (count === 0) {
-          pad.labelEl.textContent = pad.text + " · " + pad.officialCount + (pad.officialCount === 1 ? " stroke" : " strokes");
+          pad.labelEl.textContent = pad.text + " · " + official + (official === 1 ? " stroke" : " strokes");
         } else {
-          pad.labelEl.textContent = pad.text + " · " + count + " / " + pad.officialCount + (pad.officialCount === 1 ? " stroke" : " strokes");
+          pad.labelEl.textContent = pad.text + " · " + count + " / " + official + (official === 1 ? " stroke" : " strokes");
         }
         return;
       }
       pad.labelEl.textContent = pad.text + " · " + count + (count === 1 ? " stroke" : " strokes");
     }
 
+    function syncPadDimensions(pad) {
+      if (!pad || !pad.frame || !pad.wide) return false;
+      var measuredW = pad.frame.clientWidth || canvasWrap.clientWidth || 0;
+      var nextW = Math.max(260, Math.min(WIDE_MAX_WIDTH, Math.round(measuredW || 340)));
+      var measuredH = pad.frame.clientHeight || 0;
+      var nextH = measuredH >= 160 ? Math.round(measuredH) : WIDE_DEFAULT_HEIGHT;
+
+      if (pad.width !== nextW || pad.height !== nextH) {
+        if (pad.width > 0 && pad.height > 0 && pad.strokes.length > 0) {
+          var sx = nextW / pad.width;
+          var sy = nextH / pad.height;
+          for (var s = 0; s < pad.strokes.length; s++) {
+            var st = pad.strokes[s];
+            for (var p = 0; p < st.length; p++) {
+              st[p].x *= sx;
+              st[p].y *= sy;
+            }
+          }
+          if (pad.activeStroke) {
+            for (var a = 0; a < pad.activeStroke.length; a++) {
+              pad.activeStroke[a].x *= sx;
+              pad.activeStroke[a].y *= sy;
+            }
+          }
+        }
+        pad.width = nextW;
+        pad.height = nextH;
+        return true;
+      }
+      return false;
+    }
+
     function renderPad(pad) {
+      syncPadDimensions(pad);
+
       var dpr = Math.max(1, window.devicePixelRatio || 1);
       var targetW = Math.round(pad.width * dpr);
       var targetH = Math.round(pad.height * dpr);
@@ -917,10 +1082,31 @@
       drawTianzigeGrid(ctx, pad.width, pad.height, pad.wide, isDark);
 
       if (state.showGuide) {
+        var guideColor = isDark ? "rgba(238, 242, 250, 0.16)" : "rgba(15, 23, 42, 0.13)";
+        var boxes = getPadBoxes(pad);
         ctx.save();
-        ctx.fillStyle = isDark ? "rgba(236, 234, 227, 0.14)" : "rgba(35, 32, 28, 0.11)";
-        var fontSize = pad.wide ? getWideFontSize(Array.from(pad.text).length) : 172;
-        drawCenteredText(ctx, pad.text, pad.width * 0.5, pad.height * 0.5, fontSize, 0);
+        for (var bi = 0; bi < boxes.length; bi++) {
+          var box = boxes[bi];
+          var sData = pad.strokeDataList && pad.strokeDataList[bi];
+          if (sData && sData.strokes && sData.strokes.length > 0) {
+            for (var si = 0; si < sData.strokes.length; si++) {
+              drawFilledStroke(ctx, sData.strokes[si], box, guideColor);
+            }
+          } else {
+            ctx.fillStyle = guideColor;
+            var fallbackFontSize = pad.wide
+              ? Math.round(box.size * 0.72)
+              : Math.round(pad.width * 0.72);
+            drawCenteredText(
+              ctx,
+              box.char,
+              box.ox + box.size * 0.5,
+              box.oy + box.size * 0.5,
+              fallbackFontSize,
+              0
+            );
+          }
+        }
         ctx.restore();
       }
 
@@ -935,10 +1121,10 @@
       ctx.fillStyle = inkColor;
 
       for (var i = 0; i < pad.strokes.length; i++) {
-        drawStrokePath(ctx, pad.strokes[i], inkWidth);
+        drawCalligraphyStroke(ctx, pad.strokes[i], inkWidth);
       }
       if (pad.activeStroke) {
-        drawStrokePath(ctx, pad.activeStroke, inkWidth);
+        drawCalligraphyStroke(ctx, pad.activeStroke, inkWidth);
         var tip = pad.activeStroke[pad.activeStroke.length - 1];
         if (tip) {
           var glowCol = getCssVar("--primary", "#22e59b");
@@ -974,6 +1160,18 @@
       }
     }
 
+    var resizeRafId = null;
+    function handleWindowResize() {
+      if (!root.isConnected) return;
+      if (resizeRafId !== null) return;
+      resizeRafId = requestAnimationFrame(function () {
+        resizeRafId = null;
+        if (!root.isConnected || canvasWrap.clientWidth <= 0) return;
+        redraw();
+      });
+    }
+    window.addEventListener("resize", handleWindowResize);
+
     function cancelAnimation(keepOverlay) {
       state.animGen++;
       if (state.animRafId !== null) {
@@ -1003,7 +1201,8 @@
       var scaleY = rect.height > 0 ? pad.height / rect.height : 1;
       return {
         x: (e.clientX - rect.left) * scaleX,
-        y: (e.clientY - rect.top) * scaleY
+        y: (e.clientY - rect.top) * scaleY,
+        t: performance.now()
       };
     }
 
@@ -1016,6 +1215,8 @@
         e.preventDefault();
 
         cancelAnimation(false);
+        clearSeals(pad);
+        syncPadDimensions(pad);
 
         try {
           canvas.setPointerCapture(e.pointerId);
@@ -1035,18 +1236,20 @@
         var dx = pt.x - prev.x;
         var dy = pt.y - prev.y;
 
-        if (dx * dx + dy * dy >= 2.25) {
+        if (dx * dx + dy * dy >= 2.0) {
           pad.activeStroke.push(pt);
           renderPad(pad);
         }
       });
 
       function finishStroke(e) {
-        if (pad.activePointerId !== e.pointerId) return;
+        if (pad.activePointerId === null) return;
+        if (e && e.pointerId !== undefined && pad.activePointerId !== e.pointerId) return;
 
+        var pid = pad.activePointerId;
         try {
-          if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
-            canvas.releasePointerCapture(e.pointerId);
+          if (canvas.hasPointerCapture && canvas.hasPointerCapture(pid)) {
+            canvas.releasePointerCapture(pid);
           }
         } catch (_) {}
 
@@ -1063,6 +1266,7 @@
 
       canvas.addEventListener("pointerup", finishStroke);
       canvas.addEventListener("pointercancel", finishStroke);
+      canvas.addEventListener("lostpointercapture", finishStroke);
     }
 
     function buildPads() {
@@ -1073,10 +1277,12 @@
 
       var chars = splitChars(state.hanzi);
       var isWide = state.mode === "freehand";
+      canvasWrap.classList.toggle("single-char", !isWide && chars.length === 1);
+
       var entries = isWide
-        ? [{ text: chars.join(""), width: WIDE_WIDTH, height: WIDE_HEIGHT, wide: true }]
+        ? [{ text: chars.join(""), chars: chars, width: 340, height: WIDE_DEFAULT_HEIGHT, wide: true }]
         : chars.map(function (ch) {
-            return { text: ch, width: BOX_SIZE, height: BOX_SIZE, wide: false };
+            return { text: ch, chars: [ch], width: BOX_SIZE, height: BOX_SIZE, wide: false };
           });
 
       for (var i = 0; i < entries.length; i++) {
@@ -1085,7 +1291,7 @@
         cell.className = "canvas-cell";
         if (entry.wide) {
           cell.style.width = "100%";
-          cell.style.maxWidth = WIDE_WIDTH + "px";
+          cell.style.maxWidth = WIDE_MAX_WIDTH + "px";
         }
 
         var frame = document.createElement("div");
@@ -1102,10 +1308,24 @@
         cell.appendChild(label);
         canvasWrap.appendChild(cell);
 
+        var initialW = entry.wide
+          ? Math.max(260, Math.min(WIDE_MAX_WIDTH, Math.round(frame.clientWidth || canvasWrap.clientWidth || 340)))
+          : entry.width;
+        var initialH = entry.wide
+          ? frame.clientHeight >= 160
+            ? Math.round(frame.clientHeight)
+            : WIDE_DEFAULT_HEIGHT
+          : entry.height;
+
+        var cachedList = entry.chars.map(function (ch) {
+          return strokeCache.has(ch) ? strokeCache.get(ch) : null;
+        });
+
         var pad = {
           text: entry.text,
-          width: entry.width,
-          height: entry.height,
+          chars: entry.chars,
+          width: initialW,
+          height: initialH,
           wide: entry.wide,
           frame: frame,
           canvas: canvas,
@@ -1114,22 +1334,31 @@
           strokes: [],
           activeStroke: null,
           activePointerId: null,
+          strokeData: !entry.wide ? cachedList[0] : null,
+          strokeDataList: cachedList,
           officialCount: null,
           animItems: null
         };
 
+        pad.officialCount = computeOfficialCount(pad);
         updateStrokeLabel(pad);
         attachPadEvents(pad);
         state.pads.push(pad);
 
-        if (!pad.wide) {
-          (function (targetPad) {
-            fetchStrokeData(targetPad.text).then(function (data) {
+        // Eagerly prefetch official stroke data for vector ghost guide & median scoring
+        for (var ci = 0; ci < entry.chars.length; ci++) {
+          (function (targetPad, charIdx, ch) {
+            fetchStrokeData(ch).then(function (data) {
               if (!data || state.pads.indexOf(targetPad) === -1) return;
-              targetPad.officialCount = data.count;
+              targetPad.strokeDataList[charIdx] = data;
+              if (!targetPad.wide && charIdx === 0) {
+                targetPad.strokeData = data;
+              }
+              targetPad.officialCount = computeOfficialCount(targetPad);
               updateStrokeLabel(targetPad);
+              renderPad(targetPad);
             });
-          })(pad);
+          })(pad, ci, entry.chars[ci]);
         }
       }
 
@@ -1180,33 +1409,216 @@
       return Math.round(((2 * precision * recall) / (precision + recall)) * 100);
     }
 
+    function validateStrokeMedians(pad, boxes, shiftX, shiftY) {
+      var officialList = [];
+      for (var bi = 0; bi < boxes.length; bi++) {
+        var sData = pad.strokeDataList && pad.strokeDataList[bi];
+        if (!sData || !sData.strokes || sData.strokes.length === 0) {
+          return null;
+        }
+        var box = boxes[bi];
+        for (var si = 0; si < sData.strokes.length; si++) {
+          var med = sData.strokes[si].median;
+          if (!med || med.length === 0) continue;
+          var startPt = mapStrokePt(med[0], box);
+          var endPt = mapStrokePt(med[med.length - 1], box);
+          var midPt = mapStrokePt(med[Math.floor(med.length * 0.5)], box);
+          var vx = endPt.x - startPt.x;
+          var vy = endPt.y - startPt.y;
+          var len = Math.sqrt(vx * vx + vy * vy);
+          officialList.push({
+            start: startPt,
+            end: endPt,
+            mid: midPt,
+            vx: vx,
+            vy: vy,
+            len: len,
+            isDot: len < box.size * 0.07
+          });
+        }
+      }
+
+      var officialCount = officialList.length;
+      if (officialCount === 0) return null;
+
+      var userList = [];
+      for (var ui = 0; ui < pad.strokes.length; ui++) {
+        var st = pad.strokes[ui];
+        if (!st || st.length === 0) continue;
+        var uStart = { x: st[0].x + shiftX, y: st[0].y + shiftY };
+        var uLast = st[st.length - 1];
+        var uEnd = { x: uLast.x + shiftX, y: uLast.y + shiftY };
+        var uMidRaw = st[Math.floor(st.length * 0.5)];
+        var uMid = { x: uMidRaw.x + shiftX, y: uMidRaw.y + shiftY };
+        var uvx = uEnd.x - uStart.x;
+        var uvy = uEnd.y - uStart.y;
+        var uLen = Math.sqrt(uvx * uvx + uvy * uvy);
+        userList.push({
+          start: uStart,
+          end: uEnd,
+          mid: uMid,
+          vx: uvx,
+          vy: uvy,
+          len: uLen,
+          isDot: uLen < 8
+        });
+      }
+
+      var userCount = userList.length;
+      var diff = Math.abs(userCount - officialCount);
+      var ratio = Math.min(userCount, officialCount) / Math.max(1, Math.max(userCount, officialCount));
+
+      // Strictly penalize stroke-count cheating (e.g., 1-stroke scribble on 7-stroke 你)
+      var countFactor = 1.0;
+      if (diff === 0) {
+        countFactor = 1.0;
+      } else if (officialCount >= 4 && diff === 1) {
+        countFactor = 0.95;
+      } else if (officialCount >= 8 && diff === 2) {
+        countFactor = 0.86;
+      } else {
+        countFactor = Math.max(0.32, Math.pow(ratio, 0.85));
+      }
+
+      // Greedy spatial matching (direction-agnostic pairing so backwards strokes still match their target)
+      var pairs = [];
+      for (var u = 0; u < userList.length; u++) {
+        var us = userList[u];
+        for (var o = 0; o < officialList.length; o++) {
+          var os = officialList[o];
+          var midDist = dist2D(us.mid.x, us.mid.y, os.mid.x, os.mid.y);
+          var fwdEnds = dist2D(us.start.x, us.start.y, os.start.x, os.start.y) +
+            dist2D(us.end.x, us.end.y, os.end.x, os.end.y);
+          var revEnds = dist2D(us.start.x, us.start.y, os.end.x, os.end.y) +
+            dist2D(us.end.x, us.end.y, os.start.x, os.start.y);
+          var cost = midDist + 0.35 * Math.min(fwdEnds, revEnds);
+          pairs.push({ u: u, o: o, cost: cost });
+        }
+      }
+      pairs.sort(function (a, b) {
+        return a.cost - b.cost;
+      });
+
+      var usedU = new Array(userList.length);
+      var usedO = new Array(officialList.length);
+      var dotSum = 0;
+      var dotCount = 0;
+      var reversedCount = 0;
+
+      for (var pi = 0; pi < pairs.length; pi++) {
+        var pr = pairs[pi];
+        if (usedU[pr.u] || usedO[pr.o]) continue;
+        usedU[pr.u] = true;
+        usedO[pr.o] = true;
+
+        var mu = userList[pr.u];
+        var mo = officialList[pr.o];
+        if (!mu.isDot && !mo.isDot && mu.len > 0 && mo.len > 0) {
+          var dot = (mu.vx * mo.vx + mu.vy * mo.vy) / (mu.len * mo.len);
+          dotSum += dot;
+          dotCount++;
+          if (dot < -0.25) {
+            reversedCount++;
+          }
+        }
+      }
+
+      var avgDot = dotCount > 0 ? dotSum / dotCount : 0.7;
+      var dirAdjust = 0;
+      if (dotCount > 0) {
+        if (avgDot >= 0.72 && reversedCount === 0) {
+          dirAdjust = 4;
+        } else if (avgDot >= 0.45) {
+          dirAdjust = 0;
+        } else if (avgDot >= 0.15) {
+          dirAdjust = -6;
+        } else {
+          dirAdjust = -14;
+        }
+        if (reversedCount > 0) {
+          dirAdjust -= Math.min(reversedCount, 3) * 3;
+        }
+      }
+
+      return {
+        userCount: userCount,
+        officialCount: officialCount,
+        countFactor: countFactor,
+        avgDot: avgDot,
+        reversedCount: reversedCount,
+        dirAdjust: dirAdjust
+      };
+    }
+
     function scorePad(pad) {
-      if (pad.strokes.length === 0) return 0;
+      if (pad.strokes.length === 0) {
+        return {
+          text: pad.text,
+          score: 0,
+          userCount: 0,
+          officialCount: pad.officialCount || 0,
+          avgDot: 0,
+          reversedCount: 0,
+          hasOfficial: !!pad.officialCount
+        };
+      }
+
+      syncPadDimensions(pad);
 
       var scale = 0.5;
-      var w = Math.round(pad.width * scale);
-      var h = Math.round(pad.height * scale);
+      var w = Math.max(1, Math.round(pad.width * scale));
+      var h = Math.max(1, Math.round(pad.height * scale));
 
       refCanvas.width = w;
       refCanvas.height = h;
       usrCanvas.width = w;
       usrCanvas.height = h;
 
-      var fontSize = pad.wide ? getWideFontSize(Array.from(pad.text).length) : 172;
-      var refTol = pad.wide ? Math.max(20, Math.round(fontSize * 0.17)) : 28;
-      var usrCoreWidth = Math.max(10, getInkWidth(pad) + 2);
-      var usrTolWidth = pad.wide ? Math.max(22, Math.round(fontSize * 0.2)) : 32;
+      var boxes = getPadBoxes(pad);
+      var officialTotal = computeOfficialCount(pad);
+      var avgStrokesPerChar = officialTotal ? officialTotal / Math.max(1, boxes.length) : 6;
+      // Scale tolerance smoothly: forgiving on simple chars, tighter on dense chars (谢/漂)
+      var tolScale = avgStrokesPerChar <= 4 ? 1.04 : Math.max(0.72, 1.0 - (avgStrokesPerChar - 5) * 0.028);
 
-      // 1. Reference Core
+      var fontSize = pad.wide ? getWideFontSize(boxes.length, pad.width, pad.height) : Math.round(pad.width * 0.72);
+      var refTol = pad.wide
+        ? Math.max(14, Math.round(Math.max(18, fontSize * 0.16) * tolScale))
+        : Math.max(16, Math.round(28 * tolScale));
+      var usrCoreWidth = Math.max(9, getInkWidth(pad) + 2);
+      var usrTolWidth = pad.wide
+        ? Math.max(16, Math.round(Math.max(20, fontSize * 0.19) * tolScale))
+        : Math.max(18, Math.round(30 * tolScale));
+
+      // 1. Reference Core (vector-aligned with official ghost guide when available)
       refCtx.setTransform(scale, 0, 0, scale, 0, 0);
       refCtx.clearRect(0, 0, pad.width, pad.height);
       refCtx.fillStyle = "#000";
-      drawCenteredText(refCtx, pad.text, pad.width * 0.5, pad.height * 0.5, fontSize, 0);
+      for (var bi = 0; bi < boxes.length; bi++) {
+        var box = boxes[bi];
+        var sData = pad.strokeDataList && pad.strokeDataList[bi];
+        if (sData && sData.strokes && sData.strokes.length > 0) {
+          for (var si = 0; si < sData.strokes.length; si++) {
+            drawFilledStroke(refCtx, sData.strokes[si], box, "#000");
+          }
+        } else {
+          drawCenteredText(refCtx, box.char, box.ox + box.size * 0.5, box.oy + box.size * 0.5, Math.round(box.size * 0.72), 0);
+        }
+      }
       var refCore = refCtx.getImageData(0, 0, w, h).data;
 
       // 2. Reference Dilated
       refCtx.strokeStyle = "#000";
-      drawCenteredText(refCtx, pad.text, pad.width * 0.5, pad.height * 0.5, fontSize, refTol);
+      for (var bd = 0; bd < boxes.length; bd++) {
+        var boxD = boxes[bd];
+        var sDataD = pad.strokeDataList && pad.strokeDataList[bd];
+        if (sDataD && sDataD.strokes && sDataD.strokes.length > 0) {
+          for (var sd = 0; sd < sDataD.strokes.length; sd++) {
+            drawDilatedStroke(refCtx, sDataD.strokes[sd], boxD, refTol, "#000");
+          }
+        } else {
+          drawCenteredText(refCtx, boxD.char, boxD.ox + boxD.size * 0.5, boxD.oy + boxD.size * 0.5, Math.round(boxD.size * 0.72), refTol);
+        }
+      }
       var refDil = refCtx.getImageData(0, 0, w, h).data;
 
       // 3. User Core & Dilated at (dx, dy)
@@ -1236,23 +1648,52 @@
 
       var baseUsr = renderUser(0, 0);
       var best = evaluateMaskOverlap(refCore, refDil, baseUsr.uCore, baseUsr.uDil);
+      var bestDx = 0;
+      var bestDy = 0;
 
-      // In Freehand mode, allow gentle centroid alignment so freehand spacing feels natural
-      if (pad.wide) {
-        var refC = computeCentroid(refCore, w, h);
-        var usrC = computeCentroid(baseUsr.uCore, w, h);
-        if (refC && usrC) {
-          var dx = Math.max(-80, Math.min(80, (refC.x - usrC.x) / scale));
-          var dy = Math.max(-30, Math.min(30, (refC.y - usrC.y) / scale));
-          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-            var shifted = renderUser(dx, dy);
-            var shiftedScore = evaluateMaskOverlap(refCore, refDil, shifted.uCore, shifted.uDil);
-            if (shiftedScore > best) best = shiftedScore;
+      // Gentle centroid alignment in BOTH Boxes (±22px) and Freehand (±80px X, ±30px Y)
+      var refC = computeCentroid(refCore, w, h);
+      var usrC = computeCentroid(baseUsr.uCore, w, h);
+      if (refC && usrC) {
+        var maxDx = pad.wide ? 80 : 22;
+        var maxDy = pad.wide ? 30 : 22;
+        var dx = Math.max(-maxDx, Math.min(maxDx, (refC.x - usrC.x) / scale));
+        var dy = Math.max(-maxDy, Math.min(maxDy, (refC.y - usrC.y) / scale));
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+          var shifted = renderUser(dx, dy);
+          var shiftedScore = evaluateMaskOverlap(refCore, refDil, shifted.uCore, shifted.uDil);
+          if (shiftedScore > best) {
+            best = shiftedScore;
+            bestDx = dx;
+            bestDy = dy;
           }
         }
       }
 
-      return Math.max(0, Math.min(100, best));
+      // 4. Live Stroke-Median Direction & Count Validation
+      var medianCheck = validateStrokeMedians(pad, boxes, bestDx, bestDy);
+      if (medianCheck) {
+        var combined = Math.round(best * medianCheck.countFactor + medianCheck.dirAdjust);
+        return {
+          text: pad.text,
+          score: Math.max(0, Math.min(100, combined)),
+          userCount: medianCheck.userCount,
+          officialCount: medianCheck.officialCount,
+          avgDot: medianCheck.avgDot,
+          reversedCount: medianCheck.reversedCount,
+          hasOfficial: true
+        };
+      }
+
+      return {
+        text: pad.text,
+        score: Math.max(0, Math.min(100, best)),
+        userCount: pad.strokes.length,
+        officialCount: 0,
+        avgDot: 0.7,
+        reversedCount: 0,
+        hasOfficial: false
+      };
     }
 
     var initialized = false;
@@ -1272,18 +1713,35 @@
 
       var matched = findStarter(raw);
       state.hanzi = raw;
-      state.pinyin = pinyin !== undefined && pinyin !== "" ? pinyin : (matched ? matched.pinyin : "");
-      state.meaning = meaning !== undefined && meaning !== "" ? meaning : (matched ? matched.meaning : "");
+      state.pinyin = pinyin !== undefined && pinyin !== "" ? pinyin : matched ? matched.pinyin : "";
+      state.meaning = meaning !== undefined && meaning !== "" ? meaning : matched ? matched.meaning : "";
 
       updateWordDisplay(initialized);
       buildPads();
       setBanner("", "");
     }
 
-    // Event bindings
-    wordCol.addEventListener("click", function () {
+    // Accessible pronunciation trigger (no double-firing on nested speakBtn)
+    function speakCurrentWord() {
       safeApi.haptic("tap");
       safeApi.speak(state.hanzi);
+    }
+
+    speakBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      speakCurrentWord();
+    });
+
+    wordCol.addEventListener("click", function () {
+      speakCurrentWord();
+    });
+
+    wordCol.addEventListener("keydown", function (e) {
+      if (e.target === speakBtn) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        speakCurrentWord();
+      }
     });
 
     customForm.addEventListener("submit", function (e) {
@@ -1352,7 +1810,6 @@
           flashFrame(state.pads[i].frame);
         }
         setBanner("Nothing to undo yet.", "warn");
-        safeApi.showToast("Nothing to undo");
         return;
       }
 
@@ -1360,30 +1817,28 @@
       var lastEntry = state.history.pop();
       var targetPad = lastEntry.pad;
       targetPad.strokes.pop();
+      clearSeals(targetPad);
       updateStrokeLabel(targetPad);
       renderPad(targetPad);
       flashFrame(targetPad.frame);
       setBanner("Undid last stroke in " + targetPad.text + ".", "");
-      safeApi.showToast("Undid last stroke");
     });
 
     clearBtn.addEventListener("click", function () {
       safeApi.haptic("tap");
       cancelAnimation(false);
+      clearSeals();
       state.history = [];
       for (var i = 0; i < state.pads.length; i++) {
         var pad = state.pads[i];
         pad.strokes = [];
         pad.activeStroke = null;
         pad.activePointerId = null;
-        var oldStamp = pad.frame.querySelector(".cv-seal-stamp");
-        if (oldStamp) oldStamp.remove();
         updateStrokeLabel(pad);
         renderPad(pad);
         flashFrame(pad.frame);
       }
       setBanner("Canvas cleared. Ready to write.", "");
-      safeApi.showToast("Canvas cleared");
     });
 
     animateBtn.addEventListener("click", function () {
@@ -1395,6 +1850,7 @@
       }
 
       cancelAnimation(false);
+      clearSeals();
       var myGen = ++state.animGen;
       state.animPlaying = true;
       updateAnimateBtn();
@@ -1402,12 +1858,14 @@
       var sequence = [];
       for (var p = 0; p < state.pads.length; p++) {
         var pad = state.pads[p];
+        syncPadDimensions(pad);
         var boxes = getPadBoxes(pad);
         pad.animItems = [];
         for (var b = 0; b < boxes.length; b++) {
           var item = {
             pad: pad,
             box: boxes[b],
+            boxIdx: b,
             data: null,
             completedCount: 0,
             activeStrokeIdx: -1,
@@ -1424,8 +1882,12 @@
         sequence.map(function (item) {
           return fetchStrokeData(item.box.char).then(function (data) {
             item.data = data;
-            if (data && !item.pad.wide) {
-              item.pad.officialCount = data.count;
+            if (data) {
+              item.pad.strokeDataList[item.boxIdx] = data;
+              if (!item.pad.wide && item.boxIdx === 0) {
+                item.pad.strokeData = data;
+              }
+              item.pad.officialCount = computeOfficialCount(item.pad);
               updateStrokeLabel(item.pad);
             }
           });
@@ -1441,7 +1903,6 @@
           cancelAnimation(false);
           safeApi.haptic("err");
           setBanner('Stroke order data unavailable for "' + state.hanzi + '".', "warn");
-          safeApi.showToast("Stroke data not found");
           return;
         }
 
@@ -1562,19 +2023,43 @@
         return;
       }
 
+      var results = [];
       var scores = [];
       var sum = 0;
+      var totalUser = 0;
+      var totalOfficial = 0;
+      var allHaveOfficial = true;
+      var totalReversed = 0;
+      var avgDotSum = 0;
+      var dotPads = 0;
+      var countMismatchPad = null;
+
       for (var k = 0; k < state.pads.length; k++) {
-        var s = scorePad(state.pads[k]);
-        scores.push(state.pads[k].text + " " + s + "%");
-        sum += s;
-        var oldStamp = state.pads[k].frame.querySelector(".cv-seal-stamp");
-        if (oldStamp) oldStamp.remove();
-        if (s >= 60) {
+        var res = scorePad(state.pads[k]);
+        results.push(res);
+        scores.push(res.text + " " + res.score + "%");
+        sum += res.score;
+        totalUser += res.userCount;
+
+        if (res.hasOfficial && res.officialCount > 0) {
+          totalOfficial += res.officialCount;
+          totalReversed += res.reversedCount;
+          avgDotSum += res.avgDot;
+          dotPads++;
+          var padDiff = Math.abs(res.userCount - res.officialCount);
+          if (!countMismatchPad && (padDiff >= 2 || (res.officialCount <= 3 && padDiff >= 1))) {
+            countMismatchPad = res;
+          }
+        } else {
+          allHaveOfficial = false;
+        }
+
+        clearSeals(state.pads[k]);
+        if (res.score >= 60) {
           var stamp = document.createElement("div");
           stamp.className = "cv-seal-stamp";
           stamp.setAttribute("aria-hidden", "true");
-          stamp.textContent = s >= 78 ? "优" : "好";
+          stamp.textContent = res.score >= 78 ? "优" : "好";
           state.pads[k].frame.appendChild(stamp);
           flashFrame(state.pads[k].frame);
         }
@@ -1583,20 +2068,67 @@
       var avg = Math.round(sum / state.pads.length);
       var starCount = avg >= 78 ? 3 : avg >= 60 ? 2 : 1;
       var detail = state.pads.length > 1 ? " (" + scores.join(" · ") + ")" : "";
+      var meanDot = dotPads > 0 ? avgDotSum / dotPads : 0.7;
 
       if (avg >= 78) {
+        safeApi.hanko.mark(state.hanzi);
         safeApi.haptic("celebrate");
-        safeApi.earnXp(15, "+15 XP · 优!", checkBtn);
-        setBanner(avg + "% — 太棒了! Great proportion & balance." + detail, "ok", { stars: starCount });
+        var passKey = "canvas_" + state.hanzi;
+        if (!rewardedWords.has(passKey)) {
+          rewardedWords.add(passKey);
+          safeApi.earnXp(15, "+15 XP · 优!", checkBtn, passKey);
+        }
+
+        var passMsg;
+        if (allHaveOfficial && totalOfficial > 0) {
+          passMsg =
+            avg + "% · " + totalUser + "/" + totalOfficial + " strokes — " +
+            (meanDot >= 0.65 && totalReversed === 0 ? "Great stroke flow!" : "太棒了! Clean balance.") +
+            detail;
+        } else {
+          passMsg = avg + "% — 太棒了! Great proportion & balance." + detail;
+        }
+
+        setBanner(passMsg, "ok", { stars: starCount });
         safeApi.burstConfetti();
         safeApi.speak("太棒了");
       } else if (avg >= 60) {
         safeApi.haptic("ok");
-        safeApi.earnXp(8, "+8 XP", checkBtn);
-        setBanner(avg + "% — Good effort! Refine stroke placement." + detail, "ok", { stars: starCount });
+        var goodKey = "canvas_good_" + state.hanzi;
+        if (!rewardedWords.has(goodKey) && !rewardedWords.has("canvas_" + state.hanzi)) {
+          rewardedWords.add(goodKey);
+          safeApi.earnXp(8, "+8 XP", checkBtn, goodKey);
+        }
+
+        var goodMsg;
+        if (countMismatchPad) {
+          goodMsg =
+            state.pads.length === 1
+              ? avg + "% · Draw " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate to check order."
+              : avg + "% · " + countMismatchPad.text + " needs " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate." + detail;
+        } else if (totalReversed > 0) {
+          goodMsg = avg + "% · Check stroke direction (left→right, top→bottom) — tap Animate." + detail;
+        } else if (allHaveOfficial && totalOfficial > 0) {
+          goodMsg = avg + "% · " + totalUser + "/" + totalOfficial + " strokes — Good effort! Refine balance." + detail;
+        } else {
+          goodMsg = avg + "% — Good effort! Refine stroke placement." + detail;
+        }
+
+        setBanner(goodMsg, "ok", { stars: starCount });
       } else {
         safeApi.haptic("err");
-        setBanner(avg + "% — Follow the Tianzige guide lines closely." + detail, "warn", { stars: starCount });
+        var lowMsg;
+        if (countMismatchPad) {
+          lowMsg =
+            state.pads.length === 1
+              ? avg + "% · Draw " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate to check order."
+              : avg + "% · " + countMismatchPad.text + " needs " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate." + detail;
+        } else if (totalReversed > 0) {
+          lowMsg = avg + "% · Check stroke direction (left→right, top→bottom) — tap Animate." + detail;
+        } else {
+          lowMsg = avg + "% — Follow the Tianzige guide lines closely." + detail;
+        }
+        setBanner(lowMsg, "warn", { stars: starCount });
       }
     });
 

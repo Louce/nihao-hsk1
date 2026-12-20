@@ -3,15 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#58cc02" />
+  <meta name="theme-color" id="metaThemeColor" content="#090B10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Nǐ Hǎo — HSK 1 Chinese Studio</title>
+  <script>
+    (function () {
+      var dark = true;
+      try { dark = localStorage.getItem("nihao_theme_v3") !== "0"; } catch (_) {}
+      if (dark) document.documentElement.classList.add("dark");
+      var m = document.getElementById("metaThemeColor");
+      if (m) m.setAttribute("content", dark ? "#090B10" : "#F3F5FB");
+    })();
+  </script>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <script>if (document.documentElement.classList.contains("dark")) document.body.classList.add("dark");</script>
   <div class="ambient" aria-hidden="true">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -42,10 +52,10 @@
         <div id="eq" class="eq" aria-hidden="true"><span></span><span></span><span></span></div>
         <button id="xpPill" type="button" class="xp-pill" title="Daily XP &amp; Study Streak" aria-label="Daily XP and Streak">
           <span class="xp-flame" id="xpFlame"></span>
-          <span id="xpVal">0 XP</span>
+          <span id="xpVal">1d · 0 XP</span>
         </button>
         <button id="voiceBtn" class="btn btn-soft" title="Switch Neural Mandarin voice (Xiaoxiao / Yunxi)">Xiaoxiao</button>
-        <button id="speedBtn" class="btn btn-soft" title="Audio speed">0.75×</button>
+        <button id="speedBtn" class="btn btn-soft" title="Playback speed (1.0× normal / 0.8× slow pitch-true)">1.0×</button>
         <button id="offlineBtn" class="btn btn-soft btn-icon" title="Save all audio &amp; strokes offline" aria-label="Save offline"></button>
         <button id="themeBtn" class="btn btn-soft btn-icon" title="Toggle light / dark theme" aria-label="Toggle theme"></button>
       </div>
@@ -69,8 +79,9 @@
           <div class="coach-kicker" id="coachKicker">PRINCESS MEI · LEVEL <span id="coachLvl">1</span></div>
           <p class="coach-msg" id="coachMsg">Tap a tone · 0/152 HSK 1</p>
           <div class="tmh-bar-row">
-            <div class="tmh-xp-bar"><div class="tmh-xp-fill" id="coachXpFill" style="width:8%"></div></div>
-            <span class="tmh-guide-pill">Guide ›</span>
+            <div class="tmh-xp-bar"><div class="tmh-xp-fill" id="coachXpFill" style="width:0%"></div></div>
+            <button type="button" class="coach-due-btn hidden" id="coachDueBtn" aria-label="Review due flashcards">Review 0 Due ›</button>
+            <span class="tmh-guide-pill" id="coachGuidePill">Guide ›</span>
           </div>
         </div>
       </div>
@@ -83,7 +94,7 @@
     <!-- Progressive Disclosure Bottom Sheet (Calm on surface, rich detail on tap) -->
     <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
       <div class="sheet" id="appSheet" role="dialog" aria-modal="true">
-        <div class="sheet-handle"><span></span></div>
+        <div class="sheet-handle" id="sheetHandle"><span></span></div>
         <div id="sheetBody"></div>
       </div>
     </div>
@@ -129,8 +140,40 @@
   <script src="canvas.js"></script>
   <script>
     (function () {
-      let rate = 0.75, voiceMode = "female", zhVoice = null, toastTimer = null;
-      let canvasCtrl = null, activeSource = null, activeAudio = null, audioCtx = null, speakGen = 0;
+      "use strict";
+
+      // Safe localStorage wrapper (never crashes in restricted WebViews / private mode)
+      const storage = {
+        get(k, fb) {
+          try {
+            const v = localStorage.getItem(k);
+            return v === null ? (fb !== undefined ? fb : null) : v;
+          } catch (_) {
+            return fb !== undefined ? fb : null;
+          }
+        },
+        set(k, v) {
+          try {
+            localStorage.setItem(k, String(v));
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+      };
+
+      const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      const hasLocalTtsServer = !isNative && (location.hostname === "localhost" || location.hostname === "127.0.0.1") && location.port === "8789";
+
+      let rate = 1.0, voiceMode = "female", zhVoice = null, toastTimer = null;
+      let canvasCtrl = null, hskCtrl = null;
+
+      // Studio-Level Normalized, Pitch-True Audio Engine State
+      let audioCtx = null, masterComp = null, masterGain = null;
+      let activeSource = null, activeSourceGain = null;
+      let activeAudio = null, activeMediaNode = null, activeMediaGain = null, activeBlobUrl = null;
+      let fallbackTimer = null, hasAudioFocus = false, speakGen = 0;
+      const BUF_CACHE_MAX = 160;
       const bufCache = new Map();
 
       // Shared Crisp Monochrome SVG Icon Set (Zero system emojis)
@@ -138,6 +181,7 @@
         speaker: '<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>',
         pen: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
         check: '<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        x: '<svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
         play: '<svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>',
         stop: '<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>',
         undo: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>',
@@ -149,6 +193,7 @@
         search: '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
         trophy: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>',
         sparkle: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path></svg>',
+        star: '<svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>',
         arrowLeft: '<svg class="ico" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>',
         arrowRight: '<svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>',
         sun: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>',
@@ -163,12 +208,46 @@
         }
         if (navigator.vibrate) {
           try {
-            if (mode === "ok") navigator.vibrate([14, 40, 20]);
+            if (mode === "celebrate") navigator.vibrate([14, 45, 18, 50, 28]);
+            else if (mode === "ok") navigator.vibrate([14, 40, 20]);
             else if (mode === "err") navigator.vibrate(30);
+            else if (mode === "tick") navigator.vibrate(6);
             else navigator.vibrate(10);
           } catch (_) {}
         }
       }
+
+      // Permanent Hanko Crimson Seal Registry (Canvas -> HSK 1 Word Tiles)
+      const HANKO_KEY = "nihao_hanko_v1";
+      const hankoSet = (() => {
+        try {
+          const arr = JSON.parse(storage.get(HANKO_KEY, "[]"));
+          if (Array.isArray(arr)) return new Set(arr.filter((x) => typeof x === "string" && x));
+        } catch (_) {}
+        return new Set();
+      })();
+      function saveHanko() {
+        storage.set(HANKO_KEY, JSON.stringify(Array.from(hankoSet)));
+      }
+      const hanko = {
+        has(h) {
+          return hankoSet.has(String(h || ""));
+        },
+        mark(h) {
+          const key = String(h || "").trim();
+          if (!key) return false;
+          const isNew = !hankoSet.has(key);
+          hankoSet.add(key);
+          saveHanko();
+          if (isNew && hskCtrl && typeof hskCtrl.refreshWords === "function") {
+            try { hskCtrl.refreshWords(); } catch (_) {}
+          }
+          return isNew;
+        },
+        count() {
+          return hankoSet.size;
+        }
+      };
 
       function loadVoices() {
         if (!("speechSynthesis" in window)) return;
@@ -177,11 +256,6 @@
       }
       if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
-      function stopAudio() {
-        if (activeSource) { try { activeSource.stop(); } catch (_) {} activeSource = null; }
-        if (activeAudio) { try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {} activeAudio = null; }
-      }
-
       function setSpeakingUi(on) {
         const eq = document.getElementById("eq");
         const mw = document.getElementById("mascotWrap");
@@ -189,12 +263,142 @@
         if (mw) mw.classList.toggle("speaking", !!on);
       }
 
+      function requestFocus() {
+        if (!hasAudioFocus) {
+          hasAudioFocus = true;
+          try { window.AndroidTheme?.requestAudioFocus?.(); } catch (_) {}
+        }
+      }
+
+      function releaseFocus() {
+        if (hasAudioFocus) {
+          hasAudioFocus = false;
+          try { window.AndroidTheme?.abandonAudioFocus?.(); } catch (_) {}
+        }
+      }
+
+      function clearActivePlayback() {
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+        if (activeSource) {
+          try { activeSource.onended = null; activeSource.stop(); activeSource.disconnect(); } catch (_) {}
+          activeSource = null;
+        }
+        if (activeSourceGain) {
+          try { activeSourceGain.disconnect(); } catch (_) {}
+          activeSourceGain = null;
+        }
+        if (activeAudio) {
+          try {
+            activeAudio.onended = null;
+            activeAudio.onerror = null;
+            activeAudio.pause();
+            activeAudio.removeAttribute("src");
+            activeAudio.load();
+          } catch (_) {}
+          activeAudio = null;
+        }
+        if (activeMediaNode) {
+          try { activeMediaNode.disconnect(); } catch (_) {}
+          activeMediaNode = null;
+        }
+        if (activeMediaGain) {
+          try { activeMediaGain.disconnect(); } catch (_) {}
+          activeMediaGain = null;
+        }
+        if (activeBlobUrl) {
+          try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+          activeBlobUrl = null;
+        }
+        if ("speechSynthesis" in window) {
+          try { speechSynthesis.cancel(); } catch (_) {}
+        }
+        setSpeakingUi(false);
+        releaseFocus();
+      }
+
+      function stopAudio() {
+        speakGen++;
+        clearActivePlayback();
+      }
+      window.__nihaoStopAudio = stopAudio;
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopAudio();
+      });
+
+      function ensureAudioBus() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) {
+          audioCtx = new AC();
+          masterComp = audioCtx.createDynamicsCompressor();
+          masterComp.threshold.value = -6;
+          masterComp.knee.value = 12;
+          masterComp.ratio.value = 4;
+          masterComp.attack.value = 0.003;
+          masterComp.release.value = 0.12;
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 1.18;
+          masterComp.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+        }
+        return audioCtx;
+      }
+
+      function computeClipGain(buffer) {
+        try {
+          const ch = buffer.getChannelData(0);
+          let sumSq = 0, activeCount = 0, peak = 0;
+          for (let i = 0; i < ch.length; i++) {
+            const a = Math.abs(ch[i]);
+            if (a > peak) peak = a;
+            if (a > 0.015) {
+              sumSq += a * a;
+              activeCount++;
+            }
+          }
+          if (peak < 0.0005) return 1.0;
+          let activeRms;
+          if (activeCount > 0) {
+            activeRms = Math.sqrt(sumSq / activeCount);
+          } else {
+            let allSq = 0;
+            for (let i = 0; i < ch.length; i++) allSq += ch[i] * ch[i];
+            activeRms = Math.sqrt(allSq / Math.max(1, ch.length));
+          }
+          if (activeRms < 0.0005) return 1.0;
+          const targetGain = 0.224 / activeRms;
+          const peakCap = 0.94 / peak;
+          return Math.max(0.25, Math.min(12.0, targetGain, peakCap));
+        } catch (_) {
+          return 1.0;
+        }
+      }
+
+      function cacheGet(key) {
+        if (!bufCache.has(key)) return null;
+        const val = bufCache.get(key);
+        bufCache.delete(key);
+        bufCache.set(key, val);
+        return val;
+      }
+
+      function cacheSet(key, val) {
+        if (bufCache.has(key)) bufCache.delete(key);
+        bufCache.set(key, val);
+        while (bufCache.size > BUF_CACHE_MAX) {
+          const oldest = bufCache.keys().next().value;
+          bufCache.delete(oldest);
+        }
+      }
+
       let cheerResetTimer = null;
       function setMascotMood(mood) {
         const src = mood === "cheer" ? "assets/art/mascot-cheer.webp" : "assets/art/mascot.webp";
-        const cmImg = document.getElementById("coachMascotImg");
         const bmImg = document.getElementById("brandMascotImg");
-        if (cmImg && cmImg.getAttribute("src") !== src) cmImg.src = src;
         if (bmImg && bmImg.getAttribute("src") !== src) bmImg.src = src;
       }
 
@@ -219,34 +423,65 @@
           if (mw) mw.classList.remove("cheer");
           if (seal) seal.classList.remove("cheer");
           setMascotMood("idle");
+          refreshCoachBanner(activeTabId);
         }, 2200);
       }
 
-      // Daily XP + Level + Floating Jewel Particle Motivation Engine
+      // Daily XP + Real Consecutive-Day Streak + Session Dedupe Motivation Engine
       const XP_KEY = "nihao_xp_v1";
+      const awardedXpKeys = new Set();
+
+      function todayStamp(date) {
+        const d = date || new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDayStamp(stamp) {
+        if (!stamp || typeof stamp !== "string") return null;
+        const parts = stamp.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function diffCalendarDays(fromStamp, toStamp) {
+        const a = parseDayStamp(fromStamp);
+        const b = parseDayStamp(toStamp);
+        if (!a || !b) return null;
+        return Math.round((b.getTime() - a.getTime()) / 86400000);
+      }
+
       let xpState = (() => {
         try {
-          const raw = JSON.parse(localStorage.getItem(XP_KEY) || "null");
-          if (raw && typeof raw.xp === "number") return raw;
+          const raw = JSON.parse(storage.get(XP_KEY, "null"));
+          if (raw && typeof raw.xp === "number") {
+            const st = {
+              xp: Math.max(0, Math.floor(raw.xp)),
+              day: typeof raw.day === "string" ? raw.day : "",
+              streakDays: Math.max(1, Math.floor(Number(raw.streakDays) || 1))
+            };
+            if (st.day) {
+              const gap = diffCalendarDays(st.day, todayStamp());
+              if (gap !== null && (gap > 1 || gap < 0)) st.streakDays = 1;
+            }
+            return st;
+          }
         } catch (_) {}
         return { xp: 0, day: "", streakDays: 1 };
       })();
 
-      function todayStamp() {
-        const d = new Date();
-        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-      }
-
       function syncXpUi(pop) {
         const lvl = Math.floor(xpState.xp / 100) + 1;
-        const pct = Math.max(8, xpState.xp % 100);
+        const pct = xpState.xp % 100;
         const xpVal = document.getElementById("xpVal");
         const xpPill = document.getElementById("xpPill");
         const xpFlame = document.getElementById("xpFlame");
         const lvlEl = document.getElementById("coachLvl");
         const barEl = document.getElementById("coachXpFill");
         if (xpFlame && !xpFlame.innerHTML) xpFlame.innerHTML = ICONS.flame;
-        if (xpVal) xpVal.textContent = xpState.xp + " XP";
+        if (xpVal) xpVal.textContent = `${xpState.streakDays}d · ${xpState.xp} XP`;
         if (lvlEl) lvlEl.textContent = String(lvl);
         if (barEl) barEl.style.width = pct + "%";
         if (pop && xpPill) {
@@ -275,16 +510,30 @@
         setTimeout(() => el.remove(), 980);
       }
 
-      function earnXp(pts, label, originEl) {
+      function earnXp(pts, label, originEl, dedupeKey) {
+        if (dedupeKey) {
+          const dk = String(dedupeKey);
+          if (awardedXpKeys.has(dk)) return false;
+          awardedXpKeys.add(dk);
+        }
         const add = Math.max(1, Number(pts) || 0);
         const oldLvl = Math.floor(xpState.xp / 100) + 1;
         const today = todayStamp();
-        if (xpState.day && xpState.day !== today) {
-          xpState.streakDays = (xpState.streakDays || 1) + 1;
+        if (!xpState.day) {
+          xpState.streakDays = 1;
+        } else {
+          const gap = diffCalendarDays(xpState.day, today);
+          if (gap === 1) {
+            xpState.streakDays = (xpState.streakDays || 1) + 1;
+          } else if (gap === null || gap > 1 || gap < 0) {
+            xpState.streakDays = 1;
+          } else {
+            xpState.streakDays = Math.max(1, xpState.streakDays || 1);
+          }
         }
         xpState.day = today;
         xpState.xp += add;
-        try { localStorage.setItem(XP_KEY, JSON.stringify(xpState)); } catch (_) {}
+        storage.set(XP_KEY, JSON.stringify(xpState));
         syncXpUi(true);
         spawnFloater(label || ("+" + add + " XP"), originEl, add >= 15 ? "gold" : "");
         const newLvl = Math.floor(xpState.xp / 100) + 1;
@@ -296,19 +545,27 @@
         } else if (add >= 10) {
           cheerMascot();
         }
+        return true;
       }
 
       syncXpUi(false);
-      const xpPillBtn = document.getElementById("xpPill");
-      if (xpPillBtn) xpPillBtn.onclick = openCoachGuideSheet;
 
       let masteredStat = { done: 0, total: 152 };
       const sheetBackdrop = document.getElementById("sheetBackdrop");
+      const appSheet = document.getElementById("appSheet");
+      const sheetHandle = document.getElementById("sheetHandle");
       const sheetBody = document.getElementById("sheetBody");
 
       function openSheet(html, onBind) {
         if (!sheetBackdrop || !sheetBody) return;
+        if (appSheet) {
+          appSheet.style.transition = "";
+          appSheet.style.transform = "";
+          appSheet.scrollTop = 0;
+        }
+        sheetBackdrop.style.opacity = "";
         sheetBody.innerHTML = html;
+        document.body.style.overflow = "hidden";
         sheetBackdrop.classList.add("open");
         sheetBackdrop.setAttribute("aria-hidden", "false");
         if (typeof onBind === "function") onBind(sheetBody);
@@ -316,8 +573,14 @@
 
       function closeSheet() {
         if (!sheetBackdrop) return;
+        if (appSheet) {
+          appSheet.style.transition = "";
+          appSheet.style.transform = "";
+        }
+        sheetBackdrop.style.opacity = "";
         sheetBackdrop.classList.remove("open");
         sheetBackdrop.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
       }
 
       if (sheetBackdrop) {
@@ -326,9 +589,74 @@
         });
       }
 
+      // Flagship Bottom Sheet: Swipe-Down Drag-to-Close + Escape Key
+      let sheetDragStartY = 0, sheetDragStartAt = 0, sheetDragDy = 0, sheetCanDrag = false, sheetDragging = false;
+      if (appSheet) {
+        appSheet.addEventListener("touchstart", (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          const onHandle = !!(sheetHandle && e.target && sheetHandle.contains(e.target));
+          sheetCanDrag = onHandle || appSheet.scrollTop <= 0;
+          sheetDragging = false;
+          sheetDragDy = 0;
+          sheetDragStartY = e.touches[0].clientY;
+          sheetDragStartAt = performance.now();
+        }, { passive: true });
+
+        appSheet.addEventListener("touchmove", (e) => {
+          if (!sheetCanDrag || !e.touches || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - sheetDragStartY;
+          if (dy <= 0) {
+            if (sheetDragging) {
+              sheetDragDy = 0;
+              appSheet.style.transform = "translateY(0px)";
+            }
+            return;
+          }
+          if (!sheetDragging && dy > 8) {
+            sheetDragging = true;
+            appSheet.style.transition = "none";
+          }
+          if (sheetDragging) {
+            if (e.cancelable) e.preventDefault();
+            sheetDragDy = dy;
+            appSheet.style.transform = `translateY(${dy}px)`;
+            if (sheetBackdrop) {
+              sheetBackdrop.style.opacity = String(Math.max(0.25, 1 - dy / 360));
+            }
+          }
+        }, { passive: false });
+
+        const finishSheetDrag = () => {
+          if (!sheetDragging) { sheetCanDrag = false; return; }
+          const elapsed = Math.max(1, performance.now() - sheetDragStartAt);
+          const velocity = sheetDragDy / elapsed;
+          sheetDragging = false;
+          sheetCanDrag = false;
+          appSheet.style.transition = "";
+          if (sheetBackdrop) sheetBackdrop.style.opacity = "";
+          if (sheetDragDy >= 90 || (sheetDragDy >= 36 && velocity > 0.45)) {
+            haptic("tick");
+            closeSheet();
+          } else {
+            appSheet.style.transform = "";
+          }
+          sheetDragDy = 0;
+        };
+        appSheet.addEventListener("touchend", finishSheetDrag, { passive: true });
+        appSheet.addEventListener("touchcancel", finishSheetDrag, { passive: true });
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && sheetBackdrop && sheetBackdrop.classList.contains("open")) {
+          e.preventDefault();
+          haptic("tick");
+          closeSheet();
+        }
+      });
+
       function getDueCount() {
         try {
-          const srs = JSON.parse(localStorage.getItem("nihao_hsk1_srs") || "{}");
+          const srs = JSON.parse(storage.get("nihao_hsk1_srs", "{}"));
           const now = Date.now();
           let due = 0;
           for (const k in srs) { if (srs[k] && srs[k].due <= now) due++; }
@@ -339,6 +667,8 @@
       function refreshCoachBanner(tabId) {
         const hero = document.getElementById("coachHero");
         const msg = document.getElementById("coachMsg");
+        const dueBtn = document.getElementById("coachDueBtn");
+        const guidePill = document.getElementById("coachGuidePill");
         if (!hero) return;
         hero.style.display = tabId === "tones" ? "flex" : "none";
         const due = getDueCount();
@@ -347,20 +677,27 @@
             ? `${due} SRS card${due > 1 ? "s" : ""} due · ${masteredStat.done}/${masteredStat.total} HSK 1`
             : `Tap a tone · ${masteredStat.done}/${masteredStat.total} HSK 1`;
         }
+        if (dueBtn) {
+          dueBtn.classList.toggle("hidden", due <= 0);
+          if (due > 0) dueBtn.textContent = `Review ${due} Due ›`;
+        }
+        if (guidePill) {
+          guidePill.classList.toggle("hidden", due > 0);
+        }
       }
 
       function openCoachGuideSheet() {
         const due = getDueCount();
         const lvl = Math.floor(xpState.xp / 100) + 1;
+        const seals = hanko.count();
         haptic("tap");
         cheerMascot();
-        speak("你好");
         openSheet(
           `<div class="sheet-coach-head">
             <img src="assets/art/mascot-cheer.webp" alt="Princess Mei" class="sheet-avatar" />
             <div style="flex:1;min-width:0">
               <h3>Princess Mei · Level ${lvl}</h3>
-              <div class="small muted">${xpState.xp} XP · ${masteredStat.done}/${masteredStat.total} HSK 1 · ${due} due</div>
+              <div class="small muted">${xpState.streakDays}d streak · ${xpState.xp} XP · ${masteredStat.done}/${masteredStat.total} HSK 1${seals > 0 ? ` · ${seals} 优` : ""}${due > 0 ? ` · ${due} due` : ""}</div>
             </div>
             <img src="assets/art/badge-master.webp" alt="Scholar Crest" class="sheet-badge" />
           </div>
@@ -386,129 +723,320 @@
         );
       }
 
-      const coachHeroEl = document.getElementById("coachHero");
-      if (coachHeroEl) {
-        coachHeroEl.onclick = openCoachGuideSheet;
+      const xpPillBtn = document.getElementById("xpPill");
+      if (xpPillBtn) xpPillBtn.onclick = openCoachGuideSheet;
+
+      const coachDueBtn = document.getElementById("coachDueBtn");
+      if (coachDueBtn) {
+        coachDueBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          haptic("tap");
+          api.openDueCards();
+        });
       }
 
-      function speakFallback(text) {
-        if (!("speechSynthesis" in window)) return;
-        speechSynthesis.cancel();
+      const coachHeroEl = document.getElementById("coachHero");
+      if (coachHeroEl) {
+        coachHeroEl.addEventListener("click", openCoachGuideSheet);
+        coachHeroEl.addEventListener("keydown", (e) => {
+          if (e.target === coachDueBtn) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openCoachGuideSheet();
+          }
+        });
+      }
+
+      function speakFallback(text, myGen) {
+        if (!("speechSynthesis" in window)) {
+          setSpeakingUi(false);
+          releaseFocus();
+          return;
+        }
+        try { speechSynthesis.cancel(); } catch (_) {}
         const u = new SpeechSynthesisUtterance(text);
         u.lang = "zh-CN";
         u.rate = rate;
         if (zhVoice) u.voice = zhVoice;
+        requestFocus();
         setSpeakingUi(true);
-        const off = () => setSpeakingUi(false);
-        u.onend = off; u.onerror = off;
+        const off = () => {
+          if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+          if (myGen === undefined || myGen === speakGen) {
+            setSpeakingUi(false);
+            releaseFocus();
+          }
+        };
+        u.onend = off;
+        u.onerror = off;
         speechSynthesis.speak(u);
-        setTimeout(off, 6000);
+        fallbackTimer = setTimeout(off, 6000);
       }
 
       async function speak(text) {
         if (!text) return;
         const clean = String(text).replace(/ \/ .*/, "").trim();
         if (!clean) return;
+        clearActivePlayback();
         const myGen = ++speakGen;
-        const eq = document.getElementById("eq");
-        stopAudio();
 
         const offlineMap = window.OFFLINE_AUDIO || {};
         const bundledUrl = offlineMap[clean] ? ("./" + offlineMap[clean]) : null;
         const isOffline = navigator.onLine === false;
-        const useBundled = !!bundledUrl && (voiceMode === "female" || isOffline || !location.protocol.startsWith("http"));
 
-        if (!useBundled && !location.protocol.startsWith("http")) {
-          speakFallback(clean);
+        // On native Capacitor or any non-localhost:8789 host, ALWAYS prefer bundled audio (never fetch nonexistent /tts)
+        const useBundled = !!bundledUrl && (isNative || !hasLocalTtsServer || voiceMode === "female" || isOffline);
+
+        if (!useBundled && (!hasLocalTtsServer || isOffline)) {
+          speakFallback(clean, myGen);
           return;
         }
 
-        const slowFlag = rate < 0.9 ? "1" : "0";
+        const slowFlag = rate < 0.95 ? "1" : "0";
         const url = useBundled
           ? bundledUrl
           : `/tts?q=${encodeURIComponent(clean)}&voice=${voiceMode}&slow=${slowFlag}`;
         const key = useBundled ? `bundle|${clean}` : `${voiceMode}|${slowFlag}|${clean}`;
-        const playbackRate = useBundled ? (rate < 0.9 ? 1.0 : 1.18) : 1.0;
+        const usePitchTrueSlow = useBundled && rate < 0.95;
         setSpeakingUi(true);
 
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) {
-            if (!audioCtx) audioCtx = new AC();
-            if (audioCtx.state === "suspended") await audioCtx.resume();
+          const ctx = ensureAudioBus();
+          if (ctx) {
+            if (ctx.state === "suspended") await ctx.resume();
             if (myGen !== speakGen) return;
-            let decoded = bufCache.get(key);
-            if (!decoded) {
+
+            let entry = cacheGet(key);
+            if (!entry) {
               const res = await fetch(url);
               if (!res.ok) throw new Error("HTTP " + res.status);
               const ab = await res.arrayBuffer();
               if (myGen !== speakGen) return;
-              decoded = await audioCtx.decodeAudioData(ab);
-              bufCache.set(key, decoded);
+              const blob = new Blob([ab], { type: res.headers.get("content-type") || "audio/mpeg" });
+              const buffer = await ctx.decodeAudioData(ab.slice(0));
+              if (myGen !== speakGen) return;
+              const gain = computeClipGain(buffer);
+              entry = { buffer, gain, blob };
+              cacheSet(key, entry);
             }
             if (myGen !== speakGen) return;
-            const src = audioCtx.createBufferSource();
-            src.buffer = decoded;
-            src.playbackRate.value = playbackRate;
-            src.connect(audioCtx.destination);
+
+            // Pitch-True 0.8x Slow Study via HTMLAudioElement -> MediaElementSource -> GainNode -> MasterComp
+            if (usePitchTrueSlow) {
+              let blobUrl = null, a = null, mediaSrc = null, clipGain = null;
+              try {
+                blobUrl = entry.blob ? URL.createObjectURL(entry.blob) : null;
+                a = new Audio();
+                a.preload = "auto";
+                a.crossOrigin = "anonymous";
+                a.src = blobUrl || url;
+                a.preservesPitch = true;
+                a.mozPreservesPitch = true;
+                a.webkitPreservesPitch = true;
+                a.playbackRate = rate;
+
+                mediaSrc = ctx.createMediaElementSource(a);
+                clipGain = ctx.createGain();
+                clipGain.gain.value = entry.gain;
+                mediaSrc.connect(clipGain);
+                clipGain.connect(masterComp);
+
+                activeAudio = a;
+                activeMediaNode = mediaSrc;
+                activeMediaGain = clipGain;
+                activeBlobUrl = blobUrl;
+
+                const cleanupMedia = () => {
+                  if (activeAudio === a) {
+                    activeAudio = null;
+                    try { mediaSrc.disconnect(); } catch (_) {}
+                    try { clipGain.disconnect(); } catch (_) {}
+                    activeMediaNode = null;
+                    activeMediaGain = null;
+                    if (activeBlobUrl === blobUrl && blobUrl) {
+                      try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+                      activeBlobUrl = null;
+                    }
+                    setSpeakingUi(false);
+                    releaseFocus();
+                  } else if (blobUrl) {
+                    try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+                  }
+                };
+
+                a.onended = cleanupMedia;
+                a.onerror = cleanupMedia;
+                requestFocus();
+                await a.play();
+                if (myGen !== speakGen) {
+                  try { a.pause(); } catch (_) {}
+                  cleanupMedia();
+                  return;
+                }
+                a.preservesPitch = true;
+                a.webkitPreservesPitch = true;
+                a.playbackRate = rate;
+                return;
+              } catch (_) {
+                try { if (a) { a.onended = null; a.onerror = null; a.pause(); } } catch (_) {}
+                try { if (mediaSrc) mediaSrc.disconnect(); } catch (_) {}
+                try { if (clipGain) clipGain.disconnect(); } catch (_) {}
+                if (activeAudio === a) activeAudio = null;
+                if (activeMediaNode === mediaSrc) activeMediaNode = null;
+                if (activeMediaGain === clipGain) activeMediaGain = null;
+                if (blobUrl) {
+                  try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+                  if (activeBlobUrl === blobUrl) activeBlobUrl = null;
+                }
+                if (myGen !== speakGen) return;
+                // Fall back cleanly to Web Audio BufferSource at 1.0x pitch-accurate studio level
+              }
+            }
+
+            // Instant Normal 1.0x via Web Audio BufferSource -> ClipGain -> MasterComp -> MasterGain
+            const src = ctx.createBufferSource();
+            const clipGain = ctx.createGain();
+            src.buffer = entry.buffer;
+            src.playbackRate.value = 1.0;
+            clipGain.gain.value = entry.gain;
+            src.connect(clipGain);
+            clipGain.connect(masterComp);
             activeSource = src;
-            src.onended = () => { if (activeSource === src) { activeSource = null; setSpeakingUi(false); } };
+            activeSourceGain = clipGain;
+            src.onended = () => {
+              if (activeSource === src) {
+                activeSource = null;
+                try { src.disconnect(); } catch (_) {}
+                try { clipGain.disconnect(); } catch (_) {}
+                activeSourceGain = null;
+                setSpeakingUi(false);
+                releaseFocus();
+              }
+            };
+            requestFocus();
             src.start(0);
             return;
           }
+
+          // Non-WebAudio fallback
           const res = await fetch(url);
           if (!res.ok) throw new Error("HTTP " + res.status);
           const blob = await res.blob();
           if (myGen !== speakGen) return;
           const blobUrl = URL.createObjectURL(blob);
           const a = new Audio(blobUrl);
-          a.playbackRate = playbackRate;
+          a.preservesPitch = true;
+          a.webkitPreservesPitch = true;
+          a.playbackRate = useBundled ? rate : 1.0;
           activeAudio = a;
-          a.onended = () => { if (activeAudio === a) setSpeakingUi(false); URL.revokeObjectURL(blobUrl); };
+          activeBlobUrl = blobUrl;
+          const cleanupPlain = () => {
+            if (activeAudio === a) {
+              activeAudio = null;
+              if (activeBlobUrl === blobUrl) activeBlobUrl = null;
+              setSpeakingUi(false);
+              releaseFocus();
+            }
+            try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+          };
+          a.onended = cleanupPlain;
+          a.onerror = cleanupPlain;
+          requestFocus();
           await a.play();
         } catch (_) {
           if (myGen === speakGen) {
             setSpeakingUi(false);
-            speakFallback(clean);
+            releaseFocus();
+            speakFallback(clean, myGen);
           }
         }
       }
 
       function showToast(msg) {
         const el = document.getElementById("toast");
+        if (!el) return;
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
       }
 
+      // Single-rAF, DPR-Scaled Retina Confetti Pool (Never spawns competing loops)
+      const fxParticles = [];
+      let fxRafId = null;
+
+      function syncFxCanvasSize(c, ctx) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const tw = Math.round(w * dpr);
+        const th = Math.round(h * dpr);
+        if (c.width !== tw || c.height !== th) {
+          c.width = tw;
+          c.height = th;
+          c.style.width = w + "px";
+          c.style.height = h + "px";
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w, h };
+      }
+
       function burstConfetti() {
         cheerMascot("太棒了！(Tài bàng le!) Milestone hit — your retention interval just leveled up!");
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const c = document.getElementById("fxCanvas");
-        c.width = window.innerWidth; c.height = window.innerHeight;
+        if (!c) return;
         const ctx = c.getContext("2d");
-        const cols = ["#10b981", "#38bdf8", "#fbbf24", "#f43f5e", "#c084fc"];
-        const pts = Array.from({ length: 56 }, () => ({
-          x: c.width / 2 + (Math.random() - 0.5) * 140, y: c.height * 0.42,
-          vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 11 - 4,
-          r: Math.random() * 5 + 3.5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.28,
-          col: cols[Math.floor(Math.random() * cols.length)], life: 1
-        }));
-        function step() {
-          ctx.clearRect(0, 0, c.width, c.height);
-          let alive = false;
-          for (const p of pts) {
-            if (p.life <= 0) continue;
-            alive = true;
-            p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vr; p.life -= 0.016;
-            ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
-            ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-            ctx.fillStyle = p.col; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
-            ctx.restore();
-          }
-          if (alive) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
+        const { w, h } = syncFxCanvasSize(c, ctx);
+        const cols = ["#22e59b", "#38b6ff", "#ffd13b", "#ff5e7e", "#b57bff"];
+        for (let i = 0; i < 56; i++) {
+          fxParticles.push({
+            x: w * 0.5 + (Math.random() - 0.5) * 140,
+            y: h * 0.42,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 11 - 4,
+            r: Math.random() * 5 + 3.5,
+            rot: Math.random() * 6.28,
+            vr: (Math.random() - 0.5) * 0.28,
+            col: cols[Math.floor(Math.random() * cols.length)],
+            life: 1
+          });
         }
-        requestAnimationFrame(step);
+        if (fxParticles.length > 220) {
+          fxParticles.splice(0, fxParticles.length - 220);
+        }
+        if (fxRafId === null) {
+          const step = () => {
+            const dim = syncFxCanvasSize(c, ctx);
+            ctx.clearRect(0, 0, dim.w, dim.h);
+            for (let i = fxParticles.length - 1; i >= 0; i--) {
+              const p = fxParticles[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += 0.32;
+              p.rot += p.vr;
+              p.life -= 0.016;
+              if (p.life <= 0) {
+                fxParticles.splice(i, 1);
+                continue;
+              }
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.col;
+              ctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
+              ctx.restore();
+            }
+            if (fxParticles.length > 0) {
+              fxRafId = requestAnimationFrame(step);
+            } else {
+              ctx.clearRect(0, 0, dim.w, dim.h);
+              fxRafId = null;
+            }
+          };
+          fxRafId = requestAnimationFrame(step);
+        }
       }
 
       function movePill() {
@@ -519,16 +1047,21 @@
         pill.style.transform = `translateX(${active.offsetLeft - 4}px)`;
       }
 
-      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      if (isNative) {
         document.body.classList.add("native-app");
       }
 
       const TAB_ORDER = ["tones", "hsk", "canvas"];
+      const tabScroll = { tones: 0, hsk: 0, canvas: 0 };
       let activeTabId = "tones";
 
       function switchTab(id) {
         if (!id) return;
         const changed = id !== activeTabId;
+        if (changed) {
+          tabScroll[activeTabId] = window.scrollY || document.documentElement.scrollTop || 0;
+          stopAudio();
+        }
         activeTabId = id;
         haptic(changed ? "tick" : "tap");
         document.querySelectorAll("#mainTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
@@ -539,24 +1072,45 @@
         document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + id));
         refreshCoachBanner(id);
         movePill();
-        window.scrollTo({ top: 0, behavior: "instant" });
-        if (id === "canvas" && canvasCtrl) canvasCtrl.redraw();
+        const targetY = tabScroll[id] || 0;
+        window.scrollTo(0, targetY);
+        if (id === "canvas" && canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
       }
       document.querySelectorAll("#mainTabs .tab-btn, #bottomNav .bnav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
       window.addEventListener("resize", movePill);
 
-      // Ergonomic one-handed horizontal swipe between tabs (smartly skips Canvas drawing pads, chip rails, & 3D flashcards)
+      // Android Hardware Back / Gesture Back Stack Handler
+      window.__nihaoHandleBack = function () {
+        if (sheetBackdrop && sheetBackdrop.classList.contains("open")) {
+          haptic("tick");
+          closeSheet();
+          return true;
+        }
+        if (activeTabId !== "tones") {
+          switchTab("tones");
+          return true;
+        }
+        return false;
+      };
+
+      // Ergonomic one-handed horizontal swipe between tabs (blocks when sheet open, canvas, chips, or 3D cards)
       let swipeX = null, swipeY = null, swipeSkip = false;
       document.addEventListener("touchstart", (e) => {
         if (!e.touches || e.touches.length !== 1) return;
+        if (sheetBackdrop && sheetBackdrop.classList.contains("open")) {
+          swipeSkip = true;
+          swipeX = null;
+          return;
+        }
         const t = e.target;
-        swipeSkip = !!(t && t.closest && t.closest(".canvas-frame, .chip-row, .fc-stage, input, select"));
+        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .fc-stage, input, select"));
         if (swipeSkip) return;
         swipeX = e.touches[0].clientX;
         swipeY = e.touches[0].clientY;
       }, { passive: true });
       document.addEventListener("touchend", (e) => {
         if (swipeSkip || swipeX === null || !e.changedTouches || !e.changedTouches.length) { swipeX = null; return; }
+        if (sheetBackdrop && sheetBackdrop.classList.contains("open")) { swipeX = null; return; }
         const dx = e.changedTouches[0].clientX - swipeX;
         const dy = e.changedTouches[0].clientY - swipeY;
         swipeX = null;
@@ -572,38 +1126,55 @@
         refreshCoachBanner(activeTabId);
       }
 
-      // Theme & Speed (Default to crisp Warm Paper Light like the website, with high-contrast OLED Dark toggle)
+      // Theme, Voice & Pitch-True Speed
       const themeBtn = document.getElementById("themeBtn");
+      const metaThemeColor = document.getElementById("metaThemeColor");
       function syncNativeTheme(dark) {
         themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
+        if (metaThemeColor) metaThemeColor.setAttribute("content", dark ? "#090B10" : "#F3F5FB");
         if (window.AndroidTheme && typeof window.AndroidTheme.setDark === "function") {
           try { window.AndroidTheme.setDark(!!dark); } catch (_) {}
         }
       }
-      const savedTheme = localStorage.getItem("nihao_theme_v3");
+      const savedTheme = storage.get("nihao_theme_v3", "1");
       const startDark = savedTheme !== "0";
-      if (startDark) document.body.classList.add("dark");
+      document.documentElement.classList.toggle("dark", startDark);
+      document.body.classList.toggle("dark", startDark);
       syncNativeTheme(startDark);
 
       themeBtn.onclick = () => {
         haptic("tap");
-        const dark = document.body.classList.toggle("dark");
-        localStorage.setItem("nihao_theme_v3", dark ? "1" : "0");
+        const dark = !document.body.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", dark);
+        document.body.classList.toggle("dark", dark);
+        storage.set("nihao_theme_v3", dark ? "1" : "0");
         syncNativeTheme(dark);
-        if (canvasCtrl) canvasCtrl.redraw();
+        if (canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
       };
-      document.getElementById("voiceBtn").onclick = () => {
-        haptic("tap");
-        voiceMode = voiceMode === "female" ? "male" : "female";
-        document.getElementById("voiceBtn").textContent = voiceMode === "female" ? "Xiaoxiao" : "Yunxi";
-        showToast(voiceMode === "female" ? "Voice: Xiaoxiao Neural" : "Voice: Yunxi Neural");
-      };
-      document.getElementById("speedBtn").onclick = () => {
-        haptic("tap");
-        rate = rate === 0.75 ? 1.0 : 0.75;
-        document.getElementById("speedBtn").textContent = rate === 0.75 ? "0.75×" : "1.0×";
-        showToast(rate === 0.75 ? "Slow Mandarin (0.75×)" : "Normal Mandarin (1.0×)");
-      };
+
+      const voiceBtn = document.getElementById("voiceBtn");
+      if (voiceBtn) {
+        voiceBtn.onclick = () => {
+          haptic("tap");
+          if (!hasLocalTtsServer) {
+            showToast("Bundled Xiaoxiao Studio Voice active");
+            return;
+          }
+          voiceMode = voiceMode === "female" ? "male" : "female";
+          voiceBtn.textContent = voiceMode === "female" ? "Xiaoxiao" : "Yunxi";
+          showToast(voiceMode === "female" ? "Voice: Xiaoxiao Neural" : "Voice: Yunxi Neural");
+        };
+      }
+
+      const speedBtn = document.getElementById("speedBtn");
+      if (speedBtn) {
+        speedBtn.onclick = () => {
+          haptic("tap");
+          rate = rate === 1.0 ? 0.8 : 1.0;
+          speedBtn.textContent = rate === 1.0 ? "1.0×" : "0.8×";
+          showToast(rate === 1.0 ? "Normal Studio Pitch (1.0×)" : "Slow Study · Pitch-True (0.8×)");
+        };
+      }
 
       function detectTone(syllable) {
         if (/[āēīōūǖ]/i.test(syllable)) return 1;
@@ -647,6 +1218,7 @@
 
       const api = {
         speak,
+        stopAudio,
         showToast,
         burstConfetti,
         colorize,
@@ -656,67 +1228,102 @@
         icons: ICONS,
         openSheet,
         closeSheet,
+        storage,
+        hanko,
         onProgress: updateProgress,
         openTones: () => switchTab("tones"),
+        openDueCards: () => {
+          switchTab("hsk");
+          if (hskCtrl && typeof hskCtrl.openDueCards === "function") {
+            hskCtrl.openDueCards();
+          } else {
+            const cardsBtn = document.querySelector('#view-hsk .seg button[data-tab="cards"]');
+            if (cardsBtn) cardsBtn.click();
+          }
+        },
         openCanvas: (hanzi, pinyin, meaning) => {
           closeSheet();
-          if (canvasCtrl) canvasCtrl.loadWord(hanzi, pinyin, meaning);
           switchTab("canvas");
+          if (canvasCtrl && typeof canvasCtrl.loadWord === "function") {
+            canvasCtrl.loadWord(hanzi, pinyin, meaning);
+          }
         }
       };
 
       if (window.initTonesModule) window.initTonesModule(document.getElementById("view-tones"), api);
       if (window.initCanvasModule) canvasCtrl = window.initCanvasModule(document.getElementById("view-canvas"), api);
-      if (window.initHskModule) window.initHskModule(document.getElementById("view-hsk"), api);
+      if (window.initHskModule) hskCtrl = window.initHskModule(document.getElementById("view-hsk"), api);
       refreshCoachBanner("tones");
       requestAnimationFrame(movePill);
 
-      // PWA Service Worker + 1-click Full Offline Precacher
+      // PWA Service Worker + 1-click Full Offline Precacher (Disabled inside Native Capacitor APK)
       const offlineBtn = document.getElementById("offlineBtn");
-      offlineBtn.innerHTML = ICONS.download;
-      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      let lastPrecacheToastStep = -1;
+
+      function applyOfflineCachedState(totalLabel) {
+        if (!offlineBtn) return;
+        offlineBtn.classList.remove("is-syncing", "btn-soft");
+        offlineBtn.classList.add("btn-primary");
+        offlineBtn.innerHTML = ICONS.check;
+        offlineBtn.title = totalLabel
+          ? ("100% saved offline (" + totalLabel + " files)")
+          : "Saved offline — click to re-sync";
+      }
+
+      if (offlineBtn) offlineBtn.innerHTML = ICONS.download;
+
+      if (!isNative && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
         navigator.serviceWorker.addEventListener("message", (ev) => {
           const d = ev.data || {};
           if (d.type === "PRECACHE_PROGRESS") {
             const pct = Math.round((d.done / Math.max(1, d.total)) * 100);
             if (d.finished) {
-              offlineBtn.innerHTML = ICONS.check;
-              offlineBtn.classList.add("btn-primary");
-              offlineBtn.classList.remove("btn-soft");
-              offlineBtn.title = "100% saved offline (" + d.total + " files)";
-              localStorage.setItem("nihao_offline_cached", "1");
+              lastPrecacheToastStep = -1;
+              applyOfflineCachedState(d.total);
+              storage.set("nihao_offline_cached", "1");
               showToast("Full offline pack saved (" + d.total + " files)!");
-            } else {
-              offlineBtn.textContent = pct + "%";
+            } else if (offlineBtn) {
+              offlineBtn.title = "Saving offline… " + pct + "%";
+              const step = Math.floor(pct / 25);
+              if (step > lastPrecacheToastStep && pct > 0 && pct < 100) {
+                lastPrecacheToastStep = step;
+                showToast("Saving offline pack… " + pct + "%");
+              }
             }
           }
         });
       }
-      if (localStorage.getItem("nihao_offline_cached") === "1") {
-        offlineBtn.innerHTML = ICONS.check;
-        offlineBtn.title = "Saved offline — click to re-sync";
+
+      if (storage.get("nihao_offline_cached", "") === "1") {
+        applyOfflineCachedState();
       }
-      offlineBtn.onclick = async () => {
-        haptic("tap");
-        if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
-          showToast("Offline assets are already bundled in this app!");
-          return;
-        }
-        try {
-          const reg = await navigator.serviceWorker.ready;
-          const worker = reg.active || navigator.serviceWorker.controller;
-          if (worker) {
-            offlineBtn.textContent = "…";
-            showToast("Saving all audio & strokes offline…");
-            worker.postMessage({ type: "PRECACHE_ALL" });
-          } else {
-            showToast("Reload once to activate offline caching.");
+
+      if (offlineBtn) {
+        offlineBtn.onclick = async () => {
+          haptic("tap");
+          if (isNative || !("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
+            showToast("Offline assets are already bundled in this app!");
+            return;
           }
-        } catch (_) {
-          showToast("Offline pack ready in bundled app.");
-        }
-      };
+          try {
+            const reg = await navigator.serviceWorker.ready;
+            const worker = reg.active || navigator.serviceWorker.controller;
+            if (worker) {
+              lastPrecacheToastStep = 0;
+              offlineBtn.innerHTML = ICONS.refresh;
+              offlineBtn.classList.add("is-syncing");
+              offlineBtn.title = "Saving offline… 0%";
+              showToast("Saving all audio & strokes offline…");
+              worker.postMessage({ type: "PRECACHE_ALL" });
+            } else {
+              showToast("Reload once to activate offline caching.");
+            }
+          } catch (_) {
+            showToast("Offline pack ready in bundled app.");
+          }
+        };
+      }
     })();
   </script>
 </body>

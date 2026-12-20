@@ -1,4 +1,4 @@
-const CACHE_NAME = "nihao-hsk1-offline-v4";
+const CACHE_NAME = "nihao-hsk1-offline-v5";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -15,7 +15,11 @@ const CORE_SHELL = [
   "./assets/art/mascot-cheer.webp",
   "./assets/art/tones-hero.webp",
   "./assets/art/badge-master.webp",
-  "./assets/art/path-hero.webp"
+  "./assets/art/path-hero.webp",
+  "./assets/fonts/nunito-600.woff2",
+  "./assets/fonts/nunito-700.woff2",
+  "./assets/fonts/nunito-800.woff2",
+  "./assets/fonts/nunito-900.woff2"
 ];
 
 self.addEventListener("install", (event) => {
@@ -49,7 +53,12 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match("./index.html"));
+        .catch(() => {
+          if (event.request.mode === "navigate") {
+            return caches.match("./index.html").then((res) => res || Response.error());
+          }
+          return Response.error();
+        });
     })
   );
 });

@@ -58,14 +58,15 @@
     2: { title: "2nd · Rising ˊ", short: "2 Rising", label: "2nd Rising", mark: "ˊ", stroke: "var(--tone2)" },
     3: { title: "3rd · Dipping ˇ", short: "3 Dipping", label: "3rd Dipping", mark: "ˇ", stroke: "var(--tone3)" },
     4: { title: "4th · Falling ˋ", short: "4 Falling", label: "4th Falling", mark: "ˋ", stroke: "var(--tone4)" },
-    0: { title: "Neutral · Light", short: "0 Neutral", label: "Neutral", mark: "·", stroke: "var(--tone0)" }
+    0: { title: "Neutral · Light", short: "0 Neutral", label: "Neutral · Light", mark: "·", stroke: "var(--tone0)" }
   };
 
-  var GUESS_OPTIONS = [
-    { tone: 1, mark: "ˉ", label: "1st Flat" },
-    { tone: 2, mark: "ˊ", label: "2nd Rising" },
-    { tone: 3, mark: "ˇ", label: "3rd Dipping" },
-    { tone: 4, mark: "ˋ", label: "4th Falling" }
+  var SINGLE_GUESS_OPTIONS = [
+    { key: "1", tone: 1, mark: "ˉ", label: "1st Flat", wide: false },
+    { key: "2", tone: 2, mark: "ˊ", label: "2nd Rising", wide: false },
+    { key: "3", tone: 3, mark: "ˇ", label: "3rd Dipping", wide: false },
+    { key: "4", tone: 4, mark: "ˋ", label: "4th Falling", wide: false },
+    { key: "0", tone: 0, mark: "·", label: "Neutral · Light", wide: true }
   ];
 
   var FALLBACK_ICONS = {
@@ -105,82 +106,7 @@
   };
 
   var SVG_NS = "http://www.w3.org/2000/svg";
-
-  function ensureBaseStyles() {
-    if (document.getElementById("tones-duo-base")) return;
-    var style = document.createElement("style");
-    style.id = "tones-duo-base";
-    style.textContent =
-      ":where(.tone-card[data-tone] .tag, .pair-tag){background:var(--soft);}" +
-      ".tone-speak-hint{display:inline-flex;align-items:center;justify-content:center;opacity:0.46;flex-shrink:0;transition:opacity 0.2s ease,transform 0.25s var(--spring,ease);}" +
-      ".tone-speak-hint svg{width:15px;height:15px;}" +
-      ".tone-card:hover .tone-speak-hint,.tone-card.playing .tone-speak-hint{opacity:1;transform:scale(1.12);}" +
-      ".ear-prog-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;}" +
-      ":where(.duo-prog){flex:1;height:14px;border-radius:999px;background:var(--soft);overflow:hidden;position:relative;}" +
-      ":where(.duo-prog-fill){height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#58cc02,#7ce028);transition:width 0.45s var(--spring,cubic-bezier(0.34,1.38,0.64,1));position:relative;}" +
-      ":where(.duo-prog-fill)::after{content:'';position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:999px;background:rgba(255,255,255,0.38);pointer-events:none;}" +
-      ".ear-chest{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;background:var(--gold-soft);color:var(--gold);border:1px solid transparent;flex-shrink:0;transition:transform 0.35s var(--spring,ease),background 0.25s ease,color 0.25s ease,box-shadow 0.25s ease;}" +
-      ".ear-chest svg{width:15px;height:15px;flex-shrink:0;}" +
-      ".ear-chest.is-hit{background:var(--gold);color:#fff;box-shadow:0 6px 16px rgba(255,150,0,0.28);animation:tonesChestPop 0.55s var(--spring,ease);}" +
-      ".ear-stats{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;}" +
-      ".ear-stat-pill{display:inline-flex;align-items:center;gap:5px;}" +
-      ".ear-stat-pill svg{width:14px;height:14px;flex-shrink:0;}" +
-      ".ear-stage{display:flex;flex-direction:column;gap:14px;margin-top:16px;}" +
-      ":where(.btn-sky){background:#1cb0f6;border:1px solid #1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6;}" +
-      ":where(.btn-sky:hover){background:#27b9ff;border-color:#27b9ff;color:#fff;}" +
-      ":where(.btn-sky:active){transform:translateY(3px);box-shadow:0 1px 0 #1899d6;}" +
-      ":where(.btn-duo-hero){width:100%;min-height:62px;padding:13px 20px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:800;letter-spacing:0.04em;}" +
-      ".ear-listen-ico{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,0.2);flex-shrink:0;}" +
-      ".ear-listen-ico svg{width:20px;height:20px;}" +
-      ".ear-listen-copy{display:flex;flex-direction:column;align-items:flex-start;line-height:1.18;text-align:left;}" +
-      ".ear-listen-label{font-size:15px;font-weight:800;letter-spacing:0.05em;}" +
-      ".ear-listen-cue{font-size:11.5px;font-weight:700;opacity:0.88;letter-spacing:0.01em;margin-top:2px;}" +
-      ".ear-listen-btn.is-playing .ear-listen-ico{animation:tonesEarPulse 0.65s ease;}" +
-      ".ear-listen-btn.nudge{animation:tonesNudge 0.42s ease;}" +
-      ".ear-opts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}" +
-      ":where(.duo-opt-btn){display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 14px;border-radius:16px;border:2px solid var(--border-hi);background:var(--solid);box-shadow:0 3px 0 var(--border-hi);font-size:14.5px;font-weight:800;cursor:pointer;transition:transform 0.16s var(--spring,ease),border-color 0.2s ease,background 0.2s ease,box-shadow 0.16s ease,opacity 0.2s ease;}" +
-      ":where(.duo-opt-btn:active){transform:translateY(2px);box-shadow:0 1px 0 var(--border-hi);}" +
-      ".duo-opt-mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:var(--soft);font-size:24px;font-weight:800;line-height:1;padding-top:6px;flex-shrink:0;}" +
-      ".duo-opt-label{font-weight:800;letter-spacing:-0.01em;white-space:nowrap;}" +
-      ":where(.duo-opt-btn.correct){background:var(--primary-soft);border-color:var(--primary);color:var(--primary);box-shadow:0 3px 0 var(--primary);}" +
-      ":where(.duo-opt-btn.wrong){background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 3px 0 var(--accent);animation:tonesOptShake 0.32s ease;}" +
-      ".duo-opt-btn.dimmed{opacity:0.5;}" +
-      ".ear-banner{margin-top:0;}" +
-      ".ear-banner.animate-in{animation:tonesBannerIn 0.3s var(--spring,ease) both;}" +
-      ":where(.banner.err){background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}" +
-      ".ear-banner-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}" +
-      ".ear-banner-main{display:flex;align-items:center;gap:11px;min-width:0;flex:1;}" +
-      ".ear-banner-ico{width:34px;height:34px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.55);flex-shrink:0;}" +
-      "body.dark .ear-banner-ico{background:rgba(0,0,0,0.22);}" +
-      ".ear-banner-ico svg{width:18px;height:18px;}" +
-      ".ear-banner-copy{display:flex;flex-direction:column;gap:3px;min-width:0;}" +
-      ".ear-banner-title{font-size:14.5px;font-weight:800;line-height:1.25;}" +
-      ".ear-banner-detail{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--text);}" +
-      ".ear-word-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--border-hi);background:var(--solid);color:var(--text);font-size:14px;font-weight:800;cursor:pointer;transition:transform 0.18s var(--spring,ease),border-color 0.2s ease;}" +
-      ".ear-word-chip:hover{border-color:currentColor;transform:translateY(-1px);}" +
-      ".ear-word-chip:active{transform:scale(0.96);}" +
-      ".ear-word-chip svg{width:13px;height:13px;opacity:0.75;}" +
-      ".ear-next-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:14px;font-size:13px;font-weight:800;letter-spacing:0.04em;flex-shrink:0;}" +
-      ".ear-next-btn svg{width:15px;height:15px;}" +
-      ".ear-idle-row{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;}" +
-      ".ear-idle-row svg{width:16px;height:16px;flex-shrink:0;opacity:0.8;}" +
-      "@media(max-width:680px){" +
-      ".duo-opt-btn{padding:11px 10px;gap:7px;font-size:13.5px;min-height:54px;}" +
-      ".duo-opt-mark{width:26px;height:26px;font-size:21px;padding-top:5px;}" +
-      ".ear-next-btn{width:100%;}" +
-      "}" +
-      "@keyframes tonesEarPulse{0%{transform:scale(1);}35%{transform:scale(1.16);}70%{transform:scale(0.95);}100%{transform:scale(1);}}" +
-      "@keyframes tonesChestPop{0%{transform:scale(1);}35%{transform:scale(1.2) rotate(-5deg);}65%{transform:scale(0.95) rotate(3deg);}100%{transform:scale(1) rotate(0);}}" +
-      "@keyframes tonesNudge{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}55%{transform:translateX(4px);}80%{transform:translateX(-2px);}}" +
-      "@keyframes tonesBannerIn{from{opacity:0;transform:translateY(6px) scale(0.99);}to{opacity:1;transform:translateY(0) scale(1);}}" +
-      "@keyframes tonesOptShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}";
-
-    if (document.head.firstChild) {
-      document.head.insertBefore(style, document.head.firstChild);
-    } else {
-      document.head.appendChild(style);
-    }
-  }
+  var orbRafMap = new WeakMap();
 
   function resolveIcon(api, name) {
     if (api && api.icons) {
@@ -264,21 +190,71 @@
     svg.setAttribute("aria-hidden", "true");
 
     appendGuideLines(svg);
-    appendTonePath(svg, t1, 12, 54, "orb-1");
+
+    if (t1 === 3 && t2 === 3) {
+      // Faint dashed Tone 3 underlying guide + active glowing Tone 2 rising sandhi morph
+      var ghost = document.createElementNS(SVG_NS, "path");
+      ghost.setAttribute("class", "tone-sandhi-ghost t3");
+      ghost.setAttribute("d", tonePathD(3, 12, 54));
+      ghost.setAttribute("fill", "none");
+      ghost.setAttribute("stroke", TONE_META[3].stroke);
+      ghost.setAttribute("stroke-width", "2.6");
+      ghost.setAttribute("stroke-linecap", "round");
+      ghost.setAttribute("stroke-linejoin", "round");
+      ghost.setAttribute("stroke-dasharray", "3 3");
+      ghost.setAttribute("opacity", "0.35");
+      svg.appendChild(ghost);
+      appendTonePath(svg, 2, 12, 54, "orb-1");
+      var sandhiPath = svg.querySelector(".tone-path.t2");
+      if (sandhiPath) {
+        sandhiPath.setAttribute("class", "tone-path tone-sandhi-curve t2");
+      }
+    } else {
+      appendTonePath(svg, t1, 12, 54, "orb-1");
+    }
+
     appendTonePath(svg, t2, 66, 108, "orb-2");
 
     return svg;
   }
 
   function animateToneOrbs(cardEl) {
+    if (!cardEl) return;
+
+    var prevRaf = orbRafMap.get(cardEl);
+    if (prevRaf) {
+      cancelAnimationFrame(prevRaf);
+      orbRafMap.delete(cardEl);
+    }
+
     var paths = cardEl.querySelectorAll(".tone-path");
     var orbs = cardEl.querySelectorAll(".tone-orb");
     if (!paths.length || !orbs.length) return;
+
     var isPair = paths.length >= 2 && orbs.length >= 2;
     var segDur = isPair ? 340 : 620;
     var start = performance.now();
 
+    // Reset orbs cleanly to start points before starting fresh glide
+    try {
+      var s0 = paths[0].getPointAtLength(0);
+      orbs[0].setAttribute("cx", s0.x.toFixed(1));
+      orbs[0].setAttribute("cy", s0.y.toFixed(1));
+      orbs[0].setAttribute("r", isPair ? "3.8" : "4.2");
+      if (isPair) {
+        var s1 = paths[1].getPointAtLength(0);
+        orbs[1].setAttribute("cx", s1.x.toFixed(1));
+        orbs[1].setAttribute("cy", s1.y.toFixed(1));
+        orbs[1].setAttribute("r", "3.8");
+      }
+    } catch (_) {}
+
     function step(now) {
+      if (!cardEl.isConnected) {
+        orbRafMap.delete(cardEl);
+        return;
+      }
+
       var elapsed = now - start;
       if (!isPair) {
         var t = Math.min(1, elapsed / segDur);
@@ -290,8 +266,12 @@
           orbs[0].setAttribute("cy", pt.y.toFixed(1));
           orbs[0].setAttribute("r", (4.2 + Math.sin(t * Math.PI) * 2.4).toFixed(1));
         } catch (_) {}
-        if (t < 1) requestAnimationFrame(step);
-        else orbs[0].setAttribute("r", "4.2");
+        if (t < 1) {
+          orbRafMap.set(cardEl, requestAnimationFrame(step));
+        } else {
+          orbs[0].setAttribute("r", "4.2");
+          orbRafMap.delete(cardEl);
+        }
       } else {
         if (elapsed <= segDur) {
           var t1 = Math.min(1, elapsed / segDur);
@@ -301,7 +281,7 @@
             orbs[0].setAttribute("cy", p1.y.toFixed(1));
             orbs[0].setAttribute("r", (4.0 + Math.sin(t1 * Math.PI) * 2.2).toFixed(1));
           } catch (_) {}
-          requestAnimationFrame(step);
+          orbRafMap.set(cardEl, requestAnimationFrame(step));
         } else {
           orbs[0].setAttribute("r", "3.8");
           var t2 = Math.min(1, (elapsed - segDur) / segDur);
@@ -311,24 +291,96 @@
             orbs[1].setAttribute("cy", p2.y.toFixed(1));
             orbs[1].setAttribute("r", (4.0 + Math.sin(t2 * Math.PI) * 2.2).toFixed(1));
           } catch (_) {}
-          if (t2 < 1) requestAnimationFrame(step);
-          else orbs[1].setAttribute("r", "3.8");
+          if (t2 < 1) {
+            orbRafMap.set(cardEl, requestAnimationFrame(step));
+          } else {
+            orbs[1].setAttribute("r", "3.8");
+            orbRafMap.delete(cardEl);
+          }
         }
       }
     }
-    requestAnimationFrame(step);
+
+    orbRafMap.set(cardEl, requestAnimationFrame(step));
   }
 
-  function buildQuizPool() {
+  function buildSingleQuizPool() {
     var pool = [];
     Object.keys(SYLLABLE_SETS).forEach(function (key) {
       SYLLABLE_SETS[key].tones.forEach(function (entry) {
-        if (entry.tone >= 1 && entry.tone <= 4) {
-          pool.push(entry);
-        }
+        pool.push(entry);
       });
     });
     return pool;
+  }
+
+  function pairKey(t1, t2) {
+    return t1 + "-" + t2;
+  }
+
+  function formatPairLabel(t1, t2) {
+    return t1 === 3 && t2 === 3 ? "3 + 3 → 2+3" : t1 + " + " + t2;
+  }
+
+  function shuffleArray(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function buildPairOptions(target) {
+    var chosen = [target];
+    var seenKeys = Object.create(null);
+    var seenLabels = Object.create(null);
+    seenKeys[pairKey(target.t1, target.t2)] = true;
+    seenLabels[formatPairLabel(target.t1, target.t2)] = true;
+
+    // Prioritize phonetically confusable neighbor pairs (shared syllable tone or T2<->T3 swap)
+    var neighbors = [];
+    var others = [];
+    TONE_PAIRS.forEach(function (p) {
+      var k = pairKey(p.t1, p.t2);
+      if (seenKeys[k]) return;
+      var sharesTone = p.t1 === target.t1 || p.t2 === target.t2;
+      var t23Swap =
+        (target.t1 === 2 && p.t1 === 3) ||
+        (target.t1 === 3 && p.t1 === 2) ||
+        (target.t2 === 2 && p.t2 === 3) ||
+        (target.t2 === 3 && p.t2 === 2);
+      if (sharesTone || t23Swap) {
+        neighbors.push(p);
+      } else {
+        others.push(p);
+      }
+    });
+
+    shuffleArray(neighbors);
+    shuffleArray(others);
+
+    var candidates = neighbors.slice(0, 2).concat(others).concat(neighbors.slice(2));
+    for (var i = 0; i < candidates.length && chosen.length < 4; i++) {
+      var cand = candidates[i];
+      var ck = pairKey(cand.t1, cand.t2);
+      var cl = formatPairLabel(cand.t1, cand.t2);
+      if (!seenKeys[ck] && !seenLabels[cl]) {
+        seenKeys[ck] = true;
+        seenLabels[cl] = true;
+        chosen.push(cand);
+      }
+    }
+
+    return shuffleArray(chosen).map(function (p) {
+      return {
+        key: pairKey(p.t1, p.t2),
+        t1: p.t1,
+        t2: p.t2,
+        label: formatPairLabel(p.t1, p.t2)
+      };
+    });
   }
 
   function fallbackColorize(hanzi, pinyin) {
@@ -340,10 +392,10 @@
 
   window.initTonesModule = function (root, api) {
     if (!root) return;
-    ensureBaseStyles();
 
     var safeApi = {
       speak: api && typeof api.speak === "function" ? api.speak : function () {},
+      stopAudio: api && typeof api.stopAudio === "function" ? api.stopAudio : function () {},
       showToast: api && typeof api.showToast === "function" ? api.showToast : function () {},
       burstConfetti: api && typeof api.burstConfetti === "function" ? api.burstConfetti : function () {},
       colorize: api && typeof api.colorize === "function" ? api.colorize : fallbackColorize,
@@ -352,9 +404,9 @@
           api.haptic(kind);
         }
       },
-      earnXp: function (pts, label, el) {
+      earnXp: function (pts, label, el, dedupeKey) {
         if (api && typeof api.earnXp === "function") {
-          api.earnXp(pts, label, el);
+          api.earnXp(pts, label, el, dedupeKey);
         }
       },
       icon: function (name) {
@@ -366,6 +418,7 @@
 
     var activeSetKey = "ma";
     var playTimers = new WeakMap();
+    var rewardedToneCards = new Set();
 
     /* ---------- Card 1: The 4 Tones ---------- */
     var toneCardWrap = document.createElement("section");
@@ -377,33 +430,7 @@
     var headerLeft = document.createElement("div");
     var titleEl = document.createElement("h2");
     titleEl.textContent = "The 4 Tones";
-
-    var legendEl = document.createElement("div");
-    legendEl.className = "tone-legend";
-    legendEl.style.gap = "6px";
-    legendEl.style.margin = "2px 0 4px";
-    [1, 2, 3, 4].forEach(function (t, idx) {
-      if (idx > 0) {
-        var sep = document.createElement("span");
-        sep.className = "muted";
-        sep.setAttribute("aria-hidden", "true");
-        sep.textContent = "·";
-        legendEl.appendChild(sep);
-      }
-      var item = document.createElement("span");
-      item.className = "t" + t;
-      item.textContent = TONE_META[t].short;
-      legendEl.appendChild(item);
-    });
-
-    var subEl = document.createElement("p");
-    subEl.className = "small muted";
-    subEl.style.margin = "0";
-    subEl.textContent = "Tap any card to hear the pitch contour and watch it draw.";
-
     headerLeft.appendChild(titleEl);
-    headerLeft.appendChild(subEl);
-    subEl.style.display = "none";
 
     var segEl = document.createElement("div");
     segEl.className = "seg";
@@ -414,8 +441,7 @@
     gridEl.className = "grid-5";
     gridEl.style.marginTop = "16px";
 
-    var lastToneXpAt = 0;
-    function triggerToneCard(cardEl, hanzi) {
+    function triggerToneCard(cardEl, speakText, dedupeHanzi) {
       safeApi.haptic("tap");
 
       var prev = gridEl.querySelector(".tone-card.playing");
@@ -437,23 +463,23 @@
       }, 820);
       playTimers.set(cardEl, timer);
 
-      var now = Date.now();
-      if (now - lastToneXpAt > 1600) {
-        lastToneXpAt = now;
-        safeApi.earnXp(2, "+2 XP", cardEl);
+      var xpKey = "tone_" + (dedupeHanzi || speakText);
+      if (!rewardedToneCards.has(xpKey)) {
+        rewardedToneCards.add(xpKey);
+        safeApi.earnXp(2, "+2 XP", cardEl, xpKey);
       }
 
-      safeApi.speak(hanzi);
+      safeApi.speak(speakText);
     }
 
-    function bindTileActivation(tile, hanzi) {
+    function bindTileActivation(tile, speakText, dedupeHanzi) {
       tile.addEventListener("click", function () {
-        triggerToneCard(tile, hanzi);
+        triggerToneCard(tile, speakText, dedupeHanzi);
       });
       tile.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          triggerToneCard(tile, hanzi);
+          triggerToneCard(tile, speakText, dedupeHanzi);
         }
       });
     }
@@ -461,7 +487,6 @@
     function renderSingleToneGrid() {
       gridEl.className = "grid-5";
       gridEl.style.marginTop = "16px";
-      subEl.textContent = "Tap any card to hear the pitch contour and watch it draw.";
 
       var set = SYLLABLE_SETS[activeSetKey];
       set.tones.forEach(function (item, idx) {
@@ -513,7 +538,7 @@
         tile.appendChild(meaningEl);
         tile.appendChild(hintEl);
 
-        bindTileActivation(tile, item.speakText || item.hanzi);
+        bindTileActivation(tile, item.speakText || item.hanzi, item.hanzi);
         gridEl.appendChild(tile);
       });
     }
@@ -521,7 +546,6 @@
     function renderPairGrid() {
       gridEl.className = "pair-grid";
       gridEl.style.marginTop = "";
-      subEl.textContent = "Tap any HSK 1 pair to hear how two tones flow together.";
 
       TONE_PAIRS.forEach(function (item, idx) {
         var tile = document.createElement("div");
@@ -531,7 +555,7 @@
         tile.setAttribute("tabindex", "0");
         tile.setAttribute(
           "aria-label",
-          "Tones " + item.t1 + " + " + item.t2 + ", " + item.hanzi + " (" + item.pinyin + "), " + item.meaning
+          "Tones " + formatPairLabel(item.t1, item.t2) + ", " + item.hanzi + " (" + item.pinyin + "), " + item.meaning
         );
 
         var topRow = document.createElement("div");
@@ -551,6 +575,25 @@
         badge.appendChild(b1);
         badge.appendChild(bPlus);
         badge.appendChild(b2);
+
+        if (item.t1 === 3 && item.t2 === 3) {
+          var bArrow = document.createElement("span");
+          bArrow.className = "muted";
+          bArrow.textContent = " → ";
+          var s1 = document.createElement("span");
+          s1.className = "t2";
+          s1.textContent = "2";
+          var sPlus = document.createElement("span");
+          sPlus.className = "muted";
+          sPlus.textContent = "+";
+          var s2 = document.createElement("span");
+          s2.className = "t3";
+          s2.textContent = "3";
+          badge.appendChild(bArrow);
+          badge.appendChild(s1);
+          badge.appendChild(sPlus);
+          badge.appendChild(s2);
+        }
 
         var speakCue = document.createElement("span");
         speakCue.className = "tone-speak-hint muted";
@@ -586,7 +629,7 @@
         tile.appendChild(hanziRow);
         tile.appendChild(meaningEl);
 
-        bindTileActivation(tile, item.speakText || item.hanzi);
+        bindTileActivation(tile, item.speakText || item.hanzi, item.hanzi);
         gridEl.appendChild(tile);
       });
     }
@@ -632,11 +675,11 @@
     toneCardWrap.appendChild(gridEl);
     renderToneCards();
 
-    /* ---------- Card 2: Ear Check (Duolingo Listening Exercise) ---------- */
+    /* ---------- Card 2: Adaptive Ear Check ---------- */
     var earCard = document.createElement("section");
     earCard.className = "card ear-card";
 
-    // Glossy 5-step Streak Chest progress bar right at top of Ear Check
+    // Glossy 5-step Streak Chest progress bar driven by consecutive streakCount
     var progRow = document.createElement("div");
     progRow.className = "ear-prog-row";
 
@@ -655,7 +698,7 @@
 
     var chestBadge = document.createElement("div");
     chestBadge.className = "ear-chest";
-    chestBadge.title = "Fill 5 correct tones to unlock a Streak Chest celebration";
+    chestBadge.title = "Get 5 in a row to unlock a Streak Chest celebration";
     var chestIco = document.createElement("span");
     chestIco.setAttribute("aria-hidden", "true");
     chestIco.style.display = "inline-flex";
@@ -668,9 +711,9 @@
     progRow.appendChild(duoProg);
     progRow.appendChild(chestBadge);
 
-    // Header Row
+    // Header Row with Single | Pairs switch + Streak & Score stats
     var earHeader = document.createElement("div");
-    earHeader.className = "row";
+    earHeader.className = "row ear-header";
 
     var earTitleWrap = document.createElement("div");
     var earTitle = document.createElement("h2");
@@ -678,16 +721,41 @@
     var earSub = document.createElement("p");
     earSub.className = "small muted";
     earSub.style.margin = "0";
-    earSub.textContent = "Listen and identify the tone. Fill 5 steps for a Streak Chest.";
+    earSub.textContent = "Listen and identify the tone. 5 in a row unlocks the Streak Chest.";
     earTitleWrap.appendChild(earTitle);
     earTitleWrap.appendChild(earSub);
+
+    var earControls = document.createElement("div");
+    earControls.className = "gap ear-header-controls";
+
+    var earModeSeg = document.createElement("div");
+    earModeSeg.className = "seg ear-mode-seg";
+    earModeSeg.style.width = "auto";
+    earModeSeg.setAttribute("role", "tablist");
+    earModeSeg.setAttribute("aria-label", "Ear Check mode");
+
+    var singleModeBtn = document.createElement("button");
+    singleModeBtn.type = "button";
+    singleModeBtn.className = "active";
+    singleModeBtn.textContent = "Single";
+    singleModeBtn.setAttribute("role", "tab");
+    singleModeBtn.setAttribute("aria-selected", "true");
+
+    var pairsModeBtn = document.createElement("button");
+    pairsModeBtn.type = "button";
+    pairsModeBtn.textContent = "Pairs";
+    pairsModeBtn.setAttribute("role", "tab");
+    pairsModeBtn.setAttribute("aria-selected", "false");
+
+    earModeSeg.appendChild(singleModeBtn);
+    earModeSeg.appendChild(pairsModeBtn);
 
     var statsWrap = document.createElement("div");
     statsWrap.className = "ear-stats";
 
     var streakTag = document.createElement("span");
     streakTag.className = "tag gold ear-stat-pill";
-    streakTag.title = "Current tone streak";
+    streakTag.title = "Current consecutive tone streak";
     var streakIco = document.createElement("span");
     streakIco.setAttribute("aria-hidden", "true");
     streakIco.style.display = "inline-flex";
@@ -712,14 +780,16 @@
     statsWrap.appendChild(streakTag);
     statsWrap.appendChild(scoreTag);
 
+    earControls.appendChild(earModeSeg);
+    earControls.appendChild(statsWrap);
+
     earHeader.appendChild(earTitleWrap);
-    earHeader.appendChild(statsWrap);
+    earHeader.appendChild(earControls);
 
     // Exercise Stage
     var earStage = document.createElement("div");
     earStage.className = "ear-stage";
 
-    // Big chunky Sky Blue Listen CTA
     var listenBtn = document.createElement("button");
     listenBtn.type = "button";
     listenBtn.className = "btn btn-sky btn-duo-hero ear-listen-btn";
@@ -745,18 +815,18 @@
     listenBtn.appendChild(listenIco);
     listenBtn.appendChild(listenCopy);
 
-    // 2x2 Tactile Pushable Tone Option Buttons
     var guessGroup = document.createElement("div");
     guessGroup.className = "ear-opts-grid";
     guessGroup.setAttribute("role", "group");
     guessGroup.setAttribute("aria-label", "Choose the tone");
 
-    // Tactile Feedback Banner
     var feedbackEl = document.createElement("div");
     feedbackEl.className = "banner ear-banner";
     feedbackEl.setAttribute("aria-live", "polite");
 
-    var pool = buildQuizPool();
+    var singlePool = buildSingleQuizPool();
+    var earMode = "single";
+    var missCounts = Object.create(null);
     var currentPrompt = null;
     var hasListened = false;
     var awaitingNext = false;
@@ -768,28 +838,56 @@
     var nudgeTimer = null;
     var guessButtons = [];
 
-    function pickNextPrompt() {
-      var next = pool[Math.floor(Math.random() * pool.length)];
-      if (pool.length > 1 && currentPrompt) {
-        while (next === currentPrompt) {
-          next = pool[Math.floor(Math.random() * pool.length)];
-        }
+    function getPromptWeightKey(item, mode) {
+      if (mode === "pairs") {
+        return "p:" + pairKey(item.t1, item.t2);
       }
-      currentPrompt = next;
+      return "s:" + item.tone;
     }
 
-    function resetGuessButtons() {
-      guessButtons.forEach(function (btn) {
-        btn.classList.remove("correct", "wrong", "dimmed");
-        btn.disabled = false;
-      });
+    function getPromptAnswerKey(item, mode) {
+      if (mode === "pairs") {
+        return pairKey(item.t1, item.t2);
+      }
+      return String(item.tone);
+    }
+
+    function pickNextPrompt() {
+      var pool = earMode === "pairs" ? TONE_PAIRS : singlePool;
+      var candidates = pool.length > 1 && currentPrompt
+        ? pool.filter(function (item) {
+            return item !== currentPrompt;
+          })
+        : pool.slice();
+
+      // Silent adaptive confusion weighting: missed tones/pairs weighted 3x heavier
+      var totalWeight = 0;
+      var weights = new Array(candidates.length);
+      for (var i = 0; i < candidates.length; i++) {
+        var wk = getPromptWeightKey(candidates[i], earMode);
+        var w = missCounts[wk] > 0 ? 3 : 1;
+        weights[i] = w;
+        totalWeight += w;
+      }
+
+      var r = Math.random() * totalWeight;
+      var picked = candidates[candidates.length - 1];
+      for (var j = 0; j < candidates.length; j++) {
+        r -= weights[j];
+        if (r <= 0) {
+          picked = candidates[j];
+          break;
+        }
+      }
+      currentPrompt = picked;
     }
 
     function updateProgressBar(step, isHit) {
-      var pct = isHit ? 100 : (step / 5) * 100;
+      var clamped = Math.max(0, Math.min(5, isHit ? 5 : step));
+      var pct = (clamped / 5) * 100;
       duoProgFill.style.width = pct + "%";
-      duoProg.setAttribute("aria-valuenow", String(isHit ? 5 : step));
-      chestTxt.textContent = (isHit ? 5 : step) + "/5";
+      duoProg.setAttribute("aria-valuenow", String(clamped));
+      chestTxt.textContent = clamped + "/5";
       if (isHit) {
         chestBadge.classList.remove("is-hit");
         void chestBadge.offsetWidth;
@@ -862,14 +960,18 @@
       var copy = document.createElement("div");
       copy.className = "ear-banner-copy";
 
+      var answerLabel = earMode === "pairs"
+        ? formatPairLabel(currentPrompt.t1, currentPrompt.t2)
+        : TONE_META[currentPrompt.tone].label;
+
       var headline = document.createElement("div");
       headline.className = "ear-banner-title";
       if (isRight) {
         headline.textContent = isChestHit
-          ? "Streak Chest unlocked! " + correctCount + " tones correct"
+          ? "Streak Chest unlocked! " + streakCount + " in a row"
           : "Correct!";
       } else {
-        headline.textContent = "Not quite — that was " + TONE_META[currentPrompt.tone].label;
+        headline.textContent = "Not quite — that was " + answerLabel;
       }
 
       var detail = document.createElement("div");
@@ -887,12 +989,11 @@
         "<span>(" + colored.pinyinHtml + ")</span>";
       wordChip.addEventListener("click", function () {
         safeApi.haptic("tap");
-        safeApi.speak(promptSnapshot.hanzi);
+        safeApi.speak(promptSnapshot.speakText || promptSnapshot.hanzi);
       });
 
       var meaningTxt = document.createElement("span");
-      meaningTxt.textContent =
-        "— " + currentPrompt.meaning + " · " + TONE_META[currentPrompt.tone].label;
+      meaningTxt.textContent = "— " + currentPrompt.meaning + " · " + answerLabel;
 
       detail.appendChild(wordChip);
       detail.appendChild(meaningTxt);
@@ -915,6 +1016,158 @@
       feedbackEl.appendChild(row);
     }
 
+    function handleGuess(chosenKey, btn) {
+      if (awaitingNext) return;
+      if (!hasListened || !currentPrompt) {
+        safeApi.haptic("tap");
+        nudgeListenBtn();
+        renderIdleBanner(
+          earMode === "pairs"
+            ? "Tap TAP TO LISTEN first so you can hear the tone pair."
+            : "Tap TAP TO LISTEN first so you can hear the tone.",
+          "warn"
+        );
+        return;
+      }
+
+      attemptCount += 1;
+      awaitingNext = true;
+
+      var correctKey = getPromptAnswerKey(currentPrompt, earMode);
+      var weightKey = getPromptWeightKey(currentPrompt, earMode);
+      var isRight = chosenKey === correctKey;
+
+      if (isRight) {
+        correctCount += 1;
+        streakCount += 1;
+        if (missCounts[weightKey] > 0) {
+          missCounts[weightKey] -= 1;
+        }
+        safeApi.haptic("ok");
+
+        guessButtons.forEach(function (gBtn) {
+          if (gBtn === btn) {
+            gBtn.classList.add("correct");
+          } else {
+            gBtn.classList.add("dimmed");
+          }
+        });
+
+        var isChestHit = streakCount > 0 && streakCount % 5 === 0;
+        var barStep = isChestHit ? 5 : streakCount % 5;
+        chestJustHit = isChestHit;
+        updateProgressBar(barStep, isChestHit);
+        renderResultBanner(true, isChestHit);
+
+        if (isChestHit) {
+          safeApi.haptic("celebrate");
+          safeApi.earnXp(25, "+25 XP · CHEST!", chestBadge);
+          safeApi.burstConfetti();
+          safeApi.showToast(streakCount + " in a row! Streak Chest unlocked!");
+        } else {
+          var pts = earMode === "pairs" ? 10 : 8;
+          safeApi.earnXp(pts, "+" + pts + " XP", btn);
+        }
+      } else {
+        streakCount = 0;
+        chestJustHit = false;
+        missCounts[weightKey] = (missCounts[weightKey] || 0) + 1;
+        safeApi.haptic("err");
+        updateProgressBar(0, false);
+
+        guessButtons.forEach(function (gBtn) {
+          if (gBtn === btn) {
+            gBtn.classList.add("wrong");
+          } else if (gBtn.dataset.optKey === correctKey) {
+            gBtn.classList.add("correct");
+          } else {
+            gBtn.classList.add("dimmed");
+          }
+        });
+
+        renderResultBanner(false, false);
+      }
+
+      listenCue.textContent = "Tap for next sound";
+      updateScore();
+    }
+
+    function renderGuessOptions() {
+      guessGroup.innerHTML = "";
+      guessButtons = [];
+
+      if (earMode === "single") {
+        guessGroup.setAttribute("aria-label", "Choose the tone");
+        SINGLE_GUESS_OPTIONS.forEach(function (opt) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn duo-opt-btn t" + opt.tone + (opt.wide ? " ear-opt-wide" : "");
+          if (opt.wide) {
+            btn.style.gridColumn = "1 / -1";
+            btn.style.minHeight = "46px";
+            btn.style.padding = "8px 14px";
+          }
+          btn.dataset.optKey = opt.key;
+          btn.setAttribute("data-tone", String(opt.tone));
+          btn.setAttribute("aria-label", opt.label);
+
+          var markEl = document.createElement("span");
+          markEl.className = "duo-opt-mark";
+          markEl.setAttribute("aria-hidden", "true");
+          if (opt.tone === 0) {
+            markEl.style.transform = "none";
+          }
+          markEl.textContent = opt.mark;
+
+          var labelEl = document.createElement("span");
+          labelEl.className = "duo-opt-label";
+          labelEl.textContent = opt.label;
+
+          btn.appendChild(markEl);
+          btn.appendChild(labelEl);
+
+          btn.addEventListener("click", function () {
+            handleGuess(opt.key, btn);
+          });
+
+          guessButtons.push(btn);
+          guessGroup.appendChild(btn);
+        });
+      } else {
+        guessGroup.setAttribute("aria-label", "Choose the tone pair");
+        var pairOpts = buildPairOptions(currentPrompt);
+        pairOpts.forEach(function (opt) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn duo-opt-btn ear-pair-opt";
+          btn.dataset.optKey = opt.key;
+          btn.setAttribute("aria-label", "Tones " + opt.label);
+
+          var markEl = document.createElement("span");
+          markEl.className = "duo-opt-mark ear-pair-mark";
+          markEl.setAttribute("aria-hidden", "true");
+          markEl.innerHTML =
+            '<span class="t' + opt.t1 + '">' + TONE_META[opt.t1].mark + "</span>" +
+            '<span class="muted"> </span>' +
+            '<span class="t' + opt.t2 + '">' + TONE_META[opt.t2].mark + "</span>";
+
+          var labelEl = document.createElement("span");
+          labelEl.className = "duo-opt-label";
+          labelEl.textContent = opt.label;
+
+          btn.appendChild(markEl);
+          btn.appendChild(labelEl);
+
+          btn.addEventListener("click", function () {
+            handleGuess(opt.key, btn);
+          });
+
+          guessButtons.push(btn);
+          guessGroup.appendChild(btn);
+        });
+      }
+    }
+
     function prepareNextRound() {
       if (chestJustHit) {
         chestJustHit = false;
@@ -922,7 +1175,7 @@
       }
       pickNextPrompt();
       awaitingNext = false;
-      resetGuessButtons();
+      renderGuessOptions();
     }
 
     function startOrReplay(forceAdvance) {
@@ -933,98 +1186,54 @@
       hasListened = true;
       listenCue.textContent = "Tap again to replay";
       pulseListenBtn();
-      renderIdleBanner("Listening — pick the tone you hear, or tap again to replay.");
-      safeApi.speak(currentPrompt.hanzi);
+      renderIdleBanner(
+        earMode === "pairs"
+          ? "Listening — pick the tone pair you hear, or tap again to replay."
+          : "Listening — pick the tone you hear, or tap again to replay."
+      );
+      safeApi.speak(currentPrompt.speakText || currentPrompt.hanzi);
     }
+
+    function setEarMode(nextMode) {
+      if (earMode === nextMode) return;
+      safeApi.haptic("tap");
+      safeApi.stopAudio();
+      earMode = nextMode;
+
+      singleModeBtn.classList.toggle("active", earMode === "single");
+      singleModeBtn.setAttribute("aria-selected", earMode === "single" ? "true" : "false");
+      pairsModeBtn.classList.toggle("active", earMode === "pairs");
+      pairsModeBtn.setAttribute("aria-selected", earMode === "pairs" ? "true" : "false");
+
+      earSub.textContent =
+        earMode === "pairs"
+          ? "Listen to two-syllable pairs. 5 in a row unlocks the Streak Chest."
+          : "Listen and identify the tone. 5 in a row unlocks the Streak Chest.";
+
+      hasListened = false;
+      currentPrompt = null;
+      listenCue.textContent = "Tap anytime to replay";
+      prepareNextRound();
+      renderIdleBanner(
+        earMode === "pairs"
+          ? "Tap TAP TO LISTEN to hear a tone pair, then pick its combo."
+          : "Tap TAP TO LISTEN to hear a syllable, then pick its tone."
+      );
+    }
+
+    singleModeBtn.addEventListener("click", function () {
+      setEarMode("single");
+    });
+
+    pairsModeBtn.addEventListener("click", function () {
+      setEarMode("pairs");
+    });
 
     listenBtn.addEventListener("click", function () {
       startOrReplay(false);
     });
 
-    GUESS_OPTIONS.forEach(function (opt) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn duo-opt-btn t" + opt.tone;
-      btn.setAttribute("data-tone", String(opt.tone));
-      btn.setAttribute("aria-label", opt.label);
-
-      var markEl = document.createElement("span");
-      markEl.className = "duo-opt-mark";
-      markEl.setAttribute("aria-hidden", "true");
-      markEl.textContent = opt.mark;
-
-      var labelEl = document.createElement("span");
-      labelEl.className = "duo-opt-label";
-      labelEl.textContent = opt.label;
-
-      btn.appendChild(markEl);
-      btn.appendChild(labelEl);
-
-      btn.addEventListener("click", function () {
-        if (awaitingNext) return;
-        if (!hasListened || !currentPrompt) {
-          safeApi.haptic("tap");
-          nudgeListenBtn();
-          renderIdleBanner("Tap TAP TO LISTEN first so you can hear the tone.", "warn");
-          return;
-        }
-
-        attemptCount += 1;
-        awaitingNext = true;
-        var isRight = opt.tone === currentPrompt.tone;
-
-        if (isRight) {
-          correctCount += 1;
-          streakCount += 1;
-          safeApi.haptic("ok");
-
-          guessButtons.forEach(function (gBtn) {
-            if (gBtn === btn) {
-              gBtn.classList.add("correct");
-            } else {
-              gBtn.classList.add("dimmed");
-            }
-          });
-
-          var isChestHit = correctCount % 5 === 0;
-          chestJustHit = isChestHit;
-          updateProgressBar(isChestHit ? 5 : correctCount % 5, isChestHit);
-          renderResultBanner(true, isChestHit);
-
-          if (isChestHit) {
-            safeApi.haptic("celebrate");
-            safeApi.earnXp(25, "+25 XP · CHEST!", chestBadge);
-            safeApi.burstConfetti();
-            safeApi.showToast(correctCount + " tones correct! Streak Chest unlocked!");
-          } else {
-            safeApi.earnXp(8, "+8 XP", btn);
-          }
-        } else {
-          streakCount = 0;
-          safeApi.haptic("err");
-
-          guessButtons.forEach(function (gBtn) {
-            if (gBtn === btn) {
-              gBtn.classList.add("wrong");
-            } else if (Number(gBtn.dataset.tone) === currentPrompt.tone) {
-              gBtn.classList.add("correct");
-            } else {
-              gBtn.classList.add("dimmed");
-            }
-          });
-
-          renderResultBanner(false, false);
-        }
-
-        listenCue.textContent = "Tap for next sound";
-        updateScore();
-      });
-
-      guessButtons.push(btn);
-      guessGroup.appendChild(btn);
-    });
-
-    pickNextPrompt();
+    prepareNextRound();
     renderIdleBanner("Tap TAP TO LISTEN to hear a syllable, then pick its tone.");
 
     earStage.appendChild(listenBtn);
