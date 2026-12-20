@@ -22,6 +22,110 @@
   var WIDE_HEIGHT = 240;
   var MAX_CHARS = 8;
 
+  var FALLBACK_ICONS = {
+    speaker:
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
+      '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
+      '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
+      "</svg>",
+    check:
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polyline points="20 6 9 17 4 12"></polyline>' +
+      "</svg>",
+    play:
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polygon points="6 4 20 12 6 20 6 4"></polygon>' +
+      "</svg>",
+    stop:
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="6" y="6" width="12" height="12" rx="2"></rect>' +
+      "</svg>",
+    eye:
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>' +
+      '<circle cx="12" cy="12" r="3"></circle>' +
+      "</svg>",
+    eyeOff:
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>' +
+      '<line x1="1" y1="1" x2="23" y2="23"></line>' +
+      "</svg>",
+    undo:
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M3 7v6h6"></path>' +
+      '<path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>' +
+      "</svg>",
+    trash:
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polyline points="3 6 5 6 21 6"></polyline>' +
+      '<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>' +
+      "</svg>",
+    star:
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
+      "</svg>"
+  };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getCssVar(name, fallback) {
+    try {
+      var val = getComputedStyle(document.body).getPropertyValue(name).trim();
+      if (val) return val;
+    } catch (_) {}
+    return fallback;
+  }
+
+  function ensureCanvasStyles() {
+    if (document.getElementById("canvas-duo-styles")) return;
+    var style = document.createElement("style");
+    style.id = "canvas-duo-styles";
+    style.textContent =
+      ":where(.cv-header){display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}" +
+      ":where(.cv-word-col){display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}" +
+      ":where(.cv-hanzi){font-size:34px;font-weight:800;line-height:1.15;letter-spacing:0.02em;word-break:break-word;}" +
+      ":where(.cv-meta){display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;min-width:0;}" +
+      ":where(.btn-icon-lg){width:52px;height:52px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}" +
+      ":where(.btn-sky){background:var(--sky,#1cb0f6);color:#fff;border:2px solid var(--sky-dark,#1899d6);border-bottom-width:4px;}" +
+      ":where(.btn-sky:hover){color:#fff;filter:brightness(1.04);}" +
+      ":where(.btn-sky:active){transform:translateY(2px);border-bottom-width:2px;}" +
+      ":where(.chip-row){display:flex;align-items:center;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}" +
+      ":where(.chip-row)::-webkit-scrollbar{display:none;}" +
+      ":where(.chip){flex:0 0 auto;cursor:pointer;border:2px solid var(--border-hi,rgba(0,0,0,0.14));border-bottom-width:4px;background:var(--solid,#fff);color:var(--text,#3c3c3c);border-radius:14px;padding:6px 14px;font-size:15px;font-weight:700;white-space:nowrap;transition:transform 0.14s ease,background 0.18s ease,border-color 0.18s ease,color 0.18s ease;}" +
+      ":where(.chip:active){transform:translateY(2px);border-bottom-width:2px;}" +
+      ":where(.chip.active){background:var(--primary,#58cc02);border-color:var(--primary-dark,#46a302);color:#fff;}" +
+      ":where(.cv-custom-form){display:flex;align-items:center;gap:8px;margin-top:6px;}" +
+      ":where(.cv-custom-input){flex:1 1 auto;min-width:0;padding:8px 13px;border-radius:13px;font-size:14px;}" +
+      ":where(.cv-go-btn){flex:0 0 auto;padding:8px 16px;border-radius:13px;font-weight:800;letter-spacing:0.02em;}" +
+      ":where(.cv-controls){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;}" +
+      ":where(.cv-tools){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 320px;}" +
+      ":where(.cv-tool-btn){display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:13px;font-size:13px;font-weight:700;white-space:nowrap;min-width:0;}" +
+      ":where(.cv-tool-btn.active){background:var(--primary-soft,rgba(88,204,2,0.14));color:var(--primary,#58cc02);border-color:var(--primary,#58cc02);}" +
+      ":where(.cv-tool-btn.is-playing){background:var(--sky-soft,rgba(28,176,246,0.16));color:var(--sky,#1cb0f6);border-color:var(--sky,#1cb0f6);}" +
+      ":where(.cv-ico){display:inline-flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;}" +
+      ":where(.cv-ico svg){display:block;flex-shrink:0;}" +
+      ":where(.cv-banner-inner){display:inline-flex;flex-wrap:wrap;align-items:center;gap:7px;}" +
+      ":where(.cv-stars){display:inline-flex;align-items:center;gap:2px;color:var(--gold,#ffc800);}" +
+      ":where(.cv-stars svg){width:16px;height:16px;fill:currentColor;display:block;}" +
+      ":where(.btn-duo-cta){width:100%;margin-top:12px;padding:14px 20px;border-radius:16px;font-size:15px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;}" +
+      "@media (max-width:680px){" +
+      ":where(.cv-hanzi){font-size:28px;}" +
+      ":where(.btn-icon-lg){width:46px;height:46px;}" +
+      ":where(.cv-controls){flex-direction:column;align-items:stretch;gap:8px;margin-top:10px;}" +
+      ":where(.cv-tools){gap:6px;width:100%;flex:none;}" +
+      ":where(.cv-tool-btn){flex-direction:column;gap:3px;padding:8px 4px;font-size:11.5px;line-height:1.1;}" +
+      ":where(.cv-tool-btn svg){width:17px;height:17px;}" +
+      "}";
+    document.head.appendChild(style);
+  }
+
   function findStarter(hanzi) {
     for (var i = 0; i < STARTER_WORDS.length; i++) {
       if (STARTER_WORDS[i].hanzi === hanzi) {
@@ -123,7 +227,6 @@
       ctx.lineTo(w * 0.5, h);
       ctx.stroke();
     } else {
-      // Diagonals
       ctx.setLineDash([5, 6]);
       ctx.strokeStyle = diagColor;
       ctx.beginPath();
@@ -133,7 +236,6 @@
       ctx.lineTo(0, h);
       ctx.stroke();
 
-      // Center cross
       ctx.setLineDash([6, 5]);
       ctx.strokeStyle = crossColor;
       ctx.beginPath();
@@ -314,7 +416,7 @@
     }
   }
 
-  function drawAnimatingStroke(ctx, stroke, box, progress, primaryColor, haloColor) {
+  function drawAnimatingStroke(ctx, stroke, box, progress, primaryColor, isDark) {
     var median = stroke.median;
     if (!median || median.length === 0) return;
 
@@ -365,11 +467,13 @@
       var haloR = Math.max(9.5, box.size * 0.046);
       var coreR = Math.max(4.5, box.size * 0.022);
       ctx.save();
-      ctx.fillStyle = haloColor;
+      ctx.globalAlpha = isDark ? 0.32 : 0.24;
+      ctx.fillStyle = primaryColor;
       ctx.beginPath();
       ctx.arc(tipPt.x, tipPt.y, haloR, 0, Math.PI * 2);
       ctx.fill();
 
+      ctx.globalAlpha = 1;
       ctx.fillStyle = primaryColor;
       ctx.beginPath();
       ctx.arc(tipPt.x, tipPt.y, coreR, 0, Math.PI * 2);
@@ -381,17 +485,20 @@
   function drawStrokeAnimOverlay(ctx, animItems, isDark) {
     if (!animItems || animItems.length === 0) return;
 
-    var completedFill = isDark ? "rgba(82, 194, 163, 0.32)" : "rgba(31, 118, 96, 0.28)";
-    var primaryColor = isDark ? "#52c2a3" : "#1f7660";
-    var haloColor = isDark ? "rgba(82, 194, 163, 0.30)" : "rgba(31, 118, 96, 0.24)";
+    var primaryColor = getCssVar("--primary", isDark ? "#52c2a3" : "#1f7660");
 
     for (var i = 0; i < animItems.length; i++) {
       var item = animItems[i];
       if (!item.data) continue;
 
       var limit = Math.min(item.completedCount, item.data.count);
-      for (var s = 0; s < limit; s++) {
-        drawFilledStroke(ctx, item.data.strokes[s], item.box, completedFill);
+      if (limit > 0) {
+        ctx.save();
+        ctx.globalAlpha = isDark ? 0.34 : 0.28;
+        for (var s = 0; s < limit; s++) {
+          drawFilledStroke(ctx, item.data.strokes[s], item.box, primaryColor);
+        }
+        ctx.restore();
       }
 
       if (item.activeStrokeIdx >= 0 && item.activeStrokeIdx < item.data.count) {
@@ -401,13 +508,15 @@
           item.box,
           item.progress,
           primaryColor,
-          haloColor
+          isDark
         );
       }
     }
   }
 
   window.initCanvasModule = function (root, api) {
+    ensureCanvasStyles();
+
     var safeApi = {
       speak: function (text) {
         if (api && typeof api.speak === "function") api.speak(text);
@@ -421,8 +530,31 @@
       colorize: function (hanzi, pinyin) {
         if (api && typeof api.colorize === "function") return api.colorize(hanzi, pinyin);
         return null;
+      },
+      haptic: function (type) {
+        if (api && typeof api.haptic === "function") {
+          try {
+            api.haptic(type);
+          } catch (_) {}
+        }
+      },
+      icon: function (name) {
+        if (api && api.icons && api.icons[name]) {
+          var v = api.icons[name];
+          if (typeof v === "function") return v();
+          if (typeof v === "string") return v;
+        }
+        return FALLBACK_ICONS[name] || "";
       }
     };
+
+    function setBtnIconLabel(btn, iconName, labelText) {
+      btn.innerHTML =
+        '<span class="cv-ico" aria-hidden="true">' +
+        safeApi.icon(iconName) +
+        "</span>" +
+        (labelText ? "<span>" + escapeHtml(labelText) + "</span>" : "");
+    }
 
     var state = {
       hanzi: STARTER_WORDS[0].hanzi,
@@ -434,7 +566,8 @@
       history: [],
       animPlaying: false,
       animGen: 0,
-      animRafId: null
+      animRafId: null,
+      pendingChipScroll: false
     };
 
     // Reusable offscreen canvases for offline pixel-mask scoring
@@ -443,164 +576,249 @@
     var refCtx = refCanvas.getContext("2d", { willReadFrequently: true });
     var usrCtx = usrCanvas.getContext("2d", { willReadFrequently: true });
 
-    // Build minimal DOM inside root
+    // Build tactile Duolingo-grade layout inside root
     root.innerHTML = "";
     var card = document.createElement("div");
     card.className = "card";
 
-    // 1. Top row: word display + audio button + starter select + custom input
-    var topRow = document.createElement("div");
-    topRow.className = "row";
+    // 1. Header row: large tone-colored hanzi + pinyin + meaning on left, chunky Sky Blue circular Speaker on right
+    var headerRow = document.createElement("div");
+    headerRow.className = "cv-header";
 
-    var wordGroup = document.createElement("div");
-    wordGroup.className = "gap";
+    var wordCol = document.createElement("div");
+    wordCol.className = "cv-word-col";
 
-    var wordDisplay = document.createElement("div");
-    wordDisplay.className = "gap";
+    var hanziEl = document.createElement("div");
+    hanziEl.className = "hanzi cv-hanzi";
 
-    var hanziEl = document.createElement("span");
-    hanziEl.className = "hanzi";
-
-    var sep1 = document.createElement("span");
-    sep1.className = "muted";
-    sep1.textContent = "·";
+    var metaRow = document.createElement("div");
+    metaRow.className = "cv-meta";
 
     var pinyinEl = document.createElement("span");
     pinyinEl.className = "pinyin";
 
-    var sep2 = document.createElement("span");
-    sep2.className = "muted";
-    sep2.textContent = "·";
+    var sepEl = document.createElement("span");
+    sepEl.className = "muted";
+    sepEl.textContent = "·";
 
     var meaningEl = document.createElement("span");
     meaningEl.className = "small muted";
 
+    metaRow.appendChild(pinyinEl);
+    metaRow.appendChild(sepEl);
+    metaRow.appendChild(meaningEl);
+
+    wordCol.appendChild(hanziEl);
+    wordCol.appendChild(metaRow);
+
     var speakBtn = document.createElement("button");
     speakBtn.type = "button";
-    speakBtn.className = "btn btn-pill";
+    speakBtn.className = "btn btn-sky btn-icon-lg";
     speakBtn.title = "Pronounce word";
-    speakBtn.textContent = "🔊";
+    speakBtn.setAttribute("aria-label", "Pronounce word");
+    speakBtn.innerHTML = '<span class="cv-ico" aria-hidden="true">' + safeApi.icon("speaker") + "</span>";
 
-    wordDisplay.appendChild(hanziEl);
-    wordDisplay.appendChild(sep1);
-    wordDisplay.appendChild(pinyinEl);
-    wordDisplay.appendChild(sep2);
-    wordDisplay.appendChild(meaningEl);
+    headerRow.appendChild(wordCol);
+    headerRow.appendChild(speakBtn);
 
-    wordGroup.appendChild(wordDisplay);
-    wordGroup.appendChild(speakBtn);
+    // 2. Quick-pick Horizontal Chip Bar (.chip-row) + compact custom word bar with Go button
+    var chipRow = document.createElement("div");
+    chipRow.className = "chip-row";
+    chipRow.setAttribute("role", "group");
+    chipRow.setAttribute("aria-label", "Starter words");
 
-    var inputGroup = document.createElement("div");
-    inputGroup.className = "gap";
-
-    var selectEl = document.createElement("select");
-    selectEl.className = "select";
-    selectEl.setAttribute("aria-label", "Starter words");
-
-    var customOpt = document.createElement("option");
-    customOpt.value = "";
-    customOpt.textContent = "Custom word…";
-    customOpt.disabled = true;
-    customOpt.hidden = true;
-    selectEl.appendChild(customOpt);
-
+    var chipEntries = [];
     for (var w = 0; w < STARTER_WORDS.length; w++) {
-      var item = STARTER_WORDS[w];
-      var opt = document.createElement("option");
-      opt.value = item.hanzi;
-      opt.textContent = item.hanzi + " · " + item.pinyin;
-      selectEl.appendChild(opt);
+      (function (item) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.dataset.hanzi = item.hanzi;
+        chip.textContent = item.hanzi;
+        chip.title = item.hanzi + " · " + item.pinyin + " (" + item.meaning + ")";
+        chip.setAttribute("aria-pressed", "false");
+        chip.addEventListener("click", function () {
+          safeApi.haptic("tap");
+          loadWord(item.hanzi, item.pinyin, item.meaning);
+        });
+        chipRow.appendChild(chip);
+        chipEntries.push({ hanzi: item.hanzi, el: chip });
+      })(STARTER_WORDS[w]);
     }
+
+    var customForm = document.createElement("form");
+    customForm.className = "cv-custom-form";
+    customForm.setAttribute("autocomplete", "off");
 
     var customInput = document.createElement("input");
     customInput.type = "text";
-    customInput.className = "input";
-    customInput.placeholder = "Type any word + Enter";
-    customInput.setAttribute("aria-label", "Type any word and press Enter");
+    customInput.className = "input cv-custom-input";
+    customInput.placeholder = "Type any Chinese word...";
+    customInput.setAttribute("aria-label", "Type any Chinese word");
+    customInput.setAttribute("enterkeyhint", "go");
 
-    inputGroup.appendChild(selectEl);
-    inputGroup.appendChild(customInput);
+    var goBtn = document.createElement("button");
+    goBtn.type = "submit";
+    goBtn.className = "btn btn-soft cv-go-btn";
+    goBtn.textContent = "Go";
 
-    topRow.appendChild(wordGroup);
-    topRow.appendChild(inputGroup);
+    customForm.appendChild(customInput);
+    customForm.appendChild(goBtn);
 
-    // 2. Single clean toolbar row
-    var toolRow = document.createElement("div");
-    toolRow.className = "row";
-    toolRow.style.marginTop = "14px";
+    // 3. Compact Controls row: Boxes | Freehand segmented switch + 4-column balanced utility strip
+    var controlsRow = document.createElement("div");
+    controlsRow.className = "cv-controls";
 
     var seg = document.createElement("div");
     seg.className = "seg";
+    seg.setAttribute("role", "group");
+    seg.setAttribute("aria-label", "Writing grid mode");
 
     var boxesBtn = document.createElement("button");
     boxesBtn.type = "button";
     boxesBtn.className = "active";
     boxesBtn.textContent = "Boxes";
+    boxesBtn.setAttribute("aria-pressed", "true");
 
     var freehandBtn = document.createElement("button");
     freehandBtn.type = "button";
     freehandBtn.textContent = "Freehand";
+    freehandBtn.setAttribute("aria-pressed", "false");
 
     seg.appendChild(boxesBtn);
     seg.appendChild(freehandBtn);
 
-    var actionsGroup = document.createElement("div");
-    actionsGroup.className = "gap";
-
-    var checkBtn = document.createElement("button");
-    checkBtn.type = "button";
-    checkBtn.className = "btn btn-primary";
-    checkBtn.textContent = "✓ Check";
+    var toolsStrip = document.createElement("div");
+    toolsStrip.className = "cv-tools";
+    toolsStrip.setAttribute("role", "toolbar");
+    toolsStrip.setAttribute("aria-label", "Canvas tools");
 
     var animateBtn = document.createElement("button");
     animateBtn.type = "button";
-    animateBtn.className = "btn btn-soft";
-    animateBtn.textContent = "▶ Animate";
+    animateBtn.className = "btn btn-soft cv-tool-btn";
 
     var guideBtn = document.createElement("button");
     guideBtn.type = "button";
-    guideBtn.className = "btn btn-soft";
-    guideBtn.textContent = "Guide: On";
+    guideBtn.className = "btn btn-soft cv-tool-btn";
 
     var undoBtn = document.createElement("button");
     undoBtn.type = "button";
-    undoBtn.className = "btn btn-soft";
-    undoBtn.textContent = "Undo";
+    undoBtn.className = "btn btn-soft cv-tool-btn";
+    undoBtn.title = "Undo last stroke";
+    setBtnIconLabel(undoBtn, "undo", "Undo");
 
     var clearBtn = document.createElement("button");
     clearBtn.type = "button";
-    clearBtn.className = "btn btn-soft";
-    clearBtn.textContent = "Clear";
+    clearBtn.className = "btn btn-soft cv-tool-btn";
+    clearBtn.title = "Clear canvas";
+    setBtnIconLabel(clearBtn, "trash", "Clear");
 
-    actionsGroup.appendChild(checkBtn);
-    actionsGroup.appendChild(animateBtn);
-    actionsGroup.appendChild(guideBtn);
-    actionsGroup.appendChild(undoBtn);
-    actionsGroup.appendChild(clearBtn);
+    toolsStrip.appendChild(animateBtn);
+    toolsStrip.appendChild(guideBtn);
+    toolsStrip.appendChild(undoBtn);
+    toolsStrip.appendChild(clearBtn);
 
-    toolRow.appendChild(seg);
-    toolRow.appendChild(actionsGroup);
+    controlsRow.appendChild(seg);
+    controlsRow.appendChild(toolsStrip);
 
-    // 3. Live banner right above canvases
-    var bannerEl = document.createElement("div");
-    bannerEl.className = "banner";
-
-    // 4. Canvas container
+    // 4. HERO Canvas Container right in the center
     var canvasWrap = document.createElement("div");
     canvasWrap.className = "canvas-wrap";
 
-    card.appendChild(topRow);
-    card.appendChild(toolRow);
-    card.appendChild(bannerEl);
+    // 5. Feedback Banner directly underneath canvas
+    var bannerEl = document.createElement("div");
+    bannerEl.className = "banner";
+    bannerEl.setAttribute("role", "status");
+    bannerEl.setAttribute("aria-live", "polite");
+
+    // 6. Full-width Chunky Feather Green Primary CTA directly underneath banner
+    var checkBtn = document.createElement("button");
+    checkBtn.type = "button";
+    checkBtn.className = "btn btn-primary btn-duo-cta";
+    setBtnIconLabel(checkBtn, "check", "CHECK WRITING");
+
+    card.appendChild(headerRow);
+    card.appendChild(chipRow);
+    card.appendChild(customForm);
+    card.appendChild(controlsRow);
     card.appendChild(canvasWrap);
+    card.appendChild(bannerEl);
+    card.appendChild(checkBtn);
     root.appendChild(card);
 
-    function setBanner(message, tone) {
-      bannerEl.className = "banner" + (tone ? " " + tone : "");
-      bannerEl.textContent = message;
+    function updateAnimateBtn() {
+      if (state.animPlaying) {
+        setBtnIconLabel(animateBtn, "stop", "Stop");
+        animateBtn.classList.add("is-playing");
+        animateBtn.setAttribute("aria-pressed", "true");
+        animateBtn.title = "Stop stroke animation";
+      } else {
+        setBtnIconLabel(animateBtn, "play", "Animate");
+        animateBtn.classList.remove("is-playing");
+        animateBtn.setAttribute("aria-pressed", "false");
+        animateBtn.title = "Animate stroke order";
+      }
     }
 
-    function updateWordDisplay() {
+    function updateGuideBtn() {
+      setBtnIconLabel(guideBtn, state.showGuide ? "eye" : "eyeOff", "Guide");
+      guideBtn.classList.toggle("active", state.showGuide);
+      guideBtn.setAttribute("aria-pressed", state.showGuide ? "true" : "false");
+      guideBtn.title = state.showGuide ? "Guide: On" : "Guide: Off";
+    }
+
+    updateAnimateBtn();
+    updateGuideBtn();
+
+    function setBanner(message, tone, opts) {
+      bannerEl.className = "banner" + (tone ? " " + tone : "");
+      if (!opts || (!opts.icon && !opts.stars)) {
+        bannerEl.textContent = message;
+        return;
+      }
+      var html = '<span class="cv-banner-inner">';
+      if (opts.stars && opts.stars > 0) {
+        html += '<span class="cv-stars" aria-label="' + opts.stars + ' out of 3 stars">';
+        for (var s = 0; s < opts.stars; s++) {
+          html += safeApi.icon("star");
+        }
+        html += "</span>";
+      } else if (opts.icon) {
+        html += '<span class="cv-ico" aria-hidden="true">' + safeApi.icon(opts.icon) + "</span>";
+      }
+      html += "<span>" + escapeHtml(message) + "</span></span>";
+      bannerEl.innerHTML = html;
+    }
+
+    function scrollActiveChip(activeEl) {
+      if (!activeEl || chipRow.clientWidth <= 0) return false;
+      var targetLeft = activeEl.offsetLeft - (chipRow.clientWidth - activeEl.offsetWidth) * 0.5;
+      var clamped = Math.max(0, targetLeft);
+      if (typeof chipRow.scrollTo === "function") {
+        chipRow.scrollTo({ left: clamped, behavior: "smooth" });
+      } else {
+        chipRow.scrollLeft = clamped;
+      }
+      return true;
+    }
+
+    function updateActiveChip(shouldScroll) {
+      var activeEl = null;
+      for (var i = 0; i < chipEntries.length; i++) {
+        var entry = chipEntries[i];
+        var isMatch = entry.hanzi === state.hanzi;
+        entry.el.classList.toggle("active", isMatch);
+        entry.el.setAttribute("aria-pressed", isMatch ? "true" : "false");
+        if (isMatch) activeEl = entry.el;
+      }
+      if (activeEl && shouldScroll) {
+        state.pendingChipScroll = !scrollActiveChip(activeEl);
+      } else {
+        state.pendingChipScroll = false;
+      }
+    }
+
+    function updateWordDisplay(shouldScrollChip) {
       var colored = state.pinyin ? safeApi.colorize(state.hanzi, state.pinyin) : null;
 
       if (colored && colored.hanziHtml) {
@@ -615,24 +833,22 @@
         } else {
           pinyinEl.textContent = state.pinyin;
         }
-        sep1.style.display = "";
         pinyinEl.style.display = "";
       } else {
-        sep1.style.display = "none";
+        pinyinEl.textContent = "";
         pinyinEl.style.display = "none";
       }
 
       if (state.meaning) {
         meaningEl.textContent = state.meaning;
-        sep2.style.display = "";
         meaningEl.style.display = "";
       } else {
-        sep2.style.display = "none";
+        meaningEl.textContent = "";
         meaningEl.style.display = "none";
       }
 
-      var starter = findStarter(state.hanzi);
-      selectEl.value = starter ? starter.hanzi : "";
+      sepEl.style.display = state.pinyin && state.meaning ? "" : "none";
+      updateActiveChip(shouldScrollChip);
     }
 
     function updateStrokeLabel(pad) {
@@ -667,7 +883,7 @@
 
       if (state.showGuide) {
         ctx.save();
-        ctx.fillStyle = isDark ? "rgba(236, 234, 227, 0.13)" : "rgba(35, 32, 28, 0.11)";
+        ctx.fillStyle = isDark ? "rgba(236, 234, 227, 0.14)" : "rgba(35, 32, 28, 0.11)";
         var fontSize = pad.wide ? getWideFontSize(Array.from(pad.text).length) : 172;
         drawCenteredText(ctx, pad.text, pad.width * 0.5, pad.height * 0.5, fontSize, 0);
         ctx.restore();
@@ -677,7 +893,7 @@
         drawStrokeAnimOverlay(ctx, pad.animItems, isDark);
       }
 
-      var inkColor = isDark ? "#eceae3" : "#23201c";
+      var inkColor = getCssVar("--text", isDark ? "#eceae3" : "#23201c");
       var inkWidth = getInkWidth(pad);
       ctx.save();
       ctx.strokeStyle = inkColor;
@@ -696,6 +912,16 @@
       for (var i = 0; i < state.pads.length; i++) {
         renderPad(state.pads[i]);
       }
+      if (state.pendingChipScroll) {
+        for (var c = 0; c < chipEntries.length; c++) {
+          if (chipEntries[c].hanzi === state.hanzi) {
+            if (scrollActiveChip(chipEntries[c].el)) {
+              state.pendingChipScroll = false;
+            }
+            break;
+          }
+        }
+      }
     }
 
     function cancelAnimation(keepOverlay) {
@@ -706,7 +932,7 @@
       }
       var wasPlaying = state.animPlaying;
       state.animPlaying = false;
-      animateBtn.textContent = "▶ Animate";
+      updateAnimateBtn();
 
       if (!keepOverlay) {
         var clearedAny = false;
@@ -933,7 +1159,7 @@
       drawCenteredText(refCtx, pad.text, pad.width * 0.5, pad.height * 0.5, fontSize, refTol);
       var refDil = refCtx.getImageData(0, 0, w, h).data;
 
-      // 3. User Core & Dilated at (0, 0)
+      // 3. User Core & Dilated at (dx, dy)
       function renderUser(dx, dy) {
         usrCtx.setTransform(scale, 0, 0, scale, 0, 0);
         usrCtx.clearRect(0, 0, pad.width, pad.height);
@@ -979,6 +1205,8 @@
       return Math.max(0, Math.min(100, best));
     }
 
+    var initialized = false;
+
     function loadWord(hanzi, pinyin, meaning) {
       var raw = String(hanzi || "").trim();
       var chars = Array.from(raw.replace(/\s+/g, ""));
@@ -997,29 +1225,29 @@
       state.pinyin = pinyin !== undefined && pinyin !== "" ? pinyin : (matched ? matched.pinyin : "");
       state.meaning = meaning !== undefined && meaning !== "" ? meaning : (matched ? matched.meaning : "");
 
-      updateWordDisplay();
+      updateWordDisplay(initialized);
       buildPads();
-      setBanner('Ready to practice "' + state.hanzi + '". Draw in the grid below.', "");
+      setBanner('Trace "' + state.hanzi + '" in the grid, then tap Check Writing.', "");
     }
 
     // Event bindings
     speakBtn.addEventListener("click", function () {
+      safeApi.haptic("tap");
       safeApi.speak(state.hanzi);
     });
 
-    selectEl.addEventListener("change", function () {
-      var item = findStarter(selectEl.value);
-      if (item) {
-        loadWord(item.hanzi, item.pinyin, item.meaning);
-      }
-    });
-
-    customInput.addEventListener("keydown", function (e) {
-      if (e.key !== "Enter") return;
+    customForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var val = customInput.value.trim();
-      if (!val) return;
+      if (!val) {
+        safeApi.haptic("err");
+        customInput.focus();
+        safeApi.showToast("Type a Chinese word first");
+        return;
+      }
+      safeApi.haptic("tap");
       customInput.value = "";
+      customInput.blur();
       var matched = findStarter(val);
       if (matched) {
         loadWord(matched.hanzi, matched.pinyin, matched.meaning);
@@ -1029,26 +1257,33 @@
     });
 
     boxesBtn.addEventListener("click", function () {
+      safeApi.haptic("tap");
       if (state.mode === "boxes") return;
       state.mode = "boxes";
       boxesBtn.classList.add("active");
+      boxesBtn.setAttribute("aria-pressed", "true");
       freehandBtn.classList.remove("active");
+      freehandBtn.setAttribute("aria-pressed", "false");
       buildPads();
       setBanner("Switched to Tianzige Boxes mode.", "");
     });
 
     freehandBtn.addEventListener("click", function () {
+      safeApi.haptic("tap");
       if (state.mode === "freehand") return;
       state.mode = "freehand";
       freehandBtn.classList.add("active");
+      freehandBtn.setAttribute("aria-pressed", "true");
       boxesBtn.classList.remove("active");
+      boxesBtn.setAttribute("aria-pressed", "false");
       buildPads();
       setBanner("Switched to Freehand wide mode.", "");
     });
 
     guideBtn.addEventListener("click", function () {
+      safeApi.haptic("tap");
       state.showGuide = !state.showGuide;
-      guideBtn.textContent = state.showGuide ? "Guide: On" : "Guide: Off";
+      updateGuideBtn();
       redraw();
       setBanner(
         state.showGuide
@@ -1060,6 +1295,7 @@
 
     undoBtn.addEventListener("click", function () {
       if (state.history.length === 0) {
+        safeApi.haptic("err");
         for (var i = 0; i < state.pads.length; i++) {
           flashFrame(state.pads[i].frame);
         }
@@ -1068,6 +1304,7 @@
         return;
       }
 
+      safeApi.haptic("tap");
       var lastEntry = state.history.pop();
       var targetPad = lastEntry.pad;
       targetPad.strokes.pop();
@@ -1079,6 +1316,7 @@
     });
 
     clearBtn.addEventListener("click", function () {
+      safeApi.haptic("tap");
       cancelAnimation(false);
       state.history = [];
       for (var i = 0; i < state.pads.length; i++) {
@@ -1095,6 +1333,7 @@
     });
 
     animateBtn.addEventListener("click", function () {
+      safeApi.haptic("tap");
       if (state.animPlaying) {
         cancelAnimation(false);
         setBanner("Stroke animation stopped.", "");
@@ -1104,7 +1343,7 @@
       cancelAnimation(false);
       var myGen = ++state.animGen;
       state.animPlaying = true;
-      animateBtn.textContent = "■ Stop";
+      updateAnimateBtn();
 
       var sequence = [];
       for (var p = 0; p < state.pads.length; p++) {
@@ -1146,6 +1385,7 @@
 
         if (playable.length === 0) {
           cancelAnimation(false);
+          safeApi.haptic("err");
           setBanner('Stroke order data unavailable for "' + state.hanzi + '".', "warn");
           safeApi.showToast("Stroke data not found");
           return;
@@ -1186,8 +1426,9 @@
             if (bannerKey !== lastBannerKey) {
               lastBannerKey = bannerKey;
               setBanner(
-                "▶ Animating stroke " + (strokeIdx + 1) + " / " + currentItem.data.count + " for " + currentItem.data.char + "...",
-                ""
+                "Animating stroke " + (strokeIdx + 1) + " / " + currentItem.data.count + " for " + currentItem.data.char + "...",
+                "",
+                { icon: "play" }
               );
             }
 
@@ -1216,18 +1457,18 @@
                 } else {
                   state.animPlaying = false;
                   state.animRafId = null;
-                  animateBtn.textContent = "▶ Animate";
+                  updateAnimateBtn();
 
                   if (playable.length === 1) {
                     var doneData = playable[0].data;
-                    setBanner(doneData.char + " · " + doneData.count + (doneData.count === 1 ? " stroke" : " strokes"), "ok");
+                    setBanner(doneData.char + " · " + doneData.count + (doneData.count === 1 ? " stroke" : " strokes"), "ok", { icon: "check" });
                   } else {
                     var totalStrokes = 0;
                     var parts = playable.map(function (it) {
                       totalStrokes += it.data.count;
                       return it.data.char + " " + it.data.count;
                     });
-                    setBanner(state.hanzi + " · " + parts.join(" · ") + " (" + totalStrokes + " strokes)", "ok");
+                    setBanner(state.hanzi + " · " + parts.join(" · ") + " (" + totalStrokes + " strokes)", "ok", { icon: "check" });
                   }
                   return;
                 }
@@ -1259,6 +1500,7 @@
       }
 
       if (!anyStrokes) {
+        safeApi.haptic("err");
         for (var j = 0; j < state.pads.length; j++) {
           flashFrame(state.pads[j].frame);
         }
@@ -1275,22 +1517,26 @@
       }
 
       var avg = Math.round(sum / state.pads.length);
-      var stars = avg >= 78 ? "⭐⭐⭐" : avg >= 50 ? "⭐⭐" : "⭐";
+      var starCount = avg >= 78 ? 3 : avg >= 60 ? 2 : 1;
       var detail = state.pads.length > 1 ? " (" + scores.join(" · ") + ")" : "";
 
       if (avg >= 78) {
-        setBanner(stars + " " + avg + "% — 太棒了! Great proportion & balance." + detail, "ok");
+        safeApi.haptic("ok");
+        setBanner(avg + "% — 太棒了! Great proportion & balance." + detail, "ok", { stars: starCount });
         safeApi.burstConfetti();
         safeApi.speak("太棒了");
-      } else if (avg >= 50) {
-        setBanner(stars + " " + avg + "% — Good effort! Refine stroke placement." + detail, "");
+      } else if (avg >= 60) {
+        safeApi.haptic("ok");
+        setBanner(avg + "% — Good effort! Refine stroke placement." + detail, "ok", { stars: starCount });
       } else {
-        setBanner(stars + " " + avg + "% — Follow the Tianzige guide lines closely." + detail, "warn");
+        safeApi.haptic("err");
+        setBanner(avg + "% — Follow the Tianzige guide lines closely." + detail, "warn", { stars: starCount });
       }
     });
 
     // Initialize with default starter word
     loadWord(STARTER_WORDS[0].hanzi, STARTER_WORDS[0].pinyin, STARTER_WORDS[0].meaning);
+    initialized = true;
 
     return {
       loadWord: loadWord,

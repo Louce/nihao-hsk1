@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1f7660" />
+  <meta name="theme-color" content="#58cc02" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Nǐ Hǎo — Minimal HSK 1 Chinese Studio</title>
+  <title>Nǐ Hǎo — HSK 1 Chinese Studio</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -22,43 +22,132 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <div class="seal">你好</div>
+        <div class="seal" style="padding:0;overflow:hidden;background:#1a211d;">
+          <img src="assets/art/mascot.webp" alt="Nǐ Hǎo Mascot" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        </div>
         <div>
-          <h1>Nǐ Hǎo · HSK 1</h1>
-          <p>Tones · HSK Words · Writing Canvas</p>
+          <h1>Nǐ Hǎo</h1>
+          <p>HSK 1 · Science-Backed Mandarin</p>
         </div>
       </div>
 
       <nav class="tabs" id="mainTabs" role="tablist">
         <div class="nav-pill" id="navPill"></div>
-        <button class="tab-btn active" data-tab="tones">1. Tones</button>
-        <button class="tab-btn" data-tab="hsk">2. HSK 1</button>
-        <button class="tab-btn" data-tab="canvas">3. Canvas</button>
+        <button class="tab-btn active" data-tab="tones">Tones</button>
+        <button class="tab-btn" data-tab="hsk">HSK 1</button>
+        <button class="tab-btn" data-tab="canvas">Canvas</button>
       </nav>
 
       <div class="top-right">
         <div id="eq" class="eq" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="ring-mini" title="HSK 1 words mastered">
-          <svg viewBox="0 0 36 36">
-            <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
-            <circle class="ring-fg" id="ringFg" cx="18" cy="18" r="14" stroke-dasharray="88" stroke-dashoffset="88"></circle>
+        <div class="gem-pill" title="HSK 1 words mastered">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L4.5 9.5L12 22L19.5 9.5L12 2Z" opacity="0.24"></path>
+            <path d="M12 2L4.5 9.5L12 22L19.5 9.5L12 2ZM12 4.9L16.7 9.6L12 17.8L7.3 9.6L12 4.9Z"></path>
           </svg>
           <span id="ringTxt">0/152</span>
         </div>
-        <button id="voiceBtn" class="btn btn-soft" title="Switch Neural Mandarin voice (Xiaoxiao / Yunxi)">♀ Neural</button>
+        <button id="voiceBtn" class="btn btn-soft" title="Switch Neural Mandarin voice (Xiaoxiao / Yunxi)">Xiaoxiao</button>
         <button id="speedBtn" class="btn btn-soft" title="Audio speed">0.75×</button>
-        <button id="offlineBtn" class="btn btn-soft btn-icon" title="Save all audio & strokes for 100% offline use">📥</button>
-        <button id="themeBtn" class="btn btn-soft btn-icon" title="Toggle light / dark eye-care theme">🌙</button>
+        <button id="offlineBtn" class="btn btn-soft btn-icon" title="Save all audio &amp; strokes offline" aria-label="Save offline"></button>
+        <button id="themeBtn" class="btn btn-soft btn-icon" title="Toggle light / dark theme" aria-label="Toggle theme"></button>
       </div>
     </header>
 
     <main>
+      <!-- Flagship Animated 2D Vector Mascot & Science-Backed Learning Coach -->
+      <div class="coach-hero" id="coachHero">
+        <div class="mascot-wrap" id="mascotWrap" role="button" tabindex="0" title="Tap Xiao Xiong to practice!">
+          <svg viewBox="0 0 180 180" class="mascot-img" aria-label="Animated Mandarin Scholar Mascot">
+            <defs>
+              <radialGradient id="inkGlowApp" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#34d399" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="90" cy="96" r="66" fill="#10b981" opacity="0.1"/>
+            <g class="mp-waves" stroke="#38bdf8" stroke-width="3.2" fill="none" stroke-linecap="round">
+              <path class="mp-wave-1" d="M 28 84 Q 20 94 28 104"/>
+              <path class="mp-wave-2" d="M 20 76 Q 10 94 20 112"/>
+            </g>
+            <g class="mp-rig">
+              <g class="mp-brush-arm">
+                <circle cx="149" cy="70" r="15" fill="url(#inkGlowApp)"/>
+                <path d="M 116 142 Q 134 134 140 116" stroke="#c85626" stroke-width="17" stroke-linecap="round" fill="none"/>
+                <path d="M 116 141 Q 133 133 139 116" stroke="#e06d37" stroke-width="13" stroke-linecap="round" fill="none"/>
+                <path d="M 129 125 L 146 80" stroke="#7c4b27" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M 129 125 L 146 80" stroke="#a66c3e" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M 143 86 L 148 74" stroke="#d4a373" stroke-width="7" stroke-linecap="round"/>
+                <path d="M 144 76 Q 147 64 153 60 Q 155 71 150 78 Z" fill="#fff4e4"/>
+                <path d="M 147 69 Q 150 62 153 60 Q 154 67 151 72 Z" fill="#10b981"/>
+                <path d="M 149 65 Q 151 61 153 60 Q 153 64 151 67 Z" fill="#6ee7b7"/>
+                <circle cx="136" cy="112" r="8.5" fill="#9a341c"/>
+                <circle cx="141" cy="107" r="4.5" fill="#b34024"/>
+              </g>
+              <path d="M 52 162 C 53 134 66 124 88 124 C 110 124 122 134 124 162 Q 88 172 52 162 Z" fill="#e06d37"/>
+              <path d="M 67 164 C 68 142 76 135 88 135 C 100 135 108 142 110 164 Q 88 170 67 164 Z" fill="#fff4e4"/>
+              <g class="mp-scarf-tail">
+                <path d="M 98 134 L 104 158 Q 112 161 118 156 L 111 132 Z" fill="#059669"/>
+                <path d="M 101 133 L 106 155 Q 111 157 115 153 L 109 131 Z" fill="#10b981"/>
+              </g>
+              <path d="M 56 124 Q 88 138 120 122 C 124 128 122 137 116 140 Q 88 151 58 139 C 52 136 52 128 56 124 Z" fill="#059669"/>
+              <path d="M 58 122 Q 88 135 118 121 C 121 126 119 133 114 136 Q 88 146 60 135 C 55 132 55 126 58 122 Z" fill="#10b981"/>
+              <circle cx="105" cy="133" r="6" fill="#d97706"/>
+              <circle cx="105" cy="132" r="5" fill="#fbbf24"/>
+              <circle cx="103.5" cy="130.5" r="1.5" fill="#fef3c7"/>
+              <g class="mp-ear-l">
+                <path d="M 48 72 C 40 50 45 36 56 38 C 66 40 73 48 74 58 Z" fill="#9a341c"/>
+                <path d="M 51 67 C 46 52 49 42 56 44 C 63 45 68 51 69 58 Z" fill="#fff4e4"/>
+                <path d="M 53 63 C 50 54 52 48 56 49 C 60 50 63 54 64 58 Z" fill="#c85626"/>
+              </g>
+              <g class="mp-ear-r">
+                <path d="M 126 69 C 132 48 126 35 115 38 C 105 40 99 48 98 58 Z" fill="#9a341c"/>
+                <path d="M 122 65 C 126 50 122 42 115 44 C 109 45 104 51 103 58 Z" fill="#fff4e4"/>
+                <path d="M 119 61 C 122 52 119 48 115 49 C 111 50 108 54 107 58 Z" fill="#c85626"/>
+              </g>
+              <ellipse cx="87" cy="90" rx="43" ry="37" fill="#e06d37"/>
+              <path d="M 45 92 Q 39 97 46 104 Q 44 111 56 113 L 64 98 Z" fill="#fff4e4"/>
+              <path d="M 129 90 Q 135 95 128 103 Q 130 110 118 112 L 111 97 Z" fill="#fff4e4"/>
+              <ellipse cx="68" cy="94" rx="14" ry="15" transform="rotate(-12 68 94)" fill="#9a341c"/>
+              <ellipse cx="106" cy="93" rx="14" ry="15" transform="rotate(12 106 93)" fill="#9a341c"/>
+              <ellipse cx="70" cy="74" rx="6.5" ry="3.5" transform="rotate(-14 70 74)" fill="#fff4e4"/>
+              <ellipse cx="104" cy="73" rx="6.5" ry="3.5" transform="rotate(14 104 73)" fill="#fff4e4"/>
+              <ellipse cx="87" cy="105" rx="22" ry="16" fill="#fff4e4"/>
+              <g class="mp-eyes-idle">
+                <circle cx="71" cy="91" r="6.2" fill="#2d140e"/>
+                <circle cx="69" cy="88.8" r="2.2" fill="#ffffff"/>
+                <circle cx="103" cy="90" r="6.2" fill="#2d140e"/>
+                <circle cx="101" cy="87.8" r="2.2" fill="#ffffff"/>
+              </g>
+              <g class="mp-eyes-happy" stroke="#2d140e" stroke-width="3.4" stroke-linecap="round" fill="none">
+                <path d="M 64 92 Q 71 84 78 92"/>
+                <path d="M 96 91 Q 103 83 110 91"/>
+              </g>
+              <ellipse cx="87" cy="100" rx="5.5" ry="3.8" fill="#3d1a12"/>
+              <path class="mp-mouth-idle" d="M 78 109 Q 83 114 87 108 Q 91 114 96 109" stroke="#3d1a12" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <path class="mp-mouth-talk" d="M 80 107 Q 87 119 94 107 Z" fill="#9a341c" stroke="#3d1a12" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+            <g class="mp-spark-1" fill="#38bdf8"><path d="M 147 47 L 149.5 53.5 L 156 56 L 149.5 58.5 L 147 65 L 144.5 58.5 L 138 56 L 144.5 53.5 Z"/></g>
+            <g class="mp-spark-2" fill="#fbbf24"><path d="M 132 38 L 133.8 42.2 L 138 44 L 133.8 45.8 L 132 50 L 130.2 45.8 L 126 44 L 130.2 42.2 Z"/></g>
+            <g class="mp-spark-3" fill="#6ee7b7"><path d="M 158 67 L 159.4 70.6 L 163 72 L 159.4 73.4 L 158 77 L 156.6 73.4 L 153 72 L 156.6 70.6 Z"/></g>
+          </svg>
+        </div>
+        <div class="coach-body">
+          <div class="coach-kicker" id="coachKicker">SCIENCE-BACKED MANDARIN</div>
+          <p class="coach-msg" id="coachMsg">Color-coded tones + SM-2 memory scheduling + live stroke order — all 100% offline.</p>
+          <div class="coach-pills" id="coachPills">
+            <span class="coach-chip jade">Dual-Coded Tones</span>
+            <span class="coach-chip gold" id="coachDueChip">SM-2 Active</span>
+          </div>
+        </div>
+      </div>
+
       <section id="view-tones" class="view active"></section>
       <section id="view-hsk" class="view"></section>
       <section id="view-canvas" class="view"></section>
     </main>
 
-    <!-- Native Android Material 3 Bottom Navigation Bar -->
+    <!-- Native Duolingo-Style Docked Bottom Navigation -->
     <nav class="bottom-nav" id="bottomNav" role="tablist" aria-label="Main Navigation">
       <button type="button" class="bnav-btn active" data-tab="tones">
         <span class="bnav-pill">
@@ -75,6 +164,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <path d="M9 7h7M9 11h5"></path>
           </svg>
         </span>
         <span>HSK 1</span>
@@ -101,6 +191,43 @@
       let canvasCtrl = null, activeSource = null, activeAudio = null, audioCtx = null, speakGen = 0;
       const bufCache = new Map();
 
+      // Shared Crisp Monochrome SVG Icon Set (Zero system emojis)
+      const ICONS = {
+        speaker: '<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>',
+        pen: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
+        check: '<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        play: '<svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>',
+        stop: '<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>',
+        undo: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>',
+        trash: '<svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>',
+        eye: '<svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+        eyeOff: '<svg class="ico" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>',
+        refresh: '<svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>',
+        flame: '<svg class="ico" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>',
+        search: '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+        trophy: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>',
+        sparkle: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path></svg>',
+        arrowLeft: '<svg class="ico" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+        arrowRight: '<svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>',
+        sun: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>',
+        moon: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+        download: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>'
+      };
+
+      function haptic(type) {
+        const mode = type || "tap";
+        if (window.AndroidTheme && typeof window.AndroidTheme.haptic === "function") {
+          try { window.AndroidTheme.haptic(mode); return; } catch (_) {}
+        }
+        if (navigator.vibrate) {
+          try {
+            if (mode === "ok") navigator.vibrate([14, 40, 20]);
+            else if (mode === "err") navigator.vibrate(30);
+            else navigator.vibrate(10);
+          } catch (_) {}
+        }
+      }
+
       function loadVoices() {
         if (!("speechSynthesis" in window)) return;
         const vs = speechSynthesis.getVoices();
@@ -113,6 +240,55 @@
         if (activeAudio) { try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {} activeAudio = null; }
       }
 
+      function setSpeakingUi(on) {
+        const eq = document.getElementById("eq");
+        const mw = document.getElementById("mascotWrap");
+        if (eq) eq.classList.toggle("on", !!on);
+        if (mw) mw.classList.toggle("speaking", !!on);
+      }
+
+      function cheerMascot(msg) {
+        const mw = document.getElementById("mascotWrap");
+        const cm = document.getElementById("coachMsg");
+        if (mw) {
+          mw.classList.remove("cheer");
+          void mw.offsetWidth;
+          mw.classList.add("cheer");
+          setTimeout(() => mw.classList.remove("cheer"), 750);
+        }
+        if (msg && cm) cm.textContent = msg;
+      }
+
+      function refreshCoachBanner(tabId) {
+        const hero = document.getElementById("coachHero");
+        const kicker = document.getElementById("coachKicker");
+        const msg = document.getElementById("coachMsg");
+        const dueChip = document.getElementById("coachDueChip");
+        if (!hero) return;
+        // Show full animated mascot coach on Tones; keep HSK & Canvas focused & uncluttered!
+        hero.style.display = tabId === "tones" ? "flex" : "none";
+        if (kicker) kicker.textContent = "DUAL-CODING · SM-2 MEMORY";
+        try {
+          const srs = JSON.parse(localStorage.getItem("nihao_hsk1_srs") || "{}");
+          const now = Date.now();
+          let due = 0;
+          for (const k in srs) { if (srs[k] && srs[k].due <= now) due++; }
+          if (dueChip) dueChip.textContent = due > 0 ? (due + " SRS Due Now") : "SM-2 Ready";
+          if (msg && due > 0) {
+            msg.textContent = "You have " + due + " word" + (due > 1 ? "s" : "") + " right at the forgetting curve — drill tones or jump into 3D Cards!";
+          }
+        } catch (_) {}
+      }
+
+      const mascotWrap = document.getElementById("mascotWrap");
+      if (mascotWrap) {
+        mascotWrap.onclick = () => {
+          haptic("ok");
+          cheerMascot("你好！(Nǐ hǎo!) Say it out loud — active voice recall locks tones 3× faster.");
+          speak("你好");
+        };
+      }
+
       function speakFallback(text) {
         if (!("speechSynthesis" in window)) return;
         speechSynthesis.cancel();
@@ -120,9 +296,8 @@
         u.lang = "zh-CN";
         u.rate = rate;
         if (zhVoice) u.voice = zhVoice;
-        const eq = document.getElementById("eq");
-        eq.classList.add("on");
-        const off = () => eq.classList.remove("on");
+        setSpeakingUi(true);
+        const off = () => setSpeakingUi(false);
         u.onend = off; u.onerror = off;
         speechSynthesis.speak(u);
         setTimeout(off, 6000);
@@ -152,7 +327,7 @@
           : `/tts?q=${encodeURIComponent(clean)}&voice=${voiceMode}&slow=${slowFlag}`;
         const key = useBundled ? `bundle|${clean}` : `${voiceMode}|${slowFlag}|${clean}`;
         const playbackRate = useBundled ? (rate < 0.9 ? 1.0 : 1.18) : 1.0;
-        eq.classList.add("on");
+        setSpeakingUi(true);
 
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -175,7 +350,7 @@
             src.playbackRate.value = playbackRate;
             src.connect(audioCtx.destination);
             activeSource = src;
-            src.onended = () => { if (activeSource === src) { activeSource = null; eq.classList.remove("on"); } };
+            src.onended = () => { if (activeSource === src) { activeSource = null; setSpeakingUi(false); } };
             src.start(0);
             return;
           }
@@ -187,11 +362,11 @@
           const a = new Audio(blobUrl);
           a.playbackRate = playbackRate;
           activeAudio = a;
-          a.onended = () => { if (activeAudio === a) eq.classList.remove("on"); URL.revokeObjectURL(blobUrl); };
+          a.onended = () => { if (activeAudio === a) setSpeakingUi(false); URL.revokeObjectURL(blobUrl); };
           await a.play();
         } catch (_) {
           if (myGen === speakGen) {
-            eq.classList.remove("on");
+            setSpeakingUi(false);
             speakFallback(clean);
           }
         }
@@ -206,14 +381,15 @@
       }
 
       function burstConfetti() {
+        cheerMascot("太棒了！(Tài bàng le!) Milestone hit — your retention interval just leveled up!");
         const c = document.getElementById("fxCanvas");
         c.width = window.innerWidth; c.height = window.innerHeight;
         const ctx = c.getContext("2d");
-        const cols = ["#1f7660", "#52c2a3", "#c45d4a", "#e4b764"];
-        const pts = Array.from({ length: 48 }, () => ({
-          x: c.width / 2 + (Math.random() - 0.5) * 120, y: c.height * 0.45,
-          vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 10 - 3,
-          r: Math.random() * 4.5 + 3, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25,
+        const cols = ["#10b981", "#38bdf8", "#fbbf24", "#f43f5e", "#c084fc"];
+        const pts = Array.from({ length: 56 }, () => ({
+          x: c.width / 2 + (Math.random() - 0.5) * 140, y: c.height * 0.42,
+          vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 11 - 4,
+          r: Math.random() * 5 + 3.5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.28,
           col: cols[Math.floor(Math.random() * cols.length)], life: 1
         }));
         function step() {
@@ -222,7 +398,7 @@
           for (const p of pts) {
             if (p.life <= 0) continue;
             alive = true;
-            p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.rot += p.vr; p.life -= 0.017;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vr; p.life -= 0.016;
             ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
             ctx.translate(p.x, p.y); ctx.rotate(p.rot);
             ctx.fillStyle = p.col; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
@@ -238,17 +414,25 @@
         const pill = document.getElementById("navPill");
         if (!active || !pill) return;
         pill.style.width = active.offsetWidth + "px";
-        pill.style.transform = `translateX(${active.offsetLeft - 5}px)`;
+        pill.style.transform = `translateX(${active.offsetLeft - 4}px)`;
       }
 
       if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
         document.body.classList.add("native-app");
       }
 
+      const TAB_ORDER = ["tones", "hsk", "canvas"];
+      let activeTabId = "tones";
+
       function switchTab(id) {
+        if (!id) return;
+        const changed = id !== activeTabId;
+        activeTabId = id;
+        haptic(changed ? "tick" : "tap");
         document.querySelectorAll("#mainTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
         document.querySelectorAll("#bottomNav .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
         document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + id));
+        refreshCoachBanner(id);
         movePill();
         window.scrollTo({ top: 0, behavior: "instant" });
         if (id === "canvas" && canvasCtrl) canvasCtrl.redraw();
@@ -256,40 +440,63 @@
       document.querySelectorAll("#mainTabs .tab-btn, #bottomNav .bnav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
       window.addEventListener("resize", movePill);
 
+      // Ergonomic one-handed horizontal swipe between tabs (smartly skips Canvas drawing pads, chip rails, & 3D flashcards)
+      let swipeX = null, swipeY = null, swipeSkip = false;
+      document.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const t = e.target;
+        swipeSkip = !!(t && t.closest && t.closest(".canvas-frame, .chip-row, .fc-stage, input, select"));
+        if (swipeSkip) return;
+        swipeX = e.touches[0].clientX;
+        swipeY = e.touches[0].clientY;
+      }, { passive: true });
+      document.addEventListener("touchend", (e) => {
+        if (swipeSkip || swipeX === null || !e.changedTouches || !e.changedTouches.length) { swipeX = null; return; }
+        const dx = e.changedTouches[0].clientX - swipeX;
+        const dy = e.changedTouches[0].clientY - swipeY;
+        swipeX = null;
+        if (Math.abs(dx) >= 72 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          const idx = TAB_ORDER.indexOf(activeTabId);
+          if (dx < 0 && idx < TAB_ORDER.length - 1) switchTab(TAB_ORDER[idx + 1]);
+          else if (dx > 0 && idx > 0) switchTab(TAB_ORDER[idx - 1]);
+        }
+      }, { passive: true });
+
       function updateProgress(done, total) {
         document.getElementById("ringTxt").textContent = `${done}/${total}`;
-        document.getElementById("ringFg").style.strokeDashoffset = (88 * (1 - done / Math.max(1, total))).toFixed(1);
       }
 
-      // Theme & Speed
+      // Theme & Speed (Default to sleek Duolingo Dark on first launch if unset, or respect saved pref)
+      const themeBtn = document.getElementById("themeBtn");
       function syncNativeTheme(dark) {
+        themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
         if (window.AndroidTheme && typeof window.AndroidTheme.setDark === "function") {
           try { window.AndroidTheme.setDark(!!dark); } catch (_) {}
         }
       }
-      if (localStorage.getItem("nihao_min_dark") === "1") {
-        document.body.classList.add("dark");
-        document.getElementById("themeBtn").textContent = "☀️";
-        syncNativeTheme(true);
-      } else {
-        syncNativeTheme(false);
-      }
-      document.getElementById("themeBtn").onclick = () => {
+      const savedTheme = localStorage.getItem("nihao_min_dark");
+      const startDark = savedTheme === null ? true : savedTheme === "1";
+      if (startDark) document.body.classList.add("dark");
+      syncNativeTheme(startDark);
+
+      themeBtn.onclick = () => {
+        haptic("tap");
         const dark = document.body.classList.toggle("dark");
         localStorage.setItem("nihao_min_dark", dark ? "1" : "0");
-        document.getElementById("themeBtn").textContent = dark ? "☀️" : "🌙";
         syncNativeTheme(dark);
         if (canvasCtrl) canvasCtrl.redraw();
       };
       document.getElementById("voiceBtn").onclick = () => {
+        haptic("tap");
         voiceMode = voiceMode === "female" ? "male" : "female";
-        document.getElementById("voiceBtn").textContent = voiceMode === "female" ? "♀ Neural" : "♂ Neural";
-        showToast(voiceMode === "female" ? "Voice: Xiaoxiao Neural (Female)" : "Voice: Yunxi Neural (Male)");
+        document.getElementById("voiceBtn").textContent = voiceMode === "female" ? "Xiaoxiao" : "Yunxi";
+        showToast(voiceMode === "female" ? "Voice: Xiaoxiao Neural" : "Voice: Yunxi Neural");
       };
       document.getElementById("speedBtn").onclick = () => {
+        haptic("tap");
         rate = rate === 0.75 ? 1.0 : 0.75;
         document.getElementById("speedBtn").textContent = rate === 0.75 ? "0.75×" : "1.0×";
-        showToast(rate === 0.75 ? "Slow Neural Mandarin (0.75×)" : "Normal Neural Mandarin (1.0×)");
+        showToast(rate === 0.75 ? "Slow Mandarin (0.75×)" : "Normal Mandarin (1.0×)");
       };
 
       function detectTone(syllable) {
@@ -330,6 +537,8 @@
         showToast,
         burstConfetti,
         colorize,
+        haptic,
+        icons: ICONS,
         onProgress: updateProgress,
         openTones: () => switchTab("tones"),
         openCanvas: (hanzi, pinyin, meaning) => {
@@ -341,10 +550,12 @@
       if (window.initTonesModule) window.initTonesModule(document.getElementById("view-tones"), api);
       if (window.initCanvasModule) canvasCtrl = window.initCanvasModule(document.getElementById("view-canvas"), api);
       if (window.initHskModule) window.initHskModule(document.getElementById("view-hsk"), api);
+      refreshCoachBanner("tones");
       requestAnimationFrame(movePill);
 
       // PWA Service Worker + 1-click Full Offline Precacher
       const offlineBtn = document.getElementById("offlineBtn");
+      offlineBtn.innerHTML = ICONS.download;
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
         navigator.serviceWorker.addEventListener("message", (ev) => {
@@ -352,12 +563,12 @@
           if (d.type === "PRECACHE_PROGRESS") {
             const pct = Math.round((d.done / Math.max(1, d.total)) * 100);
             if (d.finished) {
-              offlineBtn.textContent = "✓";
+              offlineBtn.innerHTML = ICONS.check;
               offlineBtn.classList.add("btn-primary");
               offlineBtn.classList.remove("btn-soft");
               offlineBtn.title = "100% saved offline (" + d.total + " files)";
               localStorage.setItem("nihao_offline_cached", "1");
-              showToast("✓ Full offline pack saved (" + d.total + " files)!");
+              showToast("Full offline pack saved (" + d.total + " files)!");
             } else {
               offlineBtn.textContent = pct + "%";
             }
@@ -365,10 +576,11 @@
         });
       }
       if (localStorage.getItem("nihao_offline_cached") === "1") {
-        offlineBtn.textContent = "✓";
+        offlineBtn.innerHTML = ICONS.check;
         offlineBtn.title = "Saved offline — click to re-sync";
       }
       offlineBtn.onclick = async () => {
+        haptic("tap");
         if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
           showToast("Offline assets are already bundled in this app!");
           return;

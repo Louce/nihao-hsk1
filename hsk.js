@@ -646,6 +646,22 @@
     return { goodDays: goodDays, easyDays: easyDays, ease: ease };
   }
 
+  const FALLBACK_ICONS = {
+    speaker: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>',
+    pen: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
+    check: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+    flame: '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>',
+    refresh: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>',
+    search: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+    trophy: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>',
+    arrowLeft: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>',
+    arrowRight: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>',
+    sparkle: '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path></svg>',
+    x: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+  };
+
+  const CHOICE_KEYS = ["A", "B", "C", "D"];
+
   window.initHskModule = function (root, api) {
     if (!root) return;
     const safeApi = api || {};
@@ -655,6 +671,14 @@
     const openCanvas = typeof safeApi.openCanvas === "function" ? safeApi.openCanvas : function () {};
     const openTones = typeof safeApi.openTones === "function" ? safeApi.openTones : function () {};
     const onProgress = typeof safeApi.onProgress === "function" ? safeApi.onProgress : function () {};
+    const haptic = typeof safeApi.haptic === "function" ? safeApi.haptic : function () {};
+    const apiIcons = safeApi.icons && typeof safeApi.icons === "object" ? safeApi.icons : {};
+    function ico(name) {
+      return apiIcons[name] || FALLBACK_ICONS[name] || "";
+    }
+    function prefersReducedMotion() {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
     const colorize = typeof safeApi.colorize === "function"
       ? safeApi.colorize
       : function (hanzi, pinyin) {
@@ -933,12 +957,14 @@
         if (!state.srs[hanzi] || state.srs[hanzi].reps < 1) {
           state.srs[hanzi] = { due: now + DAY_MS, interval: 1, reps: 1, ease: 2.5 };
         }
+        haptic("ok");
         showToast("Mastered: " + hanzi);
       } else {
         state.mastered.delete(hanzi);
         if (state.srs[hanzi]) {
           state.srs[hanzi] = { due: now, interval: 0, reps: 0, ease: state.srs[hanzi].ease || 2.5 };
         }
+        haptic("tap");
       }
       saveSrs(state.srs);
       saveMastered(state.mastered);
@@ -955,6 +981,7 @@
       if (rating === "again") {
         rec = { due: now + MIN_MS, interval: 0, reps: 0, ease: Math.max(1.3, +(next.ease - 0.2).toFixed(2)) };
         state.mastered.delete(w.h);
+        haptic("tap");
       } else if (rating === "good") {
         rec = {
           due: now + next.goodDays * DAY_MS,
@@ -963,6 +990,7 @@
           ease: next.ease
         };
         state.mastered.add(w.h);
+        haptic("ok");
       } else {
         rec = {
           due: now + next.easyDays * DAY_MS,
@@ -971,6 +999,7 @@
           ease: Math.min(3.0, +(next.ease + 0.15).toFixed(2))
         };
         state.mastered.add(w.h);
+        haptic("ok");
       }
 
       state.srs[w.h] = rec;
@@ -982,22 +1011,22 @@
       const label = rating === "again"
         ? "Again in 1m"
         : (rating === "good" ? "Good · " + rec.interval + "d" : "Easy · " + rec.interval + "d");
-      showToast(w.h + " → " + label);
+      showToast(w.h + " · " + label);
     }
 
     // Build static outer shell once so search input retains focus cleanly
     root.innerHTML =
       '<div class="card">' +
-        '<div class="row" style="margin-bottom:16px">' +
+        '<div class="row" style="margin-bottom:14px">' +
           '<div>' +
             '<h2>HSK 1 Certificate</h2>' +
             '<div class="small muted" id="hsk-progress-text"></div>' +
           '</div>' +
           '<div class="seg" role="tablist" aria-label="HSK 1 Modes">' +
-            '<button type="button" data-tab="words" class="active">Words</button>' +
-            '<button type="button" data-tab="cards">3D Cards</button>' +
-            '<button type="button" data-tab="exam">Quiz &amp; Exam</button>' +
-            '<button type="button" data-tab="roadmap">Roadmap</button>' +
+            '<button type="button" role="tab" aria-selected="true" data-tab="words" class="active">Words</button>' +
+            '<button type="button" role="tab" aria-selected="false" data-tab="cards">3D Cards</button>' +
+            '<button type="button" role="tab" aria-selected="false" data-tab="exam">Quiz</button>' +
+            '<button type="button" role="tab" aria-selected="false" data-tab="roadmap">Path</button>' +
           '</div>' +
         '</div>' +
         '<div id="hsk-panel-words"></div>' +
@@ -1017,38 +1046,46 @@
       progressTextEl.textContent = state.mastered.size + " / " + HSK1_WORDS.length + " words mastered";
     }
 
+    function syncUnitChips() {
+      const chips = panelWords.querySelectorAll("#hsk-unit-chips button[data-unit]");
+      for (let i = 0; i < chips.length; i++) {
+        const active = chips[i].getAttribute("data-unit") === state.unit;
+        chips[i].classList.toggle("active", active);
+        chips[i].setAttribute("aria-pressed", active ? "true" : "false");
+      }
+    }
+
     function renderWordsControls() {
-      let optionsHtml =
-        '<option value="all">All Units (' + HSK1_WORDS.length + ')</option>' +
-        '<option value="unlearned">Unlearned Only</option>';
+      let chipsHtml =
+        '<button type="button" class="chip-btn' + (state.unit === "all" ? " active" : "") + '" data-unit="all" aria-pressed="' + (state.unit === "all" ? "true" : "false") + '">All (' + HSK1_WORDS.length + ')</button>' +
+        '<button type="button" class="chip-btn' + (state.unit === "unlearned" ? " active" : "") + '" data-unit="unlearned" aria-pressed="' + (state.unit === "unlearned" ? "true" : "false") + '">Unlearned</button>';
       for (let i = 0; i < UNITS.length; i++) {
-        optionsHtml += '<option value="' + esc(UNITS[i]) + '">' + esc(UNITS[i]) + '</option>';
+        const u = UNITS[i];
+        const isActive = state.unit === u;
+        chipsHtml +=
+          '<button type="button" class="chip-btn' + (isActive ? " active" : "") + '" data-unit="' + esc(u) + '" aria-pressed="' + (isActive ? "true" : "false") + '">' +
+            esc(u) +
+          '</button>';
       }
 
       panelWords.innerHTML =
-        '<div class="row">' +
-          '<input class="input" id="hsk-search" type="search" placeholder="Search hanzi, pinyin, or English..." style="flex:1;min-width:200px" />' +
-          '<select class="select" id="hsk-unit" aria-label="Filter by unit">' + optionsHtml + '</select>' +
+        '<div class="search-wrap">' +
+          ico("search") +
+          '<input class="input" id="hsk-search" type="search" placeholder="Search hanzi, pinyin, or English..." autocomplete="off" aria-label="Search HSK 1 words" />' +
         '</div>' +
-        '<p class="small muted" style="margin:10px 0 14px">' +
+        '<div class="chip-row" id="hsk-unit-chips" role="group" aria-label="Filter by unit">' +
+          chipsHtml +
+        '</div>' +
+        '<div id="hsk-word-grid"></div>' +
+        '<p class="footnote">' +
           'Classic HSK 2.0 covers 152 core words; updated HSK 3.0 expands Level 1 to 300 words (check chinesetest.cn).' +
-        '</p>' +
-        '<div id="hsk-word-grid"></div>';
+        '</p>';
 
       const searchEl = panelWords.querySelector("#hsk-search");
-      const unitEl = panelWords.querySelector("#hsk-unit");
       searchEl.value = state.query;
-      unitEl.value = state.unit;
 
       searchEl.addEventListener("input", function (e) {
         state.query = e.target.value;
-        state.cardIndex = 0;
-        state.cardFlipped = false;
-        renderWordsGrid();
-      });
-
-      unitEl.addEventListener("change", function (e) {
-        state.unit = e.target.value;
         state.cardIndex = 0;
         state.cardFlipped = false;
         renderWordsGrid();
@@ -1074,17 +1111,14 @@
         const done = state.mastered.has(w.h);
         const c = colorize(w.h, w.p);
         html +=
-          '<div class="tile' + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '">' +
-            '<div class="row" style="align-items:flex-start">' +
-              '<div class="hanzi">' + c.hanziHtml + '</div>' +
-              '<span class="tag">' + esc(w.u) + '</span>' +
-            '</div>' +
+          '<div class="tile word-tile' + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '">' +
+            '<div class="hanzi">' + c.hanziHtml + '</div>' +
             '<div class="pinyin" style="margin-top:4px">' + c.pinyinHtml + '</div>' +
             '<div class="small muted" style="margin:4px 0 12px">' + esc(w.m) + '</div>' +
             '<div class="gap">' +
-              '<button type="button" class="btn btn-icon btn-soft" data-act="speak" title="Listen" aria-label="Listen">🔊</button>' +
-              '<button type="button" class="btn btn-icon btn-soft" data-act="write" title="Write character" aria-label="Write character">✍️</button>' +
-              '<button type="button" class="btn btn-icon ' + (done ? "btn-primary" : "btn-soft") + '" data-act="toggle" title="Mark mastered" aria-label="Mark mastered">✓</button>' +
+              '<button type="button" class="btn btn-icon btn-soft" data-act="speak" title="Listen" aria-label="Listen">' + ico("speaker") + '</button>' +
+              '<button type="button" class="btn btn-icon btn-soft" data-act="write" title="Write character" aria-label="Write character">' + ico("pen") + '</button>' +
+              '<button type="button" class="btn btn-icon ' + (done ? "btn-primary" : "btn-soft") + '" data-act="toggle" title="' + (done ? "Mastered" : "Mark mastered") + '" aria-label="Mark mastered" aria-pressed="' + (done ? "true" : "false") + '">' + ico("check") + '</button>' +
             '</div>' +
           '</div>';
       }
@@ -1093,6 +1127,21 @@
     }
 
     panelWords.addEventListener("click", function (e) {
+      const chip = e.target.closest("button[data-unit]");
+      if (chip) {
+        const nextUnit = chip.getAttribute("data-unit");
+        haptic("tap");
+        state.unit = nextUnit;
+        state.cardIndex = 0;
+        state.cardFlipped = false;
+        syncUnitChips();
+        try {
+          chip.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        } catch (_) {}
+        renderWordsGrid();
+        return;
+      }
+
       const btn = e.target.closest("button[data-act]");
       if (!btn) return;
       const tile = btn.closest(".tile[data-hanzi]");
@@ -1103,8 +1152,10 @@
 
       const act = btn.getAttribute("data-act");
       if (act === "speak") {
+        haptic("tap");
         speak(word.h);
       } else if (act === "write") {
+        haptic("tap");
         openCanvas(word.h, word.p, word.m);
       } else if (act === "toggle") {
         toggleMastered(word.h);
@@ -1115,9 +1166,37 @@
           tile.classList.toggle("done", isDone);
           btn.classList.toggle("btn-primary", isDone);
           btn.classList.toggle("btn-soft", !isDone);
+          btn.setAttribute("aria-pressed", isDone ? "true" : "false");
+          btn.setAttribute("title", isDone ? "Mastered" : "Mark mastered");
         }
       }
     });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchActive = false;
+    let suppressCardClickUntil = 0;
+
+    function advanceCard(delta, animateDir) {
+      const queue = getCardQueue();
+      const list = queue.list;
+      if (list.length === 0) return;
+      state.cardIndex = (state.cardIndex + delta + list.length) % list.length;
+      state.cardFlipped = false;
+      renderCards(true);
+      if (animateDir && !prefersReducedMotion()) {
+        const stage = panelCards.querySelector(".fc-stage");
+        if (stage && typeof stage.animate === "function") {
+          stage.animate(
+            [
+              { opacity: 0.4, transform: "translateX(" + (animateDir > 0 ? 34 : -34) + "px)" },
+              { opacity: 1, transform: "translateX(0)" }
+            ],
+            { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          );
+        }
+      }
+    }
 
     function renderCards(playAuto) {
       const queue = getCardQueue();
@@ -1146,38 +1225,38 @@
             '<span class="tag' + (queue.dueCount > 0 ? " accent" : "") + '">Due: ' + queue.dueCount + '</span>' +
             (queue.learningCount > 0 ? '<span class="tag gold">Retry 1m: ' + queue.learningCount + '</span>' : '') +
           '</div>' +
-          '<button type="button" class="btn btn-pill" data-card="auto-audio" aria-pressed="' + (state.autoAudio ? "true" : "false") + '"' +
-            (state.autoAudio ? "" : ' style="background:var(--soft);color:var(--muted)"') + '>🔊 Auto-Audio</button>' +
+          '<button type="button" class="btn btn-pill" data-card="auto-audio" aria-pressed="' + (state.autoAudio ? "true" : "false") + '" style="display:inline-flex;align-items:center;gap:6px' +
+            (state.autoAudio ? "" : ';background:var(--soft);color:var(--muted)') + '">' + ico("speaker") + '<span>Auto-Audio</span></button>' +
         '</div>' +
         '<div class="fc-stage">' +
           '<div class="fc-inner' + (state.cardFlipped ? " flipped" : "") + '" id="hsk-fc-inner" tabindex="0" role="button" aria-label="Flip flashcard">' +
             '<div class="fc-face">' +
               '<span class="tag">' + esc(w.u) + '</span>' +
               '<div class="hanzi-xl" style="margin:8px 0 4px">' + c.hanziHtml + '</div>' +
-              '<div class="small muted">Tap card to reveal</div>' +
+              '<div class="small muted">Tap to flip · Swipe for next</div>' +
             '</div>' +
             '<div class="fc-face fc-back" style="padding:18px 22px">' +
               '<div class="hanzi">' + c.hanziHtml + '</div>' +
               '<div class="pinyin" style="font-size:19px">' + c.pinyinHtml + '</div>' +
               '<div style="font-weight:700;margin-top:2px">' + esc(w.m) + '</div>' +
               '<div class="ctx-box" data-card="speak-ctx" role="button" tabindex="0" title="Listen to example sentence" aria-label="Listen to example sentence">' +
-                '<div>🔊 ' + exColor.hanziHtml + '</div>' +
+                '<div style="display:inline-flex;align-items:center;justify-content:center;gap:6px">' + ico("speaker") + '<span>' + exColor.hanziHtml + '</span></div>' +
                 '<div class="small muted">' + exColor.pinyinHtml + ' · ' + esc(ex.m) + '</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
         '</div>' +
         '<div class="srs-row" id="hsk-srs-row" style="display:' + (state.cardFlipped ? "flex" : "none") + '">' +
-          '<button type="button" class="btn btn-again" data-srs="again">Again (1m)</button>' +
-          '<button type="button" class="btn btn-good" data-srs="good">Good (' + next.goodDays + 'd)</button>' +
-          '<button type="button" class="btn btn-easy" data-srs="easy">Easy (' + next.easyDays + 'd)</button>' +
+          '<button type="button" class="btn btn-again" data-srs="again" style="text-transform:uppercase;font-weight:800;letter-spacing:0.03em">Again (1m)</button>' +
+          '<button type="button" class="btn btn-good" data-srs="good" style="text-transform:uppercase;font-weight:800;letter-spacing:0.03em">Good (' + next.goodDays + 'd)</button>' +
+          '<button type="button" class="btn btn-easy" data-srs="easy" style="text-transform:uppercase;font-weight:800;letter-spacing:0.03em">Easy (' + next.easyDays + 'd)</button>' +
         '</div>' +
         '<div class="gap" style="justify-content:center;margin-top:14px">' +
-          '<button type="button" class="btn btn-soft" data-card="prev">← Prev</button>' +
-          '<button type="button" class="btn btn-icon btn-soft" data-card="speak" title="Listen" aria-label="Listen">🔊</button>' +
-          '<button type="button" class="btn btn-icon btn-soft" data-card="write" title="Write character" aria-label="Write character">✍️</button>' +
-          '<button type="button" class="btn btn-icon ' + (done ? "btn-primary" : "btn-soft") + '" data-card="toggle" title="Mark mastered" aria-label="Mark mastered">✓</button>' +
-          '<button type="button" class="btn btn-soft" data-card="next">Next →</button>' +
+          '<button type="button" class="btn btn-soft" data-card="prev" style="display:inline-flex;align-items:center;gap:6px">' + ico("arrowLeft") + '<span>Prev</span></button>' +
+          '<button type="button" class="btn btn-icon btn-soft" data-card="speak" title="Listen" aria-label="Listen">' + ico("speaker") + '</button>' +
+          '<button type="button" class="btn btn-icon btn-soft" data-card="write" title="Write character" aria-label="Write character">' + ico("pen") + '</button>' +
+          '<button type="button" class="btn btn-icon ' + (done ? "btn-primary" : "btn-soft") + '" data-card="toggle" title="' + (done ? "Mastered" : "Mark mastered") + '" aria-label="Mark mastered" aria-pressed="' + (done ? "true" : "false") + '">' + ico("check") + '</button>' +
+          '<button type="button" class="btn btn-soft" data-card="next" style="display:inline-flex;align-items:center;gap:6px"><span>Next</span>' + ico("arrowRight") + '</button>' +
         '</div>';
 
       if (playAuto && state.autoAudio && !state.cardFlipped) {
@@ -1189,6 +1268,7 @@
       const cardInner = panelCards.querySelector("#hsk-fc-inner");
       const srsRow = panelCards.querySelector("#hsk-srs-row");
       if (!cardInner) return;
+      haptic("tap");
       state.cardFlipped = !state.cardFlipped;
       cardInner.classList.toggle("flipped", state.cardFlipped);
       if (srsRow) srsRow.style.display = state.cardFlipped ? "flex" : "none";
@@ -1203,9 +1283,46 @@
       return queue.list[Math.min(state.cardIndex, queue.list.length - 1)];
     }
 
+    panelCards.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1) {
+        touchActive = false;
+        return;
+      }
+      if (!e.target.closest(".fc-stage")) {
+        touchActive = false;
+        return;
+      }
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchActive = true;
+    }, { passive: true });
+
+    panelCards.addEventListener("touchend", function (e) {
+      if (!touchActive) return;
+      touchActive = false;
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        suppressCardClickUntil = Date.now() + 350;
+        haptic("tap");
+        if (dx < 0) {
+          advanceCard(1, 1);
+        } else {
+          advanceCard(-1, -1);
+        }
+      }
+    }, { passive: true });
+
+    panelCards.addEventListener("touchcancel", function () {
+      touchActive = false;
+    }, { passive: true });
+
     panelCards.addEventListener("click", function (e) {
       const ctxBox = e.target.closest('[data-card="speak-ctx"]');
       if (ctxBox) {
+        if (Date.now() < suppressCardClickUntil) return;
+        haptic("tap");
         const w = resolveCurrentCard(getCardQueue());
         if (w) speak(getExample(w).h);
         return;
@@ -1213,6 +1330,7 @@
 
       const cardInner = e.target.closest("#hsk-fc-inner");
       if (cardInner) {
+        if (Date.now() < suppressCardClickUntil) return;
         flipCurrentCard();
         return;
       }
@@ -1245,6 +1363,7 @@
       const act = btn.getAttribute("data-card");
 
       if (act === "auto-audio") {
+        haptic("tap");
         state.autoAudio = !state.autoAudio;
         saveAutoAudio(state.autoAudio);
         showToast(state.autoAudio ? "Auto-Audio ON" : "Auto-Audio OFF");
@@ -1258,16 +1377,16 @@
 
       const w = resolveCurrentCard(queue);
       if (act === "prev") {
-        state.cardIndex = (state.cardIndex - 1 + list.length) % list.length;
-        state.cardFlipped = false;
-        renderCards(true);
+        haptic("tap");
+        advanceCard(-1, -1);
       } else if (act === "next") {
-        state.cardIndex = (state.cardIndex + 1) % list.length;
-        state.cardFlipped = false;
-        renderCards(true);
+        haptic("tap");
+        advanceCard(1, 1);
       } else if (act === "speak" && w) {
+        haptic("tap");
         speak(w.h);
       } else if (act === "write" && w) {
+        haptic("tap");
         openCanvas(w.h, w.p, w.m);
       } else if (act === "toggle" && w) {
         toggleMastered(w.h);
@@ -1276,12 +1395,26 @@
     });
 
     panelCards.addEventListener("keydown", function (e) {
+      if (e.target && e.target.id === "hsk-fc-inner") {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          haptic("tap");
+          advanceCard(1, 1);
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          haptic("tap");
+          advanceCard(-1, -1);
+          return;
+        }
+      }
       if (e.key !== "Enter" && e.key !== " ") return;
       if (e.target && e.target.getAttribute("data-card") === "speak-ctx") {
         e.preventDefault();
         e.stopPropagation();
-        const queue = getCardQueue();
-        const w = queue.list[state.cardIndex];
+        haptic("tap");
+        const w = resolveCurrentCard(getCardQueue());
         if (w) speak(getExample(w).h);
         return;
       }
@@ -1334,16 +1467,16 @@
       const ex = state.exam;
       const totalQ = ex.questions.length;
       const isEndless = ex.mode === "endless";
-      const modeSelectHtml =
-        '<div class="row" style="margin-bottom:12px">' +
-          '<select class="select" id="hsk-exam-mode" aria-label="Quiz mode">' +
-            '<option value="mock20"' + (ex.mode === "mock20" ? " selected" : "") + '>20 Qs · Fresh Mock (10L + 10R)</option>' +
-            '<option value="full40"' + (ex.mode === "full40" ? " selected" : "") + '>40 Qs · Full HSK 1 Exam (20L + 20R)</option>' +
-            '<option value="endless"' + (ex.mode === "endless" ? " selected" : "") + '>∞ Endless Practice Drill</option>' +
-          '</select>' +
-          '<div class="gap">' +
-            (ex.streak > 0 ? '<span class="tag gold">🔥 Streak ' + ex.streak + '</span>' : '') +
-            '<button type="button" class="btn btn-soft" data-exam="retake">↻ New Questions</button>' +
+      const modeBarHtml =
+        '<div class="row" style="margin-bottom:12px;gap:8px;flex-wrap:nowrap">' +
+          '<div class="chip-row" role="group" aria-label="Quiz mode" style="flex:1;min-width:0">' +
+            '<button type="button" class="chip-btn' + (ex.mode === "mock20" ? " active" : "") + '" data-exam-mode="mock20" aria-pressed="' + (ex.mode === "mock20" ? "true" : "false") + '">20 Qs Mock</button>' +
+            '<button type="button" class="chip-btn' + (ex.mode === "full40" ? " active" : "") + '" data-exam-mode="full40" aria-pressed="' + (ex.mode === "full40" ? "true" : "false") + '">40 Qs Exam</button>' +
+            '<button type="button" class="chip-btn' + (ex.mode === "endless" ? " active" : "") + '" data-exam-mode="endless" aria-pressed="' + (ex.mode === "endless" ? "true" : "false") + '">∞ Endless</button>' +
+          '</div>' +
+          '<div class="gap" style="flex-shrink:0;flex-wrap:nowrap">' +
+            (ex.streak > 0 ? '<span class="tag gold" style="display:inline-flex;align-items:center;gap:4px">' + ico("flame") + '<span>' + ex.streak + '</span></span>' : '') +
+            '<button type="button" class="btn btn-icon btn-soft" data-exam="retake" title="New Questions" aria-label="New Questions">' + ico("refresh") + '</button>' +
           '</div>' +
         '</div>';
 
@@ -1351,16 +1484,21 @@
         const res = computeExamScores();
         const passed = res.total >= 120;
         panelExam.innerHTML =
-          modeSelectHtml +
-          '<div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>' +
+          modeBarHtml +
+          '<div class="duo-prog" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="duo-prog-fill" style="width:100%"></div></div>' +
           '<div class="tile" style="text-align:center;padding:26px">' +
-            '<span class="tag ' + (passed ? "" : "accent") + '">' + (passed ? "HSK 1 Passed (≥ 120)" : "Needs Review (< 120)") + '</span>' +
+            '<span class="tag ' + (passed ? "" : "accent") + '" style="display:inline-flex;align-items:center;gap:6px">' +
+              (passed ? ico("trophy") : ico("sparkle")) +
+              '<span>' + (passed ? "HSK 1 Passed (≥ 120)" : "Needs Review (< 120)") + '</span>' +
+            '</span>' +
             '<div class="hanzi-xl" style="margin:12px 0 4px">' + res.total + ' <span class="small muted" style="font-size:20px">/ 200</span></div>' +
             '<p class="small muted" style="margin:0 0 18px">' +
               'Listening: <strong>' + res.listenScore + '/100</strong> (' + res.listenCorrect + '/' + res.listenTotal + ') · ' +
               'Reading: <strong>' + res.readScore + '/100</strong> (' + res.readCorrect + '/' + res.readTotal + ')' +
             '</p>' +
-            '<button type="button" class="btn btn-primary" data-exam="retake">Generate Fresh Exam</button>' +
+            '<button type="button" class="btn btn-primary" data-exam="retake" style="width:100%;text-transform:uppercase;font-weight:800;letter-spacing:0.05em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
+              ico("refresh") + '<span>GENERATE FRESH EXAM</span>' +
+            '</button>' +
           '</div>';
         return;
       }
@@ -1376,15 +1514,22 @@
         if (answered) {
           const ac = colorizeExamText(q.audio, q.pinyin);
           promptBlock =
-            '<div class="gap" style="margin-bottom:10px">' +
-              '<button type="button" class="btn btn-pill" data-exam="play">🔊 Play Audio</button>' +
-              '<span class="small">' + ac.hanziHtml + ' <span class="muted">·</span> ' + ac.pinyinHtml + '</span>' +
+            '<div style="margin:12px 0 14px">' +
+              '<button type="button" class="btn btn-sky btn-duo-hero" data-exam="play" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;text-transform:uppercase;font-weight:800;letter-spacing:0.04em">' +
+                ico("speaker") + '<span>TAP TO LISTEN</span>' +
+              '</button>' +
+              '<div class="ctx-box" data-exam="play" role="button" tabindex="0" style="margin-top:10px;text-align:left">' +
+                '<div class="hanzi" style="font-size:20px">' + ac.hanziHtml + '</div>' +
+                '<div class="small muted">' + ac.pinyinHtml + '</div>' +
+              '</div>' +
             '</div>';
         } else {
           promptBlock =
-            '<div class="gap" style="margin-bottom:10px">' +
-              '<button type="button" class="btn btn-pill" data-exam="play">🔊 Play Audio</button>' +
-              '<span class="small muted">Listen carefully, then choose the answer.</span>' +
+            '<div style="margin:12px 0 14px">' +
+              '<button type="button" class="btn btn-sky btn-duo-hero" data-exam="play" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;text-transform:uppercase;font-weight:800;letter-spacing:0.04em">' +
+                ico("speaker") + '<span>TAP TO LISTEN</span>' +
+              '</button>' +
+              '<div class="small muted" style="margin-top:8px">Listen carefully, then choose the answer.</div>' +
             '</div>';
         }
       } else {
@@ -1393,7 +1538,7 @@
           ? { hanziHtml: esc(q.sentence), pinyinHtml: esc(q.pinyin) }
           : colorizeExamText(q.sentence, q.pinyin);
         promptBlock =
-          '<div style="margin-bottom:10px">' +
+          '<div style="margin:10px 0 12px">' +
             '<div class="hanzi" style="font-size:24px">' + rc.hanziHtml + '</div>' +
             '<div class="small muted">' + rc.pinyinHtml + '</div>' +
           '</div>';
@@ -1401,14 +1546,15 @@
 
       let optsHtml = '<div class="opts">';
       for (let i = 0; i < q.options.length; i++) {
-        let cls = "btn opt";
+        let cls = "btn opt duo-opt";
         if (answered) {
           if (i === q.answer) cls += " correct";
           else if (i === answered.choice && !answered.correct) cls += " wrong";
         }
         optsHtml +=
           '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
-            esc(q.options[i]) +
+            '<span class="opt-key">' + (CHOICE_KEYS[i] || String(i + 1)) + '</span>' +
+            '<span class="opt-text">' + esc(q.options[i]) + '</span>' +
           '</button>';
       }
       optsHtml += '</div>';
@@ -1416,36 +1562,40 @@
       let feedbackHtml = '';
       if (answered) {
         feedbackHtml =
-          '<div class="banner ' + (answered.correct ? "ok" : "warn") + '">' +
-            (answered.correct ? "✓ Correct — " : "✗ Not quite — ") + esc(q.note) +
+          '<div class="banner ' + (answered.correct ? "ok" : "err") + '" style="display:flex;align-items:flex-start;gap:10px">' +
+            '<span style="flex-shrink:0;display:inline-flex;margin-top:2px">' + (answered.correct ? ico("check") : ico("x")) + '</span>' +
+            '<div>' +
+              '<div style="font-weight:800">' + (answered.correct ? "Correct!" : "Not quite") + '</div>' +
+              '<div class="small" style="margin-top:2px">' + esc(q.note) + '</div>' +
+            '</div>' +
           '</div>' +
-          '<div class="row" style="justify-content:flex-end;margin-top:14px">' +
-            '<button type="button" class="btn btn-primary" data-exam="next">' +
-              (isEndless || ex.index + 1 < totalQ ? "Next Question →" : "Finish Exam") +
-            '</button>' +
-          '</div>';
+          '<button type="button" class="btn btn-primary" data-exam="next" style="width:100%;margin-top:12px;padding:13px 16px;text-transform:uppercase;font-weight:800;letter-spacing:0.05em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
+            '<span>' + (isEndless || ex.index + 1 < totalQ ? "CONTINUE" : "FINISH EXAM") + '</span>' +
+            ico("arrowRight") +
+          '</button>';
       }
 
       panelExam.innerHTML =
-        modeSelectHtml +
+        modeBarHtml +
         '<div class="row">' +
           '<span class="tag ' + (q.section === "Listening" ? "" : "gold") + '">' + q.section + '</span>' +
           '<span class="small muted">' + (isEndless ? ('Q#' + (ex.index + 1) + ' · Score ' + totalCorrect + '/' + totalDone) : ('Question ' + (ex.index + 1) + ' of ' + totalQ)) + '</span>' +
         '</div>' +
-        '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="duo-prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><div class="duo-prog-fill" style="width:' + pct + '%"></div></div>' +
         promptBlock +
         '<h3>' + esc(q.prompt) + '</h3>' +
         optsHtml +
         feedbackHtml;
     }
 
-    panelExam.addEventListener("change", function (e) {
-      if (e.target && e.target.id === "hsk-exam-mode") {
-        resetExam(e.target.value);
-      }
-    });
-
     panelExam.addEventListener("click", function (e) {
+      const modeChip = e.target.closest("button[data-exam-mode]");
+      if (modeChip) {
+        haptic("tap");
+        resetExam(modeChip.getAttribute("data-exam-mode"));
+        return;
+      }
+
       const optBtn = e.target.closest("button[data-opt]");
       if (optBtn) {
         const idx = state.exam.index;
@@ -1455,26 +1605,30 @@
         const ok = choice === q.answer;
         state.exam.answers[idx] = { choice: choice, correct: ok, section: q.section };
         if (ok) {
+          haptic("ok");
           state.exam.streak++;
           if (state.exam.streak % 5 === 0) {
             burstConfetti();
-            showToast("🔥 " + state.exam.streak + " correct in a row!");
+            showToast(state.exam.streak + " correct in a row!");
           }
         } else {
+          haptic("err");
           state.exam.streak = 0;
         }
         renderExam();
         return;
       }
 
-      const actBtn = e.target.closest("button[data-exam]");
-      if (!actBtn) return;
-      const act = actBtn.getAttribute("data-exam");
+      const actEl = e.target.closest("[data-exam]");
+      if (!actEl) return;
+      const act = actEl.getAttribute("data-exam");
 
       if (act === "play") {
+        haptic("tap");
         const q = state.exam.questions[state.exam.index];
         if (q && q.audio) speak(q.audio);
       } else if (act === "next") {
+        haptic("tap");
         if (state.exam.mode === "endless") {
           const nextSection = state.exam.index % 2 === 0 ? "Reading" : "Listening";
           state.exam.questions.push(buildSingleDynamicQuestion(nextSection));
@@ -1492,6 +1646,7 @@
           renderExam();
           const res = computeExamScores();
           if (res.total >= 120) {
+            haptic("ok");
             burstConfetti();
             showToast("Passed HSK 1 Mock Exam! (" + res.total + "/200)");
           } else {
@@ -1499,7 +1654,19 @@
           }
         }
       } else if (act === "retake") {
+        haptic("tap");
         resetExam(state.exam.mode);
+      }
+    });
+
+    panelExam.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const playBox = e.target && e.target.closest && e.target.closest('.ctx-box[data-exam="play"]');
+      if (playBox) {
+        e.preventDefault();
+        haptic("tap");
+        const q = state.exam.questions[state.exam.index];
+        if (q && q.audio) speak(q.audio);
       }
     });
 
@@ -1513,54 +1680,133 @@
         { id: "quiz", label: "5 min · Answer 10 Quiz questions" },
         { id: "gf", label: "Daily · Say 1–2 Mandarin phrases to your girlfriend" }
       ];
-      let habitHtml = '<div class="gap" style="margin-top:10px">';
+      const doneHabits = habits.filter(function (hb) { return !!state.habits[hb.id]; }).length;
+      const habitPct = Math.round((doneHabits / habits.length) * 100);
+
+      let habitHtml = '<div style="display:grid;gap:8px;margin-top:12px">';
       for (let i = 0; i < habits.length; i++) {
         const hb = habits[i];
         const checked = !!state.habits[hb.id];
         habitHtml +=
-          '<button type="button" class="btn ' + (checked ? "btn-primary" : "btn-soft") + '" data-habit="' + hb.id + '">' +
-            (checked ? "✓ " : "○ ") + esc(hb.label) +
+          '<button type="button" class="btn quest-btn' + (checked ? " done" : "") + '" data-habit="' + hb.id + '" aria-pressed="' + (checked ? "true" : "false") + '" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left">' +
+            '<span class="quest-ico" aria-hidden="true" style="width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;flex-shrink:0;border:2px solid ' + (checked ? "var(--primary)" : "var(--border-hi)") + ';background:' + (checked ? "var(--primary)" : "transparent") + ';color:' + (checked ? "#fff" : "transparent") + '">' +
+              ico("check") +
+            '</span>' +
+            '<span style="flex:1">' + esc(hb.label) + '</span>' +
           '</button>';
       }
       habitHtml += '</div>';
 
       panelRoadmap.innerHTML =
+        '<div class="path-hero">' +
+          '<svg class="path-hero-bg" viewBox="0 0 640 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="phSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#141816"/><stop offset="60%" stop-color="#1c2722"/><stop offset="100%" stop-color="#253830"/></linearGradient>' +
+              '<radialGradient id="phGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#e3b96c" stop-opacity="0.72"/><stop offset="55%" stop-color="#ae7b27" stop-opacity="0.2"/><stop offset="100%" stop-color="#ae7b27" stop-opacity="0"/></radialGradient>' +
+            '</defs>' +
+            '<rect width="640" height="220" fill="url(#phSky)"/>' +
+            '<circle class="ph-star" cx="110" cy="36" r="1.8" fill="#e2f1f8"/><circle class="ph-star-2" cx="245" cy="24" r="1.5" fill="#fde68a"/><circle class="ph-star-3" cx="352" cy="48" r="2" fill="#e2f1f8"/><circle class="ph-star" cx="448" cy="28" r="2.2" fill="#fde68a"/><circle class="ph-star-2" cx="545" cy="38" r="1.6" fill="#bae6fd"/>' +
+            '<g fill="none" stroke-linecap="round">' +
+              '<path d="M -20 135 C 120 105, 220 155, 340 92 C 440 40, 540 50, 660 22" stroke="#38bdf8" stroke-width="2" opacity="0.22"/>' +
+              '<path d="M -20 150 C 130 120, 235 128, 355 82 C 460 44, 550 28, 660 12" stroke="#34d399" stroke-width="2" opacity="0.22"/>' +
+              '<path d="M -20 165 C 110 185, 210 150, 330 78 C 430 22, 545 64, 660 42" stroke="#fbbf24" stroke-width="2" opacity="0.22"/>' +
+              '<path d="M -20 142 C 150 170, 260 108, 385 95 C 485 84, 555 40, 660 54" stroke="#fb7185" stroke-width="2" opacity="0.22"/>' +
+              '<path class="ph-ribbon" d="M -20 135 C 120 105, 220 155, 340 92 C 440 40, 540 50, 660 22" stroke="#38bdf8" stroke-width="3.2"/>' +
+              '<path class="ph-ribbon-2" d="M -20 150 C 130 120, 235 128, 355 82 C 460 44, 550 28, 660 12" stroke="#34d399" stroke-width="3.2"/>' +
+              '<path class="ph-ribbon-3" d="M -20 165 C 110 185, 210 150, 330 78 C 430 22, 545 64, 660 42" stroke="#fbbf24" stroke-width="3.2"/>' +
+              '<path class="ph-ribbon-4" d="M -20 142 C 150 170, 260 108, 385 95 C 485 84, 555 40, 660 54" stroke="#fb7185" stroke-width="3"/>' +
+            '</g>' +
+            '<path d="M 0 220 L 0 155 Q 80 112 165 152 Q 245 102 330 148 Q 410 110 470 142 L 640 128 L 640 220 Z" fill="#1b3546"/>' +
+            '<path class="ph-mist-1" d="M 100 170 Q 170 154 245 166 Q 315 152 385 168 L 385 190 L 100 190 Z" fill="#38bdf8" opacity="0.09"/>' +
+            '<path d="M 280 220 Q 345 130 410 162 Q 490 120 565 148 Q 610 132 640 150 L 640 220 Z" fill="#132634"/>' +
+            '<path class="ph-mist-2" d="M 250 185 Q 345 170 435 184 Q 525 172 620 186 L 620 205 L 250 205 Z" fill="#6ee7b7" opacity="0.08"/>' +
+            '<path d="M 355 220 Q 430 162 522 146 Q 590 152 640 182 L 640 220 Z" fill="#0d1b26"/>' +
+            '<g transform="translate(495, 76)"><line x1="27" y1="0" x2="27" y2="12" stroke="#335368" stroke-width="2.5" stroke-linecap="round"/><path d="M 12 20 Q 27 10 42 20 Q 46 22 49 18 Q 37 25 27 25 Q 17 25 5 18 Q 8 22 12 20 Z" fill="#234257"/><rect x="17" y="24" width="20" height="10" fill="#162d3d"/><rect x="24" y="26" width="6" height="6" rx="1" fill="#fbbf24" opacity="0.85"/><path d="M 7 38 Q 27 28 47 38 Q 52 40 55 35 Q 41 44 27 44 Q 13 44 -1 35 Q 2 40 7 38 Z" fill="#234257"/><rect x="13" y="43" width="28" height="12" fill="#162d3d"/><rect x="21" y="46" width="4" height="6" rx="1" fill="#fbbf24" opacity="0.75"/><rect x="29" y="46" width="4" height="6" rx="1" fill="#fbbf24" opacity="0.75"/><path d="M 2 59 Q 27 47 52 59 Q 57 61 61 55 Q 44 65 27 65 Q 10 65 -7 55 Q -3 61 2 59 Z" fill="#294e66"/><rect x="9" y="64" width="36" height="16" fill="#142736"/><rect x="22" y="68" width="10" height="12" rx="1.5" fill="#fbbf24" opacity="0.9"/></g>' +
+            '<g class="ph-lantern-1"><circle cx="468" cy="128" r="24" fill="url(#phGlow)"/><line x1="468" y1="110" x2="468" y2="118" stroke="#64748b" stroke-width="1.5"/><ellipse cx="468" cy="128" rx="8.5" ry="10.5" fill="#fbbf24"/><ellipse cx="468" cy="128" rx="4.5" ry="9" fill="#fef3c7" opacity="0.7"/><rect x="464" y="117" width="8" height="2.2" rx="1" fill="#9a3412"/><rect x="464" y="137.5" width="8" height="2.2" rx="1" fill="#9a3412"/></g>' +
+            '<g class="ph-lantern-2"><circle cx="576" cy="112" r="20" fill="url(#phGlow)"/><line x1="576" y1="96" x2="576" y2="103" stroke="#64748b" stroke-width="1.5"/><ellipse cx="576" cy="112" rx="7" ry="8.5" fill="#fbbf24"/><ellipse cx="576" cy="112" rx="3.5" ry="7" fill="#fef3c7" opacity="0.7"/></g>' +
+            '<g fill="#fbbf24"><ellipse class="ph-stone" style="animation-delay:0s" cx="426" cy="212" rx="16" ry="5.5"/><ellipse class="ph-stone" style="animation-delay:0.4s" cx="460" cy="200" rx="14" ry="4.8"/><ellipse class="ph-stone" style="animation-delay:0.8s" cx="486" cy="188" rx="12" ry="4.2"/><ellipse class="ph-stone" style="animation-delay:1.2s" cx="472" cy="176" rx="10.5" ry="3.8"/><ellipse class="ph-stone" style="animation-delay:1.6s" cx="494" cy="166" rx="9" ry="3.2"/><ellipse class="ph-stone" style="animation-delay:2.0s" cx="514" cy="158" rx="7.5" ry="2.6"/></g>' +
+          '</svg>' +
+          '<div class="path-hero-content">' +
+            '<span class="tag gold">4-ACT MASTERY PATH</span>' +
+            '<h3>From Zero to HSK 1 Fluency</h3>' +
+            '<p>Science-backed 15 min/day routine · ' + doneCount + ' / ' + HSK1_WORDS.length + ' words mastered</p>' +
+          '</div>' +
+        '</div>' +
         '<div class="tile" style="margin-bottom:14px">' +
           '<div class="row">' +
-            '<div><h3>Today\'s 15-Minute Routine</h3><div class="small muted">Consistency beats cramming — check off each step daily.</div></div>' +
-            '<span class="tag">' + Object.keys(state.habits).filter(function (k) { return state.habits[k]; }).length + ' / 4 Today</span>' +
+            '<div>' +
+              '<h3>Today\'s 15-Minute Quests</h3>' +
+              '<div class="small muted">Consistency beats cramming — check off each step daily.</div>' +
+            '</div>' +
+            '<span class="tag' + (doneHabits === 4 ? "" : " gold") + '" style="display:inline-flex;align-items:center;gap:5px">' +
+              (doneHabits === 4 ? ico("trophy") : ico("sparkle")) +
+              '<span>' + doneHabits + ' / 4 Today</span>' +
+            '</span>' +
           '</div>' +
+          '<div class="duo-prog" role="progressbar" aria-valuenow="' + habitPct + '" aria-valuemin="0" aria-valuemax="100" style="margin-top:12px"><div class="duo-prog-fill" style="width:' + habitPct + '%"></div></div>' +
           habitHtml +
         '</div>' +
         '<div style="display:grid;gap:12px">' +
-          '<div class="tile">' +
-            '<div class="row">' +
-              '<div><span class="tag">Act 1 · Weeks 1–3</span><h3 style="margin-top:6px">Sound &amp; First 60 HSK 1 Words</h3><div class="small muted">Lock in 4 Tones, 16 Tone Pairs, and say 5 daily phrases to your girlfriend.</div></div>' +
-              '<button type="button" class="btn btn-primary" data-jump="tones">Open Tones →</button>' +
-            '</div>' +
-            '<div class="prog-track" style="margin:10px 0 4px"><div class="prog-fill" style="width:' + act1Pct + '%"></div></div>' +
-            '<div class="small muted">' + Math.min(doneCount, 60) + ' / 60 starter words (' + act1Pct + '%)</div>' +
-          '</div>' +
-          '<div class="tile">' +
-            '<div class="row">' +
-              '<div><span class="tag">Act 2 · Weeks 4–8</span><h3 style="margin-top:6px">HSK 1 Certificate Boss Prep</h3><div class="small muted">Finish all 152 core words, trace daily on Canvas, and consistently score 160+/200 on the 40-question Exam. (Verify HSK 2.0 vs 3.0 at chinesetest.cn.)</div></div>' +
-              '<div class="gap">' +
-                '<button type="button" class="btn btn-soft" data-jump="cards">3D Cards</button>' +
-                '<button type="button" class="btn btn-primary" data-jump="exam">40-Q Exam →</button>' +
+          '<div class="tile' + (act1Pct >= 100 ? " done" : "") + '">' +
+            '<div style="display:flex;align-items:flex-start;gap:14px">' +
+              '<div class="path-node' + (act1Pct >= 100 ? " done" : " active") + '" aria-hidden="true" style="flex-shrink:0">1</div>' +
+              '<div style="flex:1;min-width:0">' +
+                '<div class="row" style="align-items:flex-start">' +
+                  '<div style="flex:1;min-width:160px">' +
+                    '<span class="tag">Act 1 · Weeks 1–3</span>' +
+                    '<h3 style="margin-top:6px">Sound &amp; First 60 HSK 1 Words</h3>' +
+                    '<div class="small muted">Lock in 4 Tones, 16 Tone Pairs, and say 5 daily phrases to your girlfriend.</div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-primary" data-jump="tones" style="display:inline-flex;align-items:center;gap:6px"><span>Open Tones</span>' + ico("arrowRight") + '</button>' +
+                '</div>' +
+                '<div class="duo-prog" role="progressbar" aria-valuenow="' + act1Pct + '" aria-valuemin="0" aria-valuemax="100" style="margin:12px 0 6px"><div class="duo-prog-fill" style="width:' + act1Pct + '%"></div></div>' +
+                '<div class="small muted">' + Math.min(doneCount, 60) + ' / 60 starter words (' + act1Pct + '%)</div>' +
               '</div>' +
             '</div>' +
-            '<div class="prog-track" style="margin:10px 0 4px"><div class="prog-fill" style="width:' + act2Pct + '%"></div></div>' +
-            '<div class="small muted">' + doneCount + ' / ' + HSK1_WORDS.length + ' HSK 1 core words (' + act2Pct + '%)</div>' +
           '</div>' +
-          '<div class="tile">' +
-            '<div class="row">' +
-              '<div><span class="tag gold">Act 3 · Months 3–6</span><h3 style="margin-top:6px">Daily Conversation (HSK 2–3 · 600–1,000 Words)</h3><div class="small muted">10 min daily SRS + 15 min beginner Mandarin listening + casual 10-minute voice chats with your girlfriend.</div></div>' +
-              '<button type="button" class="btn btn-soft" data-jump="endless">∞ Drill →</button>' +
+          '<div class="tile' + (act2Pct >= 100 ? " done" : "") + '">' +
+            '<div style="display:flex;align-items:flex-start;gap:14px">' +
+              '<div class="path-node' + (act2Pct >= 100 ? " done" : (act1Pct >= 100 ? " active" : "")) + '" aria-hidden="true" style="flex-shrink:0">2</div>' +
+              '<div style="flex:1;min-width:0">' +
+                '<div class="row" style="align-items:flex-start">' +
+                  '<div style="flex:1;min-width:160px">' +
+                    '<span class="tag">Act 2 · Weeks 4–8</span>' +
+                    '<h3 style="margin-top:6px">HSK 1 Certificate Boss Prep</h3>' +
+                    '<div class="small muted">Finish all 152 core words, trace daily on Canvas, and consistently score 160+/200 on the 40-question Exam. (Verify HSK 2.0 vs 3.0 at chinesetest.cn.)</div>' +
+                  '</div>' +
+                  '<div class="gap">' +
+                    '<button type="button" class="btn btn-soft" data-jump="cards">3D Cards</button>' +
+                    '<button type="button" class="btn btn-primary" data-jump="exam" style="display:inline-flex;align-items:center;gap:6px"><span>40-Q Exam</span>' + ico("arrowRight") + '</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="duo-prog" role="progressbar" aria-valuenow="' + act2Pct + '" aria-valuemin="0" aria-valuemax="100" style="margin:12px 0 6px"><div class="duo-prog-fill" style="width:' + act2Pct + '%"></div></div>' +
+                '<div class="small muted">' + doneCount + ' / ' + HSK1_WORDS.length + ' HSK 1 core words (' + act2Pct + '%)</div>' +
+              '</div>' +
             '</div>' +
           '</div>' +
           '<div class="tile">' +
-            '<div class="row">' +
-              '<div><span class="tag gold">Act 4 · Months 7–12</span><h3 style="margin-top:6px">Smooth Fluency (HSK 4+ · 1,200+ Words)</h3><div class="small muted">Watch shows with Chinese subtitles and chat naturally with your girlfriend, friends, and locals without translating.</div></div>' +
+            '<div style="display:flex;align-items:flex-start;gap:14px">' +
+              '<div class="path-node' + (act2Pct >= 100 ? " active" : "") + '" aria-hidden="true" style="flex-shrink:0">3</div>' +
+              '<div style="flex:1;min-width:0">' +
+                '<div class="row" style="align-items:flex-start">' +
+                  '<div style="flex:1;min-width:160px">' +
+                    '<span class="tag gold">Act 3 · Months 3–6</span>' +
+                    '<h3 style="margin-top:6px">Daily Conversation (HSK 2–3 · 600–1,000 Words)</h3>' +
+                    '<div class="small muted">10 min daily SRS + 15 min beginner Mandarin listening + casual 10-minute voice chats with your girlfriend.</div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-soft" data-jump="endless" style="display:inline-flex;align-items:center;gap:6px"><span>∞ Drill</span>' + ico("arrowRight") + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tile">' +
+            '<div style="display:flex;align-items:flex-start;gap:14px">' +
+              '<div class="path-node" aria-hidden="true" style="flex-shrink:0">4</div>' +
+              '<div style="flex:1;min-width:0">' +
+                '<span class="tag gold">Act 4 · Months 7–12</span>' +
+                '<h3 style="margin-top:6px">Smooth Fluency (HSK 4+ · 1,200+ Words)</h3>' +
+                '<div class="small muted">Watch shows with Chinese subtitles and chat naturally with your girlfriend, friends, and locals without translating.</div>' +
+              '</div>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -1570,26 +1816,51 @@
       const hb = e.target.closest("button[data-habit]");
       if (hb) {
         const id = hb.getAttribute("data-habit");
-        state.habits[id] = !state.habits[id];
+        const nextVal = !state.habits[id];
+        state.habits[id] = nextVal;
         saveHabits(state.habits);
         renderRoadmap();
         const doneAll = Object.keys(state.habits).filter(function (k) { return state.habits[k]; }).length;
-        if (doneAll === 4) { burstConfetti(); showToast("🎉 All 4 daily habits done today!"); }
+        if (doneAll === 4 && nextVal) {
+          haptic("ok");
+          burstConfetti();
+          showToast("All 4 daily quests done today!");
+        } else {
+          haptic(nextVal ? "ok" : "tap");
+        }
         return;
       }
       const jmp = e.target.closest("button[data-jump]");
       if (!jmp) return;
+      haptic("tap");
       const dest = jmp.getAttribute("data-jump");
       if (dest === "tones") openTones();
       else if (dest === "cards") switchTab("cards");
-      else if (dest === "exam") { state.exam.mode = "full40"; state.exam.questions = generateExamSet("full40"); state.exam.index = 0; state.exam.answers = []; state.exam.finished = false; switchTab("exam"); }
-      else if (dest === "endless") { state.exam.mode = "endless"; state.exam.questions = generateExamSet("endless"); state.exam.index = 0; state.exam.answers = []; state.exam.finished = false; switchTab("exam"); }
+      else if (dest === "exam") {
+        state.exam.mode = "full40";
+        state.exam.questions = generateExamSet("full40");
+        state.exam.index = 0;
+        state.exam.answers = [];
+        state.exam.streak = 0;
+        state.exam.finished = false;
+        switchTab("exam");
+      } else if (dest === "endless") {
+        state.exam.mode = "endless";
+        state.exam.questions = generateExamSet("endless");
+        state.exam.index = 0;
+        state.exam.answers = [];
+        state.exam.streak = 0;
+        state.exam.finished = false;
+        switchTab("exam");
+      }
     });
 
     function switchTab(tab) {
       state.tab = tab;
       for (let i = 0; i < segBtns.length; i++) {
-        segBtns[i].classList.toggle("active", segBtns[i].getAttribute("data-tab") === tab);
+        const active = segBtns[i].getAttribute("data-tab") === tab;
+        segBtns[i].classList.toggle("active", active);
+        segBtns[i].setAttribute("aria-selected", active ? "true" : "false");
       }
       panelWords.style.display = tab === "words" ? "block" : "none";
       panelCards.style.display = tab === "cards" ? "block" : "none";
@@ -1597,6 +1868,7 @@
       panelRoadmap.style.display = tab === "roadmap" ? "block" : "none";
 
       if (tab === "words") {
+        syncUnitChips();
         renderWordsGrid();
       } else if (tab === "cards") {
         renderCards(true);
@@ -1613,6 +1885,7 @@
 
     for (let i = 0; i < segBtns.length; i++) {
       segBtns[i].addEventListener("click", function () {
+        haptic("tap");
         switchTab(this.getAttribute("data-tab"));
       });
     }
