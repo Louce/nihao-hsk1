@@ -552,14 +552,21 @@
 
       syncXpUi(false);
 
-      let masteredStat = { done: 0, total: 152 };
+      let masteredStat = { done: 0, total: 156 };
       const sheetBackdrop = document.getElementById("sheetBackdrop");
       const appSheet = document.getElementById("appSheet");
       const sheetHandle = document.getElementById("sheetHandle");
       const sheetBody = document.getElementById("sheetBody");
+      let activeSheetOnClose = null;
 
-      function openSheet(html, onBind) {
+      function openSheet(html, onBind, onClose) {
         if (!sheetBackdrop || !sheetBody) return;
+        if (typeof activeSheetOnClose === "function") {
+          const prevClose = activeSheetOnClose;
+          activeSheetOnClose = null;
+          try { prevClose(); } catch (_) {}
+        }
+        activeSheetOnClose = typeof onClose === "function" ? onClose : null;
         if (appSheet) {
           appSheet.style.transition = "";
           appSheet.style.transform = "";
@@ -575,6 +582,11 @@
 
       function closeSheet() {
         if (!sheetBackdrop) return;
+        if (typeof activeSheetOnClose === "function") {
+          const cb = activeSheetOnClose;
+          activeSheetOnClose = null;
+          try { cb(); } catch (_) {}
+        }
         if (appSheet) {
           appSheet.style.transition = "";
           appSheet.style.transform = "";
@@ -596,6 +608,12 @@
       if (appSheet) {
         appSheet.addEventListener("touchstart", (e) => {
           if (!e.touches || e.touches.length !== 1) return;
+          // Never hijack vertical calligraphy strokes inside a mounted writing canvas
+          if (e.target && e.target.closest && e.target.closest(".canvas-frame, canvas")) {
+            sheetCanDrag = false;
+            sheetDragging = false;
+            return;
+          }
           const onHandle = !!(sheetHandle && e.target && sheetHandle.contains(e.target));
           sheetCanDrag = onHandle || appSheet.scrollTop <= 0;
           sheetDragging = false;

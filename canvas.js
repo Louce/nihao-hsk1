@@ -606,8 +606,10 @@
     }
   }
 
-  window.initCanvasModule = function (root, api) {
+  window.initCanvasModule = function (root, api, opts) {
     if (!root) return null;
+    var options = opts && typeof opts === "object" ? opts : {};
+    var isCompact = !!options.compact;
 
     var safeApi = {
       speak: function (text) {
@@ -693,7 +695,7 @@
 
     root.innerHTML = "";
     var card = document.createElement("div");
-    card.className = "card";
+    card.className = isCompact ? "card cv-compact" : "card";
 
     // 1. Header row: tone-colored hanzi + pinyin + meaning on left, Boxes | Free switch on right
     var headerRow = document.createElement("div");
@@ -766,7 +768,9 @@
     seg.appendChild(freehandBtn);
 
     headerRow.appendChild(wordCol);
-    headerRow.appendChild(seg);
+    if (!isCompact) {
+      headerRow.appendChild(seg);
+    }
 
     // 2. Quick-pick Horizontal Chip Bar with progressive "+ Custom" toggle chip
     var chipRow = document.createElement("div");
@@ -876,8 +880,10 @@
     setBtnIconLabel(checkBtn, "check", "Check Writing");
 
     card.appendChild(headerRow);
-    card.appendChild(chipRow);
-    card.appendChild(customForm);
+    if (!isCompact) {
+      card.appendChild(chipRow);
+      card.appendChild(customForm);
+    }
     card.appendChild(canvasWrap);
     card.appendChild(toolsStrip);
     card.appendChild(bannerEl);
@@ -2130,15 +2136,40 @@
         }
         setBanner(lowMsg, "warn", { stars: starCount });
       }
+
+      if (typeof options.onChecked === "function") {
+        try {
+          options.onChecked({
+            avg: avg,
+            passed: avg >= 60,
+            excellent: avg >= 78,
+            hanzi: state.hanzi
+          });
+        } catch (_) {}
+      }
     });
 
-    // Initialize with default starter word
-    loadWord(STARTER_WORDS[0].hanzi, STARTER_WORDS[0].pinyin, STARTER_WORDS[0].meaning);
+    function destroy() {
+      cancelAnimation(false);
+      if (resizeRafId !== null) {
+        cancelAnimationFrame(resizeRafId);
+        resizeRafId = null;
+      }
+      window.removeEventListener("resize", handleWindowResize);
+    }
+
+    // Initialize with initialWord (e.g., Quiz Write Popup) or default starter word
+    if (options.initialWord && options.initialWord.hanzi) {
+      loadWord(options.initialWord.hanzi, options.initialWord.pinyin, options.initialWord.meaning);
+    } else {
+      loadWord(STARTER_WORDS[0].hanzi, STARTER_WORDS[0].pinyin, STARTER_WORDS[0].meaning);
+    }
     initialized = true;
 
     return {
       loadWord: loadWord,
-      redraw: redraw
+      redraw: redraw,
+      destroy: destroy
     };
   };
 })();

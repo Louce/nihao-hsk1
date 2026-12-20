@@ -35,22 +35,80 @@
   };
 
   var TONE_PAIRS = [
+    // 1st + X (all 5 combinations: 1+1, 1+2, 1+3, 1+4, 1+0)
     { t1: 1, t2: 1, hanzi: "飞机", pinyin: "fēijī", meaning: "airplane" },
+    { t1: 1, t2: 1, hanzi: "今天", pinyin: "jīntiān", meaning: "today" },
+    { t1: 1, t2: 1, hanzi: "医生", pinyin: "yīshēng", meaning: "doctor" },
+    { t1: 1, t2: 1, hanzi: "星期", pinyin: "xīngqī", meaning: "week" },
+    { t1: 1, t2: 1, hanzi: "分钟", pinyin: "fēnzhōng", meaning: "minute" },
     { t1: 1, t2: 2, hanzi: "中国", pinyin: "Zhōngguó", meaning: "China" },
+    { t1: 1, t2: 3, hanzi: "中午", pinyin: "zhōngwǔ", meaning: "noon" },
     { t1: 1, t2: 3, hanzi: "喝水", pinyin: "hē shuǐ", meaning: "drink water" },
     { t1: 1, t2: 4, hanzi: "高兴", pinyin: "gāoxìng", meaning: "happy" },
+    { t1: 1, t2: 4, hanzi: "天气", pinyin: "tiānqì", meaning: "weather" },
+    { t1: 1, t2: 4, hanzi: "商店", pinyin: "shāngdiàn", meaning: "store, shop" },
+    { t1: 1, t2: 4, hanzi: "医院", pinyin: "yīyuàn", meaning: "hospital" },
+    { t1: 1, t2: 4, hanzi: "说话", pinyin: "shuōhuà", meaning: "speak, talk" },
+    { t1: 1, t2: 4, hanzi: "工作", pinyin: "gōngzuò", meaning: "work" },
+    { t1: 1, t2: 0, hanzi: "妈妈", pinyin: "māma", meaning: "mom, mother" },
+    { t1: 1, t2: 0, hanzi: "先生", pinyin: "xiānsheng", meaning: "Mr., sir" },
+    { t1: 1, t2: 0, hanzi: "多少", pinyin: "duōshao", meaning: "how many / much" },
+    { t1: 1, t2: 0, hanzi: "桌子", pinyin: "zhuōzi", meaning: "table, desk" },
+    { t1: 1, t2: 0, hanzi: "杯子", pinyin: "bēizi", meaning: "cup, glass" },
+    { t1: 1, t2: 0, hanzi: "衣服", pinyin: "yīfu", meaning: "clothes" },
+    { t1: 1, t2: 0, hanzi: "东西", pinyin: "dōngxi", meaning: "thing, stuff" },
+
+    // 2nd + X (all 5 combinations: 2+1, 2+2, 2+3, 2+4, 2+0)
     { t1: 2, t2: 1, hanzi: "明天", pinyin: "míngtiān", meaning: "tomorrow" },
-    { t1: 2, t2: 2, hanzi: "学习", pinyin: "xuéxí", meaning: "study" },
+    { t1: 2, t2: 1, hanzi: "昨天", pinyin: "zuótiān", meaning: "yesterday" },
+    { t1: 2, t2: 2, hanzi: "学习", pinyin: "xuéxí", meaning: "study, learn" },
+    { t1: 2, t2: 2, hanzi: "同学", pinyin: "tóngxué", meaning: "classmate" },
     { t1: 2, t2: 3, hanzi: "苹果", pinyin: "píngguǒ", meaning: "apple" },
+    { t1: 2, t2: 3, hanzi: "没有", pinyin: "méiyǒu", meaning: "do not have" },
     { t1: 2, t2: 4, hanzi: "学校", pinyin: "xuéxiào", meaning: "school" },
+    { t1: 2, t2: 4, hanzi: "前面", pinyin: "qiánmiàn", meaning: "front, ahead" },
+    { t1: 2, t2: 0, hanzi: "朋友", pinyin: "péngyou", meaning: "friend" },
+    { t1: 2, t2: 0, hanzi: "学生", pinyin: "xuésheng", meaning: "student" },
+    { t1: 2, t2: 0, hanzi: "名字", pinyin: "míngzi", meaning: "name" },
+    { t1: 2, t2: 0, hanzi: "什么", pinyin: "shénme", meaning: "what" },
+    { t1: 2, t2: 0, hanzi: "儿子", pinyin: "érzi", meaning: "son" },
+    { t1: 2, t2: 0, hanzi: "时候", pinyin: "shíhou", meaning: "time, moment" },
+
+    // 3rd + X (all 5 combinations: 3+1, 3+2, 3+3 sandhi, 3+4, 3+0)
     { t1: 3, t2: 1, hanzi: "老师", pinyin: "lǎoshī", meaning: "teacher" },
+    { t1: 3, t2: 1, hanzi: "北京", pinyin: "Běijīng", meaning: "Beijing" },
     { t1: 3, t2: 2, hanzi: "女儿", pinyin: "nǚ'ér", meaning: "daughter" },
     { t1: 3, t2: 3, hanzi: "你好", pinyin: "nǐ hǎo", meaning: "hello (spoken 2+3)" },
-    { t1: 3, t2: 4, hanzi: "写字", pinyin: "xiězì", meaning: "write" },
+    { t1: 3, t2: 3, hanzi: "水果", pinyin: "shuǐguǒ", meaning: "fruit (spoken 2+3)" },
+    { t1: 3, t2: 3, hanzi: "小姐", pinyin: "xiǎojiě", meaning: "Miss (spoken 2+3)" },
+    { t1: 3, t2: 4, hanzi: "写字", pinyin: "xiězì", meaning: "write characters" },
+    { t1: 3, t2: 4, hanzi: "米饭", pinyin: "mǐfàn", meaning: "cooked rice" },
+    { t1: 3, t2: 0, hanzi: "我们", pinyin: "wǒmen", meaning: "we, us" },
+    { t1: 3, t2: 0, hanzi: "喜欢", pinyin: "xǐhuan", meaning: "to like" },
+    { t1: 3, t2: 0, hanzi: "怎么", pinyin: "zěnme", meaning: "how" },
+    { t1: 3, t2: 0, hanzi: "椅子", pinyin: "yǐzi", meaning: "chair" },
+
+    // 4th + X (all 5 combinations: 4+1, 4+2, 4+3, 4+4, 4+0)
     { t1: 4, t2: 1, hanzi: "面包", pinyin: "miànbāo", meaning: "bread" },
     { t1: 4, t2: 2, hanzi: "去年", pinyin: "qùnián", meaning: "last year" },
     { t1: 4, t2: 3, hanzi: "电脑", pinyin: "diànnǎo", meaning: "computer" },
-    { t1: 4, t2: 4, hanzi: "再见", pinyin: "zàijiàn", meaning: "goodbye" }
+    { t1: 4, t2: 3, hanzi: "电影", pinyin: "diànyǐng", meaning: "movie" },
+    { t1: 4, t2: 3, hanzi: "汉语", pinyin: "Hànyǔ", meaning: "Chinese language" },
+    { t1: 4, t2: 3, hanzi: "上午", pinyin: "shàngwǔ", meaning: "morning" },
+    { t1: 4, t2: 3, hanzi: "下午", pinyin: "xiàwǔ", meaning: "afternoon" },
+    { t1: 4, t2: 3, hanzi: "下雨", pinyin: "xiàyǔ", meaning: "to rain" },
+    { t1: 4, t2: 4, hanzi: "再见", pinyin: "zàijiàn", meaning: "goodbye" },
+    { t1: 4, t2: 4, hanzi: "现在", pinyin: "xiànzài", meaning: "now" },
+    { t1: 4, t2: 4, hanzi: "后面", pinyin: "hòumiàn", meaning: "back, behind" },
+    { t1: 4, t2: 4, hanzi: "饭店", pinyin: "fàndiàn", meaning: "restaurant, hotel" },
+    { t1: 4, t2: 4, hanzi: "电视", pinyin: "diànshì", meaning: "television" },
+    { t1: 4, t2: 4, hanzi: "电话", pinyin: "diànhuà", meaning: "telephone" },
+    { t1: 4, t2: 4, hanzi: "睡觉", pinyin: "shuìjiào", meaning: "to sleep" },
+    { t1: 4, t2: 4, hanzi: "看见", pinyin: "kànjiàn", meaning: "to see" },
+    { t1: 4, t2: 0, hanzi: "爸爸", pinyin: "bàba", meaning: "dad, father" },
+    { t1: 4, t2: 0, hanzi: "谢谢", pinyin: "xièxie", meaning: "thank you" },
+    { t1: 4, t2: 0, hanzi: "认识", pinyin: "rènshi", meaning: "to know (someone)" },
+    { t1: 4, t2: 0, hanzi: "漂亮", pinyin: "piàoliang", meaning: "pretty, beautiful" }
   ];
 
   var TONE_META = {
@@ -319,7 +377,9 @@
   }
 
   function formatPairLabel(t1, t2) {
-    return t1 === 3 && t2 === 3 ? "3 + 3 → 2+3" : t1 + " + " + t2;
+    if (t1 === 3 && t2 === 3) return "3 + 3 → 2+3";
+    if (t2 === 0) return t1 + " + Neutral";
+    return t1 + " + " + t2;
   }
 
   function shuffleArray(arr) {
@@ -333,16 +393,27 @@
   }
 
   function buildPairOptions(target) {
-    var chosen = [target];
+    var chosen = [{ t1: target.t1, t2: target.t2 }];
     var seenKeys = Object.create(null);
     var seenLabels = Object.create(null);
     seenKeys[pairKey(target.t1, target.t2)] = true;
     seenLabels[formatPairLabel(target.t1, target.t2)] = true;
 
+    // Deduplicate all 20 tone-pair combos first so every pattern gets balanced representation
+    var uniqueCombos = [];
+    var comboSeen = Object.create(null);
+    TONE_PAIRS.forEach(function (p) {
+      var k = pairKey(p.t1, p.t2);
+      if (!comboSeen[k]) {
+        comboSeen[k] = true;
+        uniqueCombos.push({ t1: p.t1, t2: p.t2 });
+      }
+    });
+
     // Prioritize phonetically confusable neighbor pairs (shared syllable tone or T2<->T3 swap)
     var neighbors = [];
     var others = [];
-    TONE_PAIRS.forEach(function (p) {
+    uniqueCombos.forEach(function (p) {
       var k = pairKey(p.t1, p.t2);
       if (seenKeys[k]) return;
       var sharesTone = p.t1 === target.t1 || p.t2 === target.t2;
@@ -383,6 +454,15 @@
     });
   }
 
+  // Export unified Tone + HSK 1 Pair bank so Quiz covers 100% of app content
+  window.NIHAO_TONE_BANK = {
+    single: buildSingleQuizPool(),
+    pairs: TONE_PAIRS.slice(),
+    meta: TONE_META,
+    formatPairLabel: formatPairLabel,
+    buildPairOptions: buildPairOptions
+  };
+
   function fallbackColorize(hanzi, pinyin) {
     var esc = function (s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -417,8 +497,19 @@
     root.innerHTML = "";
 
     var activeSetKey = "ma";
+    var activePairFilter = "all";
     var playTimers = new WeakMap();
     var rewardedToneCards = new Set();
+
+    var PAIR_FILTERS = [
+      { key: "all", label: "All (" + TONE_PAIRS.length + ")" },
+      { key: "1", label: "1+ Flat" },
+      { key: "2", label: "2+ Rising" },
+      { key: "3", label: "3+ Dipping" },
+      { key: "4", label: "4+ Falling" },
+      { key: "neutral", label: "Neutral (·)" },
+      { key: "sandhi", label: "3+3 Sandhi" }
+    ];
 
     /* ---------- Card 1: The 4 Tones ---------- */
     var toneCardWrap = document.createElement("section");
@@ -436,6 +527,32 @@
     segEl.className = "seg";
     segEl.setAttribute("role", "tablist");
     segEl.setAttribute("aria-label", "Syllable set");
+
+    var pairFilterRow = document.createElement("div");
+    pairFilterRow.className = "chip-row pair-filter-row hidden";
+    pairFilterRow.setAttribute("role", "group");
+    pairFilterRow.setAttribute("aria-label", "Filter tone pairs");
+
+    PAIR_FILTERS.forEach(function (f) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip" + (f.key === activePairFilter ? " active" : "");
+      chip.textContent = f.label;
+      chip.dataset.filter = f.key;
+      chip.setAttribute("aria-pressed", f.key === activePairFilter ? "true" : "false");
+      chip.addEventListener("click", function () {
+        if (activePairFilter === f.key) return;
+        safeApi.haptic("tap");
+        activePairFilter = f.key;
+        Array.prototype.forEach.call(pairFilterRow.querySelectorAll("button"), function (b) {
+          var on = b === chip;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        renderToneCards();
+      });
+      pairFilterRow.appendChild(chip);
+    });
 
     var gridEl = document.createElement("div");
     gridEl.className = "grid-5";
@@ -547,7 +664,14 @@
       gridEl.className = "pair-grid";
       gridEl.style.marginTop = "";
 
-      TONE_PAIRS.forEach(function (item, idx) {
+      var filteredPairs = TONE_PAIRS.filter(function (item) {
+        if (activePairFilter === "all") return true;
+        if (activePairFilter === "neutral") return item.t2 === 0;
+        if (activePairFilter === "sandhi") return item.t1 === 3 && item.t2 === 3;
+        return String(item.t1) === activePairFilter;
+      });
+
+      filteredPairs.forEach(function (item, idx) {
         var tile = document.createElement("div");
         tile.className = "tile tone-card pair-card card-pop";
         tile.style.setProperty("--stagger", String(Math.min(idx, 10)));
@@ -571,7 +695,7 @@
         bPlus.textContent = " + ";
         var b2 = document.createElement("span");
         b2.className = "t" + item.t2;
-        b2.textContent = String(item.t2);
+        b2.textContent = item.t2 === 0 ? "·" : String(item.t2);
         badge.appendChild(b1);
         badge.appendChild(bPlus);
         badge.appendChild(b2);
@@ -636,6 +760,7 @@
 
     function renderToneCards() {
       gridEl.innerHTML = "";
+      pairFilterRow.classList.toggle("hidden", activeSetKey !== "pairs");
       if (activeSetKey === "pairs") {
         renderPairGrid();
       } else {
@@ -646,7 +771,7 @@
     var segOptions = Object.keys(SYLLABLE_SETS).map(function (key) {
       return { key: key, label: SYLLABLE_SETS[key].label };
     });
-    segOptions.push({ key: "pairs", label: "Pairs (16)" });
+    segOptions.push({ key: "pairs", label: "Pairs (" + TONE_PAIRS.length + ")" });
 
     segOptions.forEach(function (opt) {
       var btn = document.createElement("button");
@@ -672,6 +797,7 @@
     headerRow.appendChild(headerLeft);
     headerRow.appendChild(segEl);
     toneCardWrap.appendChild(headerRow);
+    toneCardWrap.appendChild(pairFilterRow);
     toneCardWrap.appendChild(gridEl);
     renderToneCards();
 

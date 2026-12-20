@@ -4,6 +4,7 @@
   const STORAGE_KEY = "nihao_hsk1_mastered";
   const SRS_KEY = "nihao_hsk1_srs";
   const AUTO_AUDIO_KEY = "nihao_hsk1_auto_audio";
+  const WRITE_POPUP_KEY = "nihao_hsk1_write_popup";
   const DAY_MS = 86400000;
   const MIN_MS = 60000;
 
@@ -26,7 +27,9 @@
     { h: "她", p: "tā", m: "she, her", u: "Pronouns & Qs" },
     { h: "我们", p: "wǒmen", m: "we, us", u: "Pronouns & Qs" },
     { h: "这", p: "zhè", m: "this", u: "Pronouns & Qs" },
+    { h: "这儿", p: "zhèr", m: "here", u: "Pronouns & Qs" },
     { h: "那", p: "nà", m: "that", u: "Pronouns & Qs" },
+    { h: "那儿", p: "nàr", m: "there", u: "Pronouns & Qs" },
     { h: "哪", p: "nǎ", m: "which", u: "Pronouns & Qs" },
     { h: "哪儿", p: "nǎr", m: "where", u: "Pronouns & Qs" },
     { h: "谁", p: "shéi", m: "who", u: "Pronouns & Qs" },
@@ -36,7 +39,8 @@
     { h: "怎么", p: "zěnme", m: "how", u: "Pronouns & Qs" },
     { h: "怎么样", p: "zěnmeyàng", m: "how about, how is it", u: "Pronouns & Qs" },
 
-    // Numbers (10)
+    // Numbers (11)
+    { h: "零", p: "líng", m: "zero", u: "Numbers" },
     { h: "一", p: "yī", m: "one", u: "Numbers" },
     { h: "二", p: "èr", m: "two", u: "Numbers" },
     { h: "三", p: "sān", m: "three", u: "Numbers" },
@@ -118,9 +122,10 @@
     { h: "狗", p: "gǒu", m: "dog", u: "Places & Things" },
     { h: "东西", p: "dōngxi", m: "thing, stuff", u: "Places & Things" },
 
-    // Verbs (31)
+    // Verbs (32)
     { h: "是", p: "shì", m: "to be", u: "Verbs" },
     { h: "有", p: "yǒu", m: "to have, there is", u: "Verbs" },
+    { h: "没有", p: "méiyǒu", m: "do not have, there is not", u: "Verbs" },
     { h: "在", p: "zài", m: "to be at/in", u: "Verbs" },
     { h: "做", p: "zuò", m: "to do, to make", u: "Verbs" },
     { h: "吃", p: "chī", m: "to eat", u: "Verbs" },
@@ -197,7 +202,9 @@
     "她": { h: "她是我的老师。", p: "Tā shì wǒ de lǎoshī.", m: "She is my teacher." },
     "我们": { h: "我们去学校。", p: "Wǒmen qù xuéxiào.", m: "We are going to school." },
     "这": { h: "这是我的书。", p: "Zhè shì wǒ de shū.", m: "This is my book." },
+    "这儿": { h: "我住在这儿。", p: "Wǒ zhù zài zhèr.", m: "I live here." },
     "那": { h: "那是他的杯子。", p: "Nà shì tā de bēizi.", m: "That is his cup." },
+    "那儿": { h: "他在那儿看书。", p: "Tā zài nàr kànshū.", m: "He is reading over there." },
     "哪": { h: "你去哪一个商店？", p: "Nǐ qù nǎ yí gè shāngdiàn?", m: "Which store are you going to?" },
     "哪儿": { h: "你在哪儿？", p: "Nǐ zài nǎr?", m: "Where are you?" },
     "谁": { h: "他是谁？", p: "Tā shì shéi?", m: "Who is he?" },
@@ -208,6 +215,7 @@
     "怎么样": { h: "今天天气怎么样？", p: "Jīntiān tiānqì zěnmeyàng?", m: "How is the weather today?" },
 
     // Numbers
+    "零": { h: "现在十点零五分。", p: "Xiànzài shí diǎn líng wǔ fēn.", m: "It is 10:05 now." },
     "一": { h: "我买一个苹果。", p: "Wǒ mǎi yí gè píngguǒ.", m: "I am buying one apple." },
     "二": { h: "现在十二点。", p: "Xiànzài shí'èr diǎn.", m: "It is twelve o'clock now." },
     "三": { h: "我有三本书。", p: "Wǒ yǒu sān běn shū.", m: "I have three books." },
@@ -292,6 +300,7 @@
     // Verbs
     "是": { h: "这是我的电脑。", p: "Zhè shì wǒ de diànnǎo.", m: "This is my computer." },
     "有": { h: "我有一只小猫。", p: "Wǒ yǒu yì zhī xiǎo māo.", m: "I have a little cat." },
+    "没有": { h: "我没有苹果。", p: "Wǒ méiyǒu píngguǒ.", m: "I don't have apples." },
     "在": { h: "妈妈在家做饭。", p: "Māma zài jiā zuòfàn.", m: "Mom is cooking at home." },
     "做": { h: "你在做什么？", p: "Nǐ zài zuò shénme?", m: "What are you doing?" },
     "吃": { h: "我想吃苹果。", p: "Wǒ xiǎng chī píngguǒ.", m: "I want to eat an apple." },
@@ -743,6 +752,7 @@
     const haptic = typeof safeApi.haptic === "function" ? safeApi.haptic : function () {};
     const earnXp = typeof safeApi.earnXp === "function" ? safeApi.earnXp : function () {};
     const openSheet = typeof safeApi.openSheet === "function" ? safeApi.openSheet : null;
+    const closeSheet = typeof safeApi.closeSheet === "function" ? safeApi.closeSheet : null;
     const apiIcons = safeApi.icons && typeof safeApi.icons === "object" ? safeApi.icons : {};
     const hanko = safeApi.hanko && typeof safeApi.hanko === "object" ? safeApi.hanko : null;
 
@@ -828,6 +838,15 @@
 
     function saveAutoAudio(val) {
       store.set(AUTO_AUDIO_KEY, val ? "1" : "0");
+    }
+
+    function loadWritePopup() {
+      const raw = store.get(WRITE_POPUP_KEY);
+      return raw !== "0" && raw !== 0 && raw !== false;
+    }
+
+    function saveWritePopup(val) {
+      store.set(WRITE_POPUP_KEY, val ? "1" : "0");
     }
 
     function getSandhiTip(hanzi, pinyin) {
@@ -1026,6 +1045,63 @@
       return HSK1_WORDS[Math.floor(Math.random() * HSK1_WORDS.length)];
     }
 
+    function buildToneSingleQuestion() {
+      const bank = window.NIHAO_TONE_BANK;
+      if (!bank || !Array.isArray(bank.single) || !bank.single.length) return null;
+      const item = bank.single[Math.floor(Math.random() * bank.single.length)];
+      const toneLabels = {
+        1: "1st · High Flat (ˉ)",
+        2: "2nd · Rising (ˊ)",
+        3: "3rd · Dipping (ˇ)",
+        4: "4th · Falling (ˋ)",
+        0: "Neutral · Light (·)"
+      };
+      const correctStr = toneLabels[item.tone];
+      const otherTones = shuffleArr([1, 2, 3, 4, 0].filter(function (t) { return t !== item.tone; })).slice(0, 3);
+      const choices = shuffleArr([correctStr].concat(otherTones.map(function (t) { return toneLabels[t]; })));
+      return {
+        key: "L_TONE_" + item.hanzi,
+        wordHanzi: item.hanzi,
+        wordPinyin: item.pinyin,
+        wordMeaning: item.meaning,
+        section: "Listening",
+        subTag: "Tone",
+        audio: item.speakText || item.hanzi,
+        pinyin: item.pinyin,
+        prompt: "Listen to the syllable. Which tone did you hear?",
+        options: choices,
+        answer: choices.indexOf(correctStr),
+        note: item.hanzi + " (" + item.pinyin + ") = " + item.meaning + " · " + correctStr
+      };
+    }
+
+    function buildTonePairQuestion() {
+      const bank = window.NIHAO_TONE_BANK;
+      if (!bank || !Array.isArray(bank.pairs) || !bank.pairs.length) return null;
+      const item = bank.pairs[Math.floor(Math.random() * bank.pairs.length)];
+      const pairOpts = typeof bank.buildPairOptions === "function" ? bank.buildPairOptions(item) : [];
+      if (pairOpts.length < 4) return null;
+      const targetLabel = typeof bank.formatPairLabel === "function"
+        ? bank.formatPairLabel(item.t1, item.t2)
+        : (item.t1 + " + " + item.t2);
+      const choices = pairOpts.map(function (o) { return "Tones " + o.label; });
+      const correctStr = "Tones " + targetLabel;
+      return {
+        key: "L_PAIR_" + item.hanzi,
+        wordHanzi: item.hanzi,
+        wordPinyin: item.pinyin,
+        wordMeaning: item.meaning,
+        section: "Listening",
+        subTag: "Tone Pair",
+        audio: item.speakText || item.hanzi,
+        pinyin: item.pinyin,
+        prompt: "Listen to the 2-syllable word. Which tone pair is it?",
+        options: choices,
+        answer: choices.indexOf(correctStr),
+        note: item.hanzi + " (" + item.pinyin + ") = " + item.meaning + " · " + targetLabel
+      };
+    }
+
     function buildSingleDynamicQuestion(section) {
       const w = pickQuizWord();
       const dist = pickDistractors(w, 3);
@@ -1033,7 +1109,14 @@
 
       if (section === "Listening") {
         const kind = Math.random();
-        if (kind < 0.45 && ex && ex.m) {
+        if (kind < 0.14) {
+          const tq = buildToneSingleQuestion();
+          if (tq) return tq;
+        } else if (kind < 0.34) {
+          const pq = buildTonePairQuestion();
+          if (pq) return pq;
+        }
+        if (kind < 0.62 && ex && ex.m) {
           // Hear a full HSK 1 sentence -> pick its English meaning
           const otherKeys = shuffleArr(Object.keys(EXAMPLES).filter(function (k) {
             return k !== w.h && EXAMPLES[k] && EXAMPLES[k].m && EXAMPLES[k].m !== ex.m;
@@ -1055,7 +1138,7 @@
             answer: choices.indexOf(ex.m),
             note: ex.h + " (" + ex.p + ") = " + ex.m
           };
-        } else if (kind < 0.78) {
+        } else if (kind < 0.82) {
           // Hear an HSK 1 word -> pick its English meaning
           const choices = shuffleArr([w.m].concat(dist.map(function (d) { return d.m; })));
           return {
@@ -1090,7 +1173,7 @@
 
       // Reading
       const rKind = Math.random();
-      if (rKind < 0.5 && isStandaloneInExample(w, ex)) {
+      if (rKind < 0.42 && isStandaloneInExample(w, ex)) {
         const blankedH = ex.h.split(w.h).join("_____");
         const blankedP = buildBlankPinyin(ex.h, ex.p, w.h);
         const fmt = function (x) { return x.h + " (" + x.p + ")"; };
@@ -1109,48 +1192,77 @@
           note: ex.h + " (" + ex.p + ") = " + ex.m
         };
       }
-      const choices = shuffleArr([w.m].concat(dist.map(function (d) { return d.m; })));
+      if (rKind < 0.74) {
+        const choices = shuffleArr([w.m].concat(dist.map(function (d) { return d.m; })));
+        return {
+          key: "R_WM_" + w.h,
+          wordHanzi: w.h,
+          section: "Reading",
+          sentence: w.h,
+          pinyin: w.p,
+          prompt: "What does this HSK 1 word mean?",
+          options: choices,
+          answer: choices.indexOf(w.m),
+          note: w.h + " (" + w.p + ") = " + w.m + (ex && ex.m ? " · Example: " + ex.h + " (" + ex.m + ")" : "")
+        };
+      }
+      const fmtRev = function (x) { return x.h + " (" + x.p + ")"; };
+      const correctRev = fmtRev(w);
+      const revChoices = shuffleArr([correctRev].concat(dist.map(fmtRev)));
       return {
-        key: "R_WM_" + w.h,
+        key: "R_MW_" + w.h,
         wordHanzi: w.h,
         section: "Reading",
-        sentence: w.h,
-        pinyin: w.p,
-        prompt: "What does this HSK 1 word mean?",
-        options: choices,
-        answer: choices.indexOf(w.m),
+        sentence: "\"" + w.m + "\"",
+        pinyin: "Meaning: " + w.u + " · HSK 1",
+        prompt: "Which Chinese word matches this meaning?",
+        options: revChoices,
+        answer: revChoices.indexOf(correctRev),
         note: w.h + " (" + w.p + ") = " + w.m + (ex && ex.m ? " · Example: " + ex.h + " (" + ex.m + ")" : "")
       };
     }
 
     function generateExamSet(mode) {
       if (mode === "endless") {
-        return [buildSingleDynamicQuestion(Math.random() < 0.5 ? "Listening" : "Reading")];
+        return [buildSingleDynamicQuestion(Math.random() < 0.55 ? "Listening" : "Reading")];
       }
       const half = mode === "full40" ? 20 : 10;
       const curatedL = shuffleArr(EXAM_QUESTIONS.filter(function (q) { return q.section === "Listening"; }));
       const curatedR = shuffleArr(EXAM_QUESTIONS.filter(function (q) { return q.section === "Reading"; }));
-      const listenQs = curatedL.slice(0, Math.min(4, half));
+      const listenQs = curatedL.slice(0, Math.min(mode === "full40" ? 4 : 2, half));
       const readQs = curatedR.slice(0, Math.min(4, half));
       const seenKeys = new Set();
       for (let i = 0; i < listenQs.length; i++) {
-        const pk = listenQs[i].audio || listenQs[i].sentence;
+        const pk = listenQs[i].key || listenQs[i].audio || listenQs[i].sentence;
         if (pk) seenKeys.add(pk);
       }
       for (let i = 0; i < readQs.length; i++) {
-        const pk = readQs[i].audio || readQs[i].sentence;
+        const pk = readQs[i].key || readQs[i].audio || readQs[i].sentence;
         if (pk) seenKeys.add(pk);
+      }
+      // Guarantee both Single Tones & expanded HSK 1 Tone Pairs appear in every Mock/Exam
+      const wantSingle = mode === "full40" ? 4 : 2;
+      const wantPairs = mode === "full40" ? 6 : 3;
+      let addedSingle = 0, addedPairs = 0, g = 0;
+      while (addedSingle < wantSingle && listenQs.length < half && g++ < 80) {
+        const tq = buildToneSingleQuestion();
+        if (tq && !seenKeys.has(tq.key)) { seenKeys.add(tq.key); listenQs.push(tq); addedSingle++; }
+      }
+      g = 0;
+      while (addedPairs < wantPairs && listenQs.length < half && g++ < 120) {
+        const pq = buildTonePairQuestion();
+        if (pq && !seenKeys.has(pq.key)) { seenKeys.add(pq.key); listenQs.push(pq); addedPairs++; }
       }
       let guard = 0;
       while (listenQs.length < half && guard++ < 300) {
         const q = buildSingleDynamicQuestion("Listening");
-        const pk = q.audio || q.sentence;
+        const pk = q.key || q.audio || q.sentence;
         if (pk && !seenKeys.has(pk)) { seenKeys.add(pk); listenQs.push(q); }
       }
       guard = 0;
       while (readQs.length < half && guard++ < 300) {
         const q = buildSingleDynamicQuestion("Reading");
-        const pk = q.audio || q.sentence;
+        const pk = q.key || q.audio || q.sentence;
         if (pk && !seenKeys.has(pk)) { seenKeys.add(pk); readQs.push(q); }
       }
       return shuffleArr(listenQs).concat(shuffleArr(readQs));
@@ -1165,6 +1277,7 @@
       habitsDay: todayKey(),
       habits: loadHabits(),
       autoAudio: loadAutoAudio(),
+      writePopup: loadWritePopup(),
       cardIndex: 0,
       currentCardHanzi: null,
       cardFlipped: false,
@@ -1965,7 +2078,135 @@
       };
     }
 
+    let writePopupTimer = null;
+
+    function clearWritePopupTimer() {
+      if (writePopupTimer) {
+        clearTimeout(writePopupTimer);
+        writePopupTimer = null;
+      }
+    }
+
+    function resolveQuizWordMeta(q) {
+      if (!q || !q.wordHanzi) return null;
+      const found = WORD_MAP[q.wordHanzi];
+      if (found) {
+        return { hanzi: found.h, pinyin: found.p, meaning: found.m };
+      }
+      return {
+        hanzi: q.wordHanzi,
+        pinyin: q.wordPinyin || q.pinyin || "",
+        meaning: q.wordMeaning || ""
+      };
+    }
+
+    function advanceExamQuestion() {
+      clearWritePopupTimer();
+      if (state.exam.mode === "endless") {
+        const nextSection = state.exam.index % 2 === 0 ? "Reading" : "Listening";
+        const recentKeys = new Set(
+          state.exam.questions.slice(-14).map(function (item) { return item.key || item.audio || item.sentence; })
+        );
+        let candidate = buildSingleDynamicQuestion(nextSection);
+        for (let tries = 0; tries < 24; tries++) {
+          const pk = candidate.key || candidate.audio || candidate.sentence;
+          if (!recentKeys.has(pk)) break;
+          candidate = buildSingleDynamicQuestion(nextSection);
+        }
+        state.exam.questions.push(candidate);
+        state.exam.index++;
+        renderExam();
+        const nextQ = state.exam.questions[state.exam.index];
+        if (nextQ && nextQ.section === "Listening") speak(nextQ.audio);
+      } else if (state.exam.index + 1 < state.exam.questions.length) {
+        state.exam.index++;
+        renderExam();
+        const nextQ = state.exam.questions[state.exam.index];
+        if (nextQ && nextQ.section === "Listening") speak(nextQ.audio);
+      } else {
+        state.exam.finished = true;
+        renderExam();
+        const res = computeExamScores();
+        if (res.total >= 120) {
+          haptic("celebrate");
+          earnXp(30, "+30 XP · PASS!");
+          burstConfetti();
+          showToast("Passed HSK 1 Mock Exam! (" + res.total + "/200)");
+        } else {
+          showToast("Score: " + res.total + "/200 — keep practicing!");
+        }
+      }
+    }
+
+    function openQuizWritePopup(q, ok, queuedSrs) {
+      if (!openSheet || typeof window.initCanvasModule !== "function") return;
+      const meta = resolveQuizWordMeta(q);
+      if (!meta || !meta.hanzi) return;
+
+      const isLast = state.exam.mode !== "endless" && state.exam.index + 1 >= state.exam.questions.length;
+      const nextLabel = isLast ? "FINISH EXAM" : "NEXT QUESTION";
+      let miniCtrl = null;
+
+      openSheet(
+        '<div class="quiz-write-head">' +
+          '<div class="gap" style="gap:6px">' +
+            '<span class="tag ' + (ok ? "" : "accent") + '" style="display:inline-flex;align-items:center;gap:5px">' +
+              (ok ? ico("check") : ico("x")) +
+              '<span>' + (ok ? "Correct!" : "Not quite") + '</span>' +
+            '</span>' +
+            (!ok && queuedSrs ? '<span class="tag gold">3D Card queued</span>' : '') +
+          '</div>' +
+          '<button type="button" class="btn btn-soft btn-icon" id="qwCloseBtn" aria-label="Close writing pad" style="width:32px;height:32px;border-radius:999px">' + ico("x") + '</button>' +
+        '</div>' +
+        '<p class="quiz-write-sub">Write <strong>' + esc(meta.hanzi) + '</strong> below to lock it into muscle memory — ' + esc(q.note || meta.meaning) + '</p>' +
+        '<div id="quizWriteCanvasMount"></div>' +
+        '<div class="quiz-write-footer">' +
+          '<button type="button" class="btn btn-soft" id="qwNextBtn" style="flex:1;padding:12px 14px;font-weight:800;letter-spacing:0.04em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
+            '<span id="qwNextTxt">' + nextLabel + '</span>' + ico("arrowRight") +
+          '</button>' +
+        '</div>',
+        function (el) {
+          const mount = el.querySelector("#quizWriteCanvasMount");
+          const nextBtn = el.querySelector("#qwNextBtn");
+          const nextTxt = el.querySelector("#qwNextTxt");
+          const closeBtn = el.querySelector("#qwCloseBtn");
+          if (mount) {
+            miniCtrl = window.initCanvasModule(mount, safeApi, {
+              compact: true,
+              initialWord: meta,
+              onChecked: function (res) {
+                if (res && res.passed && nextBtn && nextTxt) {
+                  nextBtn.className = "btn btn-primary";
+                  nextTxt.textContent = isLast ? "WRITTEN! FINISH EXAM" : "WRITTEN! NEXT QUESTION";
+                }
+              }
+            });
+          }
+          if (closeBtn) {
+            closeBtn.onclick = function () {
+              haptic("tick");
+              if (closeSheet) closeSheet();
+            };
+          }
+          if (nextBtn) {
+            nextBtn.onclick = function () {
+              haptic("tap");
+              if (closeSheet) closeSheet();
+              advanceExamQuestion();
+            };
+          }
+        },
+        function () {
+          if (miniCtrl && typeof miniCtrl.destroy === "function") {
+            miniCtrl.destroy();
+          }
+          miniCtrl = null;
+        }
+      );
+    }
+
     function resetExam(mode) {
+      clearWritePopupTimer();
       state.exam.mode = mode || state.exam.mode;
       state.exam.questions = generateExamSet(state.exam.mode);
       state.exam.index = 0;
@@ -1987,6 +2228,7 @@
             '<button type="button" class="chip-btn' + (ex.mode === "mock20" ? " active" : "") + '" data-exam-mode="mock20" aria-pressed="' + (ex.mode === "mock20" ? "true" : "false") + '">20 Qs Mock</button>' +
             '<button type="button" class="chip-btn' + (ex.mode === "full40" ? " active" : "") + '" data-exam-mode="full40" aria-pressed="' + (ex.mode === "full40" ? "true" : "false") + '">40 Qs Exam</button>' +
             '<button type="button" class="chip-btn' + (ex.mode === "endless" ? " active" : "") + '" data-exam-mode="endless" aria-pressed="' + (ex.mode === "endless" ? "true" : "false") + '">∞ Endless</button>' +
+            '<button type="button" class="chip-btn quiz-write-toggle' + (state.writePopup ? " active" : "") + '" data-exam="toggle-write" aria-pressed="' + (state.writePopup ? "true" : "false") + '" title="Pop up writing canvas after every answer">' + ico("pen") + '<span>Write ' + (state.writePopup ? "ON" : "OFF") + '</span></button>' +
           '</div>' +
           '<div class="gap" style="flex-shrink:0;flex-wrap:nowrap">' +
             (ex.streak > 0 ? '<span class="tag gold" style="display:inline-flex;align-items:center;gap:4px">' + ico("flame") + '<span>' + ex.streak + '</span></span>' : '') +
@@ -2087,6 +2329,7 @@
         const srsPill = (!answered.correct && answered.queuedSrs)
           ? '<div style="margin-top:6px"><span class="tag" style="background:var(--solid);color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 35%, transparent)">Queued for 3D Card review</span></div>'
           : '';
+        const canWrite = !!(q.wordHanzi && openSheet && typeof window.initCanvasModule === "function");
         feedbackHtml =
           '<div class="banner ' + (answered.correct ? "ok" : "err") + '" style="display:flex;align-items:flex-start;gap:10px">' +
             '<span style="flex-shrink:0;display:inline-flex;margin-top:2px">' + (answered.correct ? ico("check") : ico("x")) + '</span>' +
@@ -2096,16 +2339,23 @@
               srsPill +
             '</div>' +
           '</div>' +
-          '<button type="button" class="btn btn-primary" data-exam="next" style="width:100%;margin-top:12px;padding:13px 16px;text-transform:uppercase;font-weight:800;letter-spacing:0.05em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
-            '<span>' + (isEndless || ex.index + 1 < totalQ ? "CONTINUE" : "FINISH EXAM") + '</span>' +
-            ico("arrowRight") +
-          '</button>';
+          '<div class="gap" style="margin-top:12px;flex-wrap:nowrap">' +
+            (canWrite
+              ? '<button type="button" class="btn btn-soft" data-exam="write" style="padding:13px 14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0">' + ico("pen") + '<span>Write ' + esc(q.wordHanzi) + '</span></button>'
+              : '') +
+            '<button type="button" class="btn btn-primary" data-exam="next" style="flex:1;padding:13px 16px;text-transform:uppercase;font-weight:800;letter-spacing:0.05em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
+              '<span>' + (isEndless || ex.index + 1 < totalQ ? "CONTINUE" : "FINISH EXAM") + '</span>' +
+              ico("arrowRight") +
+            '</button>' +
+          '</div>';
       }
+
+      const sectionLabel = q.subTag ? (q.section + " · " + q.subTag) : q.section;
 
       panelExam.innerHTML =
         modeBarHtml +
         '<div class="row">' +
-          '<span class="tag ' + (q.section === "Listening" ? "" : "gold") + '">' + q.section + '</span>' +
+          '<span class="tag ' + (q.section === "Listening" ? "" : "gold") + '">' + esc(sectionLabel) + '</span>' +
           '<span class="small muted">' + (isEndless ? ('Q#' + (ex.index + 1) + ' · Score ' + totalCorrect + '/' + totalDone) : ('Question ' + (ex.index + 1) + ' of ' + totalQ)) + '</span>' +
         '</div>' +
         '<div class="duo-prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><div class="duo-prog-fill" style="width:' + pct + '%"></div></div>' +
@@ -2151,6 +2401,16 @@
         }
         state.exam.answers[idx] = { choice: choice, correct: ok, section: q.section, queuedSrs: queuedSrs };
         renderExam();
+        if (state.writePopup && q.wordHanzi && openSheet && typeof window.initCanvasModule === "function") {
+          clearWritePopupTimer();
+          const snapQ = q;
+          writePopupTimer = setTimeout(function () {
+            writePopupTimer = null;
+            if (state.tab === "exam" && !state.exam.finished && state.exam.questions[state.exam.index] === snapQ) {
+              openQuizWritePopup(snapQ, ok, queuedSrs);
+            }
+          }, 520);
+        }
         return;
       }
 
@@ -2162,42 +2422,22 @@
         haptic("tap");
         const q = state.exam.questions[state.exam.index];
         if (q && q.audio) speak(q.audio);
+      } else if (act === "toggle-write") {
+        haptic("tap");
+        state.writePopup = !state.writePopup;
+        saveWritePopup(state.writePopup);
+        if (!state.writePopup) clearWritePopupTimer();
+        renderExam();
+        showToast(state.writePopup ? "Auto Write Canvas Popup: ON" : "Auto Write Canvas Popup: OFF");
+      } else if (act === "write") {
+        haptic("tap");
+        clearWritePopupTimer();
+        const q = state.exam.questions[state.exam.index];
+        const ans = state.exam.answers[state.exam.index];
+        if (q && ans) openQuizWritePopup(q, ans.correct, ans.queuedSrs);
       } else if (act === "next") {
         haptic("tap");
-        if (state.exam.mode === "endless") {
-          const nextSection = state.exam.index % 2 === 0 ? "Reading" : "Listening";
-          const recentPrompts = new Set(
-            state.exam.questions.slice(-12).map(function (item) { return item.audio || item.sentence; })
-          );
-          let candidate = buildSingleDynamicQuestion(nextSection);
-          for (let tries = 0; tries < 20; tries++) {
-            const pk = candidate.audio || candidate.sentence;
-            if (!recentPrompts.has(pk)) break;
-            candidate = buildSingleDynamicQuestion(nextSection);
-          }
-          state.exam.questions.push(candidate);
-          state.exam.index++;
-          renderExam();
-          const nextQ = state.exam.questions[state.exam.index];
-          if (nextQ && nextQ.section === "Listening") speak(nextQ.audio);
-        } else if (state.exam.index + 1 < state.exam.questions.length) {
-          state.exam.index++;
-          renderExam();
-          const nextQ = state.exam.questions[state.exam.index];
-          if (nextQ && nextQ.section === "Listening") speak(nextQ.audio);
-        } else {
-          state.exam.finished = true;
-          renderExam();
-          const res = computeExamScores();
-          if (res.total >= 120) {
-            haptic("celebrate");
-            earnXp(30, "+30 XP · PASS!");
-            burstConfetti();
-            showToast("Passed HSK 1 Mock Exam! (" + res.total + "/200)");
-          } else {
-            showToast("Score: " + res.total + "/200 — keep practicing!");
-          }
-        }
+        advanceExamQuestion();
       } else if (act === "retake") {
         haptic("tap");
         resetExam(state.exam.mode);
@@ -2273,7 +2513,7 @@
                   '<div style="flex:1;min-width:160px">' +
                     '<span class="tag">Act 1 · Weeks 1–3</span>' +
                     '<h3 style="margin-top:6px">Sound &amp; First 60 HSK 1 Words</h3>' +
-                    '<div class="small muted">Lock in 4 Tones, 16 Tone Pairs, and say 5 daily phrases to your girlfriend.</div>' +
+                    '<div class="small muted">Lock in 4 Tones, all 67 HSK 1 Tone Pairs, and say 5 daily phrases to your girlfriend.</div>' +
                   '</div>' +
                   '<button type="button" class="btn btn-primary" data-jump="tones" style="display:inline-flex;align-items:center;gap:6px"><span>Open Tones</span>' + ico("arrowRight") + '</button>' +
                 '</div>' +
@@ -2290,7 +2530,7 @@
                   '<div style="flex:1;min-width:160px">' +
                     '<span class="tag">Act 2 · Weeks 4–8</span>' +
                     '<h3 style="margin-top:6px">HSK 1 Certificate Boss Prep</h3>' +
-                    '<div class="small muted">Finish all 152 core words, trace daily on Canvas, and consistently score 160+/200 on the 40-question Exam. (Verify HSK 2.0 vs 3.0 at chinesetest.cn.)</div>' +
+                    '<div class="small muted">Finish all ' + HSK1_WORDS.length + ' core words (100% HSK 2.0 Level 1), trace daily on Canvas, and score 160+/200 on the 40-Q Exam. (Verify HSK 2.0 vs 3.0 at chinesetest.cn.)</div>' +
                   '</div>' +
                   '<div class="gap">' +
                     '<button type="button" class="btn btn-soft" data-jump="cards">3D Cards</button>' +
