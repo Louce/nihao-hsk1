@@ -1,4 +1,4 @@
-const CACHE_NAME = "nihao-hsk1-offline-v3";
+const CACHE_NAME = "nihao-hsk1-offline-v4";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -10,7 +10,12 @@ const CORE_SHELL = [
   "./assets/offline-manifest.js",
   "./assets/precache-list.json",
   "./assets/icon-192.png",
-  "./assets/icon-512.png"
+  "./assets/icon-512.png",
+  "./assets/art/mascot.webp",
+  "./assets/art/mascot-cheer.webp",
+  "./assets/art/tones-hero.webp",
+  "./assets/art/badge-master.webp",
+  "./assets/art/path-hero.webp"
 ];
 
 self.addEventListener("install", (event) => {

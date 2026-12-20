@@ -222,16 +222,26 @@
     });
   }
 
-  function appendTonePath(svg, tone, x0, x1) {
+  function appendTonePath(svg, tone, x0, x1, orbCls) {
     var path = document.createElementNS(SVG_NS, "path");
     path.setAttribute("class", "tone-path t" + tone);
     path.setAttribute("d", tonePathD(tone, x0, x1));
     path.setAttribute("fill", "none");
     path.setAttribute("stroke", TONE_META[tone].stroke);
-    path.setAttribute("stroke-width", "3.5");
+    path.setAttribute("stroke-width", "3.8");
     path.setAttribute("stroke-linecap", "round");
     path.setAttribute("stroke-linejoin", "round");
     svg.appendChild(path);
+
+    var orb = document.createElementNS(SVG_NS, "circle");
+    orb.setAttribute("class", "tone-orb " + (orbCls || "orb-1") + " t" + tone);
+    orb.setAttribute("r", tone === 0 ? "4.6" : "4.2");
+    orb.setAttribute("fill", TONE_META[tone].stroke);
+    var startX = tone === 0 ? (x0 + x1) * 0.5 : x0;
+    var startY = tone === 1 ? 15 : tone === 2 ? 36 : tone === 3 ? 38 : tone === 4 ? 15 : 32;
+    orb.setAttribute("cx", String(startX));
+    orb.setAttribute("cy", String(startY));
+    svg.appendChild(orb);
   }
 
   function createSvg(tone) {
@@ -241,16 +251,7 @@
     svg.setAttribute("aria-hidden", "true");
 
     appendGuideLines(svg);
-    appendTonePath(svg, tone, 18, 102);
-
-    if (tone === 0) {
-      var dot = document.createElementNS(SVG_NS, "circle");
-      dot.setAttribute("cx", "60");
-      dot.setAttribute("cy", "32");
-      dot.setAttribute("r", "3.5");
-      dot.setAttribute("fill", "var(--tone0)");
-      svg.appendChild(dot);
-    }
+    appendTonePath(svg, tone, 18, 102, "orb-1");
 
     return svg;
   }
@@ -263,10 +264,59 @@
     svg.setAttribute("aria-hidden", "true");
 
     appendGuideLines(svg);
-    appendTonePath(svg, t1, 12, 54);
-    appendTonePath(svg, t2, 66, 108);
+    appendTonePath(svg, t1, 12, 54, "orb-1");
+    appendTonePath(svg, t2, 66, 108, "orb-2");
 
     return svg;
+  }
+
+  function animateToneOrbs(cardEl) {
+    var paths = cardEl.querySelectorAll(".tone-path");
+    var orbs = cardEl.querySelectorAll(".tone-orb");
+    if (!paths.length || !orbs.length) return;
+    var isPair = paths.length >= 2 && orbs.length >= 2;
+    var segDur = isPair ? 340 : 620;
+    var start = performance.now();
+
+    function step(now) {
+      var elapsed = now - start;
+      if (!isPair) {
+        var t = Math.min(1, elapsed / segDur);
+        var eased = 1 - Math.pow(1 - t, 2.2);
+        try {
+          var len = paths[0].getTotalLength();
+          var pt = paths[0].getPointAtLength(eased * len);
+          orbs[0].setAttribute("cx", pt.x.toFixed(1));
+          orbs[0].setAttribute("cy", pt.y.toFixed(1));
+          orbs[0].setAttribute("r", (4.2 + Math.sin(t * Math.PI) * 2.4).toFixed(1));
+        } catch (_) {}
+        if (t < 1) requestAnimationFrame(step);
+        else orbs[0].setAttribute("r", "4.2");
+      } else {
+        if (elapsed <= segDur) {
+          var t1 = Math.min(1, elapsed / segDur);
+          try {
+            var p1 = paths[0].getPointAtLength(t1 * paths[0].getTotalLength());
+            orbs[0].setAttribute("cx", p1.x.toFixed(1));
+            orbs[0].setAttribute("cy", p1.y.toFixed(1));
+            orbs[0].setAttribute("r", (4.0 + Math.sin(t1 * Math.PI) * 2.2).toFixed(1));
+          } catch (_) {}
+          requestAnimationFrame(step);
+        } else {
+          orbs[0].setAttribute("r", "3.8");
+          var t2 = Math.min(1, (elapsed - segDur) / segDur);
+          try {
+            var p2 = paths[1].getPointAtLength(t2 * paths[1].getTotalLength());
+            orbs[1].setAttribute("cx", p2.x.toFixed(1));
+            orbs[1].setAttribute("cy", p2.y.toFixed(1));
+            orbs[1].setAttribute("r", (4.0 + Math.sin(t2 * Math.PI) * 2.2).toFixed(1));
+          } catch (_) {}
+          if (t2 < 1) requestAnimationFrame(step);
+          else orbs[1].setAttribute("r", "3.8");
+        }
+      }
+    }
+    requestAnimationFrame(step);
   }
 
   function buildQuizPool() {
@@ -300,6 +350,11 @@
       haptic: function (kind) {
         if (api && typeof api.haptic === "function") {
           api.haptic(kind);
+        }
+      },
+      earnXp: function (pts, label, el) {
+        if (api && typeof api.earnXp === "function") {
+          api.earnXp(pts, label, el);
         }
       },
       icon: function (name) {
@@ -359,6 +414,7 @@
     gridEl.className = "grid-5";
     gridEl.style.marginTop = "16px";
 
+    var lastToneXpAt = 0;
     function triggerToneCard(cardEl, hanzi) {
       safeApi.haptic("tap");
 
@@ -373,12 +429,19 @@
       cardEl.classList.remove("playing");
       void cardEl.offsetWidth;
       cardEl.classList.add("playing");
+      animateToneOrbs(cardEl);
 
       var timer = setTimeout(function () {
         cardEl.classList.remove("playing");
         playTimers.delete(cardEl);
       }, 820);
       playTimers.set(cardEl, timer);
+
+      var now = Date.now();
+      if (now - lastToneXpAt > 1600) {
+        lastToneXpAt = now;
+        safeApi.earnXp(2, "+2 XP", cardEl);
+      }
 
       safeApi.speak(hanzi);
     }
@@ -401,9 +464,10 @@
       subEl.textContent = "Tap any card to hear the pitch contour and watch it draw.";
 
       var set = SYLLABLE_SETS[activeSetKey];
-      set.tones.forEach(function (item) {
+      set.tones.forEach(function (item, idx) {
         var tile = document.createElement("div");
-        tile.className = "tile tone-card";
+        tile.className = "tile tone-card card-pop";
+        tile.style.setProperty("--stagger", String(idx));
         tile.setAttribute("data-tone", String(item.tone));
         tile.setAttribute("role", "button");
         tile.setAttribute("tabindex", "0");
@@ -459,9 +523,10 @@
       gridEl.style.marginTop = "";
       subEl.textContent = "Tap any HSK 1 pair to hear how two tones flow together.";
 
-      TONE_PAIRS.forEach(function (item) {
+      TONE_PAIRS.forEach(function (item, idx) {
         var tile = document.createElement("div");
-        tile.className = "tile tone-card pair-card";
+        tile.className = "tile tone-card pair-card card-pop";
+        tile.style.setProperty("--stagger", String(Math.min(idx, 10)));
         tile.setAttribute("role", "button");
         tile.setAttribute("tabindex", "0");
         tile.setAttribute(
@@ -927,8 +992,12 @@
           renderResultBanner(true, isChestHit);
 
           if (isChestHit) {
+            safeApi.haptic("celebrate");
+            safeApi.earnXp(25, "+25 XP · CHEST!", chestBadge);
             safeApi.burstConfetti();
             safeApi.showToast(correctCount + " tones correct! Streak Chest unlocked!");
+          } else {
+            safeApi.earnXp(8, "+8 XP", btn);
           }
         } else {
           streakCount = 0;

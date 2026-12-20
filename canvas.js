@@ -538,6 +538,11 @@
           } catch (_) {}
         }
       },
+      earnXp: function (pts, label, el) {
+        if (api && typeof api.earnXp === "function") {
+          api.earnXp(pts, label, el);
+        }
+      },
       icon: function (name) {
         if (api && api.icons && api.icons[name]) {
           var v = api.icons[name];
@@ -934,6 +939,21 @@
       }
       if (pad.activeStroke) {
         drawStrokePath(ctx, pad.activeStroke, inkWidth);
+        var tip = pad.activeStroke[pad.activeStroke.length - 1];
+        if (tip) {
+          var glowCol = getCssVar("--primary", "#22e59b");
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          ctx.fillStyle = glowCol;
+          ctx.beginPath();
+          ctx.arc(tip.x, tip.y, inkWidth * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.92;
+          ctx.beginPath();
+          ctx.arc(tip.x, tip.y, inkWidth * 0.46, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       }
       ctx.restore();
     }
@@ -1356,6 +1376,8 @@
         pad.strokes = [];
         pad.activeStroke = null;
         pad.activePointerId = null;
+        var oldStamp = pad.frame.querySelector(".cv-seal-stamp");
+        if (oldStamp) oldStamp.remove();
         updateStrokeLabel(pad);
         renderPad(pad);
         flashFrame(pad.frame);
@@ -1546,6 +1568,16 @@
         var s = scorePad(state.pads[k]);
         scores.push(state.pads[k].text + " " + s + "%");
         sum += s;
+        var oldStamp = state.pads[k].frame.querySelector(".cv-seal-stamp");
+        if (oldStamp) oldStamp.remove();
+        if (s >= 60) {
+          var stamp = document.createElement("div");
+          stamp.className = "cv-seal-stamp";
+          stamp.setAttribute("aria-hidden", "true");
+          stamp.textContent = s >= 78 ? "优" : "好";
+          state.pads[k].frame.appendChild(stamp);
+          flashFrame(state.pads[k].frame);
+        }
       }
 
       var avg = Math.round(sum / state.pads.length);
@@ -1553,12 +1585,14 @@
       var detail = state.pads.length > 1 ? " (" + scores.join(" · ") + ")" : "";
 
       if (avg >= 78) {
-        safeApi.haptic("ok");
+        safeApi.haptic("celebrate");
+        safeApi.earnXp(15, "+15 XP · 优!", checkBtn);
         setBanner(avg + "% — 太棒了! Great proportion & balance." + detail, "ok", { stars: starCount });
         safeApi.burstConfetti();
         safeApi.speak("太棒了");
       } else if (avg >= 60) {
         safeApi.haptic("ok");
+        safeApi.earnXp(8, "+8 XP", checkBtn);
         setBanner(avg + "% — Good effort! Refine stroke placement." + detail, "ok", { stars: starCount });
       } else {
         safeApi.haptic("err");

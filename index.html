@@ -22,8 +22,8 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <div class="seal" style="padding:0;overflow:hidden;background:#1a211d;">
-          <img src="assets/art/mascot.webp" alt="Nǐ Hǎo Mascot" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        <div class="seal" id="brandSeal" style="padding:0;overflow:hidden;background:#101626;">
+          <img id="brandMascotImg" src="assets/art/mascot.webp" alt="Princess Mei Mascot" style="width:100%;height:100%;object-fit:cover;display:block;" />
         </div>
         <div>
           <h1>Nǐ Hǎo</h1>
@@ -40,6 +40,10 @@
 
       <div class="top-right">
         <div id="eq" class="eq" aria-hidden="true"><span></span><span></span><span></span></div>
+        <button id="xpPill" type="button" class="xp-pill" title="Daily XP &amp; Study Streak" aria-label="Daily XP and Streak">
+          <span class="xp-flame" id="xpFlame"></span>
+          <span id="xpVal">0 XP</span>
+        </button>
         <button id="voiceBtn" class="btn btn-soft" title="Switch Neural Mandarin voice (Xiaoxiao / Yunxi)">Xiaoxiao</button>
         <button id="speedBtn" class="btn btn-soft" title="Audio speed">0.75×</button>
         <button id="offlineBtn" class="btn btn-soft btn-icon" title="Save all audio &amp; strokes offline" aria-label="Save offline"></button>
@@ -48,38 +52,37 @@
     </header>
 
     <main>
-      <!-- Calm 1-Line Princess Coach Pill (Tap for Progressive Disclosure Study Guide Sheet) -->
-      <div class="coach-hero coach-slim" id="coachHero" role="button" tabindex="0" aria-label="Open study guide and memory details">
-        <div class="mascot-wrap" id="mascotWrap">
-          <img src="assets/art/mascot.webp" alt="Blonde Princess Mandarin Tutor" class="mascot-img" />
+      <!-- Spirited Animated Princess Mei Tones Hero Banner (Tap for Study Guide & XP Sheet) -->
+      <div class="coach-hero tones-magic-hero" id="coachHero" role="button" tabindex="0" aria-label="Open study guide and progress details">
+        <img src="assets/art/tones-hero.webp" alt="Princess Mei conducting the four Mandarin tones" class="tmh-bg" />
+        <svg class="tmh-fx" viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <g fill="none" stroke-linecap="round" opacity="0.9">
+            <path class="ph-ribbon" d="M 100 58 Q 220 34 375 74" stroke="#38b6ff" stroke-width="2.4"/>
+            <path class="ph-ribbon-2" d="M 85 96 Q 210 66 392 98" stroke="#22e59b" stroke-width="2.6"/>
+            <path class="ph-ribbon-3" d="M 95 128 Q 230 98 418 118" stroke="#ffd13b" stroke-width="2.4"/>
+            <path class="ph-ribbon-4" d="M 120 154 Q 250 132 396 78" stroke="#ff5e7e" stroke-width="2.2"/>
+          </g>
+          <g class="ag-spark-1" fill="#ffd13b"><path d="M 320 52 L 322 57 L 327 59 L 322 61 L 320 66 L 318 61 L 313 59 L 318 57 Z"/></g>
+          <g class="ag-spark-2" fill="#22e59b"><path d="M 248 114 L 250 119 L 255 121 L 250 123 L 248 128 L 246 123 L 241 121 L 246 119 Z"/></g>
+          <g class="ag-spark-3" fill="#38b6ff"><path d="M 378 34 L 379.5 38 L 383.5 39.5 L 379.5 41 L 378 45 L 376.5 41 L 372.5 39.5 L 376.5 38 Z"/></g>
+        </svg>
+        <div class="mascot-wrap tmh-avatar" id="mascotWrap">
+          <img id="coachMascotImg" src="assets/art/mascot.webp" alt="Princess Mei Mandarin Tutor" class="mascot-img" />
           <svg class="mascot-fx" viewBox="0 0 180 180" aria-hidden="true">
-            <defs>
-              <radialGradient id="brushAura" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.72"/>
-                <stop offset="55%" stop-color="#52c2a3" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#52c2a3" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="lensSheen" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-                <stop offset="50%" stop-color="#ffffff" stop-opacity="0.45"/>
-                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <circle class="fx-aura" cx="28" cy="96" r="24" fill="url(#brushAura)"/>
-            <rect class="fx-sheen" x="-80" y="0" width="52" height="180" fill="url(#lensSheen)" transform="skewX(-22)"/>
-            <g class="ag-spark-1" fill="#fae198"><path d="M 28 70 L 30.2 75.8 L 36 78 L 30.2 80.2 L 28 86 L 25.8 80.2 L 20 78 L 25.8 75.8 Z"/></g>
-            <g class="ag-spark-2" fill="#6ee7b7"><path d="M 150 38 L 151.8 42.2 L 156 44 L 151.8 45.8 L 150 50 L 148.2 45.8 L 144 44 L 148.2 42.2 Z"/></g>
-            <g class="mp-waves" stroke="#7cb4e2" stroke-width="3.2" fill="none" stroke-linecap="round">
-              <path class="mp-wave-1" d="M 154 78 Q 164 90 154 102"/>
-              <path class="mp-wave-2" d="M 162 70 Q 174 90 162 110"/>
+            <g class="mp-waves" stroke="#38b6ff" stroke-width="4" fill="none" stroke-linecap="round">
+              <path class="mp-wave-1" d="M 150 74 Q 164 90 150 106"/>
+              <path class="mp-wave-2" d="M 160 66 Q 176 90 160 114"/>
             </g>
           </svg>
         </div>
-        <div class="coach-body">
-          <div class="coach-kicker" id="coachKicker">PRINCESS MEI · STUDY COACH</div>
-          <p class="coach-msg" id="coachMsg">Tap any tone to train your ear · 0/152 HSK 1</p>
+        <div class="coach-body tmh-body">
+          <div class="coach-kicker" id="coachKicker">PRINCESS MEI · LEVEL <span id="coachLvl">1</span></div>
+          <p class="coach-msg" id="coachMsg">Tap a tone · 0/152 HSK 1</p>
+          <div class="tmh-bar-row">
+            <div class="tmh-xp-bar"><div class="tmh-xp-fill" id="coachXpFill" style="width:8%"></div></div>
+            <span class="tmh-guide-pill">Guide ›</span>
+          </div>
         </div>
-        <span class="coach-more" aria-hidden="true">Details ›</span>
       </div>
 
       <section id="view-tones" class="view active"></section>
@@ -95,8 +98,9 @@
       </div>
     </div>
 
-    <!-- Native Duolingo-Style Docked Bottom Navigation -->
+    <!-- Gliding Glassmorphic Pill Bottom Navigation -->
     <nav class="bottom-nav" id="bottomNav" role="tablist" aria-label="Main Navigation">
+      <div class="bnav-slider" id="bnavSlider" aria-hidden="true"></div>
       <button type="button" class="bnav-btn active" data-tab="tones">
         <span class="bnav-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -195,17 +199,118 @@
         if (mw) mw.classList.toggle("speaking", !!on);
       }
 
+      let cheerResetTimer = null;
+      function setMascotMood(mood) {
+        const src = mood === "cheer" ? "assets/art/mascot-cheer.webp" : "assets/art/mascot.webp";
+        const cmImg = document.getElementById("coachMascotImg");
+        const bmImg = document.getElementById("brandMascotImg");
+        if (cmImg && cmImg.getAttribute("src") !== src) cmImg.src = src;
+        if (bmImg && bmImg.getAttribute("src") !== src) bmImg.src = src;
+      }
+
       function cheerMascot(msg) {
         const mw = document.getElementById("mascotWrap");
+        const seal = document.getElementById("brandSeal");
         const cm = document.getElementById("coachMsg");
+        setMascotMood("cheer");
         if (mw) {
           mw.classList.remove("cheer");
           void mw.offsetWidth;
           mw.classList.add("cheer");
-          setTimeout(() => mw.classList.remove("cheer"), 750);
+        }
+        if (seal) {
+          seal.classList.remove("cheer");
+          void seal.offsetWidth;
+          seal.classList.add("cheer");
         }
         if (msg && cm) cm.textContent = msg;
+        clearTimeout(cheerResetTimer);
+        cheerResetTimer = setTimeout(() => {
+          if (mw) mw.classList.remove("cheer");
+          if (seal) seal.classList.remove("cheer");
+          setMascotMood("idle");
+        }, 2200);
       }
+
+      // Daily XP + Level + Floating Jewel Particle Motivation Engine
+      const XP_KEY = "nihao_xp_v1";
+      let xpState = (() => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(XP_KEY) || "null");
+          if (raw && typeof raw.xp === "number") return raw;
+        } catch (_) {}
+        return { xp: 0, day: "", streakDays: 1 };
+      })();
+
+      function todayStamp() {
+        const d = new Date();
+        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+      }
+
+      function syncXpUi(pop) {
+        const lvl = Math.floor(xpState.xp / 100) + 1;
+        const pct = Math.max(8, xpState.xp % 100);
+        const xpVal = document.getElementById("xpVal");
+        const xpPill = document.getElementById("xpPill");
+        const xpFlame = document.getElementById("xpFlame");
+        const lvlEl = document.getElementById("coachLvl");
+        const barEl = document.getElementById("coachXpFill");
+        if (xpFlame && !xpFlame.innerHTML) xpFlame.innerHTML = ICONS.flame;
+        if (xpVal) xpVal.textContent = xpState.xp + " XP";
+        if (lvlEl) lvlEl.textContent = String(lvl);
+        if (barEl) barEl.style.width = pct + "%";
+        if (pop && xpPill) {
+          xpPill.classList.remove("xp-pop");
+          void xpPill.offsetWidth;
+          xpPill.classList.add("xp-pop");
+        }
+      }
+
+      function spawnFloater(text, originEl, accent) {
+        const el = document.createElement("div");
+        el.className = "xp-floater" + (accent ? " " + accent : "");
+        el.textContent = text;
+        let x = window.innerWidth * 0.5;
+        let y = window.innerHeight * 0.44;
+        if (originEl && typeof originEl.getBoundingClientRect === "function") {
+          const r = originEl.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            x = r.left + r.width * 0.5;
+            y = Math.max(70, r.top + 8);
+          }
+        }
+        el.style.left = Math.max(48, Math.min(window.innerWidth - 48, x)) + "px";
+        el.style.top = y + "px";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 980);
+      }
+
+      function earnXp(pts, label, originEl) {
+        const add = Math.max(1, Number(pts) || 0);
+        const oldLvl = Math.floor(xpState.xp / 100) + 1;
+        const today = todayStamp();
+        if (xpState.day && xpState.day !== today) {
+          xpState.streakDays = (xpState.streakDays || 1) + 1;
+        }
+        xpState.day = today;
+        xpState.xp += add;
+        try { localStorage.setItem(XP_KEY, JSON.stringify(xpState)); } catch (_) {}
+        syncXpUi(true);
+        spawnFloater(label || ("+" + add + " XP"), originEl, add >= 15 ? "gold" : "");
+        const newLvl = Math.floor(xpState.xp / 100) + 1;
+        if (newLvl > oldLvl) {
+          haptic("celebrate");
+          burstConfetti();
+          cheerMascot("Level " + newLvl + " unlocked! 太棒了!");
+          showToast("Level " + newLvl + " Scholar unlocked! (" + xpState.xp + " XP)");
+        } else if (add >= 10) {
+          cheerMascot();
+        }
+      }
+
+      syncXpUi(false);
+      const xpPillBtn = document.getElementById("xpPill");
+      if (xpPillBtn) xpPillBtn.onclick = openCoachGuideSheet;
 
       let masteredStat = { done: 0, total: 152 };
       const sheetBackdrop = document.getElementById("sheetBackdrop");
@@ -249,23 +354,25 @@
         const due = getDueCount();
         if (msg) {
           msg.textContent = due > 0
-            ? `${due} SRS card${due > 1 ? "s" : ""} due now · ${masteredStat.done}/${masteredStat.total} HSK 1`
-            : `Tap any tone to train your ear · ${masteredStat.done}/${masteredStat.total} HSK 1`;
+            ? `${due} SRS card${due > 1 ? "s" : ""} due · ${masteredStat.done}/${masteredStat.total} HSK 1`
+            : `Tap a tone · ${masteredStat.done}/${masteredStat.total} HSK 1`;
         }
       }
 
       function openCoachGuideSheet() {
         const due = getDueCount();
+        const lvl = Math.floor(xpState.xp / 100) + 1;
         haptic("tap");
         cheerMascot();
         speak("你好");
         openSheet(
           `<div class="sheet-coach-head">
-            <img src="assets/art/mascot.webp" alt="Princess Mei" class="sheet-avatar" />
-            <div>
-              <h3>Princess Mei · Study Guide</h3>
-              <div class="small muted">${masteredStat.done}/${masteredStat.total} HSK 1 mastered · ${due} SM-2 due now</div>
+            <img src="assets/art/mascot-cheer.webp" alt="Princess Mei" class="sheet-avatar" />
+            <div style="flex:1;min-width:0">
+              <h3>Princess Mei · Level ${lvl}</h3>
+              <div class="small muted">${xpState.xp} XP · ${masteredStat.done}/${masteredStat.total} HSK 1 · ${due} due</div>
             </div>
+            <img src="assets/art/badge-master.webp" alt="Scholar Crest" class="sheet-badge" />
           </div>
           <div class="sheet-section">
             <div class="sheet-label">Tone Color-Coding (Dual-Coding Memory)</div>
@@ -278,10 +385,10 @@
             </div>
           </div>
           <div class="sheet-section">
-            <div class="sheet-label">Why You Learn Faster Here</div>
-            <p class="small muted" style="margin:0">Every character uses tone dual-coding, two-syllable flow pairs, SM-2 spaced repetition intervals, audio-first recall, and animated official stroke order — all 100% offline.</p>
+            <div class="sheet-label">Natural Tone Flow (Sandhi)</div>
+            <p class="small muted" style="margin:0">In real Mandarin speech, <strong>3rd + 3rd</strong> shifts to <strong>2nd + 3rd</strong> (你好 → ní hǎo), <strong>一</strong> becomes <strong>yí</strong> before 4th tone &amp; <strong>yì</strong> before others, and <strong>不</strong> becomes <strong>bú</strong> before 4th tone.</p>
           </div>
-          <button type="button" class="btn btn-primary btn-duo-cta" id="sheetCloseBtn" style="margin-top:12px">Got it</button>`,
+          <button type="button" class="btn btn-primary btn-duo-cta" id="sheetCloseBtn" style="margin-top:12px">Let's Learn!</button>`,
           (el) => {
             const cb = el.querySelector("#sheetCloseBtn");
             if (cb) cb.onclick = () => { haptic("tick"); closeSheet(); };
@@ -436,6 +543,9 @@
         haptic(changed ? "tick" : "tap");
         document.querySelectorAll("#mainTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
         document.querySelectorAll("#bottomNav .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+        const slider = document.getElementById("bnavSlider");
+        const tabIdx = Math.max(0, TAB_ORDER.indexOf(id));
+        if (slider) slider.style.transform = `translateX(${tabIdx * 100}%)`;
         document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + id));
         refreshCoachBanner(id);
         movePill();
@@ -520,17 +630,24 @@
       function colorize(hanzi, pinyin) {
         const py = String(pinyin || "");
         const hz = String(hanzi || "");
-        const sylRegex = /(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ]+(?:ng(?![aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ])|n(?![aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ])|r(?![aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ]))?/gi;
+        const V = "aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ";
+        const sylRegex = new RegExp(`(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[${V}]+(?:ng(?![${V}])|n(?![${V}]))?(?:r(?![${V}]))?`, "gi");
         const tones = [];
+        const erhuaFlags = [];
         const pinyinHtml = py.replace(sylRegex, m => {
           const t = detectTone(m);
+          const isErhua = /r$/i.test(m) && !/^[eēéěè]r$/i.test(m);
           tones.push(t);
+          erhuaFlags.push(isErhua);
           return `<span class="t${t}">${escHtml(m)}</span>`;
         });
         let ti = 0;
         const hanziHtml = [...hz].map(ch => {
           if (/[\u4e00-\u9fff]/.test(ch)) {
-            const t = (ch === "儿" && ti >= tones.length) ? 0 : (tones[ti++] ?? 0);
+            if (ch === "儿" && ti > 0 && erhuaFlags[ti - 1]) {
+              return `<span class="t0">${escHtml(ch)}</span>`;
+            }
+            const t = tones[ti++] ?? 0;
             return `<span class="t${t}">${escHtml(ch)}</span>`;
           }
           return escHtml(ch);
@@ -544,6 +661,8 @@
         burstConfetti,
         colorize,
         haptic,
+        earnXp,
+        cheerMascot,
         icons: ICONS,
         openSheet,
         closeSheet,

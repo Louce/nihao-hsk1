@@ -215,8 +215,72 @@ button, .tile, .bnav-btn, .tab-btn, .tone-card, .fc-inner, .chip, .chip-btn {
   place-items: center;
   font-weight: 800;
   font-size: 16px;
-  box-shadow: 0 5px 14px rgba(31, 118, 96, 0.22);
-  transition: transform 0.35s var(--spring);
+  box-shadow: 0 5px 14px rgba(34, 229, 155, 0.28);
+  transition: transform 0.35s var(--spring), box-shadow 0.25s ease;
+}
+.seal.cheer {
+  animation: sealCheer 0.72s var(--spring) 2;
+  box-shadow: 0 0 0 3px var(--gold-soft), 0 6px 18px rgba(255, 209, 59, 0.42);
+}
+@keyframes sealCheer {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  40% { transform: scale(1.16) rotate(-7deg); }
+  75% { transform: scale(1.08) rotate(5deg); }
+}
+
+/* Vibrant Live XP & Flame Streak Pill */
+.xp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 209, 59, 0.36);
+  background: linear-gradient(135deg, var(--gold-soft), rgba(255, 94, 126, 0.14));
+  color: var(--gold);
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.22s var(--spring), box-shadow 0.25s ease;
+}
+.xp-pill:active { transform: scale(0.92); }
+.xp-pill .xp-flame { display: inline-flex; animation: flamePulse 2.2s ease-in-out infinite; }
+.xp-pill .xp-flame svg { width: 15px; height: 15px; stroke-width: 2.3; }
+.xp-pill.xp-pop {
+  animation: xpPopAnim 0.48s var(--spring);
+  box-shadow: 0 0 0 5px var(--gold-soft);
+}
+@keyframes flamePulse { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.14) rotate(4deg); } }
+@keyframes xpPopAnim { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+
+/* Floating +XP Jewel Particle */
+.xp-floater {
+  position: fixed;
+  z-index: 998;
+  pointer-events: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary), var(--sky));
+  color: #061318;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 22px rgba(34, 229, 155, 0.42);
+  transform: translate(-50%, 0);
+  animation: xpFloatUp 0.95s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+body:not(.dark) .xp-floater { color: #ffffff; }
+.xp-floater.gold {
+  background: linear-gradient(135deg, #ffd13b, #ff8f2b);
+  color: #1c1200;
+  box-shadow: 0 8px 24px rgba(255, 209, 59, 0.48);
+}
+@keyframes xpFloatUp {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, -8px) scale(1.12); }
+  75% { opacity: 1; transform: translate(-50%, -44px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -66px) scale(0.88); }
 }
 .brand:hover .seal { transform: rotate(-5deg) scale(1.05); }
 .brand h1 { margin: 0; font-size: 17.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-strong); }
@@ -308,10 +372,26 @@ button, select, input { font: inherit; }
 .btn:disabled { opacity: 0.55; cursor: default; transform: none; }
 
 .btn-primary {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, var(--primary), var(--sky));
   border-color: transparent;
   color: #ffffff;
   box-shadow: 0 8px 24px rgba(34, 229, 155, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -120%;
+  width: 55%; height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255,255,255,0.34), transparent);
+  transform: skewX(-20deg);
+  animation: ctaSheen 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ctaSheen {
+  0%, 72% { left: -120%; }
+  100% { left: 165%; }
 }
 body.dark .btn-primary { color: #061318; font-weight: 900; }
 .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
@@ -553,22 +633,40 @@ h2 { margin: 0 0 4px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em
 h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; color: var(--text-strong); }
 
 /* Vibrant Jewel-Glow Per-Tone Cards (Rich Pop on Deep Midnight) */
-.tone-card { cursor: pointer; position: relative; }
-.tone-card[data-tone="1"] { background: linear-gradient(155deg, var(--tone1-tint), var(--solid) 68%); border-color: rgba(56, 182, 255, 0.34); }
-.tone-card[data-tone="2"] { background: linear-gradient(155deg, var(--tone2-tint), var(--solid) 68%); border-color: rgba(34, 229, 155, 0.34); }
-.tone-card[data-tone="3"] { background: linear-gradient(155deg, var(--tone3-tint), var(--solid) 68%); border-color: rgba(255, 209, 59, 0.36); }
-.tone-card[data-tone="4"] { background: linear-gradient(155deg, var(--tone4-tint), var(--solid) 68%); border-color: rgba(255, 94, 126, 0.34); }
-.tone-card[data-tone="0"] { background: linear-gradient(155deg, var(--tone0-tint), var(--solid) 68%); border-color: rgba(181, 123, 255, 0.32); }
+.tone-card { cursor: pointer; position: relative; overflow: hidden; }
+.tone-card[data-tone="1"] { background: linear-gradient(155deg, var(--tone1-tint), var(--solid) 68%); border-color: rgba(56, 182, 255, 0.34); --tc-glow: var(--tone1); }
+.tone-card[data-tone="2"] { background: linear-gradient(155deg, var(--tone2-tint), var(--solid) 68%); border-color: rgba(34, 229, 155, 0.34); --tc-glow: var(--tone2); }
+.tone-card[data-tone="3"] { background: linear-gradient(155deg, var(--tone3-tint), var(--solid) 68%); border-color: rgba(255, 209, 59, 0.36); --tc-glow: var(--tone3); }
+.tone-card[data-tone="4"] { background: linear-gradient(155deg, var(--tone4-tint), var(--solid) 68%); border-color: rgba(255, 94, 126, 0.34); --tc-glow: var(--tone4); }
+.tone-card[data-tone="0"] { background: linear-gradient(155deg, var(--tone0-tint), var(--solid) 68%); border-color: rgba(181, 123, 255, 0.32); --tc-glow: var(--tone0); }
 
 .tone-card.playing {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px var(--primary-soft), var(--shadow-md);
-  transform: translateY(-2px) scale(1.01);
+  border-color: var(--tc-glow, var(--primary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc-glow, var(--primary)) 28%, transparent), var(--shadow-md);
+  transform: translateY(-3px) scale(1.025);
+}
+.tone-card.playing .hanzi { animation: hanziPop 0.55s var(--spring); display: inline-block; }
+@keyframes hanziPop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.22) translateY(-3px); }
+  100% { transform: scale(1); }
 }
 .tone-svg { width: 100%; height: 58px; margin: 6px 0; overflow: visible; }
 .tone-path { stroke-dasharray: 160; stroke-dashoffset: 0; }
 .tone-card.playing .tone-path { animation: drawLine 0.72s var(--ease) both; }
+.tone-orb { opacity: 0.9; filter: drop-shadow(0 0 5px currentColor); transition: r 0.2s ease; }
+.tone-card.playing .tone-orb { opacity: 1; filter: drop-shadow(0 0 9px currentColor); }
 @keyframes drawLine { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
+
+/* Staggered Spring Cascade Entrance for Cards */
+.card-pop {
+  animation: cardPopIn 0.42s var(--spring) both;
+  animation-delay: calc(var(--stagger, 0) * 26ms);
+}
+@keyframes cardPopIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 
 /* Ear Check Tone Buttons */
 .duo-opt-btn {
@@ -920,7 +1018,7 @@ body.native-app #offlineBtn, body.native-app #voiceBtn { display: none; }
     margin-top: 8px;
   }
 
-  /* Evolved Floating Glassmorphic Bottom Pill Dock (Ergonomic Thumb Arc) */
+  /* Evolved Floating Glassmorphic Bottom Pill Dock with Gliding Spring Slider */
   .bottom-nav {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -934,10 +1032,26 @@ body.native-app #offlineBtn, body.native-app #voiceBtn { display: none; }
     -webkit-backdrop-filter: blur(26px);
     border: 1px solid var(--border-hi);
     border-radius: 26px;
-    padding: 6px 8px;
+    padding: 6px;
     box-shadow: var(--shadow-dock), var(--inner-hi);
   }
+  .bnav-slider {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / 3);
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--primary-soft), var(--sky-soft));
+    border: 1px solid color-mix(in srgb, var(--primary) 34%, transparent);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 18%, transparent);
+    transition: transform 0.42s var(--spring);
+    pointer-events: none;
+    z-index: 0;
+  }
   .bnav-btn {
+    position: relative;
+    z-index: 1;
     border: none;
     background: transparent;
     color: var(--muted);
@@ -946,27 +1060,27 @@ body.native-app #offlineBtn, body.native-app #voiceBtn { display: none; }
     align-items: center;
     justify-content: center;
     gap: 2px;
-    padding: 4px 0;
+    padding: 5px 0;
     border-radius: 20px;
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
-    transition: color 0.25s var(--ease), background 0.25s var(--ease), transform 0.25s var(--spring);
+    transition: color 0.25s var(--ease), transform 0.25s var(--spring);
   }
   .bnav-pill {
     width: 48px;
-    height: 28px;
+    height: 26px;
     border-radius: 999px;
     display: grid;
     place-items: center;
-    transition: background 0.3s var(--ease), transform 0.3s var(--spring);
+    transition: transform 0.34s var(--spring);
   }
-  .bnav-pill svg { width: 20px; height: 20px; stroke-width: 2.1; }
+  .bnav-pill svg { width: 20px; height: 20px; stroke-width: 2.2; }
   .bnav-btn.active { color: var(--primary); }
   .bnav-btn.active .bnav-pill {
-    background: var(--primary-soft);
+    background: transparent;
     color: var(--primary);
-    transform: translateY(-1px);
+    transform: translateY(-2px) scale(1.1);
   }
   .bnav-btn:active { transform: scale(0.92); }
 
@@ -1036,18 +1150,162 @@ body.native-app #offlineBtn, body.native-app #voiceBtn { display: none; }
   }
 }
 
-/* Ultra-Calm 1-Line Princess Coach Pill (Progressive Disclosure) */
-.coach-slim {
-  padding: 10px 14px;
+/* Spirited Animated Tones Magic Hero Banner (Nano Banana Princess Mei + Live SVG Ribbons) */
+.tones-magic-hero {
+  position: relative;
+  min-height: 92px;
+  padding: 12px 14px;
   gap: 12px;
-  border-radius: 20px;
+  border-radius: 22px;
   margin-bottom: 14px;
   cursor: pointer;
+  overflow: hidden;
+  background: #0d1322;
+  border: 1px solid rgba(56, 182, 255, 0.34);
+  box-shadow: 0 10px 28px rgba(9, 14, 28, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
-.coach-slim .mascot-wrap { width: 52px; height: 52px; border-radius: 16px; }
-.coach-slim .coach-kicker { font-size: 10px; margin-bottom: 1px; }
-.coach-slim .coach-msg { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.coach-more { font-size: 12px; font-weight: 800; color: var(--primary); flex-shrink: 0; }
+.tmh-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  animation: panSlow 18s ease-in-out infinite alternate;
+  opacity: 0.92;
+}
+.tones-magic-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(10, 14, 26, 0.94) 0%, rgba(10, 14, 26, 0.78) 54%, rgba(10, 14, 26, 0.14) 100%);
+  pointer-events: none;
+}
+.tmh-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.tmh-avatar {
+  position: relative;
+  z-index: 2;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 209, 59, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+}
+.tmh-body {
+  position: relative;
+  z-index: 2;
+  max-width: 60%;
+}
+.tmh-body .coach-kicker { color: #22e59b; font-size: 10.5px; margin-bottom: 2px; }
+.tmh-body .coach-msg { color: #ffffff; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tmh-bar-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.tmh-xp-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.tmh-xp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22e59b, #38b6ff, #ffd13b);
+  transition: width 0.5s var(--spring);
+}
+.tmh-guide-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffd13b;
+  flex-shrink: 0;
+}
+.sheet-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 209, 59, 0.48);
+  animation: sealCheer 3.4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* Tone Sandhi / Spoken Flow Hint Pill inside Word Sheet & Flashcard */
+.sandhi-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 8px 11px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--gold-soft), var(--sky-soft));
+  border: 1px solid color-mix(in srgb, var(--gold) 32%, transparent);
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.38;
+  text-align: left;
+}
+.sandhi-tip strong { color: var(--gold); }
+
+/* Animated Scholar Seal Stamp on Passed Calligraphy Boxes */
+.cv-seal-stamp {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 2.5px solid #ff4769;
+  background: rgba(255, 71, 105, 0.14);
+  color: #ff4769;
+  font-size: 20px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: rotate(-10deg);
+  box-shadow: 0 4px 14px rgba(255, 71, 105, 0.28);
+  animation: stampSlam 0.45s var(--spring) both;
+}
+@keyframes stampSlam {
+  0% { opacity: 0; transform: scale(2.4) rotate(-26deg); }
+  65% { opacity: 1; transform: scale(0.92) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-10deg); }
+}
+.canvas-frame { position: relative; }
+
+/* Trophy Emblem in Exam Results & Celebrations */
+.trophy-hero-img {
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 209, 59, 0.6);
+  box-shadow: 0 10px 28px rgba(255, 209, 59, 0.28);
+  margin: 0 auto 10px;
+  display: block;
+  animation: trophyBounce 0.7s var(--spring) both;
+}
+@keyframes trophyBounce {
+  0% { opacity: 0; transform: scale(0.4) rotate(-16deg); }
+  65% { opacity: 1; transform: scale(1.1) rotate(5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* Audio Playing Pulse Halo */
+.audio-pulse {
+  animation: audioRing 0.75s ease-out;
+}
+@keyframes audioRing {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sky) 65%, transparent); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
 
 /* Quiet Tone Label (no noisy background pill) */
 .tone-mini-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.02em; opacity: 0.9; }

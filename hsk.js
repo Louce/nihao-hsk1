@@ -198,7 +198,7 @@
     "我们": { h: "我们去学校。", p: "Wǒmen qù xuéxiào.", m: "We are going to school." },
     "这": { h: "这是我的书。", p: "Zhè shì wǒ de shū.", m: "This is my book." },
     "那": { h: "那是他的杯子。", p: "Nà shì tā de bēizi.", m: "That is his cup." },
-    "哪": { h: "你去哪一个商店？", p: "Nǐ qù nǎ yī gè shāngdiàn?", m: "Which store are you going to?" },
+    "哪": { h: "你去哪一个商店？", p: "Nǐ qù nǎ yí gè shāngdiàn?", m: "Which store are you going to?" },
     "哪儿": { h: "你在哪儿？", p: "Nǐ zài nǎr?", m: "Where are you?" },
     "谁": { h: "他是谁？", p: "Tā shì shéi?", m: "Who is he?" },
     "什么": { h: "这是什么？", p: "Zhè shì shénme?", m: "What is this?" },
@@ -208,7 +208,7 @@
     "怎么样": { h: "今天天气怎么样？", p: "Jīntiān tiānqì zěnmeyàng?", m: "How is the weather today?" },
 
     // Numbers
-    "一": { h: "我买一个苹果。", p: "Wǒ mǎi yī gè píngguǒ.", m: "I am buying one apple." },
+    "一": { h: "我买一个苹果。", p: "Wǒ mǎi yí gè píngguǒ.", m: "I am buying one apple." },
     "二": { h: "现在十二点。", p: "Xiànzài shí'èr diǎn.", m: "It is twelve o'clock now." },
     "三": { h: "我有三本书。", p: "Wǒ yǒu sān běn shū.", m: "I have three books." },
     "四": { h: "现在下午四点。", p: "Xiànzài xiàwǔ sì diǎn.", m: "It is 4 PM now." },
@@ -264,7 +264,7 @@
     "商店": { h: "我去商店买水果。", p: "Wǒ qù shāngdiàn mǎi shuǐguǒ.", m: "I am going to the store to buy fruit." },
     "医院": { h: "爸爸去医院了。", p: "Bàba qù yīyuàn le.", m: "Dad went to the hospital." },
     "火车站": { h: "我去火车站接朋友。", p: "Wǒ qù huǒchēzhàn jiē péngyou.", m: "I am going to the train station to meet a friend." },
-    "桌子": { h: "桌子上有一本书。", p: "Zhuōzi shàng yǒu yī běn shū.", m: "There is a book on the table." },
+    "桌子": { h: "桌子上有一本书。", p: "Zhuōzi shàng yǒu yì běn shū.", m: "There is a book on the table." },
     "椅子": { h: "小猫在椅子下面。", p: "Xiǎo māo zài yǐzi xiàmiàn.", m: "The little cat is under the chair." },
     "电脑": { h: "这是我的电脑。", p: "Zhè shì wǒ de diànnǎo.", m: "This is my computer." },
     "电视": { h: "晚上我看电视。", p: "Wǎnshang wǒ kàn diànshì.", m: "I watch TV in the evening." },
@@ -285,13 +285,13 @@
     "钱": { h: "这件衣服多少钱？", p: "Zhè jiàn yīfu duōshao qián?", m: "How much are these clothes?" },
     "衣服": { h: "这件衣服很漂亮。", p: "Zhè jiàn yīfu hěn piàoliang.", m: "These clothes are very pretty." },
     "天气": { h: "今天天气很热。", p: "Jīntiān tiānqì hěn rè.", m: "The weather is hot today." },
-    "猫": { h: "我有一只小猫。", p: "Wǒ yǒu yī zhī xiǎo māo.", m: "I have a little cat." },
+    "猫": { h: "我有一只小猫。", p: "Wǒ yǒu yì zhī xiǎo māo.", m: "I have a little cat." },
     "狗": { h: "我看见小狗了。", p: "Wǒ kànjiàn xiǎo gǒu le.", m: "I saw the little dog." },
     "东西": { h: "我想去商店买东西。", p: "Wǒ xiǎng qù shāngdiàn mǎi dōngxi.", m: "I want to go to the store to buy things." },
 
     // Verbs
     "是": { h: "这是我的电脑。", p: "Zhè shì wǒ de diànnǎo.", m: "This is my computer." },
-    "有": { h: "我有一只小猫。", p: "Wǒ yǒu yī zhī xiǎo māo.", m: "I have a little cat." },
+    "有": { h: "我有一只小猫。", p: "Wǒ yǒu yì zhī xiǎo māo.", m: "I have a little cat." },
     "在": { h: "妈妈在家做饭。", p: "Māma zài jiā zuòfàn.", m: "Mom is cooking at home." },
     "做": { h: "你在做什么？", p: "Nǐ zài zuò shénme?", m: "What are you doing?" },
     "吃": { h: "我想吃苹果。", p: "Wǒ xiǎng chī píngguǒ.", m: "I want to eat an apple." },
@@ -306,7 +306,7 @@
     "写": { h: "我会写我的名字。", p: "Wǒ huì xiě wǒ de míngzi.", m: "I can write my name." },
     "学习": { h: "我每天学习汉语。", p: "Wǒ měitiān xuéxí Hànyǔ.", m: "I study Chinese every day." },
     "工作": { h: "她在学校工作。", p: "Tā zài xuéxiào gōngzuò.", m: "She works at the school." },
-    "买": { h: "我想买一件衣服。", p: "Wǒ xiǎng mǎi yī jiàn yīfu.", m: "I want to buy clothes." },
+    "买": { h: "我想买一件衣服。", p: "Wǒ xiǎng mǎi yí jiàn yīfu.", m: "I want to buy clothes." },
     "开": { h: "爸爸会开车。", p: "Bàba huì kāichē.", m: "Dad knows how to drive." },
     "坐": { h: "我坐飞机去中国。", p: "Wǒ zuò fēijī qù Zhōngguó.", m: "I take a plane to China." },
     "住": { h: "我住在北京。", p: "Wǒ zhù zài Běijīng.", m: "I live in Beijing." },
@@ -351,10 +351,10 @@
     "对不起": { h: "对不起，我来晚了。", p: "Duìbuqǐ, wǒ lái wǎn le.", m: "Sorry, I am late." },
     "没关系": { h: "没关系，请进。", p: "Méi guānxi, qǐng jìn.", m: "It doesn't matter, please come in." },
     "再见": { h: "老师，再见！", p: "Lǎoshī, zàijiàn!", m: "Goodbye, Teacher!" },
-    "个": { h: "我买了一个杯子。", p: "Wǒ mǎi le yī gè bēizi.", m: "I bought a cup." },
+    "个": { h: "我买了一个杯子。", p: "Wǒ mǎi le yí gè bēizi.", m: "I bought a cup." },
     "岁": { h: "他今年二十岁。", p: "Tā jīnnián èrshí suì.", m: "He is twenty years old this year." },
     "块": { h: "这个苹果五块钱。", p: "Zhège píngguǒ wǔ kuài qián.", m: "This apple costs five yuan." },
-    "本": { h: "桌上有一本书。", p: "Zhuō shàng yǒu yī běn shū.", m: "There is a book on the desk." },
+    "本": { h: "桌上有一本书。", p: "Zhuō shàng yǒu yì běn shū.", m: "There is a book on the desk." },
     "些": { h: "我买了一些水果。", p: "Wǒ mǎi le yìxiē shuǐguǒ.", m: "I bought some fruit." },
     "一点儿": { h: "我会说一点儿汉语。", p: "Wǒ huì shuō yìdiǎnr Hànyǔ.", m: "I can speak a little Chinese." }
   };
@@ -700,7 +700,48 @@
     const openTones = typeof safeApi.openTones === "function" ? safeApi.openTones : function () {};
     const onProgress = typeof safeApi.onProgress === "function" ? safeApi.onProgress : function () {};
     const haptic = typeof safeApi.haptic === "function" ? safeApi.haptic : function () {};
+    const earnXp = typeof safeApi.earnXp === "function" ? safeApi.earnXp : function () {};
     const apiIcons = safeApi.icons && typeof safeApi.icons === "object" ? safeApi.icons : {};
+
+    function getSandhiTip(hanzi, pinyin) {
+      const notes = [];
+      const clauses = String(hanzi || "").split(/[，。？！,?!\s]+/);
+      const pyClauses = String(pinyin || "").split(/[，。？！,?!]+/);
+      const V = "aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ";
+      const sylRe = new RegExp("(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[" + V + "]+(?:ng(?![ " + V + "])|n(?![ " + V + "]))?(?:r(?![ " + V + "]))?", "gi");
+      let found33 = "";
+      for (let c = 0; c < clauses.length && !found33; c++) {
+        const hzChars = Array.from(clauses[c]).filter(function (ch) { return /[\u4e00-\u9fff]/.test(ch); });
+        const syls = (pyClauses[c] || "").match(sylRe) || [];
+        let hi = 0;
+        const pairs = [];
+        for (let s = 0; s < syls.length && hi < hzChars.length; s++) {
+          const isT3 = /[ǎěǐǒǔǚ]/i.test(syls[s]);
+          pairs.push({ h: hzChars[hi], p: syls[s], t3: isT3 });
+          hi++;
+          if (hi < hzChars.length && hzChars[hi] === "儿" && /r$/i.test(syls[s]) && !/^[eēéěè]r$/i.test(syls[s])) {
+            hi++;
+          }
+        }
+        for (let i = 0; i < pairs.length - 1; i++) {
+          if (pairs[i].t3 && pairs[i + 1].t3) {
+            found33 = pairs[i].h + pairs[i + 1].h;
+            break;
+          }
+        }
+      }
+      if (found33) {
+        notes.push("<strong>Tone Flow:</strong> " + esc(found33) + " has two 3rd tones — spoken as rising 2nd + 3rd naturally.");
+      }
+      if (/一/.test(hanzi) && /\b(yí|yì)/i.test(pinyin)) {
+        notes.push("<strong>Tone Flow:</strong> 一 (yī) shifts to <strong>yí</strong> before 4th tone, or <strong>yì</strong> before 1st/2nd/3rd.");
+      }
+      if (/不/.test(hanzi) && /\bbú\b/i.test(pinyin)) {
+        notes.push("<strong>Tone Flow:</strong> 不 (bù) shifts to rising <strong>bú</strong> before a 4th tone.");
+      }
+      if (!notes.length) return "";
+      return '<div class="sandhi-tip">' + ico("sparkle") + '<div>' + notes.join("<br>") + '</div></div>';
+    }
     function ico(name) {
       return apiIcons[name] || FALLBACK_ICONS[name] || "";
     }
@@ -1139,7 +1180,7 @@
         const done = state.mastered.has(w.h);
         const c = colorize(w.h, w.p);
         html +=
-          '<div class="tile word-tile word-zen' + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '" role="button" tabindex="0">' +
+          '<div class="tile word-tile word-zen' + (i < 20 ? " card-pop" : "") + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '" role="button" tabindex="0"' + (i < 20 ? ' style="--stagger:' + Math.min(i, 12) + '"' : '') + '>' +
             '<div class="word-zen-top">' +
               '<div class="hanzi">' + c.hanziHtml + '</div>' +
               '<button type="button" class="zen-dot' + (done ? " on" : "") + '" data-act="toggle" title="' + (done ? "Mastered" : "Mark mastered") + '" aria-label="Toggle mastered" aria-pressed="' + (done ? "true" : "false") + '">' + ico("check") + '</button>' +
@@ -1181,6 +1222,7 @@
           '<div style="display:flex;align-items:center;gap:8px">' + ico("speaker") + '<span>' + exC.hanziHtml + '</span></div>' +
           '<div class="small muted" style="margin-top:3px">' + exC.pinyinHtml + ' · ' + esc(ex.m) + '</div>' +
         '</div>' +
+        getSandhiTip(ex.h, ex.p) +
         '<div class="small muted" style="margin-top:10px">' + esc(srsStatus) + '</div>' +
         '<div class="gap" style="margin-top:14px;flex-wrap:nowrap">' +
           '<button type="button" class="btn btn-soft" id="wdWrite" style="flex:1">' + ico("pen") + '<span>Write</span></button>' +
@@ -1191,12 +1233,20 @@
           const cx = sheetEl.querySelector("#wdCtx");
           const wr = sheetEl.querySelector("#wdWrite");
           const tg = sheetEl.querySelector("#wdToggle");
-          if (sp) sp.onclick = function () { haptic("tap"); speak(word.h); };
-          if (cx) cx.onclick = function () { haptic("tap"); speak(ex.h); };
+          function pulseEl(el) {
+            if (!el) return;
+            el.classList.remove("audio-pulse");
+            void el.offsetWidth;
+            el.classList.add("audio-pulse");
+          }
+          if (sp) sp.onclick = function () { haptic("tap"); pulseEl(sp); speak(word.h); };
+          if (cx) cx.onclick = function () { haptic("tap"); pulseEl(cx); speak(ex.h); };
           if (wr) wr.onclick = function () { haptic("tap"); openCanvas(word.h, word.p, word.m); };
           if (tg) tg.onclick = function () {
+            const wasDone = state.mastered.has(word.h);
             toggleMastered(word.h);
             const nowDone = state.mastered.has(word.h);
+            if (!wasDone && nowDone) earnXp(10, "+10 XP · 掌握!", tg);
             tg.className = "btn " + (nowDone ? "btn-primary" : "btn-soft");
             tg.innerHTML = ico("check") + '<span>' + (nowDone ? "Mastered" : "Mark Mastered") + '</span>';
             if (state.unit === "unlearned") renderWordsGrid();
@@ -1234,7 +1284,9 @@
 
       const btn = e.target.closest("button[data-act]");
       if (btn && btn.getAttribute("data-act") === "toggle") {
+        const wasDone = state.mastered.has(word.h);
         toggleMastered(word.h);
+        if (!wasDone && state.mastered.has(word.h)) earnXp(10, "+10 XP", btn);
         if (state.unit === "unlearned") {
           renderWordsGrid();
         } else {
@@ -1320,6 +1372,7 @@
                 '<div style="display:inline-flex;align-items:center;justify-content:center;gap:6px">' + ico("speaker") + '<span>' + exColor.hanziHtml + '</span></div>' +
                 '<div class="small muted">' + exColor.pinyinHtml + ' · ' + esc(ex.m) + '</div>' +
               '</div>' +
+              getSandhiTip(ex.h, ex.p) +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1374,9 +1427,28 @@
       touchActive = true;
     }, { passive: true });
 
+    panelCards.addEventListener("touchmove", function (e) {
+      if (!touchActive || !e.touches || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        const stage = panelCards.querySelector(".fc-stage");
+        if (stage) {
+          stage.style.transition = "none";
+          const clamped = Math.max(-110, Math.min(110, dx));
+          stage.style.transform = "translateX(" + (clamped * 0.55) + "px) rotate(" + (clamped * 0.045) + "deg)";
+        }
+      }
+    }, { passive: true });
+
     panelCards.addEventListener("touchend", function (e) {
       if (!touchActive) return;
       touchActive = false;
+      const stage = panelCards.querySelector(".fc-stage");
+      if (stage) {
+        stage.style.transition = "transform 0.36s var(--spring)";
+        stage.style.transform = "";
+      }
       if (!e.changedTouches || e.changedTouches.length === 0) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
@@ -1393,6 +1465,11 @@
 
     panelCards.addEventListener("touchcancel", function () {
       touchActive = false;
+      const stage = panelCards.querySelector(".fc-stage");
+      if (stage) {
+        stage.style.transition = "transform 0.3s var(--spring)";
+        stage.style.transform = "";
+      }
     }, { passive: true });
 
     panelCards.addEventListener("click", function (e) {
@@ -1421,6 +1498,9 @@
         const rating = srsBtn.getAttribute("data-srs");
         const wasActive = idx >= 0 && idx < queue.activeCount;
         rateCard(w, rating);
+        if (rating === "good" || rating === "easy") {
+          earnXp(rating === "easy" ? 12 : 8, rating === "easy" ? "+12 XP" : "+8 XP", srsBtn);
+        }
 
         const nextQueue = getCardQueue();
         state.cardFlipped = false;
@@ -1564,6 +1644,7 @@
           modeBarHtml +
           '<div class="duo-prog" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="duo-prog-fill" style="width:100%"></div></div>' +
           '<div class="tile" style="text-align:center;padding:26px">' +
+            (passed ? '<img src="assets/art/badge-master.webp" alt="HSK 1 Scholar Trophy" class="trophy-hero-img" />' : '') +
             '<span class="tag ' + (passed ? "" : "accent") + '" style="display:inline-flex;align-items:center;gap:6px">' +
               (passed ? ico("trophy") : ico("sparkle")) +
               '<span>' + (passed ? "HSK 1 Passed (≥ 120)" : "Needs Review (< 120)") + '</span>' +
@@ -1682,11 +1763,15 @@
         const ok = choice === q.answer;
         state.exam.answers[idx] = { choice: choice, correct: ok, section: q.section };
         if (ok) {
-          haptic("ok");
           state.exam.streak++;
           if (state.exam.streak % 5 === 0) {
+            haptic("celebrate");
+            earnXp(20, "+20 XP · " + state.exam.streak + "x!", optBtn);
             burstConfetti();
             showToast(state.exam.streak + " correct in a row!");
+          } else {
+            haptic("ok");
+            earnXp(6, "+6 XP", optBtn);
           }
         } else {
           haptic("err");
@@ -1723,7 +1808,8 @@
           renderExam();
           const res = computeExamScores();
           if (res.total >= 120) {
-            haptic("ok");
+            haptic("celebrate");
+            earnXp(30, "+30 XP · PASS!");
             burstConfetti();
             showToast("Passed HSK 1 Mock Exam! (" + res.total + "/200)");
           } else {
@@ -1884,10 +1970,12 @@
         renderRoadmap();
         const doneAll = Object.keys(state.habits).filter(function (k) { return state.habits[k]; }).length;
         if (doneAll === 4 && nextVal) {
-          haptic("ok");
+          haptic("celebrate");
+          earnXp(25, "+25 XP · ALL QUESTS!", hb);
           burstConfetti();
           showToast("All 4 daily quests done today!");
         } else {
+          if (nextVal) earnXp(10, "+10 XP", hb);
           haptic(nextVal ? "ok" : "tap");
         }
         return;
