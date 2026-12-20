@@ -17,9 +17,9 @@
   ];
 
   var CJK_FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", "Heiti SC", sans-serif';
-  var BOX_SIZE = 240;
+  var BOX_SIZE = 300;
   var WIDE_MAX_WIDTH = 640;
-  var WIDE_DEFAULT_HEIGHT = 220;
+  var WIDE_DEFAULT_HEIGHT = 240;
   var MAX_CHARS = 8;
 
   var FALLBACK_ICONS = {
@@ -306,10 +306,10 @@
   }
 
   function getInkWidth(pad) {
-    if (!pad.wide) return 10;
+    if (!pad.wide) return 12;
     var boxes = getPadBoxes(pad);
     var size = boxes.length > 0 ? boxes[0].size : 140;
-    return Math.max(5.5, Math.min(10, Math.round((size / BOX_SIZE) * 10 * 10) / 10));
+    return Math.max(6, Math.min(11, Math.round((size / BOX_SIZE) * 12 * 10) / 10));
   }
 
   var strokeCache = new Map();
@@ -381,7 +381,7 @@
     var cp = typeof ch.codePointAt === "function" ? ch.codePointAt(0) : ch.charCodeAt(0);
     var code = cp.toString(16).padStart(4, "0");
     var offlineList = Array.isArray(window.OFFLINE_STROKES) ? window.OFFLINE_STROKES : null;
-    var hasBundled = offlineList && offlineList.indexOf(code) !== -1;
+    var hasBundled = !offlineList || offlineList.indexOf(code) !== -1;
     var primaryUrl = hasBundled ? "./assets/strokes/" + code + ".json" : "/strokes?char=" + encodeURIComponent(ch);
 
     var req = fetch(primaryUrl)
@@ -677,6 +677,8 @@
       meaning: STARTER_WORDS[0].meaning,
       mode: "boxes",
       showGuide: true,
+      charIdx: 0,
+      passedChars: new Set(),
       pads: [],
       history: [],
       animPlaying: false,
@@ -684,6 +686,22 @@
       animRafId: null,
       pendingChipScroll: false
     };
+
+    var autoAdvanceTimer = null;
+    function clearAutoAdvance() {
+      if (autoAdvanceTimer) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
+    }
+
+    function useSingleFocus() {
+      if (state.mode !== "boxes") return false;
+      var chars = splitChars(state.hanzi);
+      if (chars.length <= 1) return false;
+      return isCompact || (typeof window !== "undefined" && window.innerWidth <= 680);
+    }
+    var lastSingleFocus = false;
 
     var rewardedWords = new Set();
 
@@ -863,6 +881,12 @@
     toolsStrip.appendChild(undoBtn);
     toolsStrip.appendChild(clearBtn);
 
+    // 3b. Character Stepper for giant 1-character-at-a-time finger writing on mobile & Quiz popup
+    var charStepperEl = document.createElement("div");
+    charStepperEl.className = "cv-char-stepper hidden";
+    charStepperEl.setAttribute("role", "tablist");
+    charStepperEl.setAttribute("aria-label", "Select character to write");
+
     // 4. HERO Canvas Container front and center
     var canvasWrap = document.createElement("div");
     canvasWrap.className = "canvas-wrap";
@@ -884,11 +908,57 @@
       card.appendChild(chipRow);
       card.appendChild(customForm);
     }
+    card.appendChild(charStepperEl);
     card.appendChild(canvasWrap);
     card.appendChild(toolsStrip);
     card.appendChild(bannerEl);
     card.appendChild(checkBtn);
     root.appendChild(card);
+
+    function renderCharStepper() {
+      var chars = splitChars(state.hanzi);
+      var focused = useSingleFocus();
+      if (!focused || chars.length <= 1) {
+        charStepperEl.classList.add("hidden");
+        charStepperEl.innerHTML = "";
+        return;
+      }
+      charStepperEl.classList.remove("hidden");
+      charStepperEl.innerHTML = "";
+      if (state.charIdx >= chars.length) state.charIdx = 0;
+
+      var pillsWrap = document.createElement("div");
+      pillsWrap.className = "cv-char-pills";
+      for (var i = 0; i < chars.length; i++) {
+        (function (idx, ch) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          var isAct = idx === state.charIdx;
+          var isDone = state.passedChars.has(idx);
+          btn.className = "cv-char-pill" + (isAct ? " active" : "") + (isDone ? " done" : "");
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", isAct ? "true" : "false");
+          btn.innerHTML =
+            '<span class="cv-char-num">' + (idx + 1) + '</span>' +
+            '<span class="cv-char-hz">' + escapeHtml(ch) + '</span>' +
+            (isDone ? '<span class="cv-char-chk" aria-hidden="true">' + safeApi.icon("check") + '</span>' : '');
+          btn.addEventListener("click", function () {
+            if (state.charIdx === idx) return;
+            safeApi.haptic("tap");
+            clearAutoAdvance();
+            state.charIdx = idx;
+            setBanner("", "");
+            buildPads();
+          });
+          pillsWrap.appendChild(btn);
+        })(i, chars[i]);
+      }
+      var statusEl = document.createElement("span");
+      statusEl.className = "small muted cv-char-count";
+      statusEl.textContent = "Char " + (state.charIdx + 1) + " of " + chars.length;
+      charStepperEl.appendChild(pillsWrap);
+      charStepperEl.appendChild(statusEl);
+    }
 
     function clearSeals(targetPad) {
       if (targetPad && targetPad.frame) {
@@ -1173,6 +1243,10 @@
       resizeRafId = requestAnimationFrame(function () {
         resizeRafId = null;
         if (!root.isConnected || canvasWrap.clientWidth <= 0) return;
+        if (useSingleFocus() !== lastSingleFocus) {
+          buildPads();
+          return;
+        }
         redraw();
       });
     }
@@ -1283,11 +1357,16 @@
 
       var chars = splitChars(state.hanzi);
       var isWide = state.mode === "freehand";
-      canvasWrap.classList.toggle("single-char", !isWide && chars.length === 1);
+      var singleFocus = useSingleFocus();
+      lastSingleFocus = singleFocus;
+      renderCharStepper();
+
+      var displayChars = singleFocus ? [chars[Math.min(state.charIdx, chars.length - 1)]] : chars;
+      canvasWrap.classList.toggle("single-char", !isWide && (singleFocus || displayChars.length === 1));
 
       var entries = isWide
         ? [{ text: chars.join(""), chars: chars, width: 340, height: WIDE_DEFAULT_HEIGHT, wide: true }]
-        : chars.map(function (ch) {
+        : displayChars.map(function (ch) {
             return { text: ch, chars: [ch], width: BOX_SIZE, height: BOX_SIZE, wide: false };
           });
 
@@ -1718,9 +1797,12 @@
       }
 
       var matched = findStarter(raw);
+      clearAutoAdvance();
       state.hanzi = raw;
       state.pinyin = pinyin !== undefined && pinyin !== "" ? pinyin : matched ? matched.pinyin : "";
       state.meaning = meaning !== undefined && meaning !== "" ? meaning : matched ? matched.meaning : "";
+      state.charIdx = 0;
+      state.passedChars = new Set();
 
       updateWordDisplay(initialized);
       buildPads();
@@ -2076,6 +2158,52 @@
       var detail = state.pads.length > 1 ? " (" + scores.join(" · ") + ")" : "";
       var meanDot = dotPads > 0 ? avgDotSum / dotPads : 0.7;
 
+      var allChars = splitChars(state.hanzi);
+      var focusedMulti = useSingleFocus() && allChars.length > 1;
+      var wordCompleted = avg >= 60;
+
+      if (focusedMulti && avg >= 60) {
+        state.passedChars.add(state.charIdx);
+        renderCharStepper();
+        var nextCharIdx = -1;
+        for (var nc = 0; nc < allChars.length; nc++) {
+          if (!state.passedChars.has(nc)) {
+            nextCharIdx = nc;
+            break;
+          }
+        }
+        wordCompleted = nextCharIdx === -1;
+        if (!wordCompleted) {
+          safeApi.haptic("ok");
+          var nextChar = allChars[nextCharIdx];
+          var stepMsg =
+            allChars[state.charIdx] + " " + avg + "%" +
+            (allHaveOfficial && totalOfficial > 0 ? " · " + totalUser + "/" + totalOfficial + " strokes" : "") +
+            " — Great! Next: " + nextChar;
+          setBanner(stepMsg, "ok", { stars: starCount });
+          clearAutoAdvance();
+          autoAdvanceTimer = setTimeout(function () {
+            autoAdvanceTimer = null;
+            if (!root.isConnected) return;
+            state.charIdx = nextCharIdx;
+            setBanner("", "");
+            buildPads();
+          }, 780);
+          if (typeof options.onChecked === "function") {
+            try {
+              options.onChecked({
+                avg: avg,
+                passed: true,
+                allDone: false,
+                excellent: avg >= 78,
+                hanzi: state.hanzi
+              });
+            } catch (_) {}
+          }
+          return;
+        }
+      }
+
       if (avg >= 78) {
         safeApi.hanko.mark(state.hanzi);
         safeApi.haptic("celebrate");
@@ -2142,6 +2270,7 @@
           options.onChecked({
             avg: avg,
             passed: avg >= 60,
+            allDone: wordCompleted,
             excellent: avg >= 78,
             hanzi: state.hanzi
           });
@@ -2150,6 +2279,7 @@
     });
 
     function destroy() {
+      clearAutoAdvance();
       cancelAnimation(false);
       if (resizeRafId !== null) {
         cancelAnimationFrame(resizeRafId);

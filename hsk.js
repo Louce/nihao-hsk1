@@ -2175,7 +2175,7 @@
               compact: true,
               initialWord: meta,
               onChecked: function (res) {
-                if (res && res.passed && nextBtn && nextTxt) {
+                if (res && res.allDone && nextBtn && nextTxt) {
                   nextBtn.className = "btn btn-primary";
                   nextTxt.textContent = isLast ? "WRITTEN! FINISH EXAM" : "WRITTEN! NEXT QUESTION";
                 }
@@ -2223,12 +2223,12 @@
       const totalQ = ex.questions.length;
       const isEndless = ex.mode === "endless";
       const modeBarHtml =
-        '<div class="row" style="margin-bottom:12px;gap:8px;flex-wrap:nowrap">' +
-          '<div class="chip-row" role="group" aria-label="Quiz mode" style="flex:1;min-width:0">' +
-            '<button type="button" class="chip-btn' + (ex.mode === "mock20" ? " active" : "") + '" data-exam-mode="mock20" aria-pressed="' + (ex.mode === "mock20" ? "true" : "false") + '">20 Qs Mock</button>' +
-            '<button type="button" class="chip-btn' + (ex.mode === "full40" ? " active" : "") + '" data-exam-mode="full40" aria-pressed="' + (ex.mode === "full40" ? "true" : "false") + '">40 Qs Exam</button>' +
-            '<button type="button" class="chip-btn' + (ex.mode === "endless" ? " active" : "") + '" data-exam-mode="endless" aria-pressed="' + (ex.mode === "endless" ? "true" : "false") + '">∞ Endless</button>' +
-            '<button type="button" class="chip-btn quiz-write-toggle' + (state.writePopup ? " active" : "") + '" data-exam="toggle-write" aria-pressed="' + (state.writePopup ? "true" : "false") + '" title="Pop up writing canvas after every answer">' + ico("pen") + '<span>Write ' + (state.writePopup ? "ON" : "OFF") + '</span></button>' +
+        '<div class="row" style="margin-bottom:10px;gap:6px;flex-wrap:nowrap">' +
+          '<div class="chip-row" role="group" aria-label="Quiz mode" style="flex:1;min-width:0;gap:6px">' +
+            '<button type="button" class="chip-btn' + (ex.mode === "mock20" ? " active" : "") + '" data-exam-mode="mock20" aria-pressed="' + (ex.mode === "mock20" ? "true" : "false") + '" style="padding:7px 11px">20 Qs</button>' +
+            '<button type="button" class="chip-btn' + (ex.mode === "full40" ? " active" : "") + '" data-exam-mode="full40" aria-pressed="' + (ex.mode === "full40" ? "true" : "false") + '" style="padding:7px 11px">40 Qs</button>' +
+            '<button type="button" class="chip-btn' + (ex.mode === "endless" ? " active" : "") + '" data-exam-mode="endless" aria-pressed="' + (ex.mode === "endless" ? "true" : "false") + '" style="padding:7px 11px">∞</button>' +
+            '<button type="button" class="chip-btn quiz-write-toggle' + (state.writePopup ? " active" : "") + '" data-exam="toggle-write" aria-pressed="' + (state.writePopup ? "true" : "false") + '" title="Pop up writing canvas after every answer" style="padding:7px 11px">' + ico("pen") + '<span>Write ' + (state.writePopup ? "ON" : "OFF") + '</span></button>' +
           '</div>' +
           '<div class="gap" style="flex-shrink:0;flex-wrap:nowrap">' +
             (ex.streak > 0 ? '<span class="tag gold" style="display:inline-flex;align-items:center;gap:4px">' + ico("flame") + '<span>' + ex.streak + '</span></span>' : '') +
