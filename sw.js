@@ -1,9 +1,10 @@
-const CACHE_NAME = "nihao-hsk1-offline-v7";
+const CACHE_NAME = "nihao-hsk1-offline-v8";
 const CORE_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./tones.js",
+  "./hsk2-data.js",
   "./hsk.js",
   "./canvas.js",
   "./manifest.json",

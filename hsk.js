@@ -370,6 +370,9 @@
 
   function getExample(w) {
     if (EXAMPLES[w.h]) return EXAMPLES[w.h];
+    if (window.HSK2_DATA && window.HSK2_DATA.examples && window.HSK2_DATA.examples[w.h]) {
+      return window.HSK2_DATA.examples[w.h];
+    }
     if (w.u === "Numbers") {
       return {
         h: "现在" + w.h + "点。",
@@ -598,13 +601,20 @@
     }
   ];
 
-  const VALID_WORDS = new Set(HSK1_WORDS.map(function (w) { return w.h; }));
+  const HSK2_WORDS = (window.HSK2_DATA && Array.isArray(window.HSK2_DATA.words)) ? window.HSK2_DATA.words : [];
+  for (let i = 0; i < HSK1_WORDS.length; i++) HSK1_WORDS[i].lv = 1;
+  const ALL_WORDS = HSK1_WORDS.concat(HSK2_WORDS);
+  const HSK2_EXAMPLES = (window.HSK2_DATA && window.HSK2_DATA.examples) ? window.HSK2_DATA.examples : {};
+  const HSK2_EXAM_QUESTIONS = (window.HSK2_DATA && Array.isArray(window.HSK2_DATA.examQuestions)) ? window.HSK2_DATA.examQuestions : [];
+  const ALL_EXAMPLES = Object.assign({}, EXAMPLES, HSK2_EXAMPLES);
+
+  const VALID_WORDS = new Set(ALL_WORDS.map(function (w) { return w.h; }));
   const WORD_MAP = Object.create(null);
-  for (let i = 0; i < HSK1_WORDS.length; i++) {
-    WORD_MAP[HSK1_WORDS[i].h] = HSK1_WORDS[i];
+  for (let i = 0; i < ALL_WORDS.length; i++) {
+    WORD_MAP[ALL_WORDS[i].h] = ALL_WORDS[i];
   }
 
-  const MULTI_CHAR_WORDS = HSK1_WORDS
+  const MULTI_CHAR_WORDS = ALL_WORDS
     .filter(function (w) { return w.h.length > 1; })
     .map(function (w) { return w.h; });
   const EXTRA_COMPOUNDS = [
@@ -998,12 +1008,32 @@
       return a;
     }
 
+    function getActiveWords(lv) {
+      const targetLv = lv !== undefined ? lv : (state ? state.level : 1);
+      return targetLv === 2 && HSK2_WORDS.length ? HSK2_WORDS : HSK1_WORDS;
+    }
+
+    function getActiveExamQuestions(lv) {
+      const targetLv = lv !== undefined ? lv : (state ? state.level : 1);
+      return targetLv === 2 && HSK2_EXAM_QUESTIONS.length ? HSK2_EXAM_QUESTIONS : EXAM_QUESTIONS;
+    }
+
+    function countMasteredForLevel(lv) {
+      const list = getActiveWords(lv);
+      let n = 0;
+      for (let i = 0; i < list.length; i++) {
+        if (mastered.has(list[i].h)) n++;
+      }
+      return n;
+    }
+
     function pickDistractors(targetWord, count) {
+      const wordPool = getActiveWords();
       const targetPy = targetWord.p.toLowerCase();
-      const sameUnit = HSK1_WORDS.filter(function (w) {
+      const sameUnit = wordPool.filter(function (w) {
         return w.h !== targetWord.h && w.m !== targetWord.m && w.p.toLowerCase() !== targetPy && w.u === targetWord.u;
       });
-      const others = HSK1_WORDS.filter(function (w) {
+      const others = wordPool.filter(function (w) {
         return w.h !== targetWord.h && w.m !== targetWord.m && w.p.toLowerCase() !== targetPy && w.u !== targetWord.u;
       });
       const pool = shuffleArr(sameUnit).concat(shuffleArr(others));
@@ -1022,11 +1052,12 @@
     }
 
     function pickQuizWord() {
+      const wordPool = getActiveWords();
       if (Math.random() < 0.4) {
         const now = Date.now();
         const weak = [];
-        for (let i = 0; i < HSK1_WORDS.length; i++) {
-          const w = HSK1_WORDS[i];
+        for (let i = 0; i < wordPool.length; i++) {
+          const w = wordPool[i];
           const rec = srs[w.h];
           const isDue = !!(rec && rec.due <= now);
           const isLowEase = !!(rec && typeof rec.ease === "number" && rec.ease < 2.5);
@@ -1042,7 +1073,7 @@
           return weak[Math.floor(Math.random() * weak.length)];
         }
       }
-      return HSK1_WORDS[Math.floor(Math.random() * HSK1_WORDS.length)];
+      return wordPool[Math.floor(Math.random() * wordPool.length)];
     }
 
     function buildToneSingleQuestion() {
@@ -1078,7 +1109,9 @@
     function buildTonePairQuestion() {
       const bank = window.NIHAO_TONE_BANK;
       if (!bank || !Array.isArray(bank.pairs) || !bank.pairs.length) return null;
-      const item = bank.pairs[Math.floor(Math.random() * bank.pairs.length)];
+      const lv = state ? state.level : 1;
+      const pairPool = typeof bank.getPairsForLevel === "function" ? bank.getPairsForLevel(lv) : bank.pairs;
+      const item = pairPool[Math.floor(Math.random() * pairPool.length)];
       const pairOpts = typeof bank.buildPairOptions === "function" ? bank.buildPairOptions(item) : [];
       if (pairOpts.length < 4) return null;
       const targetLabel = typeof bank.formatPairLabel === "function"
@@ -1103,9 +1136,12 @@
     }
 
     function buildSingleDynamicQuestion(section) {
+      const lv = state ? state.level : 1;
+      const lvName = lv === 2 ? "HSK 2" : "HSK 1";
       const w = pickQuizWord();
       const dist = pickDistractors(w, 3);
-      const ex = EXAMPLES[w.h];
+      const ex = ALL_EXAMPLES[w.h];
+      const activeExMap = lv === 2 ? HSK2_EXAMPLES : EXAMPLES;
 
       if (section === "Listening") {
         const kind = Math.random();
@@ -1117,13 +1153,13 @@
           if (pq) return pq;
         }
         if (kind < 0.62 && ex && ex.m) {
-          // Hear a full HSK 1 sentence -> pick its English meaning
-          const otherKeys = shuffleArr(Object.keys(EXAMPLES).filter(function (k) {
-            return k !== w.h && EXAMPLES[k] && EXAMPLES[k].m && EXAMPLES[k].m !== ex.m;
+          // Hear a full HSK sentence -> pick its English meaning
+          const otherKeys = shuffleArr(Object.keys(activeExMap).filter(function (k) {
+            return k !== w.h && activeExMap[k] && activeExMap[k].m && activeExMap[k].m !== ex.m;
           }));
           const uniqueMeanings = [ex.m];
           for (let i = 0; i < otherKeys.length && uniqueMeanings.length < 4; i++) {
-            const mText = EXAMPLES[otherKeys[i]].m;
+            const mText = activeExMap[otherKeys[i]].m;
             if (uniqueMeanings.indexOf(mText) === -1) uniqueMeanings.push(mText);
           }
           const choices = shuffleArr(uniqueMeanings);
@@ -1133,13 +1169,13 @@
             section: "Listening",
             audio: ex.h,
             pinyin: ex.p,
-            prompt: "Listen to the HSK 1 sentence. What does it mean?",
+            prompt: "Listen to the " + lvName + " sentence. What does it mean?",
             options: choices,
             answer: choices.indexOf(ex.m),
             note: ex.h + " (" + ex.p + ") = " + ex.m
           };
         } else if (kind < 0.82) {
-          // Hear an HSK 1 word -> pick its English meaning
+          // Hear an HSK word -> pick its English meaning
           const choices = shuffleArr([w.m].concat(dist.map(function (d) { return d.m; })));
           return {
             key: "L_WM_" + w.h,
@@ -1153,7 +1189,7 @@
             note: w.h + " (" + w.p + ") means \"" + w.m + "\"."
           };
         } else {
-          // Hear an HSK 1 word -> pick matching Hanzi + Pinyin
+          // Hear an HSK word -> pick matching Hanzi + Pinyin
           const fmt = function (x) { return x.h + " (" + x.p + ")"; };
           const correctStr = fmt(w);
           const choices = shuffleArr([correctStr].concat(dist.map(fmt)));
@@ -1186,7 +1222,7 @@
           sentence: blankedH,
           blankPinyin: blankedP,
           pinyin: "Meaning: " + ex.m,
-          prompt: "Fill in the missing HSK 1 word:",
+          prompt: "Fill in the missing " + lvName + " word:",
           options: choices,
           answer: choices.indexOf(correctStr),
           note: ex.h + " (" + ex.p + ") = " + ex.m
@@ -1200,7 +1236,7 @@
           section: "Reading",
           sentence: w.h,
           pinyin: w.p,
-          prompt: "What does this HSK 1 word mean?",
+          prompt: "What does this " + lvName + " word mean?",
           options: choices,
           answer: choices.indexOf(w.m),
           note: w.h + " (" + w.p + ") = " + w.m + (ex && ex.m ? " · Example: " + ex.h + " (" + ex.m + ")" : "")
@@ -1214,7 +1250,7 @@
         wordHanzi: w.h,
         section: "Reading",
         sentence: "\"" + w.m + "\"",
-        pinyin: "Meaning: " + w.u + " · HSK 1",
+        pinyin: "Meaning: " + w.u + " · " + lvName,
         prompt: "Which Chinese word matches this meaning?",
         options: revChoices,
         answer: revChoices.indexOf(correctRev),
@@ -1227,8 +1263,9 @@
         return [buildSingleDynamicQuestion(Math.random() < 0.55 ? "Listening" : "Reading")];
       }
       const half = mode === "full40" ? 20 : 10;
-      const curatedL = shuffleArr(EXAM_QUESTIONS.filter(function (q) { return q.section === "Listening"; }));
-      const curatedR = shuffleArr(EXAM_QUESTIONS.filter(function (q) { return q.section === "Reading"; }));
+      const curatedPool = getActiveExamQuestions();
+      const curatedL = shuffleArr(curatedPool.filter(function (q) { return q.section === "Listening"; }));
+      const curatedR = shuffleArr(curatedPool.filter(function (q) { return q.section === "Reading"; }));
       const listenQs = curatedL.slice(0, Math.min(mode === "full40" ? 4 : 2, half));
       const readQs = curatedR.slice(0, Math.min(4, half));
       const seenKeys = new Set();
@@ -1268,7 +1305,9 @@
       return shuffleArr(listenQs).concat(shuffleArr(readQs));
     }
 
+    const initLv = typeof safeApi.getLevel === "function" && safeApi.getLevel() === 2 ? 2 : 1;
     const state = {
+      level: initLv, // 1 | 2
       tab: "words", // "words" | "cards" | "exam" | "roadmap"
       query: "",
       unit: "all",  // "all" | "unlearned" | unit name
@@ -1283,13 +1322,14 @@
       cardFlipped: false,
       exam: {
         mode: "mock20", // "mock20" | "full40" | "endless"
-        questions: generateExamSet("mock20"),
+        questions: [],
         index: 0,
         answers: [], // array of { choice, correct, section, queuedSrs }
         streak: 0,
         finished: false
       }
     };
+    state.exam.questions = generateExamSet("mock20");
 
     function ensureTodayHabits() {
       const today = todayKey();
@@ -1302,12 +1342,13 @@
     }
 
     function notifyProgress() {
-      onProgress(state.mastered.size, HSK1_WORDS.length);
+      const list = getActiveWords();
+      onProgress(countMasteredForLevel(state.level), list.length);
     }
 
     function getFilteredWords() {
       const q = state.query.trim().toLowerCase();
-      return HSK1_WORDS.filter(function (w) {
+      return getActiveWords().filter(function (w) {
         if (state.unit === "unlearned" && state.mastered.has(w.h)) return false;
         if (state.unit !== "all" && state.unit !== "unlearned" && w.u !== state.unit) return false;
         if (!q) return true;
@@ -1458,11 +1499,17 @@
     root.innerHTML =
       '<div class="card">' +
         '<div class="row" style="margin-bottom:12px">' +
-          '<div class="gap" style="align-items:baseline;gap:10px">' +
-            '<h2>HSK 1</h2>' +
-            '<span class="small muted" id="hsk-progress-text"></span>' +
+          '<div class="gap" style="align-items:center;gap:10px;width:100%;justify-content:space-between">' +
+            '<div class="gap" style="align-items:baseline;gap:8px">' +
+              '<h2 id="hsk-level-heading">HSK ' + state.level + '</h2>' +
+              '<span class="small muted" id="hsk-progress-text"></span>' +
+            '</div>' +
+            '<div class="hsk-level-bar" role="group" aria-label="HSK Level">' +
+              '<button type="button" class="hsk-lv-btn' + (state.level === 1 ? " active" : "") + '" data-lv="1" aria-pressed="' + (state.level === 1 ? "true" : "false") + '"><span class="hsk-lv-dot lv1"></span>HSK 1</button>' +
+              '<button type="button" class="hsk-lv-btn' + (state.level === 2 ? " active" : "") + '" data-lv="2" aria-pressed="' + (state.level === 2 ? "true" : "false") + '"><span class="hsk-lv-dot lv2"></span>HSK 2</button>' +
+            '</div>' +
           '</div>' +
-          '<div class="seg" role="tablist" aria-label="HSK 1 Modes">' +
+          '<div class="seg" role="tablist" aria-label="HSK Modes">' +
             '<button type="button" role="tab" aria-selected="true" data-tab="words" class="active">Words</button>' +
             '<button type="button" role="tab" aria-selected="false" data-tab="cards">3D Cards</button>' +
             '<button type="button" role="tab" aria-selected="false" data-tab="exam">Quiz</button>' +
@@ -1475,6 +1522,8 @@
         '<div id="hsk-panel-roadmap" style="display:none"></div>' +
       '</div>';
 
+    const levelHeadingEl = root.querySelector("#hsk-level-heading");
+    const levelBtns = root.querySelectorAll(".hsk-lv-btn[data-lv]");
     const progressTextEl = root.querySelector("#hsk-progress-text");
     const segBtns = root.querySelectorAll(".seg button[data-tab]");
     const panelWords = root.querySelector("#hsk-panel-words");
@@ -1483,7 +1532,56 @@
     const panelRoadmap = root.querySelector("#hsk-panel-roadmap");
 
     function updateHeaderCounter() {
-      progressTextEl.textContent = state.mastered.size + " / " + HSK1_WORDS.length + " mastered";
+      const list = getActiveWords();
+      if (levelHeadingEl) levelHeadingEl.textContent = "HSK " + state.level;
+      progressTextEl.textContent = countMasteredForLevel(state.level) + " / " + list.length + " mastered";
+      for (let i = 0; i < levelBtns.length; i++) {
+        const active = Number(levelBtns[i].getAttribute("data-lv")) === state.level;
+        levelBtns[i].classList.toggle("active", active);
+        levelBtns[i].setAttribute("aria-pressed", active ? "true" : "false");
+      }
+    }
+
+    function setActiveLevel(nextLv, silent) {
+      const target = nextLv === 2 ? 2 : 1;
+      if (state.level === target && silent) return;
+      clearWritePopupTimer();
+      stopAudio();
+      state.level = target;
+      state.unit = "all";
+      state.query = "";
+      state.cardIndex = 0;
+      state.currentCardHanzi = null;
+      state.cardFlipped = false;
+      state.exam.questions = generateExamSet(state.exam.mode);
+      state.exam.index = 0;
+      state.exam.answers = [];
+      state.exam.streak = 0;
+      state.exam.finished = false;
+      if (typeof safeApi.setLevel === "function") safeApi.setLevel(target);
+      updateHeaderCounter();
+      notifyProgress();
+      renderWordsControls();
+      if (state.tab === "cards") renderCards(true);
+      else if (state.tab === "exam") {
+        renderExam();
+        const firstQ = state.exam.questions[0];
+        if (firstQ && firstQ.section === "Listening") speak(firstQ.audio);
+      } else if (state.tab === "roadmap") renderRoadmap();
+      if (!silent) {
+        haptic("ok");
+        showToast(target === 2
+          ? "HSK 2 · Imperial Gold Tier (" + HSK2_WORDS.length + " words)"
+          : "HSK 1 · Jade Foundation (" + HSK1_WORDS.length + " words)");
+      }
+    }
+
+    for (let i = 0; i < levelBtns.length; i++) {
+      levelBtns[i].addEventListener("click", function () {
+        const nextLv = Number(this.getAttribute("data-lv"));
+        if (nextLv === state.level) { haptic("tick"); return; }
+        setActiveLevel(nextLv, false);
+      });
     }
 
     function syncUnitChips() {
@@ -1496,8 +1594,9 @@
     }
 
     function renderWordsControls() {
+      const activeList = getActiveWords();
       let chipsHtml =
-        '<button type="button" class="chip-btn' + (state.unit === "all" ? " active" : "") + '" data-unit="all" aria-pressed="' + (state.unit === "all" ? "true" : "false") + '">All (' + HSK1_WORDS.length + ')</button>' +
+        '<button type="button" class="chip-btn' + (state.unit === "all" ? " active" : "") + '" data-unit="all" aria-pressed="' + (state.unit === "all" ? "true" : "false") + '">All (' + activeList.length + ')</button>' +
         '<button type="button" class="chip-btn' + (state.unit === "unlearned" ? " active" : "") + '" data-unit="unlearned" aria-pressed="' + (state.unit === "unlearned" ? "true" : "false") + '">Unlearned</button>';
       for (let i = 0; i < UNITS.length; i++) {
         const u = UNITS[i];
@@ -1511,14 +1610,16 @@
       panelWords.innerHTML =
         '<div class="search-wrap">' +
           ico("search") +
-          '<input class="input" id="hsk-search" type="search" placeholder="Search hanzi, pinyin, or English..." autocomplete="off" aria-label="Search HSK 1 words" />' +
+          '<input class="input" id="hsk-search" type="search" placeholder="Search HSK ' + state.level + ' hanzi, pinyin, or English..." autocomplete="off" aria-label="Search HSK ' + state.level + ' words" />' +
         '</div>' +
         '<div class="chip-row" id="hsk-unit-chips" role="group" aria-label="Filter by unit">' +
           chipsHtml +
         '</div>' +
         '<div id="hsk-word-grid"></div>' +
         '<p class="footnote">' +
-          'Classic HSK 2.0 covers 152 core words; updated HSK 3.0 expands Level 1 to 300 words (check chinesetest.cn).' +
+          (state.level === 2
+            ? ('HSK 2 Imperial Gold Tier · ' + HSK2_WORDS.length + ' official Level 2 words (' + ALL_WORDS.length + ' cumulative HSK 1 + 2 words).')
+            : ('HSK 1 Jade Foundation · ' + HSK1_WORDS.length + ' words covering 100% of classic HSK 2.0 Level 1. Switch to HSK 2 above when ready!')) +
         '</p>';
 
       const searchEl = panelWords.querySelector("#hsk-search");
@@ -2246,7 +2347,7 @@
             (passed ? '<img src="assets/art/badge-master.webp" alt="HSK 1 Scholar Trophy" class="trophy-hero-img" />' : '') +
             '<span class="tag ' + (passed ? "" : "accent") + '" style="display:inline-flex;align-items:center;gap:6px">' +
               (passed ? ico("trophy") : ico("sparkle")) +
-              '<span>' + (passed ? "HSK 1 Passed (≥ 120)" : "Needs Review (< 120)") + '</span>' +
+              '<span>' + (passed ? ("HSK " + state.level + " Passed (≥ 120)") : "Needs Review (< 120)") + '</span>' +
             '</span>' +
             '<div class="hanzi-xl" style="margin:12px 0 4px">' + res.total + ' <span class="small muted" style="font-size:20px">/ 200</span></div>' +
             '<p class="small muted" style="margin:0 0 18px">' +
@@ -2457,9 +2558,11 @@
 
     function renderRoadmap() {
       ensureTodayHabits();
-      const doneCount = state.mastered.size;
-      const act1Pct = Math.min(100, Math.round((doneCount / 60) * 100));
-      const act2Pct = Math.min(100, Math.round((doneCount / HSK1_WORDS.length) * 100));
+      const doneLv1 = countMasteredForLevel(1);
+      const doneLv2 = countMasteredForLevel(2);
+      const act1Pct = Math.min(100, Math.round((doneLv1 / 60) * 100));
+      const act2Pct = Math.min(100, Math.round((doneLv1 / Math.max(1, HSK1_WORDS.length)) * 100));
+      const act3Pct = Math.min(100, Math.round((doneLv2 / Math.max(1, HSK2_WORDS.length)) * 100));
       const doneHabits = HABIT_LIST.filter(function (hb) { return !!state.habits[hb.id]; }).length;
       const habitPct = Math.round((doneHabits / HABIT_LIST.length) * 100);
 
@@ -2486,8 +2589,8 @@
           '</svg>' +
           '<div class="path-hero-content">' +
             '<span class="tag gold">4-ACT MASTERY PATH</span>' +
-            '<h3>From Zero to HSK 1 Fluency</h3>' +
-            '<p>Science-backed 15 min/day routine · ' + doneCount + ' / ' + HSK1_WORDS.length + ' words mastered</p>' +
+            '<h3>From Zero to HSK 2 Fluency</h3>' +
+            '<p>HSK 1: ' + doneLv1 + '/' + HSK1_WORDS.length + ' · HSK 2: ' + doneLv2 + '/' + HSK2_WORDS.length + ' words mastered</p>' +
           '</div>' +
         '</div>' +
         '<div class="tile" style="margin-bottom:14px">' +
@@ -2518,7 +2621,7 @@
                   '<button type="button" class="btn btn-primary" data-jump="tones" style="display:inline-flex;align-items:center;gap:6px"><span>Open Tones</span>' + ico("arrowRight") + '</button>' +
                 '</div>' +
                 '<div class="duo-prog" role="progressbar" aria-valuenow="' + act1Pct + '" aria-valuemin="0" aria-valuemax="100" style="margin:12px 0 6px"><div class="duo-prog-fill" style="width:' + act1Pct + '%"></div></div>' +
-                '<div class="small muted">' + Math.min(doneCount, 60) + ' / 60 starter words (' + act1Pct + '%)</div>' +
+                '<div class="small muted">' + Math.min(doneLv1, 60) + ' / 60 starter words (' + act1Pct + '%)</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -2528,32 +2631,37 @@
               '<div style="flex:1;min-width:0">' +
                 '<div class="row" style="align-items:flex-start">' +
                   '<div style="flex:1;min-width:160px">' +
-                    '<span class="tag">Act 2 · Weeks 4–8</span>' +
+                    '<span class="tag">Act 2 · HSK 1 · Jade Foundation</span>' +
                     '<h3 style="margin-top:6px">HSK 1 Certificate Boss Prep</h3>' +
-                    '<div class="small muted">Finish all ' + HSK1_WORDS.length + ' core words (100% HSK 2.0 Level 1), trace daily on Canvas, and score 160+/200 on the 40-Q Exam. (Verify HSK 2.0 vs 3.0 at chinesetest.cn.)</div>' +
+                    '<div class="small muted">Finish all ' + HSK1_WORDS.length + ' HSK 1 words, trace on Canvas, and score 160+/200 on the 40-Q Exam.</div>' +
                   '</div>' +
                   '<div class="gap">' +
-                    '<button type="button" class="btn btn-soft" data-jump="cards">3D Cards</button>' +
-                    '<button type="button" class="btn btn-primary" data-jump="exam" style="display:inline-flex;align-items:center;gap:6px"><span>40-Q Exam</span>' + ico("arrowRight") + '</button>' +
+                    '<button type="button" class="btn btn-soft" data-jump="cards1">3D Cards</button>' +
+                    '<button type="button" class="btn btn-primary" data-jump="exam1" style="display:inline-flex;align-items:center;gap:6px"><span>HSK 1 Exam</span>' + ico("arrowRight") + '</button>' +
                   '</div>' +
                 '</div>' +
                 '<div class="duo-prog" role="progressbar" aria-valuenow="' + act2Pct + '" aria-valuemin="0" aria-valuemax="100" style="margin:12px 0 6px"><div class="duo-prog-fill" style="width:' + act2Pct + '%"></div></div>' +
-                '<div class="small muted">' + doneCount + ' / ' + HSK1_WORDS.length + ' HSK 1 core words (' + act2Pct + '%)</div>' +
+                '<div class="small muted">' + doneLv1 + ' / ' + HSK1_WORDS.length + ' HSK 1 words (' + act2Pct + '%)</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="tile">' +
+          '<div class="tile' + (act3Pct >= 100 ? " done" : "") + '">' +
             '<div style="display:flex;align-items:flex-start;gap:14px">' +
-              '<div class="path-node' + (act2Pct >= 100 ? " active" : "") + '" aria-hidden="true" style="flex-shrink:0">3</div>' +
+              '<div class="path-node' + (act3Pct >= 100 ? " done" : (state.level === 2 || act2Pct >= 100 ? " active" : "")) + '" aria-hidden="true" style="flex-shrink:0">3</div>' +
               '<div style="flex:1;min-width:0">' +
                 '<div class="row" style="align-items:flex-start">' +
                   '<div style="flex:1;min-width:160px">' +
-                    '<span class="tag gold">Act 3 · Months 3–6</span>' +
-                    '<h3 style="margin-top:6px">Daily Conversation (HSK 2–3 · 600–1,000 Words)</h3>' +
-                    '<div class="small muted">10 min daily SRS + 15 min beginner Mandarin listening + casual 10-minute voice chats with your girlfriend.</div>' +
+                    '<span class="tag gold">Act 3 · HSK 2 · Imperial Gold</span>' +
+                    '<h3 style="margin-top:6px">HSK 2 Conversation &amp; Grammar (' + HSK2_WORDS.length + ' Words)</h3>' +
+                    '<div class="small muted">Master comparisons (比), past experience (过), 因为…所以…, 虽然…但是…, and real daily speech.</div>' +
                   '</div>' +
-                  '<button type="button" class="btn btn-soft" data-jump="endless" style="display:inline-flex;align-items:center;gap:6px"><span>∞ Drill</span>' + ico("arrowRight") + '</button>' +
+                  '<div class="gap">' +
+                    '<button type="button" class="btn btn-soft" data-jump="words2">HSK 2 Words</button>' +
+                    '<button type="button" class="btn btn-primary" data-jump="exam2" style="display:inline-flex;align-items:center;gap:6px"><span>HSK 2 Exam</span>' + ico("arrowRight") + '</button>' +
+                  '</div>' +
                 '</div>' +
+                '<div class="duo-prog" role="progressbar" aria-valuenow="' + act3Pct + '" aria-valuemin="0" aria-valuemax="100" style="margin:12px 0 6px"><div class="duo-prog-fill" style="width:' + act3Pct + '%"></div></div>' +
+                '<div class="small muted">' + doneLv2 + ' / ' + HSK2_WORDS.length + ' HSK 2 words (' + act3Pct + '%)</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -2619,8 +2727,15 @@
       haptic("tap");
       const dest = jmp.getAttribute("data-jump");
       if (dest === "tones") openTones();
-      else if (dest === "cards") switchTab("cards");
-      else if (dest === "exam") {
+      else if (dest === "cards" || dest === "cards1") {
+        if (state.level !== 1) setActiveLevel(1, true);
+        switchTab("cards");
+      } else if (dest === "words2") {
+        setActiveLevel(2, false);
+        switchTab("words");
+      } else if (dest === "exam" || dest === "exam1" || dest === "exam2") {
+        const targetLv = dest === "exam2" ? 2 : 1;
+        if (state.level !== targetLv) setActiveLevel(targetLv, false);
         state.exam.mode = "full40";
         state.exam.questions = generateExamSet("full40");
         state.exam.index = 0;

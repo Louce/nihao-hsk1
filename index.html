@@ -6,14 +6,18 @@
   <meta name="theme-color" id="metaThemeColor" content="#090B10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Nǐ Hǎo — HSK 1 Chinese Studio</title>
+  <title>Nǐ Hǎo — HSK 1 &amp; 2 Chinese Studio</title>
   <script>
     (function () {
-      var dark = true;
-      try { dark = localStorage.getItem("nihao_theme_v3") !== "0"; } catch (_) {}
+      var dark = true, lv = "1";
+      try {
+        dark = localStorage.getItem("nihao_theme_v3") !== "0";
+        lv = localStorage.getItem("nihao_hsk_level") === "2" ? "2" : "1";
+      } catch (_) {}
       if (dark) document.documentElement.classList.add("dark");
+      if (lv === "2") document.documentElement.classList.add("level-hsk2");
       var m = document.getElementById("metaThemeColor");
-      if (m) m.setAttribute("content", dark ? "#090B10" : "#F3F5FB");
+      if (m) m.setAttribute("content", lv === "2" ? (dark ? "#110C19" : "#FAF5EC") : (dark ? "#090B10" : "#F3F5FB"));
     })();
   </script>
   <link rel="manifest" href="manifest.json" />
@@ -21,7 +25,10 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <script>if (document.documentElement.classList.contains("dark")) document.body.classList.add("dark");</script>
+  <script>
+    if (document.documentElement.classList.contains("dark")) document.body.classList.add("dark");
+    if (document.documentElement.classList.contains("level-hsk2")) document.body.classList.add("level-hsk2");
+  </script>
   <div class="ambient" aria-hidden="true">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -37,14 +44,14 @@
         </div>
         <div>
           <h1>Nǐ Hǎo</h1>
-          <p>HSK 1 · Science-Backed Mandarin</p>
+          <p id="brandSub">HSK 1 · Jade Foundation</p>
         </div>
       </div>
 
       <nav class="tabs" id="mainTabs" role="tablist">
         <div class="nav-pill" id="navPill"></div>
         <button class="tab-btn active" data-tab="tones">Tones</button>
-        <button class="tab-btn" data-tab="hsk">HSK 1</button>
+        <button class="tab-btn" data-tab="hsk" id="deskHskTab">HSK 1</button>
         <button class="tab-btn" data-tab="canvas">Canvas</button>
       </nav>
 
@@ -122,7 +129,7 @@
             <path d="M9 7h7M9 11h5"></path>
           </svg>
         </span>
-        <span>HSK 1</span>
+        <span id="bnavHskLabel">HSK 1</span>
       </button>
       <button type="button" class="bnav-btn" data-tab="canvas">
         <span class="bnav-pill">
@@ -137,6 +144,7 @@
   </div>
 
   <script src="assets/offline-manifest.js"></script>
+  <script src="hsk2-data.js"></script>
   <script src="tones.js"></script>
   <script src="hsk.js"></script>
   <script src="canvas.js"></script>
@@ -168,7 +176,8 @@
       const hasLocalTtsServer = !isNative && (location.hostname === "localhost" || location.hostname === "127.0.0.1") && location.port === "8789";
 
       let rate = 1.0, voiceMode = "female", zhVoice = null, toastTimer = null;
-      let canvasCtrl = null, hskCtrl = null;
+      let canvasCtrl = null, hskCtrl = null, tonesCtrl = null;
+      let currentLevel = storage.get("nihao_hsk_level", "1") === "2" ? 2 : 1;
 
       // Studio-Level Normalized, Pitch-True Audio Engine State
       let audioCtx = null, masterComp = null, masterGain = null;
@@ -686,16 +695,22 @@
 
       function refreshCoachBanner(tabId) {
         const hero = document.getElementById("coachHero");
+        const kicker = document.getElementById("coachKicker");
         const msg = document.getElementById("coachMsg");
         const dueBtn = document.getElementById("coachDueBtn");
         const guidePill = document.getElementById("coachGuidePill");
         if (!hero) return;
         hero.style.display = tabId === "tones" ? "flex" : "none";
         const due = getDueCount();
+        const lvTag = currentLevel === 2 ? "HSK 2" : "HSK 1";
+        if (kicker) {
+          const lvl = Math.floor(xpState.xp / 100) + 1;
+          kicker.innerHTML = (currentLevel === 2 ? "IMPERIAL STUDIO · HSK 2 · LV " : "SHANSHUI STUDIO · HSK 1 · LV ") + `<span id="coachLvl">${lvl}</span>`;
+        }
         if (msg) {
           msg.textContent = due > 0
-            ? `${due} SRS card${due > 1 ? "s" : ""} due · ${masteredStat.done}/${masteredStat.total} HSK 1`
-            : `Tap a tone · ${masteredStat.done}/${masteredStat.total} HSK 1`;
+            ? `${due} SRS card${due > 1 ? "s" : ""} due · ${masteredStat.done}/${masteredStat.total} ${lvTag}`
+            : `Tap a tone · ${masteredStat.done}/${masteredStat.total} ${lvTag}`;
         }
         if (dueBtn) {
           dueBtn.classList.toggle("hidden", due <= 0);
@@ -1146,21 +1161,51 @@
         refreshCoachBanner(activeTabId);
       }
 
-      // Theme, Voice & Pitch-True Speed
+      // Theme, Level Prestige Palette, Voice & Pitch-True Speed
       const themeBtn = document.getElementById("themeBtn");
       const metaThemeColor = document.getElementById("metaThemeColor");
+      function getSystemBgHex(dark) {
+        if (currentLevel === 2) return dark ? "#110C19" : "#FAF5EC";
+        return dark ? "#090B10" : "#F3F5FB";
+      }
       function syncNativeTheme(dark) {
         themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
-        if (metaThemeColor) metaThemeColor.setAttribute("content", dark ? "#090B10" : "#F3F5FB");
-        if (window.AndroidTheme && typeof window.AndroidTheme.setDark === "function") {
-          try { window.AndroidTheme.setDark(!!dark); } catch (_) {}
+        const hex = getSystemBgHex(dark);
+        if (metaThemeColor) metaThemeColor.setAttribute("content", hex);
+        if (window.AndroidTheme) {
+          try {
+            if (typeof window.AndroidTheme.setTheme === "function") {
+              window.AndroidTheme.setTheme(!!dark, hex);
+            } else if (typeof window.AndroidTheme.setDark === "function") {
+              window.AndroidTheme.setDark(!!dark);
+            }
+          } catch (_) {}
         }
       }
+      function applyLevelChrome(lv) {
+        const isLv2 = lv === 2;
+        currentLevel = isLv2 ? 2 : 1;
+        storage.set("nihao_hsk_level", String(currentLevel));
+        document.documentElement.classList.toggle("level-hsk2", isLv2);
+        document.body.classList.toggle("level-hsk2", isLv2);
+        const brandSub = document.getElementById("brandSub");
+        const deskHskTab = document.getElementById("deskHskTab");
+        const bnavHskLabel = document.getElementById("bnavHskLabel");
+        if (brandSub) brandSub.textContent = isLv2 ? "HSK 2 · Imperial Gold" : "HSK 1 · Jade Foundation";
+        if (deskHskTab) deskHskTab.textContent = isLv2 ? "HSK 2" : "HSK 1";
+        if (bnavHskLabel) bnavHskLabel.textContent = isLv2 ? "HSK 2" : "HSK 1";
+        syncNativeTheme(document.body.classList.contains("dark"));
+        refreshCoachBanner(activeTabId);
+        requestAnimationFrame(movePill);
+        if (canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
+        if (tonesCtrl && typeof tonesCtrl.setLevel === "function") tonesCtrl.setLevel(currentLevel);
+      }
+
       const savedTheme = storage.get("nihao_theme_v3", "1");
       const startDark = savedTheme !== "0";
       document.documentElement.classList.toggle("dark", startDark);
       document.body.classList.toggle("dark", startDark);
-      syncNativeTheme(startDark);
+      applyLevelChrome(currentLevel);
 
       themeBtn.onclick = () => {
         haptic("tap");
@@ -1250,6 +1295,8 @@
         closeSheet,
         storage,
         hanko,
+        getLevel: () => currentLevel,
+        setLevel: (lv) => { applyLevelChrome(lv); },
         onProgress: updateProgress,
         openTones: () => switchTab("tones"),
         openDueCards: () => {
@@ -1270,9 +1317,10 @@
         }
       };
 
-      if (window.initTonesModule) window.initTonesModule(document.getElementById("view-tones"), api);
+      if (window.initTonesModule) tonesCtrl = window.initTonesModule(document.getElementById("view-tones"), api);
       if (window.initCanvasModule) canvasCtrl = window.initCanvasModule(document.getElementById("view-canvas"), api);
       if (window.initHskModule) hskCtrl = window.initHskModule(document.getElementById("view-hsk"), api);
+      if (tonesCtrl && typeof tonesCtrl.setLevel === "function") tonesCtrl.setLevel(currentLevel);
       refreshCoachBanner("tones");
       requestAnimationFrame(movePill);
 
