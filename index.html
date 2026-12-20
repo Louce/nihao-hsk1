@@ -32,8 +32,8 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <div class="seal" id="brandSeal" style="padding:0;overflow:hidden;background:#101626;">
-          <img id="brandMascotImg" src="assets/art/mascot.webp" alt="Princess Mei Mascot" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        <div class="seal" id="brandSeal" style="padding:0;overflow:hidden;background:#0b101b;">
+          <img id="brandMascotImg" src="assets/art/mascot.webp" alt="Nǐ Hǎo Ink-Wash Studio Emblem" style="width:100%;height:100%;object-fit:cover;display:block;" />
         </div>
         <div>
           <h1>Nǐ Hǎo</h1>
@@ -62,21 +62,23 @@
     </header>
 
     <main>
-      <!-- Spirited Animated Princess Mei Tones Hero Banner (Tap for Study Guide & XP Sheet) -->
+      <!-- Contemporary Abstract Chinese Ink-Wash (Guohua) Hero Banner -->
       <div class="coach-hero tones-magic-hero" id="coachHero" role="button" tabindex="0" aria-label="Open study guide and progress details">
-        <img src="assets/art/tones-hero.webp" alt="Princess Mei conducting the four Mandarin tones" class="tmh-bg" />
+        <img src="assets/art/tones-hero.webp" alt="Abstract Chinese ink-wash painting of the four Mandarin tones" class="tmh-bg" />
         <svg class="tmh-fx" viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-          <g fill="none" stroke-linecap="round" opacity="0.65">
-            <path class="ph-ribbon" d="M 300 44 Q 360 28 430 68" stroke="#38b6ff" stroke-width="2.2"/>
-            <path class="ph-ribbon-2" d="M 310 92 Q 375 74 448 106" stroke="#22e59b" stroke-width="2.2"/>
-            <path class="ph-ribbon-3" d="M 320 134 Q 390 112 456 128" stroke="#ffd13b" stroke-width="2.0"/>
-          </g>
-          <g class="ag-spark-1" fill="#ffd13b"><path d="M 358 46 L 360 51 L 365 53 L 360 55 L 358 60 L 356 55 L 351 53 L 356 51 Z"/></g>
-          <g class="ag-spark-2" fill="#22e59b"><path d="M 332 118 L 334 123 L 339 125 L 334 127 L 332 132 L 330 127 L 325 125 L 330 123 Z"/></g>
-          <g class="ag-spark-3" fill="#38b6ff"><path d="M 418 32 L 419.5 36 L 423.5 37.5 L 419.5 39 L 418 43 L 416.5 39 L 412.5 37.5 L 416.5 36 Z"/></g>
+          <defs>
+            <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fde68a" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle class="ph-star" cx="482" cy="42" r="34" fill="url(#moonHalo)"/>
+          <circle class="ag-spark-1" cx="358" cy="53" r="1.8" fill="#ebd088" opacity="0.7"/>
+          <circle class="ag-spark-2" cx="332" cy="125" r="1.6" fill="#5fd6a8" opacity="0.65"/>
+          <circle class="ag-spark-3" cx="418" cy="37.5" r="1.5" fill="#ebd088" opacity="0.6"/>
         </svg>
         <div class="coach-body tmh-body" id="mascotWrap">
-          <div class="coach-kicker" id="coachKicker">PRINCESS MEI · LEVEL <span id="coachLvl">1</span></div>
+          <div class="coach-kicker" id="coachKicker">SHANSHUI STUDIO · LEVEL <span id="coachLvl">1</span></div>
           <p class="coach-msg" id="coachMsg">Tap a tone · 0/152 HSK 1</p>
           <div class="tmh-bar-row">
             <div class="tmh-xp-bar"><div class="tmh-xp-fill" id="coachXpFill" style="width:0%"></div></div>
@@ -694,12 +696,12 @@
         cheerMascot();
         openSheet(
           `<div class="sheet-coach-head">
-            <img src="assets/art/mascot-cheer.webp" alt="Princess Mei" class="sheet-avatar" />
+            <img src="assets/art/mascot-cheer.webp" alt="Ink-Wash Lotus Emblem" class="sheet-avatar" />
             <div style="flex:1;min-width:0">
-              <h3>Princess Mei · Level ${lvl}</h3>
+              <h3>Nǐ Hǎo Ink Studio · Level ${lvl}</h3>
               <div class="small muted">${xpState.streakDays}d streak · ${xpState.xp} XP · ${masteredStat.done}/${masteredStat.total} HSK 1${seals > 0 ? ` · ${seals} 优` : ""}${due > 0 ? ` · ${due} due` : ""}</div>
             </div>
-            <img src="assets/art/badge-master.webp" alt="Scholar Crest" class="sheet-badge" />
+            <img src="assets/art/badge-master.webp" alt="Sumi-e Scholar Seal" class="sheet-badge" />
           </div>
           <div class="sheet-section">
             <div class="sheet-label">Tone Color-Coding (Dual-Coding Memory)</div>

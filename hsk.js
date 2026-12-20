@@ -2239,17 +2239,10 @@
 
       panelRoadmap.innerHTML =
         '<div class="path-hero">' +
-          '<img class="path-hero-bg" src="assets/art/path-hero.webp" alt="HSK 1 Mountain Pagoda Path" style="animation:panSlow 18s ease-in-out infinite alternate" />' +
+          '<img class="path-hero-bg" src="assets/art/path-hero.webp" alt="Chinese Ink-Wash Mountain Path" style="animation:panSlow 22s ease-in-out infinite alternate" />' +
           '<svg class="path-hero-bg" viewBox="0 0 640 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" style="pointer-events:none">' +
-            '<defs><radialGradient id="phGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde68a" stop-opacity="0.55"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient></defs>' +
-            '<g fill="none" stroke-linecap="round" opacity="0.85">' +
-              '<path class="ph-ribbon" d="M -20 135 C 120 105, 220 155, 340 92 C 440 40, 540 50, 660 22" stroke="#7cb4e2" stroke-width="2.6"/>' +
-              '<path class="ph-ribbon-2" d="M -20 150 C 130 120, 235 128, 355 82 C 460 44, 550 28, 660 12" stroke="#5cc3a4" stroke-width="2.6"/>' +
-              '<path class="ph-ribbon-3" d="M -20 165 C 110 185, 210 150, 330 78 C 430 22, 545 64, 660 42" stroke="#e3b96c" stroke-width="2.6"/>' +
-              '<path class="ph-ribbon-4" d="M -20 142 C 150 170, 260 108, 385 95 C 485 84, 555 40, 660 54" stroke="#e28678" stroke-width="2.4"/>' +
-            '</g>' +
-            '<circle class="ph-star" cx="478" cy="112" r="26" fill="url(#phGlow)"/>' +
-            '<circle class="ph-star-2" cx="570" cy="92" r="22" fill="url(#phGlow)"/>' +
+            '<defs><radialGradient id="phGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde68a" stop-opacity="0.42"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient></defs>' +
+            '<circle class="ph-star" cx="386" cy="80" r="22" fill="url(#phGlow)"/>' +
           '</svg>' +
           '<div class="path-hero-content">' +
             '<span class="tag gold">4-ACT MASTERY PATH</span>' +
