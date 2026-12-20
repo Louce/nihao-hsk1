@@ -1699,32 +1699,17 @@
 
       panelRoadmap.innerHTML =
         '<div class="path-hero">' +
-          '<svg class="path-hero-bg" viewBox="0 0 640 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">' +
-            '<defs>' +
-              '<linearGradient id="phSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#141816"/><stop offset="60%" stop-color="#1c2722"/><stop offset="100%" stop-color="#253830"/></linearGradient>' +
-              '<radialGradient id="phGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#e3b96c" stop-opacity="0.72"/><stop offset="55%" stop-color="#ae7b27" stop-opacity="0.2"/><stop offset="100%" stop-color="#ae7b27" stop-opacity="0"/></radialGradient>' +
-            '</defs>' +
-            '<rect width="640" height="220" fill="url(#phSky)"/>' +
-            '<circle class="ph-star" cx="110" cy="36" r="1.8" fill="#e2f1f8"/><circle class="ph-star-2" cx="245" cy="24" r="1.5" fill="#fde68a"/><circle class="ph-star-3" cx="352" cy="48" r="2" fill="#e2f1f8"/><circle class="ph-star" cx="448" cy="28" r="2.2" fill="#fde68a"/><circle class="ph-star-2" cx="545" cy="38" r="1.6" fill="#bae6fd"/>' +
-            '<g fill="none" stroke-linecap="round">' +
-              '<path d="M -20 135 C 120 105, 220 155, 340 92 C 440 40, 540 50, 660 22" stroke="#38bdf8" stroke-width="2" opacity="0.22"/>' +
-              '<path d="M -20 150 C 130 120, 235 128, 355 82 C 460 44, 550 28, 660 12" stroke="#34d399" stroke-width="2" opacity="0.22"/>' +
-              '<path d="M -20 165 C 110 185, 210 150, 330 78 C 430 22, 545 64, 660 42" stroke="#fbbf24" stroke-width="2" opacity="0.22"/>' +
-              '<path d="M -20 142 C 150 170, 260 108, 385 95 C 485 84, 555 40, 660 54" stroke="#fb7185" stroke-width="2" opacity="0.22"/>' +
-              '<path class="ph-ribbon" d="M -20 135 C 120 105, 220 155, 340 92 C 440 40, 540 50, 660 22" stroke="#38bdf8" stroke-width="3.2"/>' +
-              '<path class="ph-ribbon-2" d="M -20 150 C 130 120, 235 128, 355 82 C 460 44, 550 28, 660 12" stroke="#34d399" stroke-width="3.2"/>' +
-              '<path class="ph-ribbon-3" d="M -20 165 C 110 185, 210 150, 330 78 C 430 22, 545 64, 660 42" stroke="#fbbf24" stroke-width="3.2"/>' +
-              '<path class="ph-ribbon-4" d="M -20 142 C 150 170, 260 108, 385 95 C 485 84, 555 40, 660 54" stroke="#fb7185" stroke-width="3"/>' +
+          '<img class="path-hero-bg" src="assets/art/path-hero.webp" alt="HSK 1 Mountain Pagoda Path" style="animation:panSlow 18s ease-in-out infinite alternate" />' +
+          '<svg class="path-hero-bg" viewBox="0 0 640 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" style="pointer-events:none">' +
+            '<defs><radialGradient id="phGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde68a" stop-opacity="0.55"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient></defs>' +
+            '<g fill="none" stroke-linecap="round" opacity="0.85">' +
+              '<path class="ph-ribbon" d="M -20 135 C 120 105, 220 155, 340 92 C 440 40, 540 50, 660 22" stroke="#7cb4e2" stroke-width="2.6"/>' +
+              '<path class="ph-ribbon-2" d="M -20 150 C 130 120, 235 128, 355 82 C 460 44, 550 28, 660 12" stroke="#5cc3a4" stroke-width="2.6"/>' +
+              '<path class="ph-ribbon-3" d="M -20 165 C 110 185, 210 150, 330 78 C 430 22, 545 64, 660 42" stroke="#e3b96c" stroke-width="2.6"/>' +
+              '<path class="ph-ribbon-4" d="M -20 142 C 150 170, 260 108, 385 95 C 485 84, 555 40, 660 54" stroke="#e28678" stroke-width="2.4"/>' +
             '</g>' +
-            '<path d="M 0 220 L 0 155 Q 80 112 165 152 Q 245 102 330 148 Q 410 110 470 142 L 640 128 L 640 220 Z" fill="#1b3546"/>' +
-            '<path class="ph-mist-1" d="M 100 170 Q 170 154 245 166 Q 315 152 385 168 L 385 190 L 100 190 Z" fill="#38bdf8" opacity="0.09"/>' +
-            '<path d="M 280 220 Q 345 130 410 162 Q 490 120 565 148 Q 610 132 640 150 L 640 220 Z" fill="#132634"/>' +
-            '<path class="ph-mist-2" d="M 250 185 Q 345 170 435 184 Q 525 172 620 186 L 620 205 L 250 205 Z" fill="#6ee7b7" opacity="0.08"/>' +
-            '<path d="M 355 220 Q 430 162 522 146 Q 590 152 640 182 L 640 220 Z" fill="#0d1b26"/>' +
-            '<g transform="translate(495, 76)"><line x1="27" y1="0" x2="27" y2="12" stroke="#335368" stroke-width="2.5" stroke-linecap="round"/><path d="M 12 20 Q 27 10 42 20 Q 46 22 49 18 Q 37 25 27 25 Q 17 25 5 18 Q 8 22 12 20 Z" fill="#234257"/><rect x="17" y="24" width="20" height="10" fill="#162d3d"/><rect x="24" y="26" width="6" height="6" rx="1" fill="#fbbf24" opacity="0.85"/><path d="M 7 38 Q 27 28 47 38 Q 52 40 55 35 Q 41 44 27 44 Q 13 44 -1 35 Q 2 40 7 38 Z" fill="#234257"/><rect x="13" y="43" width="28" height="12" fill="#162d3d"/><rect x="21" y="46" width="4" height="6" rx="1" fill="#fbbf24" opacity="0.75"/><rect x="29" y="46" width="4" height="6" rx="1" fill="#fbbf24" opacity="0.75"/><path d="M 2 59 Q 27 47 52 59 Q 57 61 61 55 Q 44 65 27 65 Q 10 65 -7 55 Q -3 61 2 59 Z" fill="#294e66"/><rect x="9" y="64" width="36" height="16" fill="#142736"/><rect x="22" y="68" width="10" height="12" rx="1.5" fill="#fbbf24" opacity="0.9"/></g>' +
-            '<g class="ph-lantern-1"><circle cx="468" cy="128" r="24" fill="url(#phGlow)"/><line x1="468" y1="110" x2="468" y2="118" stroke="#64748b" stroke-width="1.5"/><ellipse cx="468" cy="128" rx="8.5" ry="10.5" fill="#fbbf24"/><ellipse cx="468" cy="128" rx="4.5" ry="9" fill="#fef3c7" opacity="0.7"/><rect x="464" y="117" width="8" height="2.2" rx="1" fill="#9a3412"/><rect x="464" y="137.5" width="8" height="2.2" rx="1" fill="#9a3412"/></g>' +
-            '<g class="ph-lantern-2"><circle cx="576" cy="112" r="20" fill="url(#phGlow)"/><line x1="576" y1="96" x2="576" y2="103" stroke="#64748b" stroke-width="1.5"/><ellipse cx="576" cy="112" rx="7" ry="8.5" fill="#fbbf24"/><ellipse cx="576" cy="112" rx="3.5" ry="7" fill="#fef3c7" opacity="0.7"/></g>' +
-            '<g fill="#fbbf24"><ellipse class="ph-stone" style="animation-delay:0s" cx="426" cy="212" rx="16" ry="5.5"/><ellipse class="ph-stone" style="animation-delay:0.4s" cx="460" cy="200" rx="14" ry="4.8"/><ellipse class="ph-stone" style="animation-delay:0.8s" cx="486" cy="188" rx="12" ry="4.2"/><ellipse class="ph-stone" style="animation-delay:1.2s" cx="472" cy="176" rx="10.5" ry="3.8"/><ellipse class="ph-stone" style="animation-delay:1.6s" cx="494" cy="166" rx="9" ry="3.2"/><ellipse class="ph-stone" style="animation-delay:2.0s" cx="514" cy="158" rx="7.5" ry="2.6"/></g>' +
+            '<circle class="ph-star" cx="478" cy="112" r="26" fill="url(#phGlow)"/>' +
+            '<circle class="ph-star-2" cx="570" cy="92" r="22" fill="url(#phGlow)"/>' +
           '</svg>' +
           '<div class="path-hero-content">' +
             '<span class="tag gold">4-ACT MASTERY PATH</span>' +

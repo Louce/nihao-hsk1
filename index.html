@@ -58,161 +58,33 @@
       <!-- Flagship Animated 2D Vector Mascot & Science-Backed Learning Coach -->
       <div class="coach-hero" id="coachHero">
         <div class="mascot-wrap" id="mascotWrap" role="button" tabindex="0" title="Tap Princess Mei to practice!">
-          <svg viewBox="0 0 180 180" class="mascot-img" aria-label="Animated Blonde Princess Anime Scholar with Glasses">
+          <img src="assets/art/mascot.webp" alt="Blonde Princess Mandarin Tutor" class="mascot-img" />
+          <svg class="mascot-fx" viewBox="0 0 180 180" aria-hidden="true">
             <defs>
-              <radialGradient id="agInkGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#52c2a3" stop-opacity="0.58"/>
+              <radialGradient id="brushAura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.72"/>
+                <stop offset="55%" stop-color="#52c2a3" stop-opacity="0.22"/>
                 <stop offset="100%" stop-color="#52c2a3" stop-opacity="0"/>
               </radialGradient>
-              <linearGradient id="agBlonde" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fae198"/>
-                <stop offset="55%" stop-color="#ecc05b"/>
-                <stop offset="100%" stop-color="#cf9b36"/>
-              </linearGradient>
-              <linearGradient id="agBlondeShade" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#d8a53d"/>
-                <stop offset="100%" stop-color="#b58024"/>
-              </linearGradient>
-              <linearGradient id="agTunic" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#2c8c72"/>
-                <stop offset="100%" stop-color="#195c4a"/>
+              <linearGradient id="lensSheen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
               </linearGradient>
             </defs>
-            <circle cx="90" cy="96" r="68" fill="#e4b764" opacity="0.09"/>
-            <g class="mp-waves" stroke="#7cb4e2" stroke-width="3" fill="none" stroke-linecap="round">
-              <path class="mp-wave-1" d="M 22 84 Q 14 94 22 104"/>
-              <path class="mp-wave-2" d="M 14 76 Q 4 94 14 112"/>
+            <!-- Soft glowing jade magic aura over her calligraphy brush tip -->
+            <circle class="fx-aura" cx="28" cy="96" r="24" fill="url(#brushAura)"/>
+            <!-- Silky light sheen sweep -->
+            <rect class="fx-sheen" x="-80" y="0" width="52" height="180" fill="url(#lensSheen)" transform="skewX(-22)"/>
+            <!-- Floating anime sparkles -->
+            <g class="ag-spark-1" fill="#fae198"><path d="M 28 70 L 30.2 75.8 L 36 78 L 30.2 80.2 L 28 86 L 25.8 80.2 L 20 78 L 25.8 75.8 Z"/></g>
+            <g class="ag-spark-2" fill="#6ee7b7"><path d="M 150 38 L 151.8 42.2 L 156 44 L 151.8 45.8 L 150 50 L 148.2 45.8 L 144 44 L 148.2 42.2 Z"/></g>
+            <g class="ag-spark-3" fill="#7cb4e2"><path d="M 46 42 L 47.4 45.6 L 51 47 L 47.4 48.4 L 46 52 L 44.6 48.4 L 41 47 L 44.6 45.6 Z"/></g>
+            <!-- Speaking soundwave arcs -->
+            <g class="mp-waves" stroke="#7cb4e2" stroke-width="3.2" fill="none" stroke-linecap="round">
+              <path class="mp-wave-1" d="M 154 78 Q 164 90 154 102"/>
+              <path class="mp-wave-2" d="M 162 70 Q 174 90 162 110"/>
             </g>
-            <g class="ag-rig">
-              <!-- Back Golden Hair -->
-              <path d="M 52 84 C 46 116 48 144 56 160 L 124 160 C 132 144 134 116 128 84 Z" fill="url(#agBlondeShade)"/>
-              <!-- Elegant Sage-Jade Mandarin Collar Blouse -->
-              <path d="M 48 176 C 50 145 65 133 90 133 C 115 133 130 145 132 176 Z" fill="url(#agTunic)"/>
-              <path d="M 73 133 L 90 145 L 107 133" fill="none" stroke="#f5f0e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M 90 145 L 104 157 L 104 176" fill="none" stroke="#e4b764" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="98" cy="152" r="2.8" fill="#fae198"/>
-              <!-- Neck -->
-              <path d="M 81 122 L 81 136 Q 90 142 99 136 L 99 122 Z" fill="#f7d3be"/>
-              <path d="M 81 124 Q 90 131 99 124 L 99 128 Q 90 134 81 128 Z" fill="#e4b199" opacity="0.65"/>
-
-              <!-- Animated Princess Head + Twin Spiral Drills -->
-              <g class="ag-head">
-                <!-- Left Bouncy Spiral Drill Twin-Tail + Jade Ribbon -->
-                <g class="ag-drill-l">
-                  <!-- Ribbon bow -->
-                  <path d="M 52 62 Q 38 54 34 64 Q 42 70 52 66 Z" fill="#52c2a3"/>
-                  <path d="M 50 66 Q 41 78 39 90 Q 45 86 49 74 Z" fill="#1f7660"/>
-                  <!-- Stacked golden corkscrew drill ringlets -->
-                  <ellipse cx="41" cy="80" rx="14" ry="11" transform="rotate(-14 41 80)" fill="url(#agBlonde)" stroke="#b58024" stroke-width="1.4"/>
-                  <path d="M 30 82 Q 41 89 53 78" fill="none" stroke="#b58024" stroke-width="1.6" stroke-linecap="round"/>
-                  <ellipse cx="37" cy="99" rx="13" ry="10.5" transform="rotate(-10 37 99)" fill="url(#agBlonde)" stroke="#b58024" stroke-width="1.4"/>
-                  <path d="M 27 101 Q 37 108 48 97" fill="none" stroke="#b58024" stroke-width="1.6" stroke-linecap="round"/>
-                  <ellipse cx="34" cy="117" rx="11" ry="9.5" transform="rotate(-6 34 117)" fill="url(#agBlonde)" stroke="#b58024" stroke-width="1.4"/>
-                  <path d="M 26 119 Q 34 125 43 116" fill="none" stroke="#b58024" stroke-width="1.5" stroke-linecap="round"/>
-                  <path d="M 26 124 Q 32 140 37 146 Q 42 135 42 124 Z" fill="url(#agBlonde)" stroke="#b58024" stroke-width="1.3" stroke-linejoin="round"/>
-                  <!-- Golden drill gloss highlights -->
-                  <path d="M 34 75 Q 40 73 45 75" stroke="#fff6d6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
-                  <path d="M 30 94 Q 36 92 41 94" stroke="#fff6d6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
-                </g>
-
-                <!-- Right Bouncy Spiral Drill Twin-Tail + Jade Ribbon -->
-                <g class="ag-drill-r">
-                  <path d="M 128 62 Q 142 54 146 64 Q 138 70 128 66 Z" fill="#52c2a3"/>
-                  <path d="M 130 66 Q 139 78 141 90 Q 135 86 131 74 Z" fill="#1f7660"/>
-                  <ellipse cx="139" cy="80" rx="14" ry="11" transform="rotate(14 139 80)" fill="url(#agBlonde)" stroke="#b58024" stroke-width="1.4"/>
-                  <path d="M 150 82 Q 139 89 127 78" fill="none" stroke="#b58024" stroke-width="1.6" stroke-linecap="round"/>
-                  <ellipse cx="143" cy="99" rx="13" ry="10.5" transform="rotate(10 143 99)" fill="url(#agBlonde)" stroke="#b58024" stroke-width="1.4"/>
-                  <path d="M 153 101 Q 143 108 132 97" fill="none" stroke="#b58024" stroke-width="1.6" stroke-linecap="round"/>
-                  <ellipse cx="146" cy="117" rx="11" ry="9.5" transform="rotate(6 146 117)" fill="url(#agBlonde)" stroke="#b58024" stroke-width="1.4"/>
-                  <path d="M 154 119 Q 146 125 137 116" fill="none" stroke="#b58024" stroke-width="1.5" stroke-linecap="round"/>
-                  <path d="M 154 124 Q 148 140 143 146 Q 138 135 138 124 Z" fill="url(#agBlonde)" stroke="#b58024" stroke-width="1.3" stroke-linejoin="round"/>
-                  <path d="M 146 75 Q 140 73 135 75" stroke="#fff6d6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
-                  <path d="M 150 94 Q 144 92 139 94" stroke="#fff6d6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
-                </g>
-
-                <!-- Ears -->
-                <ellipse cx="54" cy="96" rx="5" ry="7" fill="#f7d3be"/>
-                <ellipse cx="126" cy="96" rx="5" ry="7" fill="#f7d3be"/>
-
-                <!-- Anime Princess Face -->
-                <path d="M 56 78 C 56 54 124 54 124 78 C 124 106 111 125 90 127 C 69 125 56 106 56 78 Z" fill="#fde5d6"/>
-                <ellipse cx="67" cy="103" rx="7" ry="3.5" fill="#e08272" opacity="0.42"/>
-                <ellipse cx="113" cy="103" rx="7" ry="3.5" fill="#e08272" opacity="0.42"/>
-                <path d="M 89 99 Q 90 101 91.5 100" stroke="#cfa18c" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-
-                <!-- Expressive Blinking Emerald Anime Eyes -->
-                <g class="ag-eyes-idle">
-                  <path d="M 63 85 Q 72 79 81 84" stroke="#5a3e1b" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-                  <ellipse cx="72" cy="91" rx="7" ry="8" fill="#ffffff"/>
-                  <ellipse cx="72.5" cy="91.5" rx="5.3" ry="6.4" fill="#1f7660"/>
-                  <ellipse cx="72.5" cy="93.2" rx="3.9" ry="3.9" fill="#52c2a3"/>
-                  <circle cx="72.5" cy="91" r="2.5" fill="#14221d"/>
-                  <circle cx="70.2" cy="88" r="2.1" fill="#ffffff"/>
-                  <circle cx="74.8" cy="93.8" r="1" fill="#ffffff"/>
-
-                  <path d="M 99 84 Q 108 79 117 85" stroke="#5a3e1b" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-                  <ellipse cx="108" cy="91" rx="7" ry="8" fill="#ffffff"/>
-                  <ellipse cx="107.5" cy="91.5" rx="5.3" ry="6.4" fill="#1f7660"/>
-                  <ellipse cx="107.5" cy="93.2" rx="3.9" ry="3.9" fill="#52c2a3"/>
-                  <circle cx="107.5" cy="91" r="2.5" fill="#14221d"/>
-                  <circle cx="105.2" cy="88" r="2.1" fill="#ffffff"/>
-                  <circle cx="109.8" cy="93.8" r="1" fill="#ffffff"/>
-                </g>
-                <!-- Cheer Happy Eyes -->
-                <g class="ag-eyes-happy" stroke="#5a3e1b" stroke-width="3.2" stroke-linecap="round" fill="none">
-                  <path d="M 65 92 Q 72 83 79 92"/>
-                  <path d="M 101 92 Q 108 83 115 92"/>
-                </g>
-
-                <!-- Chic Round Gold-Rimmed Glasses + Animated Glint -->
-                <g>
-                  <circle cx="72" cy="92" r="12.5" fill="#ffffff" fill-opacity="0.1" stroke="#e4b764" stroke-width="2.1"/>
-                  <circle cx="108" cy="92" r="12.5" fill="#ffffff" fill-opacity="0.1" stroke="#e4b764" stroke-width="2.1"/>
-                  <path d="M 84.5 91.5 Q 90 88.5 95.5 91.5" fill="none" stroke="#e4b764" stroke-width="2.1" stroke-linecap="round"/>
-                  <line x1="56" y1="90" x2="59.5" y2="91" stroke="#e4b764" stroke-width="1.8" stroke-linecap="round"/>
-                  <line x1="120.5" y1="91" x2="124" y2="90" stroke="#e4b764" stroke-width="1.8" stroke-linecap="round"/>
-                  <g class="ag-glass-glint" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
-                    <line x1="65" y1="86" x2="69" y2="83"/>
-                    <line x1="101" y1="86" x2="105" y2="83"/>
-                  </g>
-                </g>
-
-                <!-- Smile & Speaking Mouth -->
-                <path class="ag-mouth-idle" d="M 84 110 Q 90 115 96 110" stroke="#9b564b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-                <path class="ag-mouth-talk" d="M 84 108 Q 90 119 96 108 Q 90 110 84 108 Z" fill="#c45d4a" stroke="#854238" stroke-width="1.5" stroke-linejoin="round"/>
-
-                <!-- Blonde Crown & Princess Bangs -->
-                <path d="M 50 82 C 50 44 130 44 130 82 C 125 65 115 58 90 58 C 65 58 55 65 50 82 Z" fill="url(#agBlonde)"/>
-                <g class="ag-bangs">
-                  <path d="M 52 72 Q 55 95 58 110 Q 62 92 63 75 Q 72 86 79 72 Q 89 87 96 71 Q 106 85 116 74 Q 119 93 122 110 Q 125 94 128 72 Q 112 50 90 50 C 68 50 52 72 52 72 Z" fill="url(#agBlonde)"/>
-                  <path d="M 65 60 Q 78 55 90 57 Q 102 55 115 60" fill="none" stroke="#fff7dc" stroke-width="2.8" stroke-linecap="round" opacity="0.8"/>
-                </g>
-
-                <!-- Delicate Golden Princess Tiara Accent -->
-                <g transform="translate(90, 44)">
-                  <path d="M -15 6 L -12 -4 L -5 2 L 0 -9 L 5 2 L 12 -4 L 15 6 Z" fill="#fae198" stroke="#b58024" stroke-width="1.3" stroke-linejoin="round"/>
-                  <circle cx="0" cy="-2" r="2.2" fill="#52c2a3"/>
-                  <circle cx="-9" cy="2" r="1.4" fill="#fffdf8"/>
-                  <circle cx="9" cy="2" r="1.4" fill="#fffdf8"/>
-                </g>
-              </g>
-
-              <!-- Animated Calligraphy Brush Hand -->
-              <g class="ag-brush-arm">
-                <circle cx="151" cy="70" r="15" fill="url(#agInkGlow)"/>
-                <path d="M 122 152 Q 138 142 142 122" stroke="#1f7660" stroke-width="13" stroke-linecap="round" fill="none"/>
-                <path d="M 132 130 L 148 81" stroke="#7c4b27" stroke-width="6.5" stroke-linecap="round"/>
-                <path d="M 132 130 L 148 81" stroke="#b07a4c" stroke-width="3.6" stroke-linecap="round"/>
-                <path d="M 145 87 L 150 75" stroke="#e4b764" stroke-width="6" stroke-linecap="round"/>
-                <path d="M 146 77 Q 149 65 155 61 Q 157 72 152 79 Z" fill="#fffdf8"/>
-                <path d="M 149 70 Q 152 63 155 61 Q 156 68 153 73 Z" fill="#52c2a3"/>
-                <circle cx="140" cy="118" r="7.5" fill="#fde5d6"/>
-                <circle cx="144" cy="113" r="3.8" fill="#f7d3be"/>
-              </g>
-            </g>
-            <g class="ag-spark-1" fill="#fae198"><path d="M 150 50 L 152.2 55.8 L 158 58 L 152.2 60.2 L 150 66 L 147.8 60.2 L 142 58 L 147.8 55.8 Z"/></g>
-            <g class="ag-spark-2" fill="#7cb4e2"><path d="M 135 39 L 136.6 42.4 L 140 44 L 136.6 45.6 L 135 49 L 133.4 45.6 L 130 44 L 133.4 42.4 Z"/></g>
-            <g class="ag-spark-3" fill="#52c2a3"><path d="M 24 55 L 25.5 58.5 L 29 60 L 25.5 61.5 L 24 65 L 22.5 61.5 L 19 60 L 22.5 58.5 Z"/></g>
           </svg>
         </div>
         <div class="coach-body">
