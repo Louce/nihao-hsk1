@@ -2143,6 +2143,8 @@ body.dark .hanko-mini {
   background: rgba(255, 94, 126, 0.16);
   color: #ff5e7e;
 }
+.chip.active .hanko-mini,
+body.dark .chip.active .hanko-mini,
 .chip-btn.active .hanko-mini,
 body.dark .chip-btn.active .hanko-mini {
   background: #b91c1c;
