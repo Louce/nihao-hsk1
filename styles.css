@@ -336,186 +336,70 @@ body.dark.level-hsk2 .path-node.done {
 .hsk-lv-dot.lv1 { background: #22e59b; }
 .hsk-lv-dot.lv2 { background: #f5b942; }
 .hsk-lv-btn.active .hsk-lv-dot { background: currentColor; opacity: 0.72; }
-/* Universal Topbar Level Tuner Trigger Pill */
-.level-tuner-trigger {
-  --lt-accent: var(--primary);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 12px 0 10px;
-  margin-left: 6px;
-  border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--lt-accent) 44%, transparent);
-  background: color-mix(in srgb, var(--lt-accent) 13%, var(--soft));
-  color: var(--text-strong);
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  box-shadow: 0 3px 12px color-mix(in srgb, var(--lt-accent) 18%, transparent), var(--inner-hi);
-  transition: transform 0.2s var(--spring), border-color 0.2s ease, background 0.2s ease;
-}
-.level-tuner-trigger:active { transform: scale(0.94); }
-/* Mini Front-Facing 3D Knurled Roller Icon inside Topbar Trigger */
-.lt-roller-ico {
-  width: 28px;
-  height: 18px;
-  border-radius: 6px;
-  padding: 2px;
-  background: linear-gradient(180deg, #1b1714, #0b090c);
-  border: 1.5px solid color-mix(in srgb, var(--lt-accent) 76%, #b89458);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75), 0 0 8px color-mix(in srgb, var(--lt-accent) 30%, transparent);
-  display: block;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.lt-roller-ico span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 3px;
-  background:
-    linear-gradient(90deg, rgba(0,0,0,0.75) 0%, transparent 25%, rgba(255,244,215,0.22) 50%, transparent 75%, rgba(0,0,0,0.75) 100%),
-    repeating-linear-gradient(90deg, #8b7355 0px, #d4b886 1.5px, #1e1812 2.5px, #1e1812 4px);
-}
-
-/* Native Android Thumb-Zone Analog Radio-Tuner Bottom Sheet */
-.tuner-sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.tuner-preview-card {
-  --tuner-accent: var(--primary);
-  padding: 14px 16px;
-  border-radius: 20px;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--tuner-accent) 14%, var(--soft)), var(--soft));
-  border: 1.5px solid color-mix(in srgb, var(--tuner-accent) 36%, transparent);
-  margin-bottom: 14px;
-  transition: border-color 0.22s ease, background 0.22s ease;
-}
-.tuner-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-.tuner-card-tier {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15.5px;
-  font-weight: 900;
-  color: var(--text-strong);
-}
-.tuner-card-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: 0 0 10px var(--tuner-accent);
-}
-.tuner-card-badge {
-  font-size: 10.5px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tuner-accent) 18%, transparent);
-  color: var(--tuner-accent);
-  border: 1px solid color-mix(in srgb, var(--tuner-accent) 42%, transparent);
-  white-space: nowrap;
-}
-.tuner-card-badge.locked {
-  background: var(--track);
-  color: var(--muted);
-  border-color: var(--border-hi);
-}
-.tuner-card-freq {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--tuner-accent);
-  margin-bottom: 2px;
-}
-.tuner-card-desc {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--muted);
-  line-height: 1.4;
-}
-
-/* True Front-Facing 3D Recessed Knurled Barrel Thumbwheel */
-.tw-housing {
-  position: relative;
-  width: 100%;
-  max-width: 390px;
-  margin: 0 auto 8px;
-  padding: 12px 10px;
-  border-radius: 24px;
-  background:
-    linear-gradient(180deg, rgba(42, 38, 48, 0.92) 0%, rgba(16, 14, 22, 0.98) 100%);
-  border: 1.5px solid rgba(220, 182, 114, 0.38);
-  box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(255, 238, 198, 0.22),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.5);
-}
-body:not(.dark) .tw-housing {
-  background: linear-gradient(180deg, #322c29 0%, #1c1816 100%);
-  box-shadow:
-    0 10px 24px rgba(45, 30, 12, 0.22),
-    inset 0 1px 0 rgba(255, 238, 198, 0.25);
-}
-.tw-bezel-notches {
-  display: flex;
-  justify-content: center;
-  height: 8px;
-  pointer-events: none;
-}
-.tw-bezel-notches.top { margin-bottom: 4px; align-items: flex-end; }
-.tw-bezel-notches.bottom { margin-top: 4px; align-items: flex-start; }
-.tw-bezel-notches span {
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-}
-.tw-bezel-notches.top span {
-  border-top: 7px solid var(--primary);
-  filter: drop-shadow(0 0 6px var(--primary));
-}
-.tw-bezel-notches.bottom span {
-  border-bottom: 7px solid var(--primary);
-  filter: drop-shadow(0 0 6px var(--primary));
-}
-.tw-front-bay {
+/* Universal Inline 3D Front-Facing Knurled Barrel Thumbwheel (Directly Integrated in Main Header) */
+.tw-inline-wrap {
   --tuner-accent: var(--primary);
   position: relative;
-  width: 100%;
-  height: 118px;
-  border-radius: 14px;
-  background: #07060b;
-  border: 2px solid #b89458;
-  box-shadow:
-    inset 0 8px 18px rgba(0, 0, 0, 0.85),
-    inset 0 -8px 18px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(0, 0, 0, 0.65),
-    0 0 18px color-mix(in srgb, var(--tuner-accent) 24%, transparent);
-  overflow: hidden;
-  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  width: 214px;
+  flex-shrink: 0;
   user-select: none;
   -webkit-user-select: none;
+}
+.tw-inline-housing {
+  position: relative;
+  width: 100%;
+  padding: 2px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #2d2833 0%, #110e17 100%);
+  border: 1.5px solid color-mix(in srgb, var(--tuner-accent) 52%, #b89458);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.34),
+    0 0 12px color-mix(in srgb, var(--tuner-accent) 18%, transparent),
+    inset 0 1px 0 rgba(255, 238, 198, 0.24);
+}
+body:not(.dark) .tw-inline-housing {
+  background: linear-gradient(180deg, #342d28 0%, #1c1714 100%);
+  box-shadow: 0 3px 12px rgba(45, 30, 12, 0.22);
+}
+.tw-mini-notch {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  z-index: 4;
+  pointer-events: none;
+}
+.tw-mini-notch.top {
+  top: -1px;
+  border-top: 4.5px solid var(--tuner-accent);
+  filter: drop-shadow(0 0 4px var(--tuner-accent));
+}
+.tw-mini-notch.bottom {
+  bottom: -1px;
+  border-bottom: 4.5px solid var(--tuner-accent);
+  filter: drop-shadow(0 0 4px var(--tuner-accent));
+}
+.tw-inline-bay {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  border-radius: 10px;
+  background: #07060b;
+  overflow: hidden;
+  touch-action: none;
   cursor: grab;
   outline: none;
 }
-.tw-front-bay.is-spinning { cursor: grabbing; }
-.tw-ridge-canvas {
+.tw-inline-bay.is-spinning { cursor: grabbing; }
+.tw-inline-bay:focus-visible {
+  box-shadow: 0 0 0 2px var(--tuner-accent);
+}
+.tw-inline-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -523,62 +407,64 @@ body:not(.dark) .tw-housing {
   display: block;
   pointer-events: none;
 }
-.tw-center-reticle {
+.tw-inline-reticle {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
+  top: 2px;
+  bottom: 2px;
   left: 50%;
-  width: 72px;
+  width: 56px;
   transform: translateX(-50%);
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1.5px solid color-mix(in srgb, var(--tuner-accent) 78%, transparent);
   box-shadow:
-    0 0 16px color-mix(in srgb, var(--tuner-accent) 34%, transparent),
-    inset 0 0 12px color-mix(in srgb, var(--tuner-accent) 14%, transparent);
+    0 0 10px color-mix(in srgb, var(--tuner-accent) 32%, transparent),
+    inset 0 0 8px color-mix(in srgb, var(--tuner-accent) 14%, transparent);
   pointer-events: none;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
-.tw-center-reticle.pulse {
-  animation: twReticlePulse 0.24s var(--spring);
+.tw-inline-reticle.pulse {
+  animation: twInlinePulse 0.24s var(--spring);
 }
-@keyframes twReticlePulse {
+@keyframes twInlinePulse {
   0% { transform: translateX(-50%) scale(1); }
-  45% { transform: translateX(-50%) scale(1.06); }
+  45% { transform: translateX(-50%) scale(1.07); }
   100% { transform: translateX(-50%) scale(1); }
 }
-.tw-quick-pills {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 5px;
-  max-width: 390px;
-  margin: 0 auto 4px;
-}
-.tw-pill-btn {
-  padding: 6px 2px;
-  border-radius: 10px;
+.tw-inline-readout {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translate(-50%, -6px) scale(0.95);
+  z-index: 130;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--solid);
   border: 1px solid var(--border-hi);
-  background: var(--soft);
-  color: var(--text);
-  font-size: 11px;
+  box-shadow: var(--shadow-md);
+  font-size: 12px;
   font-weight: 800;
-  cursor: pointer;
-  text-align: center;
-  transition: all 0.2s var(--spring);
+  color: var(--text-strong);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s var(--spring);
 }
-.tw-pill-btn:active { transform: scale(0.93); }
-.tw-pill-btn.is-locked { opacity: 0.5; border-style: dashed; }
-.tw-pill-btn.is-active {
+.tw-inline-readout.show {
   opacity: 1;
-  border-color: var(--primary);
-  background: var(--primary-soft);
-  color: var(--primary);
+  transform: translate(-50%, 0) scale(1);
 }
-.tuner-hint {
-  text-align: center;
-  margin-top: 4px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+.tw-ro-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
+.tw-ro-sep { opacity: 0.45; }
+.tw-ro-sub { color: var(--muted); font-weight: 700; }
+.tw-inline-readout.is-locked .tw-ro-sub { font-style: italic; }
 
 * { box-sizing: border-box; }
 html { background: var(--bg); }
@@ -2206,26 +2092,30 @@ body.dark .zen-dot.on { color: #061318; }
     box-shadow: none;
     background: var(--surface);
   }
-  .brand { gap: 8px; flex-shrink: 0; }
+  .brand { gap: 0; flex-shrink: 0; }
   .brand-text { display: none; }
-  .seal { width: 34px; height: 34px; border-radius: 12px; font-size: 14px; flex-shrink: 0; }
-  .level-tuner-trigger { margin-left: 0; height: 35px; padding: 0 11px 0 9px; font-size: 12.5px; }
+  .seal { width: 32px; height: 32px; border-radius: 11px; font-size: 14px; flex-shrink: 0; }
+  .tw-inline-wrap { flex: 1; width: auto; min-width: 148px; }
+  .tw-inline-bay { height: 36px; }
   .tabs { display: none; }
   #voiceBtn { display: none; }
 
-  .top-right { gap: 6px; flex-shrink: 0; }
-  .xp-pill { padding: 5px 9px; font-size: 12px; }
-  #speedBtn { padding: 6px 9px; font-size: 12px; border-radius: 999px; }
-  .topbar .btn-icon { width: 34px; height: 34px; border-radius: 999px; }
+  .top-right { gap: 5px; flex-shrink: 0; }
+  .xp-pill { padding: 5px 8px; font-size: 11.5px; }
+  .xp-streak-txt, .xp-unit-txt { display: none; }
+  #speedBtn { padding: 5px 8px; font-size: 11.5px; border-radius: 999px; }
+  .topbar .btn-icon { width: 32px; height: 32px; border-radius: 999px; }
 }
 
 @media (max-width: 390px) {
   .topbar { padding-left: 10px; padding-right: 10px; gap: 6px; }
   .seal { width: 30px; height: 30px; }
-  .level-tuner-trigger { height: 32px; padding: 0 9px 0 8px; font-size: 11.5px; gap: 5px; }
+  .tw-inline-wrap { min-width: 128px; }
+  .tw-inline-bay { height: 34px; }
+  .tw-inline-reticle { width: 48px; }
   .xp-pill { padding: 4px 7px; font-size: 11px; }
   #speedBtn { padding: 4px 7px; font-size: 11px; }
-  .topbar .btn-icon { width: 31px; height: 31px; }
+  .topbar .btn-icon { width: 30px; height: 30px; }
 }
 
 @media (max-width: 680px) {

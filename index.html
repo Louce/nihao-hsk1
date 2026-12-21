@@ -46,10 +46,18 @@
           <h1>Nǐ Hǎo</h1>
           <p id="brandSub">HSK 1 · Jade Foundation</p>
         </div>
-        <button type="button" class="level-tuner-trigger" id="levelTunerBtn" aria-haspopup="dialog" aria-label="Open HSK 3D Thumbwheel">
-          <span class="lt-roller-ico" id="ltKnobIco" aria-hidden="true"><span></span></span>
-          <span class="lt-label" id="ltLabel">HSK 1</span>
-        </button>
+      </div>
+
+      <div class="tw-inline-wrap" id="inlineWheelWrap">
+        <div class="tw-inline-housing">
+          <span class="tw-mini-notch top" aria-hidden="true"></span>
+          <div class="tw-inline-bay" id="inlineWheelBay" role="slider" tabindex="0" aria-label="3D HSK Level Thumbwheel" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="HSK 1 · Jade Foundation">
+            <canvas class="tw-inline-canvas" id="inlineWheelCanvas" width="520" height="104" aria-hidden="true"></canvas>
+            <div class="tw-inline-reticle" id="inlineWheelReticle" aria-hidden="true"></div>
+          </div>
+          <span class="tw-mini-notch bottom" aria-hidden="true"></span>
+        </div>
+        <div class="tw-inline-readout" id="inlineWheelReadout" aria-hidden="true"></div>
       </div>
 
       <nav class="tabs" id="mainTabs" role="tablist">
@@ -496,7 +504,7 @@
         const lvlEl = document.getElementById("coachLvl");
         const barEl = document.getElementById("coachXpFill");
         if (xpFlame && !xpFlame.innerHTML) xpFlame.innerHTML = ICONS.flame;
-        if (xpVal) xpVal.textContent = `${xpState.streakDays}d · ${xpState.xp} XP`;
+        if (xpVal) xpVal.innerHTML = `<span class="xp-streak-txt">${xpState.streakDays}d · </span>${xpState.xp}<span class="xp-unit-txt"> XP</span>`;
         if (lvlEl) lvlEl.textContent = String(lvl);
         if (barEl) barEl.style.width = pct + "%";
         if (pop && xpPill) {
@@ -1151,7 +1159,7 @@
           return;
         }
         const t = e.target;
-        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .fc-stage, .level-tuner-trigger, .wheel-bay, input, select"));
+        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .fc-stage, .tw-inline-wrap, .tw-inline-bay, input, select"));
         if (swipeSkip) return;
         swipeX = e.touches[0].clientX;
         swipeY = e.touches[0].clientY;
@@ -1195,494 +1203,416 @@
           } catch (_) {}
         }
       }
-      // Universal 3D Recessed Knurled Thumbwheel (Nano Banana Hardware + 60fps Cylindrical Ridge Physics)
+      // Universal Inline 3D Front-Facing Knurled Barrel Thumbwheel (Directly Integrated in Main Header — HSK 1 through 6+)
       const HSK_LEVELS = [
-        { lv: 1, label: "HSK 1", freq: "156 words · 66 pairs", name: "Jade Foundation", desc: "Core everyday greetings, numbers, family & survival phrases.", color: "#22e59b", lightColor: "#078758", unlocked: true },
-        { lv: 2, label: "HSK 2", freq: "163 words · 81 pairs", name: "Imperial Gold", desc: "Conversational travel, weather, hobbies & natural sentences.", color: "#f5b942", lightColor: "#8f5100", unlocked: true },
-        { lv: 3, label: "HSK 3", freq: "300 new words", name: "Crimson Lacquer", desc: "Intermediate daily storytelling, opinions & work topics.", color: "#fb7185", lightColor: "#be123c", unlocked: false },
-        { lv: 4, label: "HSK 4", freq: "600 new words", name: "Sapphire Porcelain", desc: "Fluent discussion across culture, media & nuanced grammar.", color: "#38bdf8", lightColor: "#0369a1", unlocked: false },
-        { lv: 5, label: "HSK 5", freq: "1,300 new words", name: "Royal Lotus", desc: "Read Chinese newspapers, novels & formal speeches.", color: "#c084fc", lightColor: "#7e22ce", unlocked: false },
-        { lv: 6, label: "HSK 6", freq: "2,500 new words", name: "Celestial Amber", desc: "Master-level comprehension and expressive idioms.", color: "#fb923c", lightColor: "#c2410c", unlocked: false }
+        { lv: 1, label: "HSK 1", freq: "156 words", name: "Jade Foundation", color: "#22e59b", lightColor: "#078758", unlocked: true },
+        { lv: 2, label: "HSK 2", freq: "163 words", name: "Imperial Gold", color: "#f5b942", lightColor: "#8f5100", unlocked: true },
+        { lv: 3, label: "HSK 3", freq: "300 words", name: "Crimson Lacquer", color: "#fb7185", lightColor: "#be123c", unlocked: false },
+        { lv: 4, label: "HSK 4", freq: "600 words", name: "Sapphire Porcelain", color: "#38bdf8", lightColor: "#0369a1", unlocked: false },
+        { lv: 5, label: "HSK 5", freq: "1,300 words", name: "Royal Lotus", color: "#c084fc", lightColor: "#7e22ce", unlocked: false },
+        { lv: 6, label: "HSK 6", freq: "2,500 words", name: "Celestial Amber", color: "#fb923c", lightColor: "#c2410c", unlocked: false }
       ];
-      const WHEEL_STEP_DEG = 26;
+      const WHEEL_STEP_DEG = 32;
       const WHEEL_MIN_DEG = -(HSK_LEVELS.length - 1) * WHEEL_STEP_DEG;
       const WHEEL_MAX_DEG = 0;
-      const levelTunerBtn = document.getElementById("levelTunerBtn");
-      const ltLabelEl = document.getElementById("ltLabel");
+
+      const inlineWrapEl = document.getElementById("inlineWheelWrap");
+      const inlineBayEl = document.getElementById("inlineWheelBay");
+      const inlineCanvas = document.getElementById("inlineWheelCanvas");
+      const inlineCtx = inlineCanvas ? inlineCanvas.getContext("2d") : null;
+      const inlineReticle = document.getElementById("inlineWheelReticle");
+      const inlineReadout = document.getElementById("inlineWheelReadout");
+
+      let inlineWheelDeg = 0;
+      let inlineTunedIdx = 0;
+      let inlineLastTooth = 0;
+      let inlineAnimRaf = null;
+      let inlineReadoutTimer = null;
+      let inlineDragging = false;
 
       function getStationAccent(st) {
         return document.body.classList.contains("dark") ? st.color : st.lightColor;
       }
-
-      function syncGlobalLevelPills() {
-        const idx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
-        const st = HSK_LEVELS[idx] || HSK_LEVELS[0];
+      function inlineIdxFromDeg(deg) {
+        return Math.max(0, Math.min(HSK_LEVELS.length - 1, Math.round(-deg / WHEEL_STEP_DEG)));
+      }
+      function cancelInlineAnim() {
+        if (inlineAnimRaf !== null) {
+          cancelAnimationFrame(inlineAnimRaf);
+          inlineAnimRaf = null;
+        }
+      }
+      function pulseInlineReticle() {
+        if (!inlineReticle) return;
+        inlineReticle.classList.remove("pulse");
+        void inlineReticle.offsetWidth;
+        inlineReticle.classList.add("pulse");
+      }
+      function showInlineReadout(st, autoHideMs) {
+        if (!inlineReadout || !st) return;
+        if (inlineReadoutTimer) { clearTimeout(inlineReadoutTimer); inlineReadoutTimer = null; }
         const accent = getStationAccent(st);
-        if (ltLabelEl) ltLabelEl.textContent = st.label;
-        if (levelTunerBtn) {
-          levelTunerBtn.style.setProperty("--lt-accent", accent);
-          levelTunerBtn.setAttribute("aria-label", st.label + " active — tap to roll 3D HSK Thumbwheel");
+        const sub = st.unlocked ? (st.name + " · " + st.freq) : (st.name + " · Coming Soon");
+        inlineReadout.innerHTML =
+          `<span class="tw-ro-dot" style="background:${accent}"></span>` +
+          `<strong>${st.label}</strong>` +
+          `<span class="tw-ro-sep">·</span>` +
+          `<span class="tw-ro-sub">${sub}</span>`;
+        inlineReadout.classList.toggle("is-locked", !st.unlocked);
+        inlineReadout.classList.add("show");
+        if (autoHideMs > 0) {
+          inlineReadoutTimer = setTimeout(() => {
+            inlineReadout.classList.remove("show");
+            inlineReadoutTimer = null;
+          }, autoHideMs);
         }
       }
 
-      function openLevelTunerSheet() {
-        haptic("tap");
-        const initIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
-        let tunedIdx = initIdx;
-        let wheelDeg = -initIdx * WHEEL_STEP_DEG;
-        let lastToothTick = Math.round(wheelDeg / 5.2);
-        let tuneDebounce = null;
-        let animRaf = null;
+      // 60fps Front-Facing 3D Cylindrical Knurled Barrel Renderer (520x104 Retina Canvas)
+      function drawInlineBarrel(degVal) {
+        if (!inlineCtx) return;
+        const W = 520, H = 104;
+        const ctx = inlineCtx;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#07060b";
+        ctx.fillRect(0, 0, W, H);
 
-        const stationBtnsHtml = HSK_LEVELS.map((st, idx) => {
-          return (
-            `<button type="button" class="tw-pill-btn${st.unlocked ? " is-unlocked" : " is-locked"}${idx === initIdx ? " is-active" : ""}" ` +
-            `data-idx="${idx}" aria-label="${st.label} ${st.name}">${st.label}</button>`
-          );
-        }).join("");
+        const cx = W * 0.5;
+        const R = W * 0.475;
+        const padY = 4;
+        const bulgeY = 6;
+        const activeIdx = inlineIdxFromDeg(degVal);
+        const activeSt = HSK_LEVELS[activeIdx] || HSK_LEVELS[0];
+        const accentHex = getStationAccent(activeSt);
 
-        openSheet(
-          `<div class="tuner-sheet-head">` +
-            `<div>` +
-              `<div class="sheet-label" style="margin-bottom:2px">3D HSK THUMBWHEEL</div>` +
-              `<h3 style="margin:0;font-size:18px;color:var(--text-strong)">Roll the Wheel to Switch Level</h3>` +
-            `</div>` +
-            `<button type="button" class="btn btn-soft btn-icon" id="tunerCloseX" aria-label="Close level wheel" style="width:36px;height:36px;border-radius:50%">${ICONS.x}</button>` +
-          `</div>` +
-          `<div class="tuner-preview-card" id="tunerPreviewCard"></div>` +
-          `<div class="tw-housing">` +
-            `<div class="tw-bezel-notches top" aria-hidden="true"><span></span></div>` +
-            `<div class="wheel-bay tw-front-bay" id="wheelBay" role="slider" tabindex="0" aria-label="3D Front-Facing Recessed HSK Thumbwheel" aria-valuemin="1" aria-valuemax="${HSK_LEVELS.length}" aria-valuenow="${currentLevel}">` +
-              `<canvas class="tw-ridge-canvas" id="twRidgeCanvas" width="720" height="220" aria-hidden="true"></canvas>` +
-              `<div class="tw-center-reticle" id="wheelPointer" aria-hidden="true"></div>` +
-            `</div>` +
-            `<div class="tw-bezel-notches bottom" aria-hidden="true"><span></span></div>` +
-          `</div>` +
-          `<div class="tw-quick-pills" id="twChArc">${stationBtnsHtml}</div>` +
-          `<div class="tuner-hint small muted">← Roll 3D barrel left or right with your thumb →</div>` +
-          `<button type="button" class="btn btn-primary btn-duo-cta" id="tunerConfirmBtn" style="margin-top:10px">Done</button>`,
-          (el) => {
-            const bay = el.querySelector("#wheelBay");
-            const canvas = el.querySelector("#twRidgeCanvas");
-            const ctx = canvas ? canvas.getContext("2d") : null;
-            const pointerEl = el.querySelector("#wheelPointer");
-            const previewCard = el.querySelector("#tunerPreviewCard");
-            const confirmBtn = el.querySelector("#tunerConfirmBtn");
-            const closeX = el.querySelector("#tunerCloseX");
-            const chBtns = Array.from(el.querySelectorAll(".tw-pill-btn"));
+        if (inlineWrapEl) inlineWrapEl.style.setProperty("--tuner-accent", accentHex);
+        if (inlineBayEl) {
+          inlineBayEl.setAttribute("aria-valuenow", String(activeSt.lv));
+          inlineBayEl.setAttribute("aria-valuetext", activeSt.label + " · " + activeSt.name);
+        }
 
-            function cancelAnim() {
-              if (animRaf !== null) {
-                cancelAnimationFrame(animRaf);
-                animRaf = null;
-              }
-            }
+        ctx.save();
+        // Convex front-facing 3D barrel silhouette
+        ctx.beginPath();
+        const segs = 48;
+        for (let i = 0; i <= segs; i++) {
+          const a = -Math.PI * 0.48 + (i / segs) * Math.PI * 0.96;
+          const x = cx + R * Math.sin(a);
+          const y = padY + (1 - Math.cos(a)) * bulgeY;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let i = segs; i >= 0; i--) {
+          const a = -Math.PI * 0.48 + (i / segs) * Math.PI * 0.96;
+          const x = cx + R * Math.sin(a);
+          const y = H - padY - (1 - Math.cos(a)) * bulgeY;
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.clip();
 
-            function pulsePointer() {
-              if (!pointerEl) return;
-              pointerEl.classList.remove("pulse");
-              void pointerEl.offsetWidth;
-              pointerEl.classList.add("pulse");
-            }
+        // 1. Brushed antique-bronze cylindrical drum core
+        const cylBase = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
+        cylBase.addColorStop(0.00, "#0b0907");
+        cylBase.addColorStop(0.16, "#271f17");
+        cylBase.addColorStop(0.50, "#66523c");
+        cylBase.addColorStop(0.84, "#271f17");
+        cylBase.addColorStop(1.00, "#0b0907");
+        ctx.fillStyle = cylBase;
+        ctx.fillRect(0, 0, W, H);
 
-            function idxFromDeg(deg) {
-              return Math.max(0, Math.min(HSK_LEVELS.length - 1, Math.round(-deg / WHEEL_STEP_DEG)));
-            }
+        // 2. Real-time 3D knurled cylindrical ridges rolling horizontally with sin(theta) foreshortening
+        const toothDeg = 4.6;
+        const phase = ((degVal % toothDeg) + toothDeg) % toothDeg;
+        for (let tDeg = -85 + phase; tDeg <= 85; tDeg += toothDeg) {
+          const aL = ((tDeg - toothDeg * 0.45) * Math.PI) / 180;
+          const aM = (tDeg * Math.PI) / 180;
+          const aR = ((tDeg + toothDeg * 0.45) * Math.PI) / 180;
+          const cosM = Math.max(0, Math.cos(aM));
+          if (cosM < 0.04) continue;
 
-            // True Front-Facing 3D Recessed Cylindrical Barrel Renderer (720x220)
-            // Bulges straight OUT toward the user's thumb, receding smoothly left & right into the gold-rimmed housing slot!
-            function drawKnurledDrum(degVal, accentHex) {
-              if (!ctx) return;
-              const W = 720, H = 220;
-              ctx.clearRect(0, 0, W, H);
+          const xL = cx + R * Math.sin(aL);
+          const xR = cx + R * Math.sin(aR);
+          const yTop = padY + (1 - cosM) * bulgeY;
+          const yBot = H - padY - (1 - cosM) * bulgeY;
 
-              // Deep recessed dark slot interior
-              ctx.fillStyle = "#07060b";
-              ctx.fillRect(0, 0, W, H);
+          const spec = Math.pow(cosM, 1.3);
+          const rCol = Math.round(48 + spec * 158);
+          const gCol = Math.round(40 + spec * 134);
+          const bCol = Math.round(30 + spec * 98);
 
-              const cx = W * 0.5;
-              const R = W * 0.465; // Cylinder radius spanning cleanly across slot
-              const drumPadY = 14;
-              const bulgeY = 10; // Subtle 3D perspective barrel bulge toward the viewer at center!
-              const activeIdx = idxFromDeg(degVal);
+          // Recessed V-groove shadow
+          ctx.fillStyle = `rgb(${Math.round(rCol * 0.2)},${Math.round(gCol * 0.18)},${Math.round(bCol * 0.16)})`;
+          ctx.fillRect(xL, yTop, Math.max(1, xR - xL), yBot - yTop);
 
-              // Draw curved 3D barrel silhouette clip (wider vertically in center closest to viewer, slightly narrower at curved edges)
-              ctx.save();
-              ctx.beginPath();
-              const segs = 60;
-              for (let i = 0; i <= segs; i++) {
-                const a = -Math.PI * 0.48 + (i / segs) * Math.PI * 0.96;
-                const x = cx + R * Math.sin(a);
-                const y = drumPadY + (1 - Math.cos(a)) * bulgeY;
-                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-              }
-              for (let i = segs; i >= 0; i--) {
-                const a = -Math.PI * 0.48 + (i / segs) * Math.PI * 0.96;
-                const x = cx + R * Math.sin(a);
-                const y = H - drumPadY - (1 - Math.cos(a)) * bulgeY;
-                ctx.lineTo(x, y);
-              }
-              ctx.closePath();
-              ctx.clip();
+          // Machined metallic bronze ridge crown
+          const cX = xL + (xR - xL) * 0.22;
+          const cW = Math.max(1.2, (xR - xL) * 0.56);
+          const vGrad = ctx.createLinearGradient(0, yTop, 0, yBot);
+          vGrad.addColorStop(0.00, `rgb(${Math.round(rCol * 0.52)},${Math.round(gCol * 0.48)},${Math.round(bCol * 0.42)})`);
+          vGrad.addColorStop(0.25, `rgb(${Math.min(255, Math.round(rCol * 1.24))},${Math.min(246, Math.round(gCol * 1.20))},${Math.min(224, Math.round(bCol * 1.14))})`);
+          vGrad.addColorStop(0.75, `rgb(${Math.min(255, Math.round(rCol * 1.10))},${Math.min(240, Math.round(gCol * 1.06))},${Math.min(212, Math.round(bCol * 0.98))})`);
+          vGrad.addColorStop(1.00, `rgb(${Math.round(rCol * 0.36)},${Math.round(gCol * 0.34)},${Math.round(bCol * 0.30)})`);
+          ctx.fillStyle = vGrad;
+          ctx.fillRect(cX, yTop, cW, yBot - yTop);
+        }
 
-              // 1. Metallic dark brushed-bronze cylindrical base body
-              const cylBase = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
-              cylBase.addColorStop(0.00, "#0b0907");
-              cylBase.addColorStop(0.14, "#241d15");
-              cylBase.addColorStop(0.34, "#4b3d2d");
-              cylBase.addColorStop(0.50, "#66533e");
-              cylBase.addColorStop(0.66, "#4b3d2d");
-              cylBase.addColorStop(0.86, "#241d15");
-              cylBase.addColorStop(1.00, "#0b0907");
-              ctx.fillStyle = cylBase;
-              ctx.fillRect(0, 0, W, H);
+        // 3. Recessed dark obsidian center channel band (leaving bold top & bottom 3D knurled teeth visible!)
+        const bandH = 52;
+        const bandY = (H - bandH) * 0.5;
+        ctx.fillStyle = "rgba(11, 9, 18, 0.92)";
+        ctx.fillRect(0, bandY, W, bandH);
+        ctx.fillStyle = "rgba(228, 188, 118, 0.62)";
+        ctx.fillRect(0, bandY, W, 1.8);
+        ctx.fillRect(0, bandY + bandH - 1.8, W, 1.8);
 
-              // 2. Real 3D Knurled Cylindrical Ridges rolling horizontally with sin(theta) foreshortening!
-              const toothDeg = 4.2;
-              const phase = ((degVal % toothDeg) + toothDeg) % toothDeg;
-              for (let tDeg = -86 + phase; tDeg <= 86; tDeg += toothDeg) {
-                const aL = ((tDeg - toothDeg * 0.46) * Math.PI) / 180;
-                const aM = (tDeg * Math.PI) / 180;
-                const aR = ((tDeg + toothDeg * 0.46) * Math.PI) / 180;
-                const cosM = Math.max(0, Math.cos(aM));
-                if (cosM < 0.03) continue;
+        // 4. 3D-wrapped HSK 1-6 engraved labels rolling around the front-facing cylinder
+        for (let si = 0; si < HSK_LEVELS.length; si++) {
+          const sDeg = degVal + si * WHEEL_STEP_DEG;
+          if (Math.abs(sDeg) > 76) continue;
+          const rad = (sDeg * Math.PI) / 180;
+          const cosS = Math.cos(rad);
+          const sx = cx + R * Math.sin(rad);
+          const st = HSK_LEVELS[si];
+          const isAct = si === activeIdx;
+          const stAccent = getStationAccent(st);
 
-                const xL = cx + R * Math.sin(aL);
-                const xM = cx + R * Math.sin(aM);
-                const xR = cx + R * Math.sin(aR);
-                const yTop = drumPadY + (1 - cosM) * bulgeY;
-                const yBot = H - drumPadY - (1 - cosM) * bulgeY;
+          ctx.save();
+          ctx.translate(sx, H * 0.5);
+          ctx.scale(Math.max(0.2, cosS), 0.9 + cosS * 0.12);
+          ctx.globalAlpha = isAct ? 1 : Math.max(0.22, (st.unlocked ? 0.8 : 0.44) * Math.pow(cosS, 1.15));
 
-                // Studio metallic specular lighting (brightest slightly above center, dark receding into left/right slot walls)
-                const spec = Math.pow(cosM, 1.35);
-                const rCol = Math.round(42 + spec * 158);
-                const gCol = Math.round(35 + spec * 134);
-                const bCol = Math.round(26 + spec * 100);
-
-                // Recessed V-groove shadow channel
-                ctx.fillStyle = `rgb(${Math.round(rCol * 0.22)},${Math.round(gCol * 0.20)},${Math.round(bCol * 0.18)})`;
-                ctx.fillRect(xL, yTop, Math.max(1, xR - xL), yBot - yTop);
-
-                // Raised machined bronze ridge crown (vertical glossy specular band across front-facing barrel!)
-                const crownX = xL + (xR - xL) * 0.22;
-                const crownW = Math.max(1.2, (xR - xL) * 0.56);
-                const vGrad = ctx.createLinearGradient(0, yTop, 0, yBot);
-                vGrad.addColorStop(0.00, `rgb(${Math.round(rCol * 0.48)},${Math.round(gCol * 0.45)},${Math.round(bCol * 0.40)})`);
-                vGrad.addColorStop(0.24, `rgb(${Math.min(255, Math.round(rCol * 1.18))},${Math.min(244, Math.round(gCol * 1.15))},${Math.min(220, Math.round(bCol * 1.10))})`);
-                vGrad.addColorStop(0.46, `rgb(${Math.min(255, Math.round(rCol * 1.32))},${Math.min(248, Math.round(gCol * 1.28))},${Math.min(230, Math.round(bCol * 1.22))})`);
-                vGrad.addColorStop(0.76, `rgb(${Math.round(rCol * 0.82)},${Math.round(gCol * 0.78)},${Math.round(bCol * 0.72)})`);
-                vGrad.addColorStop(1.00, `rgb(${Math.round(rCol * 0.34)},${Math.round(gCol * 0.32)},${Math.round(bCol * 0.28)})`);
-                ctx.fillStyle = vGrad;
-                ctx.fillRect(crownX, yTop, crownW, yBot - yTop);
-              }
-
-              // 3. Recessed satin obsidian center channel strip wrapped around the barrel holding engraved HSK 1-6 badges!
-              const bandH = 88;
-              const bandY = (H - bandH) * 0.5;
-              const bandGrad = ctx.createLinearGradient(0, bandY, 0, bandY + bandH);
-              bandGrad.addColorStop(0.0, "rgba(10, 8, 16, 0.92)");
-              bandGrad.addColorStop(0.5, "rgba(24, 20, 34, 0.90)");
-              bandGrad.addColorStop(1.0, "rgba(10, 8, 16, 0.94)");
-              ctx.fillStyle = bandGrad;
-              ctx.fillRect(0, bandY, W, bandH);
-              // Thin antique-gold hairline trims flanking the center channel track (so top & bottom knurled teeth stay boldly visible!)
-              ctx.fillStyle = "rgba(225, 186, 118, 0.55)";
-              ctx.fillRect(0, bandY, W, 2);
-              ctx.fillRect(0, bandY + bandH - 2, W, 2);
-
-              // 4. Project HSK 1-6 engraved markings wrapped in true 3D cylindrical foreshortening (`scaleX = cos(theta)`)!
-              for (let si = 0; si < HSK_LEVELS.length; si++) {
-                const sDeg = degVal + si * WHEEL_STEP_DEG;
-                if (Math.abs(sDeg) > 78) continue;
-                const rad = (sDeg * Math.PI) / 180;
-                const cosS = Math.cos(rad);
-                const sx = cx + R * Math.sin(rad);
-                const st = HSK_LEVELS[si];
-                const isAct = si === activeIdx;
-                const stAccent = getStationAccent(st);
-
-                ctx.save();
-                ctx.translate(sx, H * 0.5);
-                ctx.scale(Math.max(0.18, cosS), 0.88 + cosS * 0.14);
-                ctx.globalAlpha = isAct ? 1 : Math.max(0.22, (st.unlocked ? 0.82 : 0.45) * Math.pow(cosS, 1.2));
-
-                // Subtle engraved detent notch above & below text inside the center band
-                ctx.fillStyle = isAct ? stAccent : "rgba(230, 198, 138, 0.45)";
-                ctx.fillRect(-2, -bandH * 0.5 + 4, 4, 10);
-                ctx.fillRect(-2, bandH * 0.5 - 14, 4, 10);
-
-                // Crisp luminous channel label
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                if (isAct) {
-                  ctx.shadowColor = stAccent;
-                  ctx.shadowBlur = 18;
-                }
-                ctx.font = "900 13px Nunito, system-ui, sans-serif";
-                ctx.fillStyle = isAct ? stAccent : "rgba(236, 224, 200, 0.75)";
-                ctx.fillText("HSK", 0, -15);
-
-                ctx.font = "900 32px Nunito, system-ui, sans-serif";
-                ctx.fillStyle = isAct ? "#ffffff" : (st.unlocked ? "#efe6d5" : "#9c93ad");
-                ctx.fillText(String(st.lv), 0, 13);
-                ctx.restore();
-              }
-
-              // 5. Realistic 3D Cylindrical Side Vignette + Top/Bottom Recessed Slot Cast Shadows!
-              const cylShadowX = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
-              cylShadowX.addColorStop(0.00, "rgba(4, 3, 7, 0.96)");
-              cylShadowX.addColorStop(0.16, "rgba(4, 3, 7, 0.56)");
-              cylShadowX.addColorStop(0.34, "rgba(4, 3, 7, 0.10)");
-              cylShadowX.addColorStop(0.50, "rgba(255, 246, 224, 0.09)");
-              cylShadowX.addColorStop(0.66, "rgba(4, 3, 7, 0.10)");
-              cylShadowX.addColorStop(0.84, "rgba(4, 3, 7, 0.56)");
-              cylShadowX.addColorStop(1.00, "rgba(4, 3, 7, 0.96)");
-              ctx.fillStyle = cylShadowX;
-              ctx.fillRect(0, 0, W, H);
-
-              const slotShadowY = ctx.createLinearGradient(0, 0, 0, H);
-              slotShadowY.addColorStop(0.00, "rgba(0, 0, 0, 0.72)");
-              slotShadowY.addColorStop(0.14, "rgba(0, 0, 0, 0.0)");
-              slotShadowY.addColorStop(0.86, "rgba(0, 0, 0, 0.0)");
-              slotShadowY.addColorStop(1.00, "rgba(0, 0, 0, 0.78)");
-              ctx.fillStyle = slotShadowY;
-              ctx.fillRect(0, 0, W, H);
-
-              ctx.restore();
-            }
-
-            function layoutChannelArc(degVal) {
-              const activeIdx = idxFromDeg(degVal);
-              chBtns.forEach((btn, i) => {
-                btn.classList.toggle("is-active", i === activeIdx);
-              });
-            }
-
-            function renderWheel(degVal, allowLiveSwitch, didDetentChange) {
-              const clampedDeg = Math.max(WHEEL_MIN_DEG - 10, Math.min(WHEEL_MAX_DEG + 10, degVal));
-              wheelDeg = clampedDeg;
-              const idx = idxFromDeg(clampedDeg);
-              const st = HSK_LEVELS[idx];
-              const accent = getStationAccent(st);
-
-              drawKnurledDrum(clampedDeg, accent);
-              layoutChannelArc(clampedDeg);
-
-              if (bay) {
-                bay.style.setProperty("--tuner-accent", accent);
-                bay.setAttribute("aria-valuenow", String(st.lv));
-                bay.setAttribute("aria-valuetext", st.label + " · " + st.name);
-              }
-              if (didDetentChange) pulsePointer();
-
-              if (previewCard) {
-                previewCard.style.setProperty("--tuner-accent", accent);
-                const badgeText = st.unlocked
-                  ? (st.lv === currentLevel ? "ACTIVE CHANNEL" : "UNLOCKED")
-                  : "COMING SOON";
-                previewCard.innerHTML =
-                  `<div class="tuner-card-top">` +
-                    `<span class="tuner-card-tier"><span class="tuner-card-dot" style="background:${accent}"></span>${st.label} · ${st.name}</span>` +
-                    `<span class="tuner-card-badge${st.unlocked ? "" : " locked"}">${badgeText}</span>` +
-                  `</div>` +
-                  `<div class="tuner-card-freq">${st.freq}</div>` +
-                  `<div class="tuner-card-desc">${st.desc}</div>`;
-              }
-              if (confirmBtn) {
-                if (st.unlocked) {
-                  confirmBtn.textContent = st.lv === currentLevel ? ("Continue in " + st.label) : ("Tune to " + st.label);
-                  confirmBtn.classList.remove("is-idle");
-                } else {
-                  confirmBtn.textContent = st.label + " Coming Soon · Stay on HSK " + currentLevel;
-                  confirmBtn.classList.add("is-idle");
-                }
-              }
-
-              if (allowLiveSwitch && st.unlocked && st.lv !== currentLevel) {
-                if (tuneDebounce) clearTimeout(tuneDebounce);
-                tuneDebounce = setTimeout(() => {
-                  tuneDebounce = null;
-                  if (!bay || !bay.isConnected) return;
-                  if (tunedIdx === idx && st.lv !== currentLevel) {
-                    applyLevelChrome(st.lv, { announce: false });
-                    renderWheel(wheelDeg, false, false);
-                  }
-                }, 130);
-              }
-            }
-
-            // Smooth spring animation to any target channel detent
-            function animateToIdx(targetIdx, liveSwitch) {
-              cancelAnim();
-              const clamped = Math.max(0, Math.min(HSK_LEVELS.length - 1, targetIdx));
-              const targetDeg = -clamped * WHEEL_STEP_DEG;
-              const startDeg = wheelDeg;
-              const startTs = performance.now();
-              const dur = 260;
-              function step(now) {
-                const t = Math.min(1, (now - startTs) / dur);
-                const eased = 1 - Math.pow(1 - t, 3);
-                const d = startDeg + (targetDeg - startDeg) * eased;
-                const nextIdx = idxFromDeg(d);
-                const crossed = nextIdx !== tunedIdx;
-                if (crossed) {
-                  tunedIdx = nextIdx;
-                  haptic("tick");
-                }
-                renderWheel(d, liveSwitch, crossed);
-                if (t < 1) {
-                  animRaf = requestAnimationFrame(step);
-                } else {
-                  animRaf = null;
-                  tunedIdx = clamped;
-                  renderWheel(targetDeg, liveSwitch, false);
-                }
-              }
-              animRaf = requestAnimationFrame(step);
-            }
-
-            renderWheel(-initIdx * WHEEL_STEP_DEG, false, false);
-
-            if (bay) {
-              let activePid = null;
-              let lastX = 0;
-              let lastTime = 0;
-              let velocity = 0;
-              let totalDragPx = 0;
-
-              bay.addEventListener("pointerdown", (e) => {
-                if (e.target && e.target.closest && e.target.closest(".tw-pill-btn")) return;
-                if (e.pointerType === "mouse" && e.button !== 0) return;
-                e.preventDefault();
-                cancelAnim();
-                activePid = e.pointerId;
-                lastX = e.clientX;
-                lastTime = performance.now();
-                velocity = 0;
-                totalDragPx = 0;
-                try { bay.setPointerCapture(e.pointerId); } catch (_) {}
-                bay.classList.add("is-spinning");
-              });
-
-              bay.addEventListener("pointermove", (e) => {
-                if (activePid !== e.pointerId) return;
-                e.preventDefault();
-                const now = performance.now();
-                const dx = e.clientX - lastX;
-                const dt = Math.max(4, now - lastTime);
-                totalDragPx += Math.abs(dx);
-                let dDeg = dx * 0.34;
-                if ((wheelDeg + dDeg > WHEEL_MAX_DEG && dDeg > 0) || (wheelDeg + dDeg < WHEEL_MIN_DEG && dDeg < 0)) {
-                  dDeg *= 0.25;
-                }
-                velocity = velocity * 0.55 + (dDeg / dt) * 0.45;
-                lastX = e.clientX;
-                lastTime = now;
-                const nextDeg = wheelDeg + dDeg;
-                const nextIdx = idxFromDeg(nextDeg);
-                const crossed = nextIdx !== tunedIdx;
-                const toothTick = Math.round(nextDeg / 5.2);
-                if (crossed) {
-                  tunedIdx = nextIdx;
-                  lastToothTick = toothTick;
-                  haptic("tap");
-                } else if (toothTick !== lastToothTick) {
-                  lastToothTick = toothTick;
-                  haptic("tick");
-                }
-                renderWheel(nextDeg, true, crossed);
-              });
-
-              function finishRoll(e) {
-                if (activePid === null || (e && e.pointerId !== undefined && activePid !== e.pointerId)) return;
-                const pid = activePid;
-                activePid = null;
-                try {
-                  if (bay.hasPointerCapture && bay.hasPointerCapture(pid)) {
-                    bay.releasePointerCapture(pid);
-                  }
-                } catch (_) {}
-                bay.classList.remove("is-spinning");
-
-                if (Math.abs(velocity) > 0.08 && totalDragPx > 12) {
-                  let v = Math.max(-0.85, Math.min(0.85, velocity));
-                  let prevTs = performance.now();
-                  function coast(ts) {
-                    const dt = Math.min(32, Math.max(4, ts - prevTs));
-                    prevTs = ts;
-                    const nextDeg = Math.max(WHEEL_MIN_DEG - 6, Math.min(WHEEL_MAX_DEG + 6, wheelDeg + v * dt));
-                    v *= Math.pow(0.9, dt / 16);
-                    const nextIdx = idxFromDeg(nextDeg);
-                    const crossed = nextIdx !== tunedIdx;
-                    if (crossed) {
-                      tunedIdx = nextIdx;
-                      haptic("tick");
-                    }
-                    renderWheel(nextDeg, true, crossed);
-                    if (Math.abs(v) > 0.032 && nextDeg > WHEEL_MIN_DEG - 3 && nextDeg < WHEEL_MAX_DEG + 3) {
-                      animRaf = requestAnimationFrame(coast);
-                    } else {
-                      animRaf = null;
-                      animateToIdx(idxFromDeg(wheelDeg), true);
-                    }
-                  }
-                  animRaf = requestAnimationFrame(coast);
-                } else {
-                  animateToIdx(idxFromDeg(wheelDeg), true);
-                }
-              }
-
-              bay.addEventListener("pointerup", finishRoll);
-              bay.addEventListener("pointercancel", finishRoll);
-              bay.addEventListener("lostpointercapture", () => { if (activePid !== null) finishRoll(null); });
-
-              bay.addEventListener("keydown", (e) => {
-                if (e.key === "ArrowRight" || e.key === "ArrowUp") {
-                  e.preventDefault();
-                  animateToIdx(tunedIdx + 1, true);
-                } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
-                  e.preventDefault();
-                  animateToIdx(tunedIdx - 1, true);
-                }
-              });
-            }
-
-            chBtns.forEach((btn, i) => {
-              btn.addEventListener("click", () => {
-                haptic("tick");
-                animateToIdx(i, true);
-              });
-            });
-
-            if (closeX) {
-              closeX.addEventListener("click", () => { haptic("tick"); closeSheet(); });
-            }
-            if (confirmBtn) {
-              confirmBtn.addEventListener("click", () => {
-                const st = HSK_LEVELS[tunedIdx];
-                if (st && st.unlocked) {
-                  if (st.lv !== currentLevel) {
-                    applyLevelChrome(st.lv, { announce: true });
-                  } else {
-                    haptic("ok");
-                  }
-                } else if (st) {
-                  haptic("tap");
-                  showToast(st.label + " (" + st.name + ") — ready to add whenever you ask!");
-                }
-                closeSheet();
-              });
-            }
-          },
-          () => {
-            cancelAnim();
-            if (tuneDebounce) { clearTimeout(tuneDebounce); tuneDebounce = null; }
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          if (isAct) {
+            ctx.shadowColor = stAccent;
+            ctx.shadowBlur = 14;
           }
-        );
+          ctx.font = "900 28px Nunito, system-ui, sans-serif";
+          ctx.fillStyle = isAct ? "#ffffff" : (st.unlocked ? "#f0e6d2" : "#9c92ad");
+          ctx.fillText("HSK " + st.lv, 0, 1);
+          ctx.restore();
+        }
+
+        // 5. Cylindrical 3D side curvature vignette + top/bottom inset slot shadows
+        const sideShadow = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
+        sideShadow.addColorStop(0.00, "rgba(4, 3, 7, 0.96)");
+        sideShadow.addColorStop(0.18, "rgba(4, 3, 7, 0.52)");
+        sideShadow.addColorStop(0.36, "rgba(4, 3, 7, 0.06)");
+        sideShadow.addColorStop(0.50, "rgba(255, 248, 226, 0.10)");
+        sideShadow.addColorStop(0.64, "rgba(4, 3, 7, 0.06)");
+        sideShadow.addColorStop(0.82, "rgba(4, 3, 7, 0.52)");
+        sideShadow.addColorStop(1.00, "rgba(4, 3, 7, 0.96)");
+        ctx.fillStyle = sideShadow;
+        ctx.fillRect(0, 0, W, H);
+
+        const vertShadow = ctx.createLinearGradient(0, 0, 0, H);
+        vertShadow.addColorStop(0.00, "rgba(0, 0, 0, 0.65)");
+        vertShadow.addColorStop(0.16, "rgba(0, 0, 0, 0)");
+        vertShadow.addColorStop(0.84, "rgba(0, 0, 0, 0)");
+        vertShadow.addColorStop(1.00, "rgba(0, 0, 0, 0.72)");
+        ctx.fillStyle = vertShadow;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.restore();
       }
 
-      if (levelTunerBtn) {
-        levelTunerBtn.addEventListener("click", openLevelTunerSheet);
+      function animateInlineToIdx(targetIdx, commitOnEnd) {
+        cancelInlineAnim();
+        const clamped = Math.max(0, Math.min(HSK_LEVELS.length - 1, targetIdx));
+        const targetDeg = -clamped * WHEEL_STEP_DEG;
+        const startDeg = inlineWheelDeg;
+        const startTs = performance.now();
+        const dur = 250;
+        function step(now) {
+          const t = Math.min(1, (now - startTs) / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          inlineWheelDeg = startDeg + (targetDeg - startDeg) * eased;
+          const idx = inlineIdxFromDeg(inlineWheelDeg);
+          if (idx !== inlineTunedIdx) {
+            inlineTunedIdx = idx;
+            haptic("tick");
+            pulseInlineReticle();
+          }
+          drawInlineBarrel(inlineWheelDeg);
+          if (t < 1) {
+            inlineAnimRaf = requestAnimationFrame(step);
+          } else {
+            inlineAnimRaf = null;
+            inlineWheelDeg = targetDeg;
+            inlineTunedIdx = clamped;
+            drawInlineBarrel(targetDeg);
+            if (commitOnEnd) commitInlineStation(clamped);
+          }
+        }
+        inlineAnimRaf = requestAnimationFrame(step);
+      }
+
+      function commitInlineStation(idx) {
+        const st = HSK_LEVELS[Math.max(0, Math.min(HSK_LEVELS.length - 1, idx))];
+        if (!st) return;
+        if (st.unlocked) {
+          showInlineReadout(st, 1100);
+          if (st.lv !== currentLevel) {
+            closeSheet();
+            applyLevelChrome(st.lv, { announce: true });
+          } else {
+            drawInlineBarrel(-idx * WHEEL_STEP_DEG);
+          }
+        } else {
+          haptic("tap");
+          showInlineReadout(st, 1300);
+          showToast(st.label + " (" + st.name + ") — ready to add next!");
+          const curIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
+          setTimeout(() => {
+            if (!inlineDragging) animateInlineToIdx(curIdx, false);
+          }, 420);
+        }
+      }
+
+      function syncGlobalLevelPills() {
+        const idx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
+        inlineTunedIdx = idx;
+        inlineWheelDeg = -idx * WHEEL_STEP_DEG;
+        inlineLastTooth = Math.round(inlineWheelDeg / 4.6);
+        drawInlineBarrel(inlineWheelDeg);
+      }
+
+      if (inlineBayEl) {
+        let activePid = null;
+        let startX = 0;
+        let lastX = 0;
+        let lastTime = 0;
+        let velocity = 0;
+        let totalDragPx = 0;
+
+        inlineBayEl.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
+          cancelInlineAnim();
+          inlineDragging = true;
+          activePid = e.pointerId;
+          startX = e.clientX;
+          lastX = e.clientX;
+          lastTime = performance.now();
+          velocity = 0;
+          totalDragPx = 0;
+          try { inlineBayEl.setPointerCapture(e.pointerId); } catch (_) {}
+          inlineBayEl.classList.add("is-spinning");
+          showInlineReadout(HSK_LEVELS[inlineTunedIdx], 0);
+        });
+
+        inlineBayEl.addEventListener("pointermove", (e) => {
+          if (activePid !== e.pointerId) return;
+          e.preventDefault();
+          const now = performance.now();
+          const dx = e.clientX - lastX;
+          const dt = Math.max(4, now - lastTime);
+          totalDragPx += Math.abs(dx);
+          let dDeg = dx * 0.56;
+          if ((inlineWheelDeg + dDeg > WHEEL_MAX_DEG && dDeg > 0) || (inlineWheelDeg + dDeg < WHEEL_MIN_DEG && dDeg < 0)) {
+            dDeg *= 0.22;
+          }
+          velocity = velocity * 0.55 + (dDeg / dt) * 0.45;
+          lastX = e.clientX;
+          lastTime = now;
+          inlineWheelDeg = Math.max(WHEEL_MIN_DEG - 10, Math.min(WHEEL_MAX_DEG + 10, inlineWheelDeg + dDeg));
+          const nextIdx = inlineIdxFromDeg(inlineWheelDeg);
+          const tooth = Math.round(inlineWheelDeg / 4.6);
+          if (nextIdx !== inlineTunedIdx) {
+            inlineTunedIdx = nextIdx;
+            inlineLastTooth = tooth;
+            haptic("tap");
+            pulseInlineReticle();
+            showInlineReadout(HSK_LEVELS[nextIdx], 0);
+          } else if (tooth !== inlineLastTooth) {
+            inlineLastTooth = tooth;
+            haptic("tick");
+          }
+          drawInlineBarrel(inlineWheelDeg);
+        });
+
+        function finishInlineRoll(e, cancelled) {
+          if (activePid === null || (e && e.pointerId !== undefined && activePid !== e.pointerId)) return;
+          const pid = activePid;
+          activePid = null;
+          inlineDragging = false;
+          try {
+            if (inlineBayEl.hasPointerCapture && inlineBayEl.hasPointerCapture(pid)) {
+              inlineBayEl.releasePointerCapture(pid);
+            }
+          } catch (_) {}
+          inlineBayEl.classList.remove("is-spinning");
+
+          if (cancelled) {
+            syncGlobalLevelPills();
+            if (inlineReadout) inlineReadout.classList.remove("show");
+            return;
+          }
+
+          // Quick tap left/right side of inline 3D barrel rolls cleanly -1 / +1 channel!
+          if (totalDragPx < 8 && e && typeof e.clientX === "number") {
+            const rect = inlineBayEl.getBoundingClientRect();
+            const rel = (e.clientX - rect.left) / Math.max(1, rect.width);
+            if (rel < 0.34 && inlineTunedIdx > 0) {
+              haptic("tick");
+              animateInlineToIdx(inlineTunedIdx - 1, true);
+              return;
+            }
+            if (rel > 0.66 && inlineTunedIdx < HSK_LEVELS.length - 1) {
+              haptic("tick");
+              animateInlineToIdx(inlineTunedIdx + 1, true);
+              return;
+            }
+            // Center tap: toggle smoothly between HSK 1 & HSK 2 for effortless 1-tap switching too!
+            const otherIdx = currentLevel === 1 ? 1 : 0;
+            haptic("tick");
+            animateInlineToIdx(otherIdx, true);
+            return;
+          }
+
+          // Rotational inertia coasting on brisk flick
+          if (Math.abs(velocity) > 0.09 && totalDragPx > 12) {
+            let v = Math.max(-0.95, Math.min(0.95, velocity));
+            let prevTs = performance.now();
+            function coast(ts) {
+              const dt = Math.min(32, Math.max(4, ts - prevTs));
+              prevTs = ts;
+              inlineWheelDeg = Math.max(WHEEL_MIN_DEG - 6, Math.min(WHEEL_MAX_DEG + 6, inlineWheelDeg + v * dt));
+              v *= Math.pow(0.89, dt / 16);
+              const idx = inlineIdxFromDeg(inlineWheelDeg);
+              if (idx !== inlineTunedIdx) {
+                inlineTunedIdx = idx;
+                haptic("tick");
+                pulseInlineReticle();
+                showInlineReadout(HSK_LEVELS[idx], 0);
+              }
+              drawInlineBarrel(inlineWheelDeg);
+              if (Math.abs(v) > 0.036 && inlineWheelDeg > WHEEL_MIN_DEG - 3 && inlineWheelDeg < WHEEL_MAX_DEG + 3) {
+                inlineAnimRaf = requestAnimationFrame(coast);
+              } else {
+                inlineAnimRaf = null;
+                animateInlineToIdx(inlineIdxFromDeg(inlineWheelDeg), true);
+              }
+            }
+            inlineAnimRaf = requestAnimationFrame(coast);
+          } else {
+            animateInlineToIdx(inlineIdxFromDeg(inlineWheelDeg), true);
+          }
+        }
+
+        inlineBayEl.addEventListener("pointerup", (e) => finishInlineRoll(e, false));
+        inlineBayEl.addEventListener("pointercancel", (e) => finishInlineRoll(e, true));
+        inlineBayEl.addEventListener("lostpointercapture", () => { if (activePid !== null) finishInlineRoll(null, true); });
+
+        inlineBayEl.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+            e.preventDefault();
+            animateInlineToIdx(inlineTunedIdx + 1, true);
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+            e.preventDefault();
+            animateInlineToIdx(inlineTunedIdx - 1, true);
+          }
+        });
       }
 
       function applyLevelChrome(lv, opts) {
