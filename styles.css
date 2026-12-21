@@ -536,13 +536,11 @@ button, .tile, .bnav-btn, .tab-btn, .tone-card, .fc-inner, .chip, .chip-btn {
   outline-offset: 2px;
 }
 
-/* Soft Ambient Eye-Comfort Glow (subtle organic depth) */
-.ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-.orb { position: absolute; border-radius: 50%; filter: blur(90px); }
-.orb-1 { width: 460px; height: 460px; top: -160px; left: -120px; background: var(--orb-1); animation: drift1 20s ease-in-out infinite alternate; }
-.orb-2 { width: 400px; height: 400px; bottom: -140px; right: -100px; background: var(--orb-2); animation: drift2 24s ease-in-out infinite alternate; }
-@keyframes drift1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(45px, 35px) scale(1.08); } }
-@keyframes drift2 { from { transform: translate(0, 0) scale(1); } to { transform: translate(-40px, -30px) scale(1.06); } }
+/* Zero-Blur Radial Ambient Depth (0% Idle GPU Blur Cost) */
+.ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; contain: strict; }
+.orb { position: absolute; border-radius: 50%; }
+.orb-1 { width: 560px; height: 560px; top: -210px; left: -170px; background: radial-gradient(circle, var(--orb-1) 0%, transparent 68%); }
+.orb-2 { width: 520px; height: 520px; bottom: -190px; right: -150px; background: radial-gradient(circle, var(--orb-2) 0%, transparent 68%); }
 
 #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
 
@@ -579,12 +577,13 @@ button, .tile, .bnav-btn, .tab-btn, .tone-card, .fc-inner, .chip, .chip-btn {
   gap: 12px;
   padding: 12px 18px;
   background: var(--surface);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm), var(--inner-hi);
   border-radius: 22px;
   margin-bottom: 20px;
+  contain: layout style;
 }
 .brand { display: flex; align-items: center; gap: 11px; }
 .seal {
@@ -628,7 +627,7 @@ button, .tile, .bnav-btn, .tab-btn, .tone-card, .fc-inner, .chip, .chip-btn {
   transition: transform 0.22s var(--spring), box-shadow 0.25s ease;
 }
 .xp-pill:active { transform: scale(0.92); }
-.xp-pill .xp-flame { display: inline-flex; animation: flamePulse 2.2s ease-in-out infinite; }
+.xp-pill .xp-flame { display: inline-flex; }
 .xp-pill .xp-flame svg { width: 15px; height: 15px; stroke-width: 2.3; }
 .xp-pill.xp-pop {
   animation: xpPopAnim 0.48s var(--spring);
@@ -791,14 +790,7 @@ body.dark .btn-primary {
 }
 .btn-primary.is-idle::after { display: none; }
 .btn-primary::after {
-  content: "";
-  position: absolute;
-  top: 0; left: -120%;
-  width: 55%; height: 100%;
-  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.32), transparent);
-  transform: skewX(-20deg);
-  animation: ctaSheen 4.8s ease-in-out infinite;
-  pointer-events: none;
+  display: none;
 }
 @keyframes ctaSheen {
   0%, 72% { left: -120%; }
@@ -1755,7 +1747,6 @@ body.native-app #offlineBtn, body.native-app #voiceBtn { display: none; }
   height: 100%;
   object-fit: cover;
   object-position: right center;
-  animation: panSlow 18s ease-in-out infinite alternate;
   opacity: 0.92;
 }
 .tones-magic-hero::after {
@@ -1935,7 +1926,18 @@ body.dark .hanko-mini {
 .tone-mini-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.02em; opacity: 0.9; }
 
 /* Zen Minimal Word Cards */
-.word-zen { cursor: pointer; padding: 14px 14px 13px !important; }
+.word-zen {
+  cursor: pointer;
+  padding: 14px 14px 13px !important;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 108px;
+  contain: layout style paint;
+}
+.pair-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 104px;
+  contain: layout style paint;
+}
 .word-zen-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
 .word-zen-mean { margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zen-dot {
@@ -2204,12 +2206,13 @@ body.dark .zen-dot.on { color: #061318; }
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 90;
     background: var(--surface);
-    backdrop-filter: blur(26px);
-    -webkit-backdrop-filter: blur(26px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border-hi);
     border-radius: 26px;
     padding: 6px;
     box-shadow: var(--shadow-dock), var(--inner-hi);
+    contain: layout style;
   }
   .bnav-slider {
     position: absolute;

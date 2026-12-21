@@ -1564,6 +1564,9 @@
     const panelExam = root.querySelector("#hsk-panel-exam");
     const panelRoadmap = root.querySelector("#hsk-panel-roadmap");
 
+    let wordsDirty = false;
+    let searchDebounceTimer = null;
+
     function updateHeaderCounter() {
       const list = getActiveWords();
       if (levelHeadingEl) levelHeadingEl.textContent = "HSK " + state.level;
@@ -1589,14 +1592,19 @@
       if (!fromGlobal && typeof safeApi.setLevel === "function") safeApi.setLevel(target);
       updateHeaderCounter();
       notifyProgress();
-      renderWordsControls();
       const viewVisible = root.classList.contains("active");
-      if (state.tab === "cards") renderCards(viewVisible);
-      else if (state.tab === "exam") {
-        renderExam();
-        const firstQ = state.exam.questions[0];
-        if (viewVisible && firstQ && firstQ.section === "Listening") speak(firstQ.audio);
-      } else if (state.tab === "roadmap") renderRoadmap();
+      if (state.tab === "words") {
+        wordsDirty = false;
+        renderWordsControls(false);
+      } else {
+        wordsDirty = true;
+        if (state.tab === "cards") renderCards(viewVisible);
+        else if (state.tab === "exam") {
+          renderExam();
+          const firstQ = state.exam.questions[0];
+          if (viewVisible && firstQ && firstQ.section === "Listening") speak(firstQ.audio);
+        } else if (state.tab === "roadmap") renderRoadmap();
+      }
       if (!silent) {
         haptic("ok");
         showToast(target === 2
@@ -1614,7 +1622,7 @@
       }
     }
 
-    function renderWordsControls() {
+    function renderWordsControls(animateGrid) {
       const activeList = getActiveWords();
       let chipsHtml =
         '<button type="button" class="chip-btn' + (state.unit === "all" ? " active" : "") + '" data-unit="all" aria-pressed="' + (state.unit === "all" ? "true" : "false") + '">All (' + activeList.length + ')</button>' +
@@ -1651,10 +1659,14 @@
         state.cardIndex = 0;
         state.currentCardHanzi = null;
         state.cardFlipped = false;
-        renderWordsGrid(false);
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(function () {
+          searchDebounceTimer = null;
+          renderWordsGrid(false);
+        }, 80);
       });
 
-      renderWordsGrid(true);
+      renderWordsGrid(animateGrid !== false);
     }
 
     function renderWordsGrid(animate) {
@@ -2801,8 +2813,13 @@
       panelRoadmap.style.display = tab === "roadmap" ? "block" : "none";
 
       if (tab === "words") {
-        syncUnitChips();
-        renderWordsGrid(true);
+        if (wordsDirty) {
+          wordsDirty = false;
+          renderWordsControls(false);
+        } else {
+          syncUnitChips();
+          renderWordsGrid(false);
+        }
       } else if (tab === "cards") {
         renderCards(true);
       } else if (tab === "exam") {
@@ -2850,13 +2867,23 @@
       return due;
     }
 
+    function getProgressForLevel(lv) {
+      const target = lv === 2 ? 2 : 1;
+      const list = getActiveWords(target);
+      return { done: countMasteredForLevel(target), total: list.length };
+    }
+
     return {
       setLevel: function (lv, silent) { setActiveLevel(lv, silent !== false, true); },
       openDueCards: openDueCards,
       getDueCountForLevel: getDueCountForLevel,
+      getProgressForLevel: getProgressForLevel,
       cancelPendingPopup: clearWritePopupTimer,
       refresh: function () {
-        if (state.tab === "words") renderWordsGrid(false);
+        if (state.tab === "words") {
+          if (wordsDirty) { wordsDirty = false; renderWordsControls(false); }
+          else renderWordsGrid(false);
+        }
         else if (state.tab === "cards") renderCards(false);
         else if (state.tab === "roadmap") renderRoadmap();
       }

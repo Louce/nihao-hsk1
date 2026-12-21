@@ -1187,10 +1187,87 @@
       return false;
     }
 
-    function renderPad(pad) {
-      syncPadDimensions(pad);
+    var cachedThemeKey = "";
+    var cachedInkColor = "#eef3fb";
+    var cachedGlowColor = "#22e59b";
 
-      var dpr = Math.max(1, window.devicePixelRatio || 1);
+    function getThemeColors(isDark) {
+      var isLv2 = document.body.classList.contains("level-hsk2");
+      var key = (isDark ? "d" : "l") + (isLv2 ? "2" : "1");
+      if (key !== cachedThemeKey) {
+        cachedThemeKey = key;
+        cachedInkColor = getCssVar("--text", isDark ? "#eef3fb" : "#162032");
+        cachedGlowColor = getCssVar("--primary", isLv2 ? (isDark ? "#9d7dff" : "#6d28d9") : (isDark ? "#22e59b" : "#067a4f"));
+      }
+      return { ink: cachedInkColor, glow: cachedGlowColor };
+    }
+
+    function ensurePadBgLayer(pad, dpr, isDark) {
+      var guideKey = (pad.width | 0) + "x" + (pad.height | 0) + "@" + dpr + "|" + (isDark ? 1 : 0) + "|" + (state.showGuide ? 1 : 0) + "|" + (pad.wide ? 1 : 0) + "|" + (pad.chars ? pad.chars.join("") : "");
+      if (pad.strokeDataList) {
+        for (var k = 0; k < pad.strokeDataList.length; k++) {
+          guideKey += ":" + (pad.strokeDataList[k] ? pad.strokeDataList[k].count : 0);
+        }
+      }
+      if (pad._bgCanvas && pad._bgKey === guideKey) return pad._bgCanvas;
+
+      var bg = pad._bgCanvas || document.createElement("canvas");
+      var targetW = Math.round(pad.width * dpr);
+      var targetH = Math.round(pad.height * dpr);
+      if (bg.width !== targetW || bg.height !== targetH) {
+        bg.width = targetW;
+        bg.height = targetH;
+      }
+      var bctx = bg.getContext("2d");
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bctx.clearRect(0, 0, pad.width, pad.height);
+      drawTianzigeGrid(bctx, pad.width, pad.height, pad.wide, isDark);
+
+      if (state.showGuide) {
+        var guideColor = isDark ? "rgba(238, 242, 250, 0.16)" : "rgba(15, 23, 42, 0.13)";
+        var boxes = getPadBoxes(pad);
+        bctx.save();
+        for (var bi = 0; bi < boxes.length; bi++) {
+          var box = boxes[bi];
+          var sData = pad.strokeDataList && pad.strokeDataList[bi];
+          if (sData && sData.strokes && sData.strokes.length > 0) {
+            for (var si = 0; si < sData.strokes.length; si++) {
+              drawFilledStroke(bctx, sData.strokes[si], box, guideColor);
+            }
+          } else {
+            bctx.fillStyle = guideColor;
+            var fallbackFontSize = pad.wide
+              ? Math.round(box.size * 0.72)
+              : Math.round(pad.width * 0.72);
+            drawCenteredText(
+              bctx,
+              box.char,
+              box.ox + box.size * 0.5,
+              box.oy + box.size * 0.5,
+              fallbackFontSize,
+              0
+            );
+          }
+        }
+        bctx.restore();
+      }
+      pad._bgCanvas = bg;
+      pad._bgKey = guideKey;
+      return bg;
+    }
+
+    function schedulePadRender(pad) {
+      if (pad._renderRaf) return;
+      pad._renderRaf = requestAnimationFrame(function () {
+        pad._renderRaf = null;
+        renderPad(pad, true);
+      });
+    }
+
+    function renderPad(pad, skipResizeSync) {
+      if (!skipResizeSync) syncPadDimensions(pad);
+
+      var dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
       var targetW = Math.round(pad.width * dpr);
       var targetH = Math.round(pad.height * dpr);
 
@@ -1200,46 +1277,20 @@
       }
 
       var ctx = pad.ctx;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, pad.width, pad.height);
-
       var isDark = document.body.classList.contains("dark");
-      drawTianzigeGrid(ctx, pad.width, pad.height, pad.wide, isDark);
+      var bgLayer = ensurePadBgLayer(pad, dpr, isDark);
 
-      if (state.showGuide) {
-        var guideColor = isDark ? "rgba(238, 242, 250, 0.16)" : "rgba(15, 23, 42, 0.13)";
-        var boxes = getPadBoxes(pad);
-        ctx.save();
-        for (var bi = 0; bi < boxes.length; bi++) {
-          var box = boxes[bi];
-          var sData = pad.strokeDataList && pad.strokeDataList[bi];
-          if (sData && sData.strokes && sData.strokes.length > 0) {
-            for (var si = 0; si < sData.strokes.length; si++) {
-              drawFilledStroke(ctx, sData.strokes[si], box, guideColor);
-            }
-          } else {
-            ctx.fillStyle = guideColor;
-            var fallbackFontSize = pad.wide
-              ? Math.round(box.size * 0.72)
-              : Math.round(pad.width * 0.72);
-            drawCenteredText(
-              ctx,
-              box.char,
-              box.ox + box.size * 0.5,
-              box.oy + box.size * 0.5,
-              fallbackFontSize,
-              0
-            );
-          }
-        }
-        ctx.restore();
-      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.drawImage(bgLayer, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (pad.animItems && pad.animItems.length > 0) {
         drawStrokeAnimOverlay(ctx, pad.animItems, isDark);
       }
 
-      var inkColor = getCssVar("--text", isDark ? "#eceae3" : "#23201c");
+      var cols = getThemeColors(isDark);
+      var inkColor = cols.ink;
       var inkWidth = getInkWidth(pad);
       ctx.save();
       ctx.strokeStyle = inkColor;
@@ -1252,10 +1303,9 @@
         drawCalligraphyStroke(ctx, pad.activeStroke, inkWidth);
         var tip = pad.activeStroke[pad.activeStroke.length - 1];
         if (tip) {
-          var glowCol = getCssVar("--primary", "#22e59b");
           ctx.save();
           ctx.globalAlpha = 0.42;
-          ctx.fillStyle = glowCol;
+          ctx.fillStyle = cols.glow;
           ctx.beginPath();
           ctx.arc(tip.x, tip.y, inkWidth * 1.15, 0, Math.PI * 2);
           ctx.fill();
@@ -1326,7 +1376,7 @@
     }
 
     function getCanvasPoint(pad, e) {
-      var rect = pad.canvas.getBoundingClientRect();
+      var rect = pad._rect || pad.canvas.getBoundingClientRect();
       var scaleX = rect.width > 0 ? pad.width / rect.width : 1;
       var scaleY = rect.height > 0 ? pad.height / rect.height : 1;
       return {
@@ -1348,6 +1398,7 @@
         cancelAnimation(false);
         clearSeals(pad);
         syncPadDimensions(pad);
+        pad._rect = canvas.getBoundingClientRect();
 
         try {
           canvas.setPointerCapture(e.pointerId);
@@ -1355,7 +1406,7 @@
 
         pad.activePointerId = e.pointerId;
         pad.activeStroke = [getCanvasPoint(pad, e)];
-        renderPad(pad);
+        renderPad(pad, true);
       });
 
       canvas.addEventListener("pointermove", function (e) {
@@ -1369,7 +1420,7 @@
 
         if (dx * dx + dy * dy >= 2.0) {
           pad.activeStroke.push(pt);
-          renderPad(pad);
+          schedulePadRender(pad);
         }
       });
 
@@ -1378,6 +1429,11 @@
         if (e && e.pointerId !== undefined && pad.activePointerId !== e.pointerId) return;
 
         var pid = pad.activePointerId;
+        pad._rect = null;
+        if (pad._renderRaf) {
+          cancelAnimationFrame(pad._renderRaf);
+          pad._renderRaf = null;
+        }
         try {
           if (canvas.hasPointerCapture && canvas.hasPointerCapture(pid)) {
             canvas.releasePointerCapture(pid);
@@ -1392,7 +1448,7 @@
         pad.activePointerId = null;
 
         updateStrokeLabel(pad);
-        renderPad(pad);
+        renderPad(pad, true);
         syncCheckBtnIdle();
       }
 
