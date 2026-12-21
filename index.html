@@ -17,7 +17,7 @@
       if (dark) document.documentElement.classList.add("dark");
       if (lv === "2") document.documentElement.classList.add("level-hsk2");
       var m = document.getElementById("metaThemeColor");
-      if (m) m.setAttribute("content", lv === "2" ? (dark ? "#080C16" : "#F0F5FC") : (dark ? "#090B10" : "#F3F5FB"));
+      if (m) m.setAttribute("content", lv === "2" ? (dark ? "#0B0814" : "#EAE6F5") : (dark ? "#070A0F" : "#E7ECF4"));
     })();
   </script>
   <link rel="manifest" href="manifest.json" />
@@ -1229,8 +1229,8 @@
       const themeBtn = document.getElementById("themeBtn");
       const metaThemeColor = document.getElementById("metaThemeColor");
       function getSystemBgHex(dark) {
-        if (currentLevel === 2) return dark ? "#080C16" : "#F0F5FC";
-        return dark ? "#090B10" : "#F3F5FB";
+        if (currentLevel === 2) return dark ? "#0B0814" : "#EAE6F5";
+        return dark ? "#070A0F" : "#E7ECF4";
       }
       function syncNativeTheme(dark) {
         themeBtn.innerHTML = dark ? ICONS.sun : ICONS.moon;
@@ -1248,9 +1248,9 @@
       }
       // Universal Inline 3D Front-Facing Knurled Barrel Thumbwheel (Directly Integrated in Main Header — HSK 1 through 6+)
       const HSK_LEVELS = [
-        { lv: 1, label: "HSK 1", freq: "156 words", color: "#22e59b", lightColor: "#078758", unlocked: true },
-        { lv: 2, label: "HSK 2", freq: "163 words", color: "#6b9cff", lightColor: "#2563eb", unlocked: true },
-        { lv: 3, label: "HSK 3", freq: "300 words", color: "#a78bfa", lightColor: "#6d28d9", unlocked: false },
+        { lv: 1, label: "HSK 1", freq: "156 words", color: "#22e59b", lightColor: "#067a4f", unlocked: true },
+        { lv: 2, label: "HSK 2", freq: "163 words", color: "#a385ff", lightColor: "#6d28d9", unlocked: true },
+        { lv: 3, label: "HSK 3", freq: "300 words", color: "#38bdf8", lightColor: "#0284c7", unlocked: false },
         { lv: 4, label: "HSK 4", freq: "600 words", color: "#f59e0b", lightColor: "#b45309", unlocked: false },
         { lv: 5, label: "HSK 5", freq: "1,300 words", color: "#fb7185", lightColor: "#be123c", unlocked: false },
         { lv: 6, label: "HSK 6", freq: "2,500 words", color: "#2dd4bf", lightColor: "#0f766e", unlocked: false }
@@ -1693,11 +1693,8 @@
         const announce = !!(opts && opts.announce);
         currentLevel = isLv2 ? 2 : 1;
         storage.set("nihao_hsk_level", String(currentLevel));
-        document.documentElement.classList.add("theme-switching");
         document.documentElement.classList.toggle("level-hsk2", isLv2);
         document.body.classList.toggle("level-hsk2", isLv2);
-        void document.documentElement.offsetHeight;
-        requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"));
         syncGlobalLevelPills();
         const brandSub = document.getElementById("brandSub");
         const deskHskTab = document.getElementById("deskHskTab");
@@ -1706,7 +1703,7 @@
         if (brandSub) brandSub.textContent = isLv2 ? "HSK 2 · 163 words" : "HSK 1 · 156 words";
         if (deskHskTab) deskHskTab.textContent = isLv2 ? "HSK 2" : "HSK 1";
         if (bnavHskLabel) bnavHskLabel.textContent = isLv2 ? "HSK 2" : "HSK 1";
-        if (spark2) spark2.setAttribute("fill", isLv2 ? "#6b9cff" : "#5fd6a8");
+        if (spark2) spark2.setAttribute("fill", isLv2 ? "#a385ff" : "#5fd6a8");
         syncNativeTheme(document.body.classList.contains("dark"));
         if (!fromHsk && hskCtrl && typeof hskCtrl.setLevel === "function") {
           hskCtrl.setLevel(currentLevel, true);
