@@ -9,18 +9,20 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nǐ Hǎo" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <title>Nǐ Hǎo — HSK 1 &amp; 2</title>
+  <title>Nǐ Hǎo — HSK 1–3</title>
   <script>
     (function () {
       var dark = true, lv = "1";
       try {
         dark = localStorage.getItem("nihao_theme_v3") !== "0";
-        lv = localStorage.getItem("nihao_hsk_level") === "2" ? "2" : "1";
+        var rawLv = localStorage.getItem("nihao_hsk_level");
+        lv = rawLv === "3" ? "3" : (rawLv === "2" ? "2" : "1");
       } catch (_) {}
       if (dark) document.documentElement.classList.add("dark");
       if (lv === "2") document.documentElement.classList.add("level-hsk2");
+      if (lv === "3") document.documentElement.classList.add("level-hsk3");
       var m = document.getElementById("metaThemeColor");
-      if (m) m.setAttribute("content", lv === "2" ? (dark ? "#0B0814" : "#EAE6F5") : (dark ? "#070A0F" : "#E7ECF4"));
+      if (m) m.setAttribute("content", lv === "3" ? (dark ? "#060C12" : "#E5EFF6") : (lv === "2" ? (dark ? "#0B0814" : "#EAE6F5") : (dark ? "#070A0F" : "#E7ECF4")));
     })();
   </script>
   <link rel="manifest" href="manifest.json" />
@@ -31,6 +33,7 @@
   <script>
     if (document.documentElement.classList.contains("dark")) document.body.classList.add("dark");
     if (document.documentElement.classList.contains("level-hsk2")) document.body.classList.add("level-hsk2");
+    if (document.documentElement.classList.contains("level-hsk3")) document.body.classList.add("level-hsk3");
   </script>
   <div class="ambient" aria-hidden="true">
     <div class="orb orb-1"></div>
@@ -164,6 +167,7 @@
 
   <script src="assets/offline-manifest.js"></script>
   <script src="hsk2-data.js"></script>
+  <script src="hsk3-data.js"></script>
   <script src="tones.js"></script>
   <script src="hsk.js"></script>
   <script src="canvas.js"></script>
@@ -196,7 +200,8 @@
 
       let rate = 1.0, voiceMode = "female", zhVoice = null, toastTimer = null;
       let canvasCtrl = null, hskCtrl = null, tonesCtrl = null;
-      let currentLevel = storage.get("nihao_hsk_level", "1") === "2" ? 2 : 1;
+      const rawLv = Number(storage.get("nihao_hsk_level", "1"));
+      let currentLevel = rawLv === 3 ? 3 : (rawLv === 2 ? 2 : 1);
 
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -757,10 +762,10 @@
         if (!hero) return;
         hero.style.display = tabId === "tones" ? "flex" : "none";
         const due = getDueCount();
-        const lvTag = currentLevel === 2 ? "HSK 2" : "HSK 1";
+        const lvTag = currentLevel === 3 ? "HSK 3" : (currentLevel === 2 ? "HSK 2" : "HSK 1");
         if (kicker) {
           const lvl = Math.floor(xpState.xp / 100) + 1;
-          kicker.innerHTML = (currentLevel === 2 ? "HSK 2 · LV " : "HSK 1 · LV ") + `<span id="coachLvl">${lvl}</span>`;
+          kicker.innerHTML = `${lvTag} · LV <span id="coachLvl">${lvl}</span>`;
         }
         if (msg) {
           msg.textContent = due > 0
@@ -814,7 +819,7 @@
         const due = getDueCount();
         const lvl = Math.floor(xpState.xp / 100) + 1;
         const seals = hanko.count();
-        const hskTag = currentLevel === 2 ? "HSK 2" : "HSK 1";
+        const hskTag = currentLevel === 3 ? "HSK 3" : (currentLevel === 2 ? "HSK 2" : "HSK 1");
         haptic("tap");
         cheerMascot();
         openSheet(
@@ -1234,9 +1239,11 @@
         if (!c) return;
         const ctx = c.getContext("2d");
         const { w, h } = syncFxCanvasSize(c, ctx);
-        const cols = currentLevel === 2
-          ? ["#a385ff", "#7c3aed", "#60a5fa", "#22e59b", "#f472b6"]
-          : ["#22e59b", "#38b6ff", "#ffd13b", "#ff5e7e", "#b57bff"];
+        const cols = currentLevel === 3
+          ? ["#38bdf8", "#0ea5e9", "#2dd4bf", "#22e59b", "#a385ff"]
+          : currentLevel === 2
+            ? ["#a385ff", "#7c3aed", "#60a5fa", "#22e59b", "#f472b6"]
+            : ["#22e59b", "#38b6ff", "#ffd13b", "#ff5e7e", "#b57bff"];
         for (let i = 0; i < 48; i++) {
           fxParticles.push({
             x: w * 0.5 + (Math.random() - 0.5) * 140,
@@ -1432,6 +1439,7 @@
       const themeBtn = document.getElementById("themeBtn");
       const metaThemeColor = document.getElementById("metaThemeColor");
       function getSystemBgHex(dark) {
+        if (currentLevel === 3) return dark ? "#060C12" : "#E5EFF6";
         if (currentLevel === 2) return dark ? "#0B0814" : "#EAE6F5";
         return dark ? "#070A0F" : "#E7ECF4";
       }
@@ -1453,7 +1461,7 @@
       const HSK_LEVELS = [
         { lv: 1, label: "HSK 1", freq: "156 words", color: "#22e59b", lightColor: "#067a4f", unlocked: true },
         { lv: 2, label: "HSK 2", freq: "163 words", color: "#a385ff", lightColor: "#6d28d9", unlocked: true },
-        { lv: 3, label: "HSK 3", freq: "300 words", color: "#38bdf8", lightColor: "#0284c7", unlocked: false },
+        { lv: 3, label: "HSK 3", freq: "300 words", color: "#38bdf8", lightColor: "#0284c7", unlocked: true },
         { lv: 4, label: "HSK 4", freq: "600 words", color: "#f59e0b", lightColor: "#b45309", unlocked: false },
         { lv: 5, label: "HSK 5", freq: "1,300 words", color: "#fb7185", lightColor: "#be123c", unlocked: false },
         { lv: 6, label: "HSK 6", freq: "2,500 words", color: "#2dd4bf", lightColor: "#0f766e", unlocked: false }
@@ -1896,8 +1904,8 @@
               }
               return;
             }
-            // Center tap: toggle smoothly between HSK 1 & HSK 2 for effortless 1-tap switching too!
-            const otherIdx = currentLevel === 1 ? 1 : 0;
+            // Center tap: cycle smoothly through HSK 1 -> 2 -> 3 -> 1 for effortless 1-tap switching too!
+            const otherIdx = currentLevel % 3;
             haptic("tick");
             animateInlineToIdx(otherIdx, true);
             return;
@@ -1951,22 +1959,35 @@
       }
 
       function applyLevelChrome(lv, opts) {
-        const isLv2 = lv === 2;
+        const numLv = Number(lv);
+        const nextLv = numLv === 3 ? 3 : (numLv === 2 ? 2 : 1);
+        const isLv2 = nextLv === 2;
+        const isLv3 = nextLv === 3;
         const fromHsk = !!(opts && opts.fromHsk);
         const announce = !!(opts && opts.announce);
-        currentLevel = isLv2 ? 2 : 1;
+        currentLevel = nextLv;
         storage.set("nihao_hsk_level", String(currentLevel));
         document.documentElement.classList.toggle("level-hsk2", isLv2);
         document.body.classList.toggle("level-hsk2", isLv2);
+        document.documentElement.classList.toggle("level-hsk3", isLv3);
+        document.body.classList.toggle("level-hsk3", isLv3);
+        const hsk2Count = (window.HSK2_DATA && Array.isArray(window.HSK2_DATA.words) && window.HSK2_DATA.words.length) || 163;
+        const hsk3Count = (window.HSK3_DATA && Array.isArray(window.HSK3_DATA.words) && window.HSK3_DATA.words.length) || 300;
+        if (HSK_LEVELS[2]) HSK_LEVELS[2].freq = hsk3Count + " words";
         syncGlobalLevelPills();
         const brandSub = document.getElementById("brandSub");
         const deskHskTab = document.getElementById("deskHskTab");
         const bnavHskLabel = document.getElementById("bnavHskLabel");
         const spark2 = document.getElementById("heroSpark2");
-        if (brandSub) brandSub.textContent = isLv2 ? "HSK 2 · 163 words" : "HSK 1 · 156 words";
-        if (deskHskTab) deskHskTab.textContent = isLv2 ? "HSK 2" : "HSK 1";
-        if (bnavHskLabel) bnavHskLabel.textContent = isLv2 ? "HSK 2" : "HSK 1";
-        if (spark2) spark2.setAttribute("fill", isLv2 ? "#a385ff" : "#5fd6a8");
+        if (brandSub) {
+          brandSub.textContent = isLv3
+            ? ("HSK 3 · " + hsk3Count + " words")
+            : (isLv2 ? ("HSK 2 · " + hsk2Count + " words") : "HSK 1 · 156 words");
+        }
+        const lvLabel = isLv3 ? "HSK 3" : (isLv2 ? "HSK 2" : "HSK 1");
+        if (deskHskTab) deskHskTab.textContent = lvLabel;
+        if (bnavHskLabel) bnavHskLabel.textContent = lvLabel;
+        if (spark2) spark2.setAttribute("fill", isLv3 ? "#38bdf8" : (isLv2 ? "#a385ff" : "#5fd6a8"));
         syncNativeTheme(document.body.classList.contains("dark"));
         if (hskCtrl && typeof hskCtrl.getProgressForLevel === "function") {
           masteredStat = hskCtrl.getProgressForLevel(currentLevel);
@@ -1981,10 +2002,9 @@
         scheduleIdleLevelSync();
         if (announce) {
           haptic("ok");
-          const hsk2Count = (window.HSK2_DATA && Array.isArray(window.HSK2_DATA.words) && window.HSK2_DATA.words.length) || 163;
-          showToast(isLv2
-            ? ("HSK 2 (" + hsk2Count + " words)")
-            : "HSK 1 (156 words)");
+          showToast(isLv3
+            ? ("HSK 3 (" + hsk3Count + " words)")
+            : (isLv2 ? ("HSK 2 (" + hsk2Count + " words)") : "HSK 1 (156 words)"));
         }
       }
 
@@ -2137,8 +2157,8 @@
 
       if (offlineBtn) offlineBtn.innerHTML = ICONS.download;
 
-      const SW_CACHE_NAME = "nihao-hsk1-offline-v15";
-      const OFFLINE_CACHE_VER_KEY = "nihao_offline_cached_v15";
+      const SW_CACHE_NAME = "nihao-hsk1-offline-v16";
+      const OFFLINE_CACHE_VER_KEY = "nihao_offline_cached_v16";
       if (!isNative && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
         // Verify real CacheStorage count instead of blindly trusting localStorage

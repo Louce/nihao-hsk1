@@ -31,8 +31,38 @@
     { hanzi: "准备", pinyin: "zhǔnbèi", meaning: "To prepare" }
   ];
 
+  var STARTER_WORDS_HSK3 = [
+    { hanzi: "如果", pinyin: "rúguǒ", meaning: "If" },
+    { hanzi: "习惯", pinyin: "xíguàn", meaning: "Habit / be used to" },
+    { hanzi: "健康", pinyin: "jiànkāng", meaning: "Health / healthy" },
+    { hanzi: "关心", pinyin: "guānxīn", meaning: "To care about" },
+    { hanzi: "决定", pinyin: "juédìng", meaning: "To decide / decision" },
+    { hanzi: "认真", pinyin: "rènzhēn", meaning: "Serious / earnest" },
+    { hanzi: "容易", pinyin: "róngyì", meaning: "Easy" },
+    { hanzi: "发现", pinyin: "fāxiàn", meaning: "To discover / find" },
+    { hanzi: "终于", pinyin: "zhōngyú", meaning: "Finally / at last" },
+    { hanzi: "锻炼", pinyin: "duànliàn", meaning: "To exercise / work out" },
+    { hanzi: "重要", pinyin: "zhòngyào", meaning: "Important" },
+    { hanzi: "安静", pinyin: "ānjìng", meaning: "Quiet / peaceful" }
+  ];
+
+  function normalizeLevel(lv) {
+    var n = Number(lv);
+    return n === 3 ? 3 : (n === 2 ? 2 : 1);
+  }
+
+  function getHsk3Starters() {
+    if (window.HSK3_DATA && Array.isArray(window.HSK3_DATA.starters) && window.HSK3_DATA.starters.length > 0) {
+      return window.HSK3_DATA.starters;
+    }
+    return STARTER_WORDS_HSK3;
+  }
+
   function getStarterWords(lv) {
-    return Number(lv) === 2 ? STARTER_WORDS_HSK2 : STARTER_WORDS;
+    var target = normalizeLevel(lv);
+    if (target === 3) return getHsk3Starters();
+    if (target === 2) return STARTER_WORDS_HSK2;
+    return STARTER_WORDS;
   }
 
   var CJK_FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", "Heiti SC", sans-serif';
@@ -103,7 +133,7 @@
   }
 
   function findStarter(hanzi) {
-    var lists = [STARTER_WORDS, STARTER_WORDS_HSK2];
+    var lists = [STARTER_WORDS, STARTER_WORDS_HSK2, getHsk3Starters(), STARTER_WORDS_HSK3];
     for (var l = 0; l < lists.length; l++) {
       for (var i = 0; i < lists[l].length; i++) {
         if (lists[l][i].hanzi === hanzi) {
@@ -632,7 +662,9 @@
     if (!root) return null;
     var options = opts && typeof opts === "object" ? opts : {};
     var isCompact = !!options.compact;
-    var activeLevel = Number(options.level) === 2 ? 2 : 1;
+    var activeLevel = normalizeLevel(
+      options.level !== undefined ? options.level : (api && typeof api.getLevel === "function" ? api.getLevel() : 1)
+    );
 
     var safeApi = {
       speak: function (text) {
@@ -1192,12 +1224,17 @@
     var cachedGlowColor = "#22e59b";
 
     function getThemeColors(isDark) {
-      var isLv2 = document.body.classList.contains("level-hsk2");
-      var key = (isDark ? "d" : "l") + (isLv2 ? "2" : "1");
+      var isLv3 = document.body.classList.contains("level-hsk3");
+      var isLv2 = !isLv3 && document.body.classList.contains("level-hsk2");
+      var lvKey = isLv3 ? "3" : (isLv2 ? "2" : "1");
+      var key = (isDark ? "d" : "l") + lvKey;
       if (key !== cachedThemeKey) {
         cachedThemeKey = key;
         cachedInkColor = getCssVar("--text", isDark ? "#eef3fb" : "#162032");
-        cachedGlowColor = getCssVar("--primary", isLv2 ? (isDark ? "#9d7dff" : "#6d28d9") : (isDark ? "#22e59b" : "#067a4f"));
+        var fallbackGlow = isLv3
+          ? (isDark ? "#38bdf8" : "#0284c7")
+          : (isLv2 ? (isDark ? "#9d7dff" : "#6d28d9") : (isDark ? "#22e59b" : "#067a4f"));
+        cachedGlowColor = getCssVar("--primary", fallbackGlow);
       }
       return { ink: cachedInkColor, glow: cachedGlowColor };
     }
@@ -2531,7 +2568,7 @@
     }
 
     function setLevel(lv) {
-      var nextLv = Number(lv) === 2 ? 2 : 1;
+      var nextLv = normalizeLevel(lv);
       if (nextLv === activeLevel) return;
       var prevStarters = getStarterWords(activeLevel);
       activeLevel = nextLv;
@@ -2544,6 +2581,7 @@
         loadWord(nextFirst.hanzi, nextFirst.pinyin, nextFirst.meaning);
       } else {
         updateActiveChip(false);
+        redraw();
       }
     }
 

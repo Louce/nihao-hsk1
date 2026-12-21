@@ -110,12 +110,15 @@
     { t1: 4, t2: 0, hanzi: "漂亮", pinyin: "piàoliang", meaning: "pretty, beautiful" }
   ];
 
-  // Tag all HSK 1 pairs and dynamically merge all 2-syllable HSK 2 words from HSK2_DATA
+  function normalizeLevel(lv) {
+    var n = Number(lv);
+    return n === 3 ? 3 : (n === 2 ? 2 : 1);
+  }
+
+  // Tag all HSK 1 pairs and dynamically merge all 2-syllable HSK 2 & 3 words from HSK2_DATA / HSK3_DATA
   TONE_PAIRS.forEach(function (p) { p.lv = 1; });
-  (function mergeHsk2Pairs() {
-    var h2 = window.HSK2_DATA && Array.isArray(window.HSK2_DATA.words) ? window.HSK2_DATA.words : [];
-    if (!h2.length) return;
-    var existing = new Set(TONE_PAIRS.map(function (p) { return p.hanzi; }));
+  (function mergeHskPairs() {
+    var seen = new Set(TONE_PAIRS.map(function (p) { return p.hanzi; }));
     var V = "aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ";
     var sylRe = new RegExp("(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[" + V + "]+(?:ng(?![" + V + "])|n(?![" + V + "]))?(?:r(?![" + V + "]))?", "gi");
     function detectT(s) {
@@ -125,33 +128,40 @@
       if (/[àèìòùǜ]/i.test(s)) return 4;
       return 0;
     }
-    var h2Pairs = [];
-    for (var i = 0; i < h2.length; i++) {
-      var w = h2[i];
-      if (!w || !w.h || Array.from(w.h).length !== 2 || existing.has(w.h)) continue;
-      var syls = String(w.p || "").match(sylRe) || [];
-      if (syls.length !== 2) continue;
-      var t1 = detectT(syls[0]), t2 = detectT(syls[1]);
-      if (t1 === 0) continue;
-      var isYiSandhi = w.h.charAt(0) === "一" && (t1 === 2 || t1 === 4);
-      existing.add(w.h);
-      h2Pairs.push({
-        t1: t1,
-        t2: t2,
-        hanzi: w.h,
-        pinyin: w.p,
-        meaning: t1 === 3 && t2 === 3
-          ? (w.m + " (spoken 2+3)")
-          : (isYiSandhi ? (w.m + " (一 shifts 1→" + t1 + ")") : w.m),
-        sandhiYi: isYiSandhi ? t1 : 0,
-        lv: 2
+    function appendLevelWords(words, lv) {
+      if (!Array.isArray(words) || !words.length) return;
+      var levelPairs = [];
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (!w || !w.h || Array.from(w.h).length !== 2 || seen.has(w.h)) continue;
+        var syls = String(w.p || "").match(sylRe) || [];
+        if (syls.length !== 2) continue;
+        var t1 = detectT(syls[0]), t2 = detectT(syls[1]);
+        if (t1 === 0) continue;
+        var isYiSandhi = w.h.charAt(0) === "一" && (t1 === 2 || t1 === 4);
+        seen.add(w.h);
+        levelPairs.push({
+          t1: t1,
+          t2: t2,
+          hanzi: w.h,
+          pinyin: w.p,
+          meaning: t1 === 3 && t2 === 3
+            ? (w.m + " (spoken 2+3)")
+            : (isYiSandhi ? (w.m + " (一 shifts 1→" + t1 + ")") : w.m),
+          sandhiYi: isYiSandhi ? t1 : 0,
+          lv: lv
+        });
+      }
+      levelPairs.sort(function (a, b) {
+        var o = function (t) { return t === 0 ? 5 : t; };
+        return a.t1 !== b.t1 ? a.t1 - b.t1 : o(a.t2) - o(b.t2);
       });
+      for (var j = 0; j < levelPairs.length; j++) TONE_PAIRS.push(levelPairs[j]);
     }
-    h2Pairs.sort(function (a, b) {
-      var o = function (t) { return t === 0 ? 5 : t; };
-      return a.t1 !== b.t1 ? a.t1 - b.t1 : o(a.t2) - o(b.t2);
-    });
-    for (var j = 0; j < h2Pairs.length; j++) TONE_PAIRS.push(h2Pairs[j]);
+    var h2 = window.HSK2_DATA && Array.isArray(window.HSK2_DATA.words) ? window.HSK2_DATA.words : [];
+    var h3 = window.HSK3_DATA && Array.isArray(window.HSK3_DATA.words) ? window.HSK3_DATA.words : [];
+    appendLevelWords(h2, 2);
+    appendLevelWords(h3, 3);
   })();
 
   var TONE_META = {
@@ -534,12 +544,17 @@
     });
   }
 
-  // Export unified Tone + HSK 1 & 2 Pair bank so Quiz covers 100% of app content
+  // Export unified Tone + HSK 1–3 Pair bank so Quiz covers 100% of app content
   window.NIHAO_TONE_BANK = {
     single: buildSingleQuizPool(),
     pairs: TONE_PAIRS.slice(),
     getPairsForLevel: function (lv) {
-      if (lv === 2) {
+      var target = normalizeLevel(lv);
+      if (target === 3) {
+        var l3 = TONE_PAIRS.filter(function (p) { return p.lv === 3; });
+        return l3.length >= 12 ? l3 : TONE_PAIRS.slice();
+      }
+      if (target === 2) {
         var l2 = TONE_PAIRS.filter(function (p) { return p.lv === 2; });
         return l2.length >= 12 ? l2 : TONE_PAIRS.slice();
       }
@@ -585,17 +600,24 @@
     root.innerHTML = "";
 
     var activeSetKey = "ma";
-    var activeLevel = api && typeof api.getLevel === "function" ? api.getLevel() : 1;
-    var activePairFilter = activeLevel === 2 ? "lv2" : "lv1";
+    var activeLevel = normalizeLevel(api && typeof api.getLevel === "function" ? api.getLevel() : 1);
+    var lv1Count = TONE_PAIRS.filter(function (p) { return p.lv === 1; }).length;
+    var lv2Count = TONE_PAIRS.filter(function (p) { return p.lv === 2; }).length;
+    var lv3Count = TONE_PAIRS.filter(function (p) { return p.lv === 3; }).length;
+    var activePairFilter = activeLevel === 3 && lv3Count > 0
+      ? "lv3"
+      : (activeLevel === 2 && lv2Count > 0 ? "lv2" : "lv1");
     var playTimers = new WeakMap();
     var rewardedToneCards = new Set();
 
-    var lv1Count = TONE_PAIRS.filter(function (p) { return p.lv === 1; }).length;
-    var lv2Count = TONE_PAIRS.filter(function (p) { return p.lv === 2; }).length;
-
     var PAIR_FILTERS = [
       { key: "lv1", label: "HSK 1 (" + lv1Count + ")" },
-      { key: "lv2", label: "HSK 2 (" + lv2Count + ")" },
+      { key: "lv2", label: "HSK 2 (" + lv2Count + ")" }
+    ];
+    if (lv3Count > 0) {
+      PAIR_FILTERS.push({ key: "lv3", label: "HSK 3 (" + lv3Count + ")" });
+    }
+    PAIR_FILTERS.push(
       { key: "all", label: "All (" + TONE_PAIRS.length + ")" },
       { key: "1", label: "1+ Flat" },
       { key: "2", label: "2+ Rising" },
@@ -603,7 +625,7 @@
       { key: "4", label: "4+ Falling" },
       { key: "neutral", label: "Neutral (·)" },
       { key: "sandhi", label: "3+3 Sandhi" }
-    ];
+    );
 
     /* ---------- Card 1: The 4 Tones ---------- */
     var toneCardWrap = document.createElement("section");
@@ -762,6 +784,7 @@
         if (activePairFilter === "all") return true;
         if (activePairFilter === "lv1") return item.lv === 1;
         if (activePairFilter === "lv2") return item.lv === 2;
+        if (activePairFilter === "lv3") return item.lv === 3;
         if (activePairFilter === "neutral") return item.t2 === 0;
         if (activePairFilter === "sandhi") return item.t1 === 3 && item.t2 === 3;
         return String(item.t1) === activePairFilter;
@@ -1523,11 +1546,13 @@
 
     return {
       setLevel: function (lv) {
-        var nextLv = lv === 2 ? 2 : 1;
+        var nextLv = normalizeLevel(lv);
         if (nextLv === activeLevel) return;
         safeApi.stopAudio();
         activeLevel = nextLv;
-        activePairFilter = activeLevel === 2 ? "lv2" : "lv1";
+        activePairFilter = activeLevel === 3 && lv3Count > 0
+          ? "lv3"
+          : (activeLevel === 2 && lv2Count > 0 ? "lv2" : "lv1");
         Array.prototype.forEach.call(pairFilterRow.querySelectorAll("button"), function (b) {
           var on = b.dataset.filter === activePairFilter;
           b.classList.toggle("active", on);

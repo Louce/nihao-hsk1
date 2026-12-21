@@ -370,10 +370,18 @@
     "一点儿": { h: "我会说一点儿汉语。", p: "Wǒ huì shuō yìdiǎnr Hànyǔ.", m: "I can speak a little Chinese." }
   };
 
+  function normalizeLevel(lv) {
+    const n = Number(lv);
+    return n === 3 ? 3 : (n === 2 ? 2 : 1);
+  }
+
   function getExample(w) {
-    if (EXAMPLES[w.h]) return EXAMPLES[w.h];
+    if (ALL_EXAMPLES[w.h]) return ALL_EXAMPLES[w.h];
     if (window.HSK2_DATA && window.HSK2_DATA.examples && window.HSK2_DATA.examples[w.h]) {
       return window.HSK2_DATA.examples[w.h];
+    }
+    if (window.HSK3_DATA && window.HSK3_DATA.examples && window.HSK3_DATA.examples[w.h]) {
+      return window.HSK3_DATA.examples[w.h];
     }
     if (w.u === "Numbers") {
       return {
@@ -604,11 +612,16 @@
   ];
 
   const HSK2_WORDS = (window.HSK2_DATA && Array.isArray(window.HSK2_DATA.words)) ? window.HSK2_DATA.words : [];
+  const HSK3_WORDS = (window.HSK3_DATA && Array.isArray(window.HSK3_DATA.words)) ? window.HSK3_DATA.words : [];
   for (let i = 0; i < HSK1_WORDS.length; i++) HSK1_WORDS[i].lv = 1;
-  const ALL_WORDS = HSK1_WORDS.concat(HSK2_WORDS);
+  for (let i = 0; i < HSK2_WORDS.length; i++) if (!HSK2_WORDS[i].lv) HSK2_WORDS[i].lv = 2;
+  for (let i = 0; i < HSK3_WORDS.length; i++) if (!HSK3_WORDS[i].lv) HSK3_WORDS[i].lv = 3;
+  const ALL_WORDS = HSK1_WORDS.concat(HSK2_WORDS, HSK3_WORDS);
   const HSK2_EXAMPLES = (window.HSK2_DATA && window.HSK2_DATA.examples) ? window.HSK2_DATA.examples : {};
+  const HSK3_EXAMPLES = (window.HSK3_DATA && window.HSK3_DATA.examples) ? window.HSK3_DATA.examples : {};
   const HSK2_EXAM_QUESTIONS = (window.HSK2_DATA && Array.isArray(window.HSK2_DATA.examQuestions)) ? window.HSK2_DATA.examQuestions : [];
-  const ALL_EXAMPLES = Object.assign({}, EXAMPLES, HSK2_EXAMPLES);
+  const HSK3_EXAM_QUESTIONS = (window.HSK3_DATA && Array.isArray(window.HSK3_DATA.examQuestions)) ? window.HSK3_DATA.examQuestions : [];
+  const ALL_EXAMPLES = Object.assign({}, EXAMPLES, HSK2_EXAMPLES, HSK3_EXAMPLES);
 
   const VALID_WORDS = new Set(ALL_WORDS.map(function (w) { return w.h; }));
   const WORD_MAP = Object.create(null);
@@ -1038,18 +1051,29 @@
       return a;
     }
 
+    function getLevelWordsExact(lv) {
+      const targetLv = normalizeLevel(lv !== undefined ? lv : (state ? state.level : 1));
+      if (targetLv === 3) return HSK3_WORDS;
+      if (targetLv === 2) return HSK2_WORDS;
+      return HSK1_WORDS;
+    }
+
     function getActiveWords(lv) {
-      const targetLv = lv !== undefined ? lv : (state ? state.level : 1);
-      return targetLv === 2 && HSK2_WORDS.length ? HSK2_WORDS : HSK1_WORDS;
+      const targetLv = normalizeLevel(lv !== undefined ? lv : (state ? state.level : 1));
+      if (targetLv === 3 && HSK3_WORDS.length) return HSK3_WORDS;
+      if (targetLv === 2 && HSK2_WORDS.length) return HSK2_WORDS;
+      return HSK1_WORDS;
     }
 
     function getActiveExamQuestions(lv) {
-      const targetLv = lv !== undefined ? lv : (state ? state.level : 1);
-      return targetLv === 2 && HSK2_EXAM_QUESTIONS.length ? HSK2_EXAM_QUESTIONS : EXAM_QUESTIONS;
+      const targetLv = normalizeLevel(lv !== undefined ? lv : (state ? state.level : 1));
+      if (targetLv === 3 && HSK3_EXAM_QUESTIONS.length) return HSK3_EXAM_QUESTIONS;
+      if (targetLv === 2 && HSK2_EXAM_QUESTIONS.length) return HSK2_EXAM_QUESTIONS;
+      return EXAM_QUESTIONS;
     }
 
     function countMasteredForLevel(lv) {
-      const list = getActiveWords(lv);
+      const list = getLevelWordsExact(lv);
       let n = 0;
       for (let i = 0; i < list.length; i++) {
         if (mastered.has(list[i].h)) n++;
@@ -1181,16 +1205,18 @@
     }
 
     function buildSingleDynamicQuestion(section) {
-      const lv = state ? state.level : 1;
-      const lvName = lv === 2 ? "HSK 2" : "HSK 1";
+      const lv = normalizeLevel(state ? state.level : 1);
+      const lvName = "HSK " + lv;
       const w = pickQuizWord();
       const dist = pickDistractors(w, 3);
       const ex = ALL_EXAMPLES[w.h];
-      const activeExMap = lv === 2 ? HSK2_EXAMPLES : EXAMPLES;
+      const activeExMap = (lv === 3 && Object.keys(HSK3_EXAMPLES).length)
+        ? HSK3_EXAMPLES
+        : ((lv === 2 && Object.keys(HSK2_EXAMPLES).length) ? HSK2_EXAMPLES : EXAMPLES);
 
       if (section === "Listening") {
         const kind = Math.random();
-        // Reserve Day-1 single-syllable tone drills (ma/shi/ba) for HSK 1; HSK 2 focuses on HSK 2 Tone Pairs & sentences!
+        // Reserve Day-1 single-syllable tone drills (ma/shi/ba) for HSK 1; HSK 2 & 3 focus on level Tone Pairs & sentences!
         if (lv === 1 && kind < 0.14) {
           const tq = buildToneSingleQuestion();
           if (tq) return tq;
@@ -1351,9 +1377,9 @@
       return shuffleArr(listenQs).concat(shuffleArr(readQs));
     }
 
-    const initLv = typeof safeApi.getLevel === "function" && safeApi.getLevel() === 2 ? 2 : 1;
+    const initLv = typeof safeApi.getLevel === "function" ? normalizeLevel(safeApi.getLevel()) : 1;
     const state = {
-      level: initLv, // 1 | 2
+      level: initLv, // 1 | 2 | 3
       tab: "words", // "words" | "cards" | "exam" | "roadmap"
       query: "",
       unit: "all",  // "all" | "unlearned" | unit name
@@ -1601,7 +1627,7 @@
     }
 
     function setActiveLevel(nextLv, silent, fromGlobal) {
-      const target = nextLv === 2 ? 2 : 1;
+      const target = normalizeLevel(nextLv);
       if (state.level === target && silent) return;
       clearWritePopupTimer();
       stopAudio();
@@ -1634,9 +1660,8 @@
       }
       if (!silent) {
         haptic("ok");
-        showToast(target === 2
-          ? "HSK 2 (" + HSK2_WORDS.length + " words)"
-          : "HSK 1 (" + HSK1_WORDS.length + " words)");
+        const targetWords = getLevelWordsExact(target);
+        showToast("HSK " + target + " (" + targetWords.length + " words)");
       }
     }
 
@@ -1651,11 +1676,16 @@
 
     function renderWordsControls(animateGrid) {
       const activeList = getActiveWords();
+      const levelUnits = UNITS.slice();
+      for (let i = 0; i < activeList.length; i++) {
+        const u = activeList[i].u;
+        if (u && levelUnits.indexOf(u) === -1) levelUnits.push(u);
+      }
       let chipsHtml =
         '<button type="button" class="chip-btn' + (state.unit === "all" ? " active" : "") + '" data-unit="all" aria-pressed="' + (state.unit === "all" ? "true" : "false") + '">All (' + activeList.length + ')</button>' +
         '<button type="button" class="chip-btn' + (state.unit === "unlearned" ? " active" : "") + '" data-unit="unlearned" aria-pressed="' + (state.unit === "unlearned" ? "true" : "false") + '">Unlearned</button>';
-      for (let i = 0; i < UNITS.length; i++) {
-        const u = UNITS[i];
+      for (let i = 0; i < levelUnits.length; i++) {
+        const u = levelUnits[i];
         const isActive = state.unit === u;
         chipsHtml +=
           '<button type="button" class="chip-btn' + (isActive ? " active" : "") + '" data-unit="' + esc(u) + '" aria-pressed="' + (isActive ? "true" : "false") + '">' +
@@ -1673,9 +1703,11 @@
         '</div>' +
         '<div id="hsk-word-grid"></div>' +
         '<p class="footnote">' +
-          (state.level === 2
-            ? ('HSK 2 · ' + HSK2_WORDS.length + ' words (' + ALL_WORDS.length + ' total across HSK 1 &amp; 2).')
-            : ('HSK 1 · ' + HSK1_WORDS.length + ' words covering official HSK 1.')) +
+          (state.level === 3
+            ? ('HSK 3 · ' + HSK3_WORDS.length + ' words (' + ALL_WORDS.length + ' total across HSK 1–3).')
+            : (state.level === 2
+              ? ('HSK 2 · ' + HSK2_WORDS.length + ' words (' + (HSK1_WORDS.length + HSK2_WORDS.length) + ' total across HSK 1 &amp; 2).')
+              : ('HSK 1 · ' + HSK1_WORDS.length + ' words covering official HSK 1.'))) +
         '</p>';
 
       const searchEl = panelWords.querySelector("#hsk-search");
@@ -2367,6 +2399,7 @@
           if (mount) {
             miniCtrl = window.initCanvasModule(mount, safeApi, {
               compact: true,
+              level: state.level,
               initialWord: meta,
               onChecked: function (res) {
                 if (res && res.allDone && nextBtn && nextTxt) {
@@ -2658,9 +2691,11 @@
         : 66;
       const doneLv1 = countMasteredForLevel(1);
       const doneLv2 = countMasteredForLevel(2);
+      const doneLv3 = countMasteredForLevel(3);
       const act1Pct = Math.min(100, Math.round((doneLv1 / 60) * 100));
       const act2Pct = Math.min(100, Math.round((doneLv1 / Math.max(1, HSK1_WORDS.length)) * 100));
       const act3Pct = Math.min(100, Math.round((doneLv2 / Math.max(1, HSK2_WORDS.length)) * 100));
+      const act4Pct = HSK3_WORDS.length ? Math.min(100, Math.round((doneLv3 / HSK3_WORDS.length) * 100)) : 0;
       const doneHabits = HABIT_LIST.filter(function (hb) { return !!state.habits[hb.id]; }).length;
       const habitPct = Math.round((doneHabits / HABIT_LIST.length) * 100);
 
@@ -2687,8 +2722,8 @@
           '</svg>' +
           '<div class="path-hero-content">' +
             '<span class="tag gold">4-ACT MASTERY PATH</span>' +
-            '<h3>From Zero to HSK 2 Fluency</h3>' +
-            '<p>HSK 1: ' + doneLv1 + '/' + HSK1_WORDS.length + ' · HSK 2: ' + doneLv2 + '/' + HSK2_WORDS.length + ' words mastered</p>' +
+            '<h3>From Zero to HSK 3 Fluency</h3>' +
+            '<p>HSK 1: ' + doneLv1 + '/' + HSK1_WORDS.length + ' · HSK 2: ' + doneLv2 + '/' + HSK2_WORDS.length + ' · HSK 3: ' + doneLv3 + '/' + HSK3_WORDS.length + ' mastered</p>' +
           '</div>' +
         '</div>' +
         '<div class="tile" style="margin-bottom:14px">' +
@@ -2763,13 +2798,23 @@
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="tile">' +
+          '<div class="tile' + (act4Pct >= 100 ? " done" : "") + '">' +
             '<div style="display:flex;align-items:flex-start;gap:14px">' +
-              '<div class="path-node" aria-hidden="true" style="flex-shrink:0">4</div>' +
+              '<div class="path-node' + (act4Pct >= 100 ? " done" : (state.level === 3 || act3Pct >= 100 ? " active" : "")) + '" aria-hidden="true" style="flex-shrink:0">4</div>' +
               '<div style="flex:1;min-width:0">' +
-                '<span class="tag gold">Act 4 · Months 7–12</span>' +
-                '<h3 style="margin-top:6px">Smooth Fluency (HSK 4+ · 1,200+ Words)</h3>' +
-                '<div class="small muted">Watch shows with Chinese subtitles and chat naturally with friends and locals without translating.</div>' +
+                '<div class="row" style="align-items:flex-start">' +
+                  '<div style="flex:1;min-width:160px">' +
+                    '<span class="tag gold">Act 4 · HSK 3</span>' +
+                    '<h3 style="margin-top:6px">HSK 3 Intermediate Mandarin (' + HSK3_WORDS.length + ' Words)</h3>' +
+                    '<div class="small muted">Build natural fluency with 把/被 structures, 如果…就…, 不但…而且…, and everyday conversations.</div>' +
+                  '</div>' +
+                  '<div class="gap">' +
+                    '<button type="button" class="btn btn-soft" data-jump="words3">HSK 3 Words</button>' +
+                    '<button type="button" class="btn btn-primary" data-jump="exam3" style="display:inline-flex;align-items:center;gap:6px"><span>HSK 3 Exam</span>' + ico("arrowRight") + '</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="duo-prog" role="progressbar" aria-valuenow="' + act4Pct + '" aria-valuemin="0" aria-valuemax="100" style="margin:12px 0 6px"><div class="duo-prog-fill" style="width:' + act4Pct + '%"></div></div>' +
+                '<div class="small muted">' + doneLv3 + ' / ' + HSK3_WORDS.length + ' HSK 3 words (' + act4Pct + '%)</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -2832,11 +2877,12 @@
       else if (dest === "cards" || dest === "cards1") {
         if (state.level !== 1) setActiveLevel(1, true);
         switchTab("cards");
-      } else if (dest === "words2") {
-        if (state.level !== 2) setActiveLevel(2, false);
+      } else if (dest === "words2" || dest === "words3") {
+        const targetLv = dest === "words3" ? 3 : 2;
+        if (state.level !== targetLv) setActiveLevel(targetLv, false);
         switchTab("words");
-      } else if (dest === "exam" || dest === "exam1" || dest === "exam2") {
-        const targetLv = dest === "exam2" ? 2 : 1;
+      } else if (dest === "exam" || dest === "exam1" || dest === "exam2" || dest === "exam3") {
+        const targetLv = dest === "exam3" ? 3 : (dest === "exam2" ? 2 : 1);
         if (state.level !== targetLv) setActiveLevel(targetLv, false);
         state.exam.mode = "full40";
         state.exam.questions = generateExamSet("full40");
@@ -2915,7 +2961,8 @@
     renderWordsControls();
 
     function getDueCountForLevel(lv) {
-      const list = getActiveWords(lv !== undefined ? lv : state.level);
+      const target = normalizeLevel(lv !== undefined ? lv : state.level);
+      const list = getLevelWordsExact(target);
       const now = Date.now();
       let due = 0;
       for (let i = 0; i < list.length; i++) {
@@ -2926,8 +2973,8 @@
     }
 
     function getProgressForLevel(lv) {
-      const target = lv === 2 ? 2 : 1;
-      const list = getActiveWords(target);
+      const target = normalizeLevel(lv !== undefined ? lv : state.level);
+      const list = getLevelWordsExact(target);
       return { done: countMasteredForLevel(target), total: list.length };
     }
 
