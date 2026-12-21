@@ -6,6 +6,7 @@
   const AUTO_AUDIO_KEY = "nihao_hsk1_auto_audio";
   const WRITE_POPUP_KEY = "nihao_hsk1_write_popup";
   const BLIND_FRONT_KEY = "nihao_hsk1_blind_front";
+  const DAILY_NEW_KEY = "nihao_hsk_daily_new_v1";
   const DAILY_NEW_CAP = 15;
   const DAY_MS = 86400000;
   const MIN_MS = 60000;
@@ -124,11 +125,11 @@
     { h: "狗", p: "gǒu", m: "dog", u: "Places & Things" },
     { h: "东西", p: "dōngxi", m: "thing, stuff", u: "Places & Things" },
 
-    // Verbs (32)
+    // Verbs (33)
     { h: "是", p: "shì", m: "to be", u: "Verbs" },
     { h: "有", p: "yǒu", m: "to have, there is", u: "Verbs" },
     { h: "没有", p: "méiyǒu", m: "do not have, there is not", u: "Verbs" },
-    { h: "在", p: "zài", m: "to be at/in", u: "Verbs" },
+    { h: "在", p: "zài", m: "at, in; -ing (action in progress)", u: "Verbs" },
     { h: "做", p: "zuò", m: "to do, to make", u: "Verbs" },
     { h: "吃", p: "chī", m: "to eat", u: "Verbs" },
     { h: "喝", p: "hē", m: "to drink", u: "Verbs" },
@@ -137,6 +138,7 @@
     { h: "看", p: "kàn", m: "to look, watch, read", u: "Verbs" },
     { h: "看见", p: "kànjiàn", m: "to see", u: "Verbs" },
     { h: "听", p: "tīng", m: "to listen", u: "Verbs" },
+    { h: "说", p: "shuō", m: "to speak, say", u: "Verbs" },
     { h: "说话", p: "shuōhuà", m: "to speak, talk", u: "Verbs" },
     { h: "读", p: "dú", m: "to read aloud", u: "Verbs" },
     { h: "写", p: "xiě", m: "to write", u: "Verbs" },
@@ -173,9 +175,9 @@
     { h: "不", p: "bù", m: "no, not", u: "Grammar Tags" },
     { h: "没", p: "méi", m: "not (have), didn't", u: "Grammar Tags" },
     { h: "很", p: "hěn", m: "very", u: "Grammar Tags" },
-    { h: "太", p: "tài", m: "too, excessively", u: "Grammar Tags" },
+    { h: "太", p: "tài", m: "too, very, extremely", u: "Grammar Tags" },
     { h: "都", p: "dōu", m: "all, both", u: "Grammar Tags" },
-    { h: "和", p: "hé", m: "and", u: "Grammar Tags" },
+    { h: "和", p: "hé", m: "and, with (joins nouns)", u: "Grammar Tags" },
     { h: "的", p: "de", m: "possessive / modifier particle", u: "Grammar Tags" },
     { h: "了", p: "le", m: "completed action / change particle", u: "Grammar Tags" },
     { h: "吗", p: "ma", m: "yes-no question particle", u: "Grammar Tags" },
@@ -312,6 +314,7 @@
     "看": { h: "晚上我看电视。", p: "Wǎnshang wǒ kàn diànshì.", m: "I watch TV in the evening." },
     "看见": { h: "我看见小狗了。", p: "Wǒ kànjiàn xiǎo gǒu le.", m: "I saw the little dog." },
     "听": { h: "请听老师说话。", p: "Qǐng tīng lǎoshī shuōhuà.", m: "Please listen to the teacher speak." },
+    "说": { h: "我会说一点儿汉语。", p: "Wǒ huì shuō yìdiǎnr Hànyǔ.", m: "I can speak a little Chinese." },
     "说话": { h: "朋友在和我说话。", p: "Péngyou zài hé wǒ shuōhuà.", m: "My friend is talking with me." },
     "读": { h: "请跟我读。", p: "Qǐng gēn wǒ dú.", m: "Please read aloud after me." },
     "写": { h: "我会写我的名字。", p: "Wǒ huì xiě wǒ de míngzi.", m: "I can write my name." },
@@ -475,17 +478,17 @@
     {
       section: "Listening",
       wordHanzi: "杯子",
-      audio: "这个杯子多少钱？二十五块。",
-      pinyin: "Zhège bēizi duōshao qián? Èrshíwǔ kuài.",
-      prompt: "How much does the cup cost?",
+      audio: "这个杯子二十五块，那个杯子三十块。",
+      pinyin: "Zhège bēizi èrshíwǔ kuài, nàge bēizi sānshí kuài.",
+      prompt: "How much is this cup?",
       options: [
         "15 yuan (十五块)",
         "20 yuan (二十块)",
         "25 yuan (二十五块)",
-        "35 yuan (三十五块)"
+        "30 yuan (三十块)"
       ],
       answer: 2,
-      note: "杯子 (cup) costs 二十五块 (25 yuan)."
+      note: "这个杯子 (this cup) is 二十五块 (25 yuan); 那个杯子 (that cup) is 三十块 (30 yuan)."
     },
     {
       section: "Listening",
@@ -589,7 +592,7 @@
         "老师 (lǎoshī)",
         "学生 (xuésheng)",
         "医生 (yīshēng)",
-        "小姐 (xiǎojiě)"
+        "先生 (xiānsheng)"
       ],
       answer: 2,
       note: "Working at a 医院 (hospital) matches 医生 (doctor)."
@@ -646,9 +649,42 @@
   const HABIT_LIST = [
     { id: "tones", label: "5 min · Repeat 4 Tones & Pairs out loud" },
     { id: "srs", label: "10 min · Clear Due 3D SRS Cards" },
-    { id: "quiz", label: "5 min · Answer 10 Quiz questions" },
+    { id: "quiz", label: "5 min · Answer 5+ Quiz questions" },
     { id: "gf", label: "Daily · Say 1–2 Mandarin phrases out loud in conversation" }
   ];
+
+  const GRAMMAR_TIPS = {
+    "在": "Location (在家, at home) OR ongoing action before a verb (在看书, is reading).",
+    "了": "Completed action (Verb + 了) or new situation / change of state (sentence-final 了).",
+    "的": "Links possessive or modifier to a noun: A 的 B (我的书, 漂亮的衣服).",
+    "不": "Negates present, future, habits, and adjectives — use 没 for past actions and 有.",
+    "没": "Negates past actions (没去, didn't go) and possession (没有) — never use with 是.",
+    "太": "Often pairs with 了: 太 + Adj + 了 (太好了 = wonderful!; 太贵了 = too expensive!).",
+    "和": "Joins nouns or pronouns only (我和你) — never use 和 to link two full clauses.",
+    "比": "Comparison: A 比 B + Adj (今天比昨天冷) — never add 很 before the adjective.",
+    "得": "Verb + 得 + description shows how well an action is done (说得很好).",
+    "过": "Verb + 过 marks past life experience ('have ever done'): 我去过北京.",
+    "着": "Verb + 着 shows a continuing state or posture (穿着黑衣服, 门开着).",
+    "因为": "Pairs with 所以: 因为…, 所以… (Because…, therefore…). Keep both halves in Mandarin.",
+    "所以": "Follows 因为 to give the result: 因为下雨，所以我没去 (Because it rained, I didn't go).",
+    "虽然": "Pairs with 但是: 虽然…, 但是… (Although…, yet…). Keep both halves in Mandarin.",
+    "但是": "Follows 虽然 for contrast ('but / however'), unlike English where 'although' drops 'but'.",
+    "两": "Use 两 (not 二) before measure words: 两个人, 两本书. Use 二 for counting & numbers (十二).",
+    "别": "Imperative 'don't!' for commands or advice: 别忘了! (Don't forget!).",
+    "把": "Fronts a specific object to highlight its result: S + 把 + Obj + Verb + Result (把窗户关好).",
+    "被": "Passive voice ('was done by'): Receiver + 被 + Doer + Verb + Result (蛋糕被弟弟吃完了).",
+    "才": "Action happened later or took longer than expected (八点半才到) — contrast with 就 (early/fast).",
+    "就": "Action happened earlier, faster, or right after another event (吃完就走) — contrast with 才 (late).",
+    "如果": "Pairs with 就 for conditionals: 如果…, 就… (If…, then…).",
+    "一边": "Simultaneous actions: 一边 A, 一边 B (一边听音乐，一边做饭 = listening while cooking).",
+    "越来越": "越来越 + Adj/mental verb means 'more and more' (天气越来越暖和).",
+    "越": "越 A 越 B ('the more A, the more B') or 越来越 + Adj ('more and more').",
+    "不但": "Pairs with 而且: 不但…, 而且… (Not only…, but also…).",
+    "而且": "Follows 不但 to add emphasis ('not only…, but also…'): 不但便宜，而且新鲜.",
+    "还是": "Means 'or' in choice questions (喝茶还是咖啡？) — use 或者 in statements.",
+    "或者": "Means 'or' in statements (喝茶或者咖啡都可以) — use 还是 in questions.",
+    "除了": "除了 X (以外), 还/也… = 'besides X, also…'; with 都… = 'except for X, all…'."
+  };
 
   function esc(str) {
     return String(str)
@@ -874,13 +910,46 @@
       store.set(WRITE_POPUP_KEY, val ? "1" : "0");
     }
 
-    function loadBlindFront() {
+    function hasExplicitBlindFront() {
       const raw = store.get(BLIND_FRONT_KEY);
-      return raw === "1" || raw === 1 || raw === true;
+      return raw === "1" || raw === "0" || raw === 1 || raw === 0 || raw === true || raw === false;
+    }
+
+    function loadBlindFront(lv) {
+      const raw = store.get(BLIND_FRONT_KEY);
+      if (raw === "1" || raw === 1 || raw === true) return true;
+      if (raw === "0" || raw === 0 || raw === false) return false;
+      return normalizeLevel(lv) === 3;
     }
 
     function saveBlindFront(val) {
       store.set(BLIND_FRONT_KEY, val ? "1" : "0");
+    }
+
+    function loadDailyNew() {
+      const today = todayKey();
+      try {
+        const raw = store.get(DAILY_NEW_KEY);
+        if (raw) {
+          const obj = typeof raw === "string" ? JSON.parse(raw) : raw;
+          if (obj && obj.day === today) {
+            return {
+              day: today,
+              seen: Math.max(0, Number(obj.seen) || 0),
+              bonus: Math.max(0, Number(obj.bonus) || 0)
+            };
+          }
+        }
+      } catch (_) {}
+      return { day: today, seen: 0, bonus: 0 };
+    }
+
+    function saveDailyNew() {
+      store.set(DAILY_NEW_KEY, JSON.stringify({
+        day: state.newSeenDay,
+        seen: state.newSeenToday,
+        bonus: state.newCapBonus
+      }));
     }
 
     function getSandhiTip(hanzi, pinyin) {
@@ -934,11 +1003,18 @@
       if (/一/.test(hanzi) && /(^|[^a-zA-Z])(yí|yì)/i.test(pinyin)) {
         notes.push("<strong>Tone Flow:</strong> 一 (yī) shifts to <strong>yí</strong> before 4th tone, or <strong>yì</strong> before 1st/2nd/3rd.");
       }
-      if (/不/.test(hanzi) && /(^|[^a-zA-Z])bú(?![a-zA-Z])/i.test(pinyin)) {
+      if (/不/.test(hanzi) && /\bbú/i.test(pinyin)) {
         notes.push("<strong>Tone Flow:</strong> 不 (bù) shifts to rising <strong>bú</strong> before a 4th tone.");
       }
       if (!notes.length) return "";
       return '<div class="sandhi-tip">' + ico("sparkle") + '<div>' + notes.join("<br>") + '</div></div>';
+    }
+
+    function getGrammarTip(word) {
+      if (!word || !word.h) return "";
+      const tip = GRAMMAR_TIPS[word.h];
+      if (!tip) return "";
+      return '<div class="grammar-tip">' + ico("sparkle") + '<div><strong>Grammar:</strong> ' + esc(tip) + '</div></div>';
     }
 
     function ico(name) {
@@ -995,15 +1071,31 @@
       return { hanziHtml: hOut, pinyinHtml: pOut };
     }
 
-    function colorizeOption(opt) {
+    function formatPlainReadingSentence(hz) {
+      const segs = String(hz || "").split("_____");
+      let out = "";
+      for (let i = 0; i < segs.length; i++) {
+        if (i > 0) out += '<span class="blank-slot">_____</span>';
+        out += esc(segs[i]);
+      }
+      return out;
+    }
+
+    function colorizeOption(opt, hidePinyin) {
       const text = String(opt || "");
-      const hpMatch = text.match(/^([\u4e00-\u9fff]+)\s*\(([^)]+)\)$/);
+      const hpMatch = text.match(/^([\u4e00-\u9fff][\u4e00-\u9fff\s…，。？！·]*)\s*\(([^)]+)\)$/);
       if (hpMatch) {
-        const oc = colorize(hpMatch[1], hpMatch[2]);
+        if (hidePinyin) {
+          return esc(text.replace(/\s*\([^)]*\)/g, ""));
+        }
+        const oc = colorize(hpMatch[1].trim(), hpMatch[2]);
         return oc.hanziHtml + " (" + oc.pinyinHtml + ")";
       }
       const ehMatch = text.match(/^(.*?)\(([\u4e00-\u9fff]+)\)(.*)$/);
       if (ehMatch) {
+        if (hidePinyin) {
+          return esc(text);
+        }
         const found = WORD_MAP[ehMatch[2]];
         if (found) {
           const oc = colorize(found.h, found.p);
@@ -1015,10 +1107,10 @@
 
     const mastered = loadMastered();
     const srs = loadSrs();
-    // Ensure SRS reps >= 1 always count toward mastered
+    // Ensure SRS reps >= 2 always count toward mastered (1st "good" rep stays in Learning)
     const srsKeys = Object.keys(srs);
     for (let i = 0; i < srsKeys.length; i++) {
-      if (srs[srsKeys[i]].reps >= 1) mastered.add(srsKeys[i]);
+      if (srs[srsKeys[i]].reps >= 2) mastered.add(srsKeys[i]);
     }
 
     const HABITS_KEY = "nihao_hsk1_habits_v1";
@@ -1026,20 +1118,38 @@
       const d = new Date();
       return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
     }
-    function loadHabits() {
+    function readHabitsRaw() {
+      const today = todayKey();
       try {
         const raw = store.get(HABITS_KEY);
         if (raw) {
           const obj = typeof raw === "string" ? JSON.parse(raw) : raw;
-          if (obj && obj.day === todayKey() && obj.done && typeof obj.done === "object") {
-            return obj.done;
+          if (obj && obj.day === today) {
+            return {
+              day: today,
+              done: (obj.done && typeof obj.done === "object") ? Object.assign({}, obj.done) : {},
+              counts: (obj.counts && typeof obj.counts === "object") ? Object.assign({}, obj.counts) : {}
+            };
           }
         }
       } catch (_) {}
-      return {};
+      return { day: today, done: {}, counts: {} };
     }
-    function saveHabits(done) {
-      store.set(HABITS_KEY, JSON.stringify({ day: todayKey(), done: done }));
+    function loadHabits() {
+      return readHabitsRaw().done;
+    }
+    function loadHabitCounts() {
+      const c = readHabitsRaw().counts;
+      return {
+        srs: Math.max(0, Number(c.srs) || 0),
+        quiz: Math.max(0, Number(c.quiz) || 0)
+      };
+    }
+    function saveHabits(done, counts) {
+      const today = todayKey();
+      const existing = readHabitsRaw();
+      const mergedCounts = Object.assign({}, existing.counts, counts || (state ? state.habitCounts : {}));
+      store.set(HABITS_KEY, JSON.stringify({ day: today, done: done, counts: mergedCounts }));
     }
 
     function shuffleArr(arr) {
@@ -1063,6 +1173,22 @@
       if (targetLv === 3 && HSK3_WORDS.length) return HSK3_WORDS;
       if (targetLv === 2 && HSK2_WORDS.length) return HSK2_WORDS;
       return HSK1_WORDS;
+    }
+
+    function getCumulativeWordsUpTo(lv) {
+      const targetLv = normalizeLevel(lv !== undefined ? lv : (state ? state.level : 1));
+      const raw = targetLv === 3
+        ? HSK1_WORDS.concat(HSK2_WORDS, HSK3_WORDS)
+        : (targetLv === 2 ? HSK1_WORDS.concat(HSK2_WORDS) : HSK1_WORDS);
+      const out = [];
+      const seen = new Set();
+      for (let i = 0; i < raw.length; i++) {
+        if (!seen.has(raw[i].h)) {
+          seen.add(raw[i].h);
+          out.push(raw[i]);
+        }
+      }
+      return out;
     }
 
     function getActiveExamQuestions(lv) {
@@ -1097,7 +1223,7 @@
     }
 
     function pickDistractors(targetWord, count) {
-      const wordPool = getActiveWords();
+      const wordPool = targetWord && targetWord.lv ? getActiveWords(targetWord.lv) : getActiveWords();
       const targetPy = targetWord.p.toLowerCase();
       const sameUnit = wordPool.filter(function (w) {
         return w.h !== targetWord.h && w.m !== targetWord.m && w.p.toLowerCase() !== targetPy && !isSynonymConflict(targetWord.h, w.h) && w.u === targetWord.u;
@@ -1204,10 +1330,10 @@
       };
     }
 
-    function buildSingleDynamicQuestion(section) {
-      const lv = normalizeLevel(state ? state.level : 1);
+    function buildSingleDynamicQuestion(section, forcedWord) {
+      const w = forcedWord || pickQuizWord();
+      const lv = normalizeLevel(w && w.lv ? w.lv : (state ? state.level : 1));
       const lvName = "HSK " + lv;
-      const w = pickQuizWord();
       const dist = pickDistractors(w, 3);
       const ex = ALL_EXAMPLES[w.h];
       const activeExMap = (lv === 3 && Object.keys(HSK3_EXAMPLES).length)
@@ -1216,15 +1342,7 @@
 
       if (section === "Listening") {
         const kind = Math.random();
-        // Reserve Day-1 single-syllable tone drills (ma/shi/ba) for HSK 1; HSK 2 & 3 focus on level Tone Pairs & sentences!
-        if (lv === 1 && kind < 0.14) {
-          const tq = buildToneSingleQuestion();
-          if (tq) return tq;
-        } else if (kind < 0.34) {
-          const pq = buildTonePairQuestion();
-          if (pq) return pq;
-        }
-        if (kind < 0.62 && ex && ex.m) {
+        if (kind < 0.45 && ex && ex.m) {
           // Hear a full HSK sentence -> pick its English meaning
           const otherKeys = shuffleArr(Object.keys(activeExMap).filter(function (k) {
             return k !== w.h && activeExMap[k] && activeExMap[k].m && activeExMap[k].m !== ex.m;
@@ -1246,7 +1364,7 @@
             answer: choices.indexOf(ex.m),
             note: ex.h + " (" + ex.p + ") = " + ex.m
           };
-        } else if (kind < 0.82) {
+        } else if (kind < 0.74) {
           // Hear an HSK word -> pick its English meaning
           const choices = shuffleArr([w.m].concat(dist.map(function (d) { return d.m; })));
           return {
@@ -1293,7 +1411,7 @@
           section: "Reading",
           sentence: blankedH,
           blankPinyin: blankedP,
-          pinyin: blankedP || "",
+          pinyin: "Meaning: " + ex.m,
           prompt: "Fill in the missing " + lvName + " word:",
           options: choices,
           answer: choices.indexOf(correctStr),
@@ -1330,6 +1448,21 @@
       };
     }
 
+    function isQuestionSeen(seenSet, q) {
+      if (!q) return true;
+      if (q.key && seenSet.has(q.key)) return true;
+      if (q.audio && seenSet.has("AUDIO:" + q.audio)) return true;
+      if (!q.key && !q.audio && q.sentence && seenSet.has("SENT:" + q.sentence)) return true;
+      return false;
+    }
+
+    function markQuestionSeen(seenSet, q) {
+      if (!q) return;
+      if (q.key) seenSet.add(q.key);
+      if (q.audio) seenSet.add("AUDIO:" + q.audio);
+      if (q.sentence) seenSet.add("SENT:" + q.sentence);
+    }
+
     function generateExamSet(mode) {
       if (mode === "endless") {
         return [buildSingleDynamicQuestion(Math.random() < 0.55 ? "Listening" : "Reading")];
@@ -1342,12 +1475,10 @@
       const readQs = curatedR.slice(0, Math.min(4, half));
       const seenKeys = new Set();
       for (let i = 0; i < listenQs.length; i++) {
-        const pk = listenQs[i].key || listenQs[i].audio || listenQs[i].sentence;
-        if (pk) seenKeys.add(pk);
+        markQuestionSeen(seenKeys, listenQs[i]);
       }
       for (let i = 0; i < readQs.length; i++) {
-        const pk = readQs[i].key || readQs[i].audio || readQs[i].sentence;
-        if (pk) seenKeys.add(pk);
+        markQuestionSeen(seenKeys, readQs[i]);
       }
       // Keep HSK exams focused on real Listening + Reading (light Tone Pair touch only)
       const wantSingle = 0;
@@ -1355,29 +1486,28 @@
       let addedSingle = 0, addedPairs = 0, g = 0;
       while (addedSingle < wantSingle && listenQs.length < half && g++ < 80) {
         const tq = buildToneSingleQuestion();
-        if (tq && !seenKeys.has(tq.key)) { seenKeys.add(tq.key); listenQs.push(tq); addedSingle++; }
+        if (tq && !isQuestionSeen(seenKeys, tq)) { markQuestionSeen(seenKeys, tq); listenQs.push(tq); addedSingle++; }
       }
       g = 0;
       while (addedPairs < wantPairs && listenQs.length < half && g++ < 120) {
         const pq = buildTonePairQuestion();
-        if (pq && !seenKeys.has(pq.key)) { seenKeys.add(pq.key); listenQs.push(pq); addedPairs++; }
+        if (pq && !isQuestionSeen(seenKeys, pq)) { markQuestionSeen(seenKeys, pq); listenQs.push(pq); addedPairs++; }
       }
       let guard = 0;
       while (listenQs.length < half && guard++ < 300) {
         const q = buildSingleDynamicQuestion("Listening");
-        const pk = q.key || q.audio || q.sentence;
-        if (pk && !seenKeys.has(pk)) { seenKeys.add(pk); listenQs.push(q); }
+        if (!isQuestionSeen(seenKeys, q)) { markQuestionSeen(seenKeys, q); listenQs.push(q); }
       }
       guard = 0;
       while (readQs.length < half && guard++ < 300) {
         const q = buildSingleDynamicQuestion("Reading");
-        const pk = q.key || q.audio || q.sentence;
-        if (pk && !seenKeys.has(pk)) { seenKeys.add(pk); readQs.push(q); }
+        if (!isQuestionSeen(seenKeys, q)) { markQuestionSeen(seenKeys, q); readQs.push(q); }
       }
       return shuffleArr(listenQs).concat(shuffleArr(readQs));
     }
 
     const initLv = typeof safeApi.getLevel === "function" ? normalizeLevel(safeApi.getLevel()) : 1;
+    const initDailyNew = loadDailyNew();
     const state = {
       level: initLv, // 1 | 2 | 3
       tab: "words", // "words" | "cards" | "exam" | "roadmap"
@@ -1387,34 +1517,84 @@
       srs: srs,
       habitsDay: todayKey(),
       habits: loadHabits(),
+      habitCounts: loadHabitCounts(),
       autoAudio: loadAutoAudio(),
       writePopup: loadWritePopup(),
-      blindFront: loadBlindFront(),
-      newCapBonus: 0,
-      newSeenDay: todayKey(),
-      newSeenToday: 0,
+      blindFront: loadBlindFront(initLv),
+      newCapBonus: initDailyNew.bonus,
+      newSeenDay: initDailyNew.day,
+      newSeenToday: initDailyNew.seen,
       cardIndex: 0,
       currentCardHanzi: null,
       cardFlipped: false,
       exam: {
         mode: "mock20", // "mock20" | "full40" | "endless"
+        isDrill: false,
         questions: [],
         index: 0,
         answers: [], // array of { choice, correct, section, queuedSrs }
+        wrongWords: [],
         streak: 0,
         finished: false
       }
     };
     state.exam.questions = generateExamSet("mock20");
 
+    function syncHabitsFromStore() {
+      const today = todayKey();
+      const latest = readHabitsRaw();
+      if (state.habitsDay !== today) {
+        state.habitsDay = today;
+        state.habits = latest.done;
+        state.habitCounts = {
+          srs: Math.max(0, Number(latest.counts.srs) || 0),
+          quiz: Math.max(0, Number(latest.counts.quiz) || 0)
+        };
+        return true;
+      }
+      const keys = Object.keys(latest.done);
+      for (let i = 0; i < keys.length; i++) {
+        if (latest.done[keys[i]]) state.habits[keys[i]] = true;
+      }
+      if (Number(latest.counts.srs) > state.habitCounts.srs) state.habitCounts.srs = Number(latest.counts.srs);
+      if (Number(latest.counts.quiz) > state.habitCounts.quiz) state.habitCounts.quiz = Number(latest.counts.quiz);
+      return false;
+    }
+
     function ensureTodayHabits() {
       const today = todayKey();
       if (state.habitsDay !== today) {
         state.habitsDay = today;
         state.habits = loadHabits();
+        state.habitCounts = loadHabitCounts();
         return true;
       }
       return false;
+    }
+
+    function trackDailyQuest(kind) {
+      syncHabitsFromStore();
+      if (kind !== "srs" && kind !== "quiz") return false;
+      state.habitCounts[kind] = (state.habitCounts[kind] || 0) + 1;
+      const threshold = kind === "srs" ? 3 : 5;
+      let unlocked = false;
+      if (state.habitCounts[kind] >= threshold && !state.habits[kind]) {
+        state.habits[kind] = true;
+        unlocked = true;
+        const today = todayKey();
+        const doneAll = HABIT_LIST.filter(function (item) { return !!state.habits[item.id]; }).length;
+        if (doneAll === HABIT_LIST.length) {
+          const allBonusNew = earnXp(25, "+25 XP · ALL QUESTS!", null, "quest_all_" + today);
+          if (allBonusNew) {
+            haptic("celebrate");
+            burstConfetti();
+          }
+        } else {
+          earnXp(10, "+10 XP · Quest!", null, "quest_" + kind + "_" + today);
+        }
+      }
+      saveHabits(state.habits, state.habitCounts);
+      return unlocked;
     }
 
     function notifyProgress() {
@@ -1437,25 +1617,29 @@
     }
 
     function getCardQueue() {
-      // Decoupled from Words search/unit filters so SRS review queue is always reliable
-      const deck = getActiveWords();
+      // Decoupled from Words search/unit filters so SRS review queue is always reliable.
+      // Overdue reviews & active retries span all levels <= state.level; New unseen cards stay strictly in state.level.
+      const cumulativeDeck = getCumulativeWordsUpTo(state.level);
+      const activeDeck = getActiveWords();
+      const activeSet = new Set(activeDeck.map(function (w) { return w.h; }));
       const now = Date.now();
       const today = todayKey();
       if (state.newSeenDay !== today) {
         state.newSeenDay = today;
         state.newSeenToday = 0;
         state.newCapBonus = 0;
+        saveDailyNew();
       }
       const due = [];
       const learning = [];
       const unseen = [];
       const scheduled = [];
 
-      for (let i = 0; i < deck.length; i++) {
-        const w = deck[i];
+      for (let i = 0; i < cumulativeDeck.length; i++) {
+        const w = cumulativeDeck[i];
         const rec = state.srs[w.h];
         if (!rec) {
-          unseen.push(w);
+          if (activeSet.has(w.h)) unseen.push(w);
         } else if (rec.due <= now) {
           due.push(w);
         } else if (rec.reps === 0) {
@@ -1510,10 +1694,16 @@
     function rateCard(w, rating) {
       const now = Date.now();
       const prev = state.srs[w.h];
+      const wasMastered = state.mastered.has(w.h);
       if (!prev) {
         const today = todayKey();
-        if (state.newSeenDay !== today) { state.newSeenDay = today; state.newSeenToday = 0; }
+        if (state.newSeenDay !== today) {
+          state.newSeenDay = today;
+          state.newSeenToday = 0;
+          state.newCapBonus = 0;
+        }
         state.newSeenToday += 1;
+        saveDailyNew();
       }
       const next = getNextIntervals(prev, now);
       let rec;
@@ -1533,7 +1723,9 @@
           reps: prev.reps,
           ease: earlyEase
         };
-        state.mastered.add(w.h);
+        if (rec.reps >= 2 || rating === "easy") {
+          state.mastered.add(w.h);
+        }
         haptic("ok");
       } else if (rating === "good") {
         rec = {
@@ -1542,7 +1734,9 @@
           reps: (prev ? prev.reps : 0) + 1,
           ease: next.ease
         };
-        state.mastered.add(w.h);
+        if (rec.reps >= 2) {
+          state.mastered.add(w.h);
+        }
         haptic("ok");
       } else {
         rec = {
@@ -1558,20 +1752,32 @@
       state.srs[w.h] = rec;
       saveSrs(state.srs);
       saveMastered(state.mastered);
+      const questUnlocked = trackDailyQuest("srs");
       notifyProgress();
       updateHeaderCounter();
 
-      const label = rating === "again"
-        ? "Again in 1m"
-        : (rating === "good" ? "Good · " + rec.interval + "d" : "Easy · " + rec.interval + "d");
-      showToast(w.h + " · " + label);
+      let label;
+      if (rating === "again") {
+        label = "Again in 1m";
+      } else if (rating === "good") {
+        if (rec.reps < 2 && !state.mastered.has(w.h)) {
+          label = "Learning · " + rec.interval + "d";
+        } else if (!wasMastered && state.mastered.has(w.h)) {
+          label = "Mastered · " + rec.interval + "d";
+        } else {
+          label = "Good · " + rec.interval + "d";
+        }
+      } else {
+        label = "Easy · " + rec.interval + "d";
+      }
+      showToast(w.h + " · " + label + (questUnlocked ? " · SRS Quest Done!" : ""));
     }
 
     function lapseWordFromQuiz(hanzi) {
       if (!hanzi) return false;
-      const activeWords = getActiveWords();
-      const inActiveLevel = activeWords.some(function (w) { return w.h === hanzi; });
-      if (!inActiveLevel) return false;
+      const cumulativeWords = getCumulativeWordsUpTo(state.level);
+      const inRange = cumulativeWords.some(function (w) { return w.h === hanzi; });
+      if (!inRange) return false;
       const now = Date.now();
       const prev = state.srs[hanzi];
       const prevEase = prev && typeof prev.ease === "number" ? Math.min(3.0, Math.max(1.3, prev.ease)) : 2.5;
@@ -1632,14 +1838,19 @@
       clearWritePopupTimer();
       stopAudio();
       state.level = target;
+      if (!hasExplicitBlindFront()) {
+        state.blindFront = target === 3;
+      }
       state.unit = "all";
       state.query = "";
       state.cardIndex = 0;
       state.currentCardHanzi = null;
       state.cardFlipped = false;
+      state.exam.isDrill = false;
       state.exam.questions = generateExamSet(state.exam.mode);
       state.exam.index = 0;
       state.exam.answers = [];
+      state.exam.wrongWords = [];
       state.exam.streak = 0;
       state.exam.finished = false;
       if (!fromGlobal && typeof safeApi.setLevel === "function") safeApi.setLevel(target);
@@ -1778,7 +1989,7 @@
           srsStatus = "SM-2 · Due for review now";
         } else if (rec.interval >= 1 || rec.reps >= 1) {
           const daysLeft = Math.max(1, Math.ceil(diff / DAY_MS));
-          srsStatus = "SM-2 · Next review in " + daysLeft + "d";
+          srsStatus = (done ? "SM-2 · Mastered · " : "SM-2 · Learning · ") + "Next review in " + daysLeft + "d";
         } else {
           const minsLeft = Math.max(1, Math.ceil(diff / MIN_MS));
           srsStatus = "SM-2 · Retry in " + minsLeft + " min";
@@ -1801,6 +2012,7 @@
           '<div class="small muted" style="margin-top:3px">' + exC.pinyinHtml + ' · ' + esc(ex.m) + '</div>' +
         '</div>' +
         getSandhiTip(ex.h, ex.p) +
+        getGrammarTip(word) +
         '<div class="small muted" style="margin-top:10px">' + esc(srsStatus) + '</div>' +
         '<div class="gap" style="margin-top:14px;flex-wrap:nowrap">' +
           '<button type="button" class="btn btn-soft" id="wdWrite" style="flex:1">' + ico("pen") + '<span>Write</span></button>' +
@@ -1946,6 +2158,18 @@
       }
     }
 
+    function renderSrsRowInner(w, flipped) {
+      if (!flipped) {
+        return '<button type="button" class="btn btn-primary fc-show-btn" data-card="flip" style="width:100%;max-width:460px;text-transform:uppercase;font-weight:800;letter-spacing:0.04em">Show Answer</button>';
+      }
+      const next = getNextIntervals(w ? state.srs[w.h] : null, Date.now());
+      return (
+        '<button type="button" class="btn btn-again" data-srs="again" style="text-transform:uppercase;font-weight:800;letter-spacing:0.03em">Again (1m)</button>' +
+        '<button type="button" class="btn btn-good" data-srs="good" style="text-transform:uppercase;font-weight:800;letter-spacing:0.03em">Good (' + next.goodDays + 'd)</button>' +
+        '<button type="button" class="btn btn-easy" data-srs="easy" style="text-transform:uppercase;font-weight:800;letter-spacing:0.03em">Easy (' + next.easyDays + 'd)</button>'
+      );
+    }
+
     function renderCards(playAuto) {
       const queue = getCardQueue();
       const list = queue.list;
@@ -1976,7 +2200,7 @@
       const c = colorize(w.h, w.p);
       const ex = getExample(w);
       const exColor = colorize(ex.h, ex.p);
-      const next = getNextIntervals(state.srs[w.h], Date.now());
+      const frontTag = (w.lv && w.lv < state.level ? ("HSK " + w.lv + " · ") : "") + w.u;
 
       panelCards.innerHTML =
         '<div class="row">' +
@@ -1996,7 +2220,7 @@
         '<div class="fc-stage">' +
           '<div class="fc-inner' + (state.cardFlipped ? " flipped" : "") + '" id="hsk-fc-inner" tabindex="0" role="button" aria-label="Flip flashcard">' +
             '<div class="fc-face">' +
-              '<span class="tag">' + esc(w.u) + '</span>' +
+              '<span class="tag">' + esc(frontTag) + '</span>' +
               '<div class="hanzi-xl" style="margin:8px 0 4px">' + (state.blindFront ? esc(w.h) : c.hanziHtml) + '</div>' +
               '<div class="small muted">Tap to flip · Swipe for next</div>' +
             '</div>' +
@@ -2009,13 +2233,12 @@
                 '<div class="small muted">' + exColor.pinyinHtml + ' · ' + esc(ex.m) + '</div>' +
               '</div>' +
               getSandhiTip(ex.h, ex.p) +
+              getGrammarTip(w) +
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="srs-row" id="hsk-srs-row" style="display:' + (state.cardFlipped ? "flex" : "none") + '">' +
-          '<button type="button" class="btn btn-again" data-srs="again" style="text-transform:uppercase;font-weight:800;letter-spacing:0.03em">Again (1m)</button>' +
-          '<button type="button" class="btn btn-good" data-srs="good" style="text-transform:uppercase;font-weight:800;letter-spacing:0.03em">Good (' + next.goodDays + 'd)</button>' +
-          '<button type="button" class="btn btn-easy" data-srs="easy" style="text-transform:uppercase;font-weight:800;letter-spacing:0.03em">Easy (' + next.easyDays + 'd)</button>' +
+        '<div class="srs-row" id="hsk-srs-row">' +
+          renderSrsRowInner(w, state.cardFlipped) +
         '</div>' +
         '<div class="gap" style="justify-content:center;margin-top:14px">' +
           '<button type="button" class="btn btn-soft" data-card="prev" style="display:inline-flex;align-items:center;gap:6px">' + ico("arrowLeft") + '<span>Prev</span></button>' +
@@ -2036,7 +2259,10 @@
       haptic("tap");
       state.cardFlipped = !state.cardFlipped;
       cardInner.classList.toggle("flipped", state.cardFlipped);
-      if (srsRow) srsRow.style.display = state.cardFlipped ? "flex" : "none";
+      if (srsRow) {
+        const w = resolveCurrentCard(getCardQueue());
+        srsRow.innerHTML = renderSrsRowInner(w, state.cardFlipped);
+      }
     }
 
     function resolveCurrentCard(queue) {
@@ -2181,6 +2407,10 @@
       if (!btn) return;
       const act = btn.getAttribute("data-card");
 
+      if (act === "flip") {
+        flipCurrentCard();
+        return;
+      }
       if (act === "blind-front") {
         haptic("tap");
         state.blindFront = !state.blindFront;
@@ -2191,7 +2421,14 @@
       }
       if (act === "more-new") {
         haptic("ok");
+        const today = todayKey();
+        if (state.newSeenDay !== today) {
+          state.newSeenDay = today;
+          state.newSeenToday = 0;
+          state.newCapBonus = 0;
+        }
         state.newCapBonus += 10;
+        saveDailyNew();
         state.cardIndex = 0;
         state.currentCardHanzi = null;
         state.cardFlipped = false;
@@ -2326,17 +2563,80 @@
       };
     }
 
+    function collectMissedExamItems() {
+      const missed = [];
+      const seen = new Set();
+      for (let i = 0; i < state.exam.answers.length; i++) {
+        const ans = state.exam.answers[i];
+        const q = state.exam.questions[i];
+        if (!ans || ans.correct || !q) continue;
+        const id = q.wordHanzi || q.key || q.audio || q.sentence || ("idx_" + i);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        missed.push({
+          hanzi: q.wordHanzi || "",
+          section: q.section === "Listening" ? "Listening" : "Reading",
+          origQuestion: q
+        });
+      }
+      return missed;
+    }
+
+    function startMissedDrill() {
+      const missed = state.exam.wrongWords && state.exam.wrongWords.length
+        ? state.exam.wrongWords
+        : collectMissedExamItems();
+      if (!missed.length) {
+        resetExam(state.exam.mode);
+        return;
+      }
+      const drillQs = [];
+      for (let i = 0; i < missed.length; i++) {
+        const item = missed[i];
+        const w = item.hanzi ? WORD_MAP[item.hanzi] : null;
+        if (w) {
+          drillQs.push(buildSingleDynamicQuestion(item.section, w));
+        } else if (item.origQuestion) {
+          const orig = item.origQuestion;
+          const correctOpt = orig.options[orig.answer];
+          const shuffledOpts = shuffleArr(orig.options);
+          drillQs.push(Object.assign({}, orig, {
+            options: shuffledOpts,
+            answer: shuffledOpts.indexOf(correctOpt)
+          }));
+        }
+      }
+      if (!drillQs.length) {
+        resetExam(state.exam.mode);
+        return;
+      }
+      clearWritePopupTimer();
+      stopAudio();
+      state.exam.isDrill = true;
+      state.exam.questions = drillQs;
+      state.exam.index = 0;
+      state.exam.answers = [];
+      state.exam.wrongWords = [];
+      state.exam.streak = 0;
+      state.exam.finished = false;
+      renderExam();
+      const first = state.exam.questions[0];
+      if (first && first.section === "Listening") speak(first.audio);
+      showToast("Drilling " + drillQs.length + " missed word" + (drillQs.length === 1 ? "" : "s") + "!");
+    }
+
     function advanceExamQuestion() {
       clearWritePopupTimer();
-      if (state.exam.mode === "endless") {
+      if (state.exam.mode === "endless" && !state.exam.isDrill) {
         const nextSection = state.exam.index % 2 === 0 ? "Reading" : "Listening";
-        const recentKeys = new Set(
-          state.exam.questions.slice(-14).map(function (item) { return item.key || item.audio || item.sentence; })
-        );
+        const recentKeys = new Set();
+        const recentSlice = state.exam.questions.slice(-14);
+        for (let r = 0; r < recentSlice.length; r++) {
+          markQuestionSeen(recentKeys, recentSlice[r]);
+        }
         let candidate = buildSingleDynamicQuestion(nextSection);
         for (let tries = 0; tries < 24; tries++) {
-          const pk = candidate.key || candidate.audio || candidate.sentence;
-          if (!recentKeys.has(pk)) break;
+          if (!isQuestionSeen(recentKeys, candidate)) break;
           candidate = buildSingleDynamicQuestion(nextSection);
         }
         state.exam.questions.push(candidate);
@@ -2351,9 +2651,21 @@
         if (nextQ && nextQ.section === "Listening") speak(nextQ.audio);
       } else {
         state.exam.finished = true;
+        state.exam.wrongWords = collectMissedExamItems();
         renderExam();
         const res = computeExamScores();
-        if (res.total >= 120) {
+        if (state.exam.isDrill) {
+          const drillTotal = state.exam.questions.length;
+          const drillCorrect = res.listenCorrect + res.readCorrect;
+          if (state.exam.wrongWords.length === 0) {
+            haptic("celebrate");
+            earnXp(15, "+15 XP · DRILL CLEARED!");
+            burstConfetti();
+            showToast("Cleared all " + drillTotal + " missed words!");
+          } else {
+            showToast("Drill: " + drillCorrect + "/" + drillTotal + " — " + state.exam.wrongWords.length + " left to master!");
+          }
+        } else if (res.total >= 120) {
           haptic("celebrate");
           earnXp(30, "+30 XP · PASS!");
           burstConfetti();
@@ -2369,8 +2681,8 @@
       const meta = resolveQuizWordMeta(q);
       if (!meta || !meta.hanzi) return;
 
-      const isLast = state.exam.mode !== "endless" && state.exam.index + 1 >= state.exam.questions.length;
-      const nextLabel = isLast ? "FINISH EXAM" : "NEXT QUESTION";
+      const isLast = (state.exam.mode !== "endless" || state.exam.isDrill) && state.exam.index + 1 >= state.exam.questions.length;
+      const nextLabel = isLast ? (state.exam.isDrill ? "FINISH DRILL" : "FINISH EXAM") : "NEXT QUESTION";
       let miniCtrl = null;
 
       openSheet(
@@ -2404,7 +2716,7 @@
               onChecked: function (res) {
                 if (res && res.allDone && nextBtn && nextTxt) {
                   nextBtn.className = "btn btn-primary";
-                  nextTxt.textContent = isLast ? "WRITTEN! FINISH EXAM" : "WRITTEN! NEXT QUESTION";
+                  nextTxt.textContent = isLast ? (state.exam.isDrill ? "WRITTEN! FINISH DRILL" : "WRITTEN! FINISH EXAM") : "WRITTEN! NEXT QUESTION";
                 }
               }
             });
@@ -2434,10 +2746,12 @@
 
     function resetExam(mode) {
       clearWritePopupTimer();
+      state.exam.isDrill = false;
       state.exam.mode = mode || state.exam.mode;
       state.exam.questions = generateExamSet(state.exam.mode);
       state.exam.index = 0;
       state.exam.answers = [];
+      state.exam.wrongWords = [];
       state.exam.streak = 0;
       state.exam.finished = false;
       renderExam();
@@ -2448,13 +2762,13 @@
     function renderExam() {
       const ex = state.exam;
       const totalQ = ex.questions.length;
-      const isEndless = ex.mode === "endless";
+      const isEndless = ex.mode === "endless" && !ex.isDrill;
       const modeBarHtml =
         '<div class="row" style="margin-bottom:10px;gap:6px;flex-wrap:nowrap">' +
           '<div class="chip-row" role="group" aria-label="Quiz mode" style="flex:1;min-width:0;gap:6px">' +
-            '<button type="button" class="chip-btn' + (ex.mode === "mock20" ? " active" : "") + '" data-exam-mode="mock20" aria-pressed="' + (ex.mode === "mock20" ? "true" : "false") + '" style="padding:7px 11px">20 Qs</button>' +
-            '<button type="button" class="chip-btn' + (ex.mode === "full40" ? " active" : "") + '" data-exam-mode="full40" aria-pressed="' + (ex.mode === "full40" ? "true" : "false") + '" style="padding:7px 11px">40 Qs</button>' +
-            '<button type="button" class="chip-btn' + (ex.mode === "endless" ? " active" : "") + '" data-exam-mode="endless" aria-pressed="' + (ex.mode === "endless" ? "true" : "false") + '" style="padding:7px 11px">∞</button>' +
+            '<button type="button" class="chip-btn' + (!ex.isDrill && ex.mode === "mock20" ? " active" : "") + '" data-exam-mode="mock20" aria-pressed="' + (!ex.isDrill && ex.mode === "mock20" ? "true" : "false") + '" style="padding:7px 11px">20 Qs</button>' +
+            '<button type="button" class="chip-btn' + (!ex.isDrill && ex.mode === "full40" ? " active" : "") + '" data-exam-mode="full40" aria-pressed="' + (!ex.isDrill && ex.mode === "full40" ? "true" : "false") + '" style="padding:7px 11px">40 Qs</button>' +
+            '<button type="button" class="chip-btn' + (!ex.isDrill && ex.mode === "endless" ? " active" : "") + '" data-exam-mode="endless" aria-pressed="' + (!ex.isDrill && ex.mode === "endless" ? "true" : "false") + '" style="padding:7px 11px">∞</button>' +
             '<button type="button" class="chip-btn quiz-write-toggle' + (state.writePopup ? " active" : "") + '" data-exam="toggle-write" aria-pressed="' + (state.writePopup ? "true" : "false") + '" title="Pop up writing canvas after every answer" style="padding:7px 11px">' + ico("pen") + '<span>Write ' + (state.writePopup ? "ON" : "OFF") + '</span></button>' +
           '</div>' +
           '<div class="gap" style="flex-shrink:0;flex-wrap:nowrap">' +
@@ -2465,7 +2779,32 @@
 
       if (ex.finished) {
         const res = computeExamScores();
-        const passed = res.total >= 120;
+        const missed = ex.wrongWords && ex.wrongWords.length ? ex.wrongWords : collectMissedExamItems();
+        ex.wrongWords = missed;
+        const missedCount = missed.length;
+        const missedHanziList = missed.map(function (m) { return m.hanzi; }).filter(Boolean);
+        const drillCorrect = res.listenCorrect + res.readCorrect;
+        const passed = ex.isDrill ? (missedCount === 0) : (res.total >= 120);
+        const badgeText = ex.isDrill
+          ? (passed ? "All Missed Words Cleared!" : (missedCount + " Still Need Practice"))
+          : (passed ? ("HSK " + state.level + " Passed (≥ 120)") : "Needs Review (< 120)");
+        const scoreHeadline = ex.isDrill
+          ? (drillCorrect + ' <span class="small muted" style="font-size:20px">/ ' + totalQ + '</span>')
+          : (res.total + ' <span class="small muted" style="font-size:20px">/ 200</span>');
+        const scoreSub = ex.isDrill
+          ? ('Missed-Words Drill' +
+              (res.listenTotal > 0 ? ' · Listening: <strong>' + res.listenCorrect + '/' + res.listenTotal + '</strong>' : '') +
+              (res.readTotal > 0 ? ' · Reading: <strong>' + res.readCorrect + '/' + res.readTotal + '</strong>' : ''))
+          : ('Listening: <strong>' + res.listenScore + '/100</strong> (' + res.listenCorrect + '/' + res.listenTotal + ') · ' +
+              'Reading: <strong>' + res.readScore + '/100</strong> (' + res.readCorrect + '/' + res.readTotal + ')');
+        const missedPreviewHtml = missedHanziList.length > 0
+          ? '<p class="small muted" style="margin:-10px 0 16px">Missed: <strong>' + esc(missedHanziList.slice(0, 12).join(" · ")) + (missedHanziList.length > 12 ? " …" : "") + '</strong></p>'
+          : '';
+        const drillCtaHtml = missedCount > 0
+          ? '<button type="button" class="btn btn-primary" data-exam="drill-missed" style="width:100%;margin-bottom:10px;text-transform:uppercase;font-weight:800;letter-spacing:0.05em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
+              ico("sparkle") + '<span>DRILL ' + missedCount + ' MISSED</span>' +
+            '</button>'
+          : '';
         panelExam.innerHTML =
           modeBarHtml +
           '<div class="duo-prog" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="duo-prog-fill" style="width:100%"></div></div>' +
@@ -2473,14 +2812,13 @@
             (passed ? '<img src="assets/art/badge-master.webp" alt="HSK ' + state.level + ' Scholar Trophy" class="trophy-hero-img" />' : '') +
             '<span class="tag ' + (passed ? "" : "accent") + '" style="display:inline-flex;align-items:center;gap:6px">' +
               (passed ? ico("trophy") : ico("sparkle")) +
-              '<span>' + (passed ? ("HSK " + state.level + " Passed (≥ 120)") : "Needs Review (< 120)") + '</span>' +
+              '<span>' + esc(badgeText) + '</span>' +
             '</span>' +
-            '<div class="hanzi-xl" style="margin:12px 0 4px">' + res.total + ' <span class="small muted" style="font-size:20px">/ 200</span></div>' +
-            '<p class="small muted" style="margin:0 0 18px">' +
-              'Listening: <strong>' + res.listenScore + '/100</strong> (' + res.listenCorrect + '/' + res.listenTotal + ') · ' +
-              'Reading: <strong>' + res.readScore + '/100</strong> (' + res.readCorrect + '/' + res.readTotal + ')' +
-            '</p>' +
-            '<button type="button" class="btn btn-primary" data-exam="retake" style="width:100%;text-transform:uppercase;font-weight:800;letter-spacing:0.05em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
+            '<div class="hanzi-xl" style="margin:12px 0 4px">' + scoreHeadline + '</div>' +
+            '<p class="small muted" style="margin:0 0 18px">' + scoreSub + '</p>' +
+            missedPreviewHtml +
+            drillCtaHtml +
+            '<button type="button" class="btn ' + (missedCount > 0 ? "btn-soft" : "btn-primary") + '" data-exam="retake" style="width:100%;text-transform:uppercase;font-weight:800;letter-spacing:0.05em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
               ico("refresh") + '<span>GENERATE FRESH EXAM</span>' +
             '</button>' +
           '</div>';
@@ -2489,6 +2827,7 @@
 
       const q = ex.questions[ex.index];
       const answered = ex.answers[ex.index];
+      const hideHsk3Pinyin = state.level === 3 && !answered;
       const pct = isEndless ? 100 : Math.max(4, Math.round(((ex.index + (answered ? 1 : 0)) / totalQ) * 100));
       const totalCorrect = ex.answers.filter(function (a) { return a && a.correct; }).length;
       const totalDone = ex.answers.filter(Boolean).length;
@@ -2515,11 +2854,21 @@
             '</div>';
         }
       } else {
-        const isMeaningHint = q.pinyin && q.pinyin.indexOf("Meaning:") === 0;
+        const isMeaningHint = !!(q.pinyin && q.pinyin.indexOf("Meaning:") === 0);
         let rc;
-        if (isMeaningHint && q.blankPinyin) {
+        if (hideHsk3Pinyin) {
+          rc = {
+            hanziHtml: (q.sentence && q.sentence.indexOf("_____") !== -1)
+              ? formatPlainReadingSentence(q.sentence)
+              : esc(q.sentence || ""),
+            pinyinHtml: isMeaningHint ? esc(q.pinyin) : ""
+          };
+        } else if (isMeaningHint && q.blankPinyin) {
           const blankCol = colorizeReadingBlank(q.sentence, q.blankPinyin);
-          rc = { hanziHtml: blankCol.hanziHtml, pinyinHtml: esc(q.pinyin) };
+          rc = {
+            hanziHtml: blankCol.hanziHtml,
+            pinyinHtml: (blankCol.pinyinHtml ? '<div>' + blankCol.pinyinHtml + '</div>' : '') + '<div>' + esc(q.pinyin) + '</div>'
+          };
         } else if (isMeaningHint) {
           rc = { hanziHtml: esc(q.sentence), pinyinHtml: esc(q.pinyin) };
         } else if (q.sentence && q.sentence.indexOf("_____") !== -1) {
@@ -2530,7 +2879,7 @@
         promptBlock =
           '<div style="margin:10px 0 12px">' +
             '<div class="hanzi" style="font-size:24px">' + rc.hanziHtml + '</div>' +
-            '<div class="small muted">' + rc.pinyinHtml + '</div>' +
+            (rc.pinyinHtml ? '<div class="small muted">' + rc.pinyinHtml + '</div>' : '') +
           '</div>';
       }
 
@@ -2544,7 +2893,7 @@
         optsHtml +=
           '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
             '<span class="opt-key">' + (CHOICE_KEYS[i] || String(i + 1)) + '</span>' +
-            '<span class="opt-text">' + colorizeOption(q.options[i]) + '</span>' +
+            '<span class="opt-text">' + colorizeOption(q.options[i], hideHsk3Pinyin) + '</span>' +
           '</button>';
       }
       optsHtml += '</div>';
@@ -2569,18 +2918,19 @@
               ? '<button type="button" class="btn btn-soft" data-exam="write" style="padding:13px 14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0">' + ico("pen") + '<span>Write ' + esc(q.wordHanzi) + '</span></button>'
               : '') +
             '<button type="button" class="btn btn-primary" data-exam="next" style="flex:1;padding:13px 16px;text-transform:uppercase;font-weight:800;letter-spacing:0.05em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
-              '<span>' + (isEndless || ex.index + 1 < totalQ ? "CONTINUE" : "FINISH EXAM") + '</span>' +
+              '<span>' + (isEndless || ex.index + 1 < totalQ ? "CONTINUE" : (ex.isDrill ? "FINISH DRILL" : "FINISH EXAM")) + '</span>' +
               ico("arrowRight") +
             '</button>' +
           '</div>';
       }
 
-      const sectionLabel = q.subTag ? (q.section + " · " + q.subTag) : q.section;
+      const baseSectionLabel = q.subTag ? (q.section + " · " + q.subTag) : q.section;
+      const sectionLabel = ex.isDrill ? ("Drill · " + baseSectionLabel) : baseSectionLabel;
 
       panelExam.innerHTML =
         modeBarHtml +
         '<div class="row">' +
-          '<span class="tag ' + (q.section === "Listening" ? "" : "gold") + '">' + esc(sectionLabel) + '</span>' +
+          '<span class="tag ' + (ex.isDrill ? "accent" : (q.section === "Listening" ? "" : "gold")) + '">' + esc(sectionLabel) + '</span>' +
           '<span class="small muted">' + (isEndless ? ('Q#' + (ex.index + 1) + ' · Score ' + totalCorrect + '/' + totalDone) : ('Question ' + (ex.index + 1) + ' of ' + totalQ)) + '</span>' +
         '</div>' +
         '<div class="duo-prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><div class="duo-prog-fill" style="width:' + pct + '%"></div></div>' +
@@ -2625,6 +2975,10 @@
           }
         }
         state.exam.answers[idx] = { choice: choice, correct: ok, section: q.section, queuedSrs: queuedSrs };
+        const quizQuestUnlocked = trackDailyQuest("quiz");
+        if (quizQuestUnlocked) {
+          showToast("Daily Quest Done: Quiz Practice (+10 XP)");
+        }
         renderExam();
         if (state.writePopup && q.wordHanzi && openSheet && typeof window.initCanvasModule === "function") {
           clearWritePopupTimer();
@@ -2667,6 +3021,9 @@
       } else if (act === "next") {
         haptic("tap");
         advanceExamQuestion();
+      } else if (act === "drill-missed") {
+        haptic("ok");
+        startMissedDrill();
       } else if (act === "retake") {
         haptic("tap");
         resetExam(state.exam.mode);
@@ -2685,7 +3042,7 @@
     });
 
     function renderRoadmap() {
-      ensureTodayHabits();
+      syncHabitsFromStore();
       const lv1PairsCount = (window.NIHAO_TONE_BANK && typeof window.NIHAO_TONE_BANK.getPairsForLevel === "function")
         ? window.NIHAO_TONE_BANK.getPairsForLevel(1).length
         : 66;
@@ -2699,16 +3056,22 @@
       const doneHabits = HABIT_LIST.filter(function (hb) { return !!state.habits[hb.id]; }).length;
       const habitPct = Math.round((doneHabits / HABIT_LIST.length) * 100);
 
+      const questGoals = { srs: 3, quiz: 5 };
       let habitHtml = '<div style="display:grid;gap:8px;margin-top:12px">';
       for (let i = 0; i < HABIT_LIST.length; i++) {
         const hb = HABIT_LIST[i];
         const checked = !!state.habits[hb.id];
+        const goal = questGoals[hb.id];
+        const progTag = goal && !checked
+          ? '<span class="small muted quest-prog" style="flex-shrink:0">' + Math.min(state.habitCounts[hb.id] || 0, goal) + '/' + goal + '</span>'
+          : (hb.id === "gf" && !checked ? '<span class="small muted quest-prog" style="flex-shrink:0">Manual</span>' : '');
         habitHtml +=
           '<button type="button" class="btn quest-btn' + (checked ? " done" : "") + '" data-habit="' + hb.id + '" aria-pressed="' + (checked ? "true" : "false") + '" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left">' +
             '<span class="quest-ico' + (checked ? " done" : "") + '" aria-hidden="true">' +
               ico("check") +
             '</span>' +
             '<span style="flex:1">' + esc(hb.label) + '</span>' +
+            progTag +
           '</button>';
       }
       habitHtml += '</div>';
@@ -2828,7 +3191,7 @@
         const id = hb.getAttribute("data-habit");
         const nextVal = !state.habits[id];
         state.habits[id] = nextVal;
-        saveHabits(state.habits);
+        saveHabits(state.habits, state.habitCounts);
 
         const doneAll = HABIT_LIST.filter(function (item) { return !!state.habits[item.id]; }).length;
         const today = todayKey();
@@ -2856,6 +3219,8 @@
           btnEl.setAttribute("aria-pressed", isChecked ? "true" : "false");
           const qIco = btnEl.querySelector(".quest-ico");
           if (qIco) qIco.classList.toggle("done", isChecked);
+          const qProg = btnEl.querySelector(".quest-prog");
+          if (qProg) qProg.style.display = isChecked ? "none" : "";
         }
         const habitPct = Math.round((doneAll / HABIT_LIST.length) * 100);
         const progEl = panelRoadmap.querySelector("#hsk-habit-prog");
@@ -2884,18 +3249,22 @@
       } else if (dest === "exam" || dest === "exam1" || dest === "exam2" || dest === "exam3") {
         const targetLv = dest === "exam3" ? 3 : (dest === "exam2" ? 2 : 1);
         if (state.level !== targetLv) setActiveLevel(targetLv, false);
+        state.exam.isDrill = false;
         state.exam.mode = "full40";
         state.exam.questions = generateExamSet("full40");
         state.exam.index = 0;
         state.exam.answers = [];
+        state.exam.wrongWords = [];
         state.exam.streak = 0;
         state.exam.finished = false;
         switchTab("exam");
       } else if (dest === "endless") {
+        state.exam.isDrill = false;
         state.exam.mode = "endless";
         state.exam.questions = generateExamSet("endless");
         state.exam.index = 0;
         state.exam.answers = [];
+        state.exam.wrongWords = [];
         state.exam.streak = 0;
         state.exam.finished = false;
         switchTab("exam");
@@ -2962,7 +3331,7 @@
 
     function getDueCountForLevel(lv) {
       const target = normalizeLevel(lv !== undefined ? lv : state.level);
-      const list = getLevelWordsExact(target);
+      const list = getCumulativeWordsUpTo(target);
       const now = Date.now();
       let due = 0;
       for (let i = 0; i < list.length; i++) {

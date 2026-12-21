@@ -34,6 +34,53 @@
     }
   };
 
+  var MINIMAL_PAIR_GROUPS = [
+    {
+      id: "zh-z-j",
+      title: "zh / z / j",
+      subtitle: "Retroflex · Dental · Palatal",
+      cue: "zh: curl tongue back · z: tip at teeth · j: flat blade, slight smile",
+      items: [
+        { sound: "zh", hanzi: "知道", pinyin: "zhīdao", meaning: "to know" },
+        { sound: "z", hanzi: "自己", pinyin: "zìjǐ", meaning: "oneself" },
+        { sound: "j", hanzi: "记得", pinyin: "jìde", meaning: "to remember" }
+      ]
+    },
+    {
+      id: "ch-c-q",
+      title: "ch / c / q",
+      subtitle: "Aspirated Contrasts",
+      cue: "Strong puff of air — ch: curled back · c: behind teeth · q: flat & bright",
+      items: [
+        { sound: "ch", hanzi: "吃", pinyin: "chī", meaning: "to eat" },
+        { sound: "c", hanzi: "次", pinyin: "cì", meaning: "time (occurrence)" },
+        { sound: "q", hanzi: "七", pinyin: "qī", meaning: "seven" }
+      ]
+    },
+    {
+      id: "sh-s-x",
+      title: "sh / s / x",
+      subtitle: "Fricative Contrasts",
+      cue: "Smooth airflow — sh: curled back · s: crisp teeth hiss · x: wide smile",
+      items: [
+        { sound: "sh", hanzi: "十", pinyin: "shí", meaning: "ten" },
+        { sound: "s", hanzi: "四", pinyin: "sì", meaning: "four" },
+        { sound: "x", hanzi: "西", pinyin: "xī", meaning: "west" }
+      ]
+    },
+    {
+      id: "u-v",
+      title: "u / ü",
+      subtitle: "Rounded Lip Contrast",
+      cue: "u: back 'oo' · ü: say 'ee' with tight rounded lips (j/q/x + u = ü)",
+      items: [
+        { sound: "u", hanzi: "路", pinyin: "lù", meaning: "road, path" },
+        { sound: "ü", hanzi: "绿", pinyin: "lǜ", meaning: "green" },
+        { sound: "q + ü", hanzi: "去", pinyin: "qù", meaning: "to go" }
+      ]
+    }
+  ];
+
   var TONE_PAIRS = [
     // 1st + X (all 5 combinations: 1+1, 1+2, 1+3, 1+4, 1+0)
     { t1: 1, t2: 1, hanzi: "飞机", pinyin: "fēijī", meaning: "airplane" },
@@ -90,6 +137,7 @@
 
     // 4th + X (4+1, 4+3, 4+4, 4+0 in HSK 1; 4+2 added in HSK 2 e.g. 问题, 去年, 不同)
     { t1: 4, t2: 1, hanzi: "面包", pinyin: "miànbāo", meaning: "bread", bridge: true },
+    { t1: 4, t2: 3, hanzi: "一点儿", pinyin: "yìdiǎnr", meaning: "a little bit (一 shifts 1→4)", sandhiYi: 4 },
     { t1: 4, t2: 3, hanzi: "电脑", pinyin: "diànnǎo", meaning: "computer" },
     { t1: 4, t2: 3, hanzi: "电影", pinyin: "diànyǐng", meaning: "movie" },
     { t1: 4, t2: 3, hanzi: "汉语", pinyin: "Hànyǔ", meaning: "Chinese language" },
@@ -133,9 +181,13 @@
       var levelPairs = [];
       for (var i = 0; i < words.length; i++) {
         var w = words[i];
-        if (!w || !w.h || Array.from(w.h).length !== 2 || seen.has(w.h)) continue;
+        if (!w || !w.h || seen.has(w.h)) continue;
         var syls = String(w.p || "").match(sylRe) || [];
         if (syls.length !== 2) continue;
+        var chars = Array.from(w.h);
+        var isErhuaPair = chars.length === 3 && chars[2] === "儿" && /r$/i.test(syls[1]) && !/^[eēéěè]r$/i.test(syls[1]);
+        var effectiveLen = isErhuaPair ? 2 : chars.length;
+        if (effectiveLen !== 2) continue;
         var t1 = detectT(syls[0]), t2 = detectT(syls[1]);
         if (t1 === 0) continue;
         var isYiSandhi = w.h.charAt(0) === "一" && (t1 === 2 || t1 === 4);
@@ -363,7 +415,13 @@
     return svg;
   }
 
-  function animateToneOrbs(cardEl) {
+  function prefersReducedMotion() {
+    return typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function animateToneOrbs(cardEl, api) {
     if (!cardEl) return;
 
     var prevRaf = orbRafMap.get(cardEl);
@@ -372,12 +430,16 @@
       orbRafMap.delete(cardEl);
     }
 
+    if (prefersReducedMotion()) return;
+
     var paths = cardEl.querySelectorAll(".tone-path");
     var orbs = cardEl.querySelectorAll(".tone-orb");
     if (!paths.length || !orbs.length) return;
 
+    var curRate = (api && typeof api.getRate === "function") ? api.getRate() : 1.0;
+    var rateScale = 1 / Math.max(0.6, Number(curRate) || 1.0);
     var isPair = paths.length >= 2 && orbs.length >= 2;
-    var segDur = isPair ? 340 : 620;
+    var segDur = (isPair ? 340 : 620) * rateScale;
     var start = performance.now();
 
     // Reset orbs cleanly to start points before starting fresh glide
@@ -547,6 +609,7 @@
   // Export unified Tone + HSK 1–3 Pair bank so Quiz covers 100% of app content
   window.NIHAO_TONE_BANK = {
     single: buildSingleQuizPool(),
+    sounds: MINIMAL_PAIR_GROUPS.slice(),
     pairs: TONE_PAIRS.slice(),
     getPairsForLevel: function (lv) {
       var target = normalizeLevel(lv);
@@ -604,28 +667,59 @@
     var lv1Count = TONE_PAIRS.filter(function (p) { return p.lv === 1; }).length;
     var lv2Count = TONE_PAIRS.filter(function (p) { return p.lv === 2; }).length;
     var lv3Count = TONE_PAIRS.filter(function (p) { return p.lv === 3; }).length;
-    var activePairFilter = activeLevel === 3 && lv3Count > 0
-      ? "lv3"
-      : (activeLevel === 2 && lv2Count > 0 ? "lv2" : "lv1");
+    var pairLevelFilter = activeLevel === 3 && lv3Count > 0
+      ? "3"
+      : (activeLevel === 2 && lv2Count > 0 ? "2" : "1");
+    var pairPatternFilter = "all";
     var playTimers = new WeakMap();
     var rewardedToneCards = new Set();
 
-    var PAIR_FILTERS = [
-      { key: "lv1", label: "HSK 1 (" + lv1Count + ")" },
-      { key: "lv2", label: "HSK 2 (" + lv2Count + ")" }
+    var TONE_MISS_KEY = "nihao_tone_misses_v1";
+    var missCounts = (function () {
+      var m = Object.create(null);
+      try {
+        var raw = (api && api.storage && typeof api.storage.get === "function")
+          ? api.storage.get(TONE_MISS_KEY, "")
+          : localStorage.getItem(TONE_MISS_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            Object.keys(parsed).forEach(function (k) {
+              var n = Number(parsed[k]);
+              if (n > 0 && n <= 20) m[k] = n;
+            });
+          }
+        }
+      } catch (_) {}
+      return m;
+    })();
+    function saveMissCounts() {
+      try {
+        var s = JSON.stringify(missCounts);
+        if (api && api.storage && typeof api.storage.set === "function") api.storage.set(TONE_MISS_KEY, s);
+        else localStorage.setItem(TONE_MISS_KEY, s);
+      } catch (_) {}
+    }
+
+    var LEVEL_FILTERS = [
+      { key: "1", label: "HSK 1 (" + lv1Count + ")" },
+      { key: "2", label: "HSK 2 (" + lv2Count + ")" }
     ];
     if (lv3Count > 0) {
-      PAIR_FILTERS.push({ key: "lv3", label: "HSK 3 (" + lv3Count + ")" });
+      LEVEL_FILTERS.push({ key: "3", label: "HSK 3 (" + lv3Count + ")" });
     }
-    PAIR_FILTERS.push(
-      { key: "all", label: "All (" + TONE_PAIRS.length + ")" },
+    LEVEL_FILTERS.push({ key: "all", label: "All (" + TONE_PAIRS.length + ")" });
+
+    var PATTERN_FILTERS = [
+      { key: "all", label: "All Tones" },
+      { key: "weak", label: "Weak" },
+      { key: "sandhi", label: "Sandhi (3+3 / 一)" },
       { key: "1", label: "1+ Flat" },
       { key: "2", label: "2+ Rising" },
       { key: "3", label: "3+ Dipping" },
       { key: "4", label: "4+ Falling" },
-      { key: "neutral", label: "Neutral (·)" },
-      { key: "sandhi", label: "3+3 Sandhi" }
-    );
+      { key: "neutral", label: "Neutral (·)" }
+    ];
 
     /* ---------- Card 1: The 4 Tones ---------- */
     var toneCardWrap = document.createElement("section");
@@ -644,31 +738,138 @@
     segEl.setAttribute("role", "tablist");
     segEl.setAttribute("aria-label", "Syllable set");
 
-    var pairFilterRow = document.createElement("div");
-    pairFilterRow.className = "chip-row pair-filter-row hidden";
-    pairFilterRow.setAttribute("role", "group");
-    pairFilterRow.setAttribute("aria-label", "Filter tone pairs");
+    var pairLevelRow = document.createElement("div");
+    pairLevelRow.className = "chip-row pair-filter-row hidden";
+    pairLevelRow.style.margin = "10px 0 2px";
+    pairLevelRow.style.padding = "2px 2px 4px";
+    pairLevelRow.setAttribute("role", "group");
+    pairLevelRow.setAttribute("aria-label", "Filter tone pairs by HSK level");
 
-    PAIR_FILTERS.forEach(function (f) {
+    var pairPatternRow = document.createElement("div");
+    pairPatternRow.className = "chip-row pair-filter-row hidden";
+    pairPatternRow.style.margin = "2px 0 4px";
+    pairPatternRow.style.padding = "2px 2px 4px";
+    pairPatternRow.setAttribute("role", "group");
+    pairPatternRow.setAttribute("aria-label", "Filter tone pairs by pattern");
+
+    var weakChipBtn = null;
+
+    function matchesLevelFilter(item, lvFilter) {
+      if (lvFilter === "all") return true;
+      return String(item.lv) === lvFilter;
+    }
+
+    function matchesPatternFilter(item, patFilter) {
+      if (patFilter === "all") return true;
+      if (patFilter === "neutral") return item.t2 === 0;
+      if (patFilter === "sandhi") return (item.t1 === 3 && item.t2 === 3) || !!item.sandhiYi;
+      if (patFilter === "weak") return (missCounts["p:" + pairKey(item.t1, item.t2)] || 0) > 0;
+      return String(item.t1) === patFilter;
+    }
+
+    function countWeakPairs(lvFilter) {
+      var n = 0;
+      for (var i = 0; i < TONE_PAIRS.length; i++) {
+        var p = TONE_PAIRS[i];
+        if (!matchesLevelFilter(p, lvFilter)) continue;
+        if ((missCounts["p:" + pairKey(p.t1, p.t2)] || 0) > 0) n += 1;
+      }
+      return n;
+    }
+
+    function syncLevelChips() {
+      Array.prototype.forEach.call(pairLevelRow.querySelectorAll("button"), function (b) {
+        var on = b.dataset.level === pairLevelFilter;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function syncPatternChips() {
+      Array.prototype.forEach.call(pairPatternRow.querySelectorAll("button"), function (b) {
+        var on = b.dataset.pattern === pairPatternFilter;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function updateWeakChipBadge() {
+      if (!weakChipBtn) return;
+      var weakCount = countWeakPairs(pairLevelFilter);
+      var isActive = pairPatternFilter === "weak";
+      weakChipBtn.innerHTML = "";
+      var lbl = document.createElement("span");
+      lbl.textContent = "Weak";
+      weakChipBtn.appendChild(lbl);
+      if (weakCount > 0) {
+        var badge = document.createElement("span");
+        badge.className = "weak-count-badge";
+        badge.textContent = String(weakCount);
+        badge.style.display = "inline-flex";
+        badge.style.alignItems = "center";
+        badge.style.justifyContent = "center";
+        badge.style.marginLeft = "6px";
+        badge.style.padding = "0 6px";
+        badge.style.minWidth = "18px";
+        badge.style.height = "18px";
+        badge.style.borderRadius = "999px";
+        badge.style.fontSize = "11px";
+        badge.style.fontWeight = "800";
+        badge.style.lineHeight = "1";
+        badge.style.background = isActive ? "rgba(255, 255, 255, 0.24)" : "var(--accent-soft)";
+        badge.style.color = isActive ? "inherit" : "var(--accent)";
+        weakChipBtn.appendChild(badge);
+        weakChipBtn.setAttribute("aria-label", "Weak pairs (" + weakCount + ")");
+      } else {
+        weakChipBtn.setAttribute("aria-label", "Weak pairs (none missed yet)");
+      }
+    }
+
+    LEVEL_FILTERS.forEach(function (f) {
       var chip = document.createElement("button");
       chip.type = "button";
-      chip.className = "chip" + (f.key === activePairFilter ? " active" : "");
+      chip.className = "chip" + (f.key === pairLevelFilter ? " active" : "");
+      chip.style.padding = "6px 12px";
+      chip.style.fontSize = "12.5px";
       chip.textContent = f.label;
-      chip.dataset.filter = f.key;
-      chip.setAttribute("aria-pressed", f.key === activePairFilter ? "true" : "false");
+      chip.dataset.level = f.key;
+      chip.setAttribute("aria-pressed", f.key === pairLevelFilter ? "true" : "false");
       chip.addEventListener("click", function () {
-        if (activePairFilter === f.key) return;
+        if (pairLevelFilter === f.key) return;
         safeApi.haptic("tap");
-        activePairFilter = f.key;
-        Array.prototype.forEach.call(pairFilterRow.querySelectorAll("button"), function (b) {
-          var on = b === chip;
-          b.classList.toggle("active", on);
-          b.setAttribute("aria-pressed", on ? "true" : "false");
-        });
+        pairLevelFilter = f.key;
+        syncLevelChips();
+        updateWeakChipBadge();
         renderToneCards();
       });
-      pairFilterRow.appendChild(chip);
+      pairLevelRow.appendChild(chip);
     });
+
+    PATTERN_FILTERS.forEach(function (f) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip" + (f.key === pairPatternFilter ? " active" : "");
+      chip.style.padding = "6px 12px";
+      chip.style.fontSize = "12.5px";
+      chip.textContent = f.label;
+      chip.dataset.pattern = f.key;
+      chip.setAttribute("aria-pressed", f.key === pairPatternFilter ? "true" : "false");
+      if (f.key === "weak") {
+        weakChipBtn = chip;
+        chip.style.display = "inline-flex";
+        chip.style.alignItems = "center";
+      }
+      chip.addEventListener("click", function () {
+        if (pairPatternFilter === f.key) return;
+        safeApi.haptic("tap");
+        pairPatternFilter = f.key;
+        syncPatternChips();
+        updateWeakChipBadge();
+        renderToneCards();
+      });
+      pairPatternRow.appendChild(chip);
+    });
+    updateWeakChipBadge();
 
     var gridEl = document.createElement("div");
     gridEl.className = "grid-5";
@@ -680,20 +881,29 @@
       var prev = gridEl.querySelector(".tone-card.playing");
       if (prev && prev !== cardEl) {
         prev.classList.remove("playing");
+        prev.classList.remove("audio-pulse");
       }
       var existingTimer = playTimers.get(cardEl);
       if (existingTimer) {
         clearTimeout(existingTimer);
       }
       cardEl.classList.remove("playing");
+      cardEl.classList.remove("audio-pulse");
       void cardEl.offsetWidth;
       cardEl.classList.add("playing");
-      animateToneOrbs(cardEl);
+      if (cardEl.classList.contains("sound-card")) {
+        cardEl.classList.add("audio-pulse");
+      }
+
+      var curRate = (api && typeof api.getRate === "function") ? api.getRate() : 1.0;
+      var rateScale = 1 / Math.max(0.6, Number(curRate) || 1.0);
+      animateToneOrbs(cardEl, api);
 
       var timer = setTimeout(function () {
         cardEl.classList.remove("playing");
+        cardEl.classList.remove("audio-pulse");
         playTimers.delete(cardEl);
-      }, 820);
+      }, Math.round(820 * rateScale));
       playTimers.set(cardEl, timer);
 
       var xpKey = "tone_" + (dedupeHanzi || speakText);
@@ -719,6 +929,8 @@
 
     function renderSingleToneGrid() {
       gridEl.className = "grid-5";
+      gridEl.style.display = "";
+      gridEl.style.gap = "";
       gridEl.style.marginTop = "16px";
 
       var set = SYLLABLE_SETS[activeSetKey];
@@ -776,19 +988,167 @@
       });
     }
 
+    function renderMinimalPairsGrid() {
+      gridEl.className = "sounds-groups";
+      gridEl.style.display = "grid";
+      gridEl.style.gap = "12px";
+      gridEl.style.marginTop = "14px";
+
+      MINIMAL_PAIR_GROUPS.forEach(function (group, gIdx) {
+        var box = document.createElement("div");
+        box.className = "sound-group card-pop";
+        box.style.setProperty("--stagger", String(gIdx));
+        box.style.padding = "12px";
+        box.style.borderRadius = "18px";
+        box.style.background = "var(--soft)";
+        box.style.border = "1px solid var(--border)";
+
+        var head = document.createElement("div");
+        head.className = "row";
+        head.style.gap = "8px";
+
+        var groupTag = document.createElement("span");
+        groupTag.className = "tag";
+        groupTag.style.background = "var(--solid)";
+        groupTag.style.fontSize = "12px";
+        groupTag.textContent = group.title;
+
+        var subLbl = document.createElement("span");
+        subLbl.className = "small muted";
+        subLbl.style.fontWeight = "700";
+        subLbl.textContent = group.subtitle;
+
+        head.appendChild(groupTag);
+        head.appendChild(subLbl);
+
+        var cueEl = document.createElement("div");
+        cueEl.className = "small muted";
+        cueEl.style.margin = "6px 0 10px";
+        cueEl.style.lineHeight = "1.35";
+        cueEl.textContent = group.cue;
+
+        var rowEl = document.createElement("div");
+        rowEl.style.display = "grid";
+        rowEl.style.gridTemplateColumns = "repeat(" + group.items.length + ", minmax(0, 1fr))";
+        rowEl.style.gap = "8px";
+
+        group.items.forEach(function (item) {
+          var card = document.createElement("div");
+          card.className = "tile tone-card sound-card";
+          card.style.padding = "10px 10px 11px";
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.setAttribute(
+            "aria-label",
+            item.sound + " contrast, " + item.hanzi + " (" + item.pinyin + "), " + item.meaning
+          );
+
+          var topRow = document.createElement("div");
+          topRow.className = "row";
+          topRow.style.flexWrap = "nowrap";
+          topRow.style.gap = "4px";
+
+          var badge = document.createElement("span");
+          badge.className = "tag";
+          badge.style.padding = "2px 7px";
+          badge.style.fontSize = "11px";
+          badge.textContent = item.sound;
+
+          var speakCue = document.createElement("span");
+          speakCue.className = "tone-speak-hint muted";
+          speakCue.setAttribute("aria-hidden", "true");
+          speakCue.innerHTML = safeApi.icon("speaker");
+
+          topRow.appendChild(badge);
+          topRow.appendChild(speakCue);
+
+          var colored = safeApi.colorize(item.hanzi, item.pinyin);
+
+          var hz = document.createElement("div");
+          hz.className = "hanzi";
+          hz.style.fontSize = "24px";
+          hz.style.marginTop = "6px";
+          hz.style.lineHeight = "1.18";
+          hz.innerHTML = colored.hanziHtml;
+
+          var py = document.createElement("div");
+          py.className = "pinyin";
+          py.style.fontSize = "13px";
+          py.style.marginTop = "2px";
+          py.style.lineHeight = "1.25";
+          py.innerHTML = colored.pinyinHtml;
+
+          var mean = document.createElement("div");
+          mean.className = "small muted";
+          mean.style.fontSize = "11.5px";
+          mean.style.marginTop = "2px";
+          mean.style.lineHeight = "1.25";
+          mean.textContent = item.meaning;
+
+          card.appendChild(topRow);
+          card.appendChild(hz);
+          card.appendChild(py);
+          card.appendChild(mean);
+
+          bindTileActivation(card, item.hanzi, "sound_" + item.hanzi);
+          rowEl.appendChild(card);
+        });
+
+        box.appendChild(head);
+        box.appendChild(cueEl);
+        box.appendChild(rowEl);
+        gridEl.appendChild(box);
+      });
+    }
+
     function renderPairGrid() {
       gridEl.className = "pair-grid";
+      gridEl.style.display = "";
+      gridEl.style.gap = "";
       gridEl.style.marginTop = "";
 
       var filteredPairs = TONE_PAIRS.filter(function (item) {
-        if (activePairFilter === "all") return true;
-        if (activePairFilter === "lv1") return item.lv === 1;
-        if (activePairFilter === "lv2") return item.lv === 2;
-        if (activePairFilter === "lv3") return item.lv === 3;
-        if (activePairFilter === "neutral") return item.t2 === 0;
-        if (activePairFilter === "sandhi") return item.t1 === 3 && item.t2 === 3;
-        return String(item.t1) === activePairFilter;
+        return matchesLevelFilter(item, pairLevelFilter) && matchesPatternFilter(item, pairPatternFilter);
       });
+
+      if (!filteredPairs.length) {
+        var emptyBox = document.createElement("div");
+        emptyBox.className = "banner";
+        emptyBox.style.gridColumn = "1 / -1";
+        emptyBox.style.marginTop = "4px";
+
+        var emptyMsg = document.createElement("div");
+        emptyMsg.style.lineHeight = "1.45";
+        if (pairPatternFilter === "weak") {
+          var totalWeak = countWeakPairs("all");
+          if (totalWeak === 0) {
+            emptyMsg.textContent = "No weak tone pairs yet — try Ear Check (Pairs) below and any patterns you miss will show up here for focused review.";
+            emptyBox.appendChild(emptyMsg);
+          } else {
+            emptyMsg.textContent = "No missed tone pairs in HSK " + pairLevelFilter + " yet (" + totalWeak + " across other levels).";
+            emptyBox.appendChild(emptyMsg);
+            var showAllBtn = document.createElement("button");
+            showAllBtn.type = "button";
+            showAllBtn.className = "btn btn-soft";
+            showAllBtn.style.marginTop = "10px";
+            showAllBtn.textContent = "Show All Levels (" + totalWeak + ")";
+            showAllBtn.addEventListener("click", function () {
+              safeApi.haptic("tap");
+              pairLevelFilter = "all";
+              syncLevelChips();
+              updateWeakChipBadge();
+              renderToneCards();
+            });
+            emptyBox.appendChild(showAllBtn);
+          }
+        } else {
+          emptyMsg.textContent = "No tone pairs match this level and pattern combination.";
+          emptyBox.appendChild(emptyMsg);
+        }
+
+        gridEl.appendChild(emptyBox);
+        return;
+      }
 
       filteredPairs.forEach(function (item, idx) {
         var tile = document.createElement("div");
@@ -902,9 +1262,14 @@
 
     function renderToneCards() {
       gridEl.innerHTML = "";
-      pairFilterRow.classList.toggle("hidden", activeSetKey !== "pairs");
+      var showPairFilters = activeSetKey === "pairs";
+      pairLevelRow.classList.toggle("hidden", !showPairFilters);
+      pairPatternRow.classList.toggle("hidden", !showPairFilters);
       if (activeSetKey === "pairs") {
+        updateWeakChipBadge();
         renderPairGrid();
+      } else if (activeSetKey === "sounds") {
+        renderMinimalPairsGrid();
       } else {
         renderSingleToneGrid();
       }
@@ -913,13 +1278,18 @@
     var segOptions = Object.keys(SYLLABLE_SETS).map(function (key) {
       return { key: key, label: SYLLABLE_SETS[key].label };
     });
-    segOptions.push({ key: "pairs", label: "Pairs (" + TONE_PAIRS.length + ")" });
+    segOptions.push({ key: "sounds", label: "Sounds", ariaLabel: "Pinyin minimal pairs" });
+    segOptions.push({ key: "pairs", label: "Pairs", ariaLabel: "Tone pairs (" + TONE_PAIRS.length + ")" });
 
     segOptions.forEach(function (opt) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", opt.key === activeSetKey ? "true" : "false");
+      if (opt.ariaLabel) {
+        btn.setAttribute("aria-label", opt.ariaLabel);
+        btn.title = opt.ariaLabel;
+      }
       btn.textContent = opt.label;
       if (opt.key === activeSetKey) btn.className = "active";
       btn.addEventListener("click", function () {
@@ -939,7 +1309,8 @@
     headerRow.appendChild(headerLeft);
     headerRow.appendChild(segEl);
     toneCardWrap.appendChild(headerRow);
-    toneCardWrap.appendChild(pairFilterRow);
+    toneCardWrap.appendChild(pairLevelRow);
+    toneCardWrap.appendChild(pairPatternRow);
     toneCardWrap.appendChild(gridEl);
     renderToneCards();
 
@@ -1094,32 +1465,6 @@
 
     var singlePool = buildSingleQuizPool();
     var earMode = "single";
-    var TONE_MISS_KEY = "nihao_tone_misses_v1";
-    var missCounts = (function () {
-      var m = Object.create(null);
-      try {
-        var raw = (api && api.storage && typeof api.storage.get === "function")
-          ? api.storage.get(TONE_MISS_KEY, "")
-          : localStorage.getItem(TONE_MISS_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            Object.keys(parsed).forEach(function (k) {
-              var n = Number(parsed[k]);
-              if (n > 0 && n <= 20) m[k] = n;
-            });
-          }
-        }
-      } catch (_) {}
-      return m;
-    })();
-    function saveMissCounts() {
-      try {
-        var s = JSON.stringify(missCounts);
-        if (api && api.storage && typeof api.storage.set === "function") api.storage.set(TONE_MISS_KEY, s);
-        else localStorage.setItem(TONE_MISS_KEY, s);
-      } catch (_) {}
-    }
     var currentPrompt = null;
     var hasListened = false;
     var awaitingNext = false;
@@ -1146,15 +1491,61 @@
     }
 
     function pickNextPrompt() {
-      var levelPairs = TONE_PAIRS.filter(function (p) { return p.lv === activeLevel; });
-      var pool = earMode === "pairs" ? (levelPairs.length ? levelPairs : TONE_PAIRS) : singlePool;
+      if (earMode === "pairs") {
+        var levelPairs = TONE_PAIRS.filter(function (p) { return p.lv === activeLevel; });
+        var pairPool = levelPairs.length ? levelPairs : TONE_PAIRS;
+        var pairCandidates = pairPool.length > 1 && currentPrompt
+          ? pairPool.filter(function (item) {
+              return item !== currentPrompt;
+            })
+          : pairPool.slice();
+
+        // Pattern-first balanced sampling: group by unique pairKey first so rare patterns
+        // (1+3, 3+0) get equal base probability vs dense buckets (2+4), with 3x boost on missed patterns
+        var byPattern = Object.create(null);
+        var patternKeys = [];
+        for (var pi = 0; pi < pairCandidates.length; pi++) {
+          var pItem = pairCandidates[pi];
+          var pk = pairKey(pItem.t1, pItem.t2);
+          if (!byPattern[pk]) {
+            byPattern[pk] = [];
+            patternKeys.push(pk);
+          }
+          byPattern[pk].push(pItem);
+        }
+
+        var totalPatWeight = 0;
+        var patWeights = new Array(patternKeys.length);
+        for (var gi = 0; gi < patternKeys.length; gi++) {
+          var pwk = "p:" + patternKeys[gi];
+          var pw = missCounts[pwk] > 0 ? 3 : 1;
+          patWeights[gi] = pw;
+          totalPatWeight += pw;
+        }
+
+        var pr = Math.random() * totalPatWeight;
+        var chosenPattern = patternKeys[patternKeys.length - 1];
+        for (var ki = 0; ki < patternKeys.length; ki++) {
+          pr -= patWeights[ki];
+          if (pr <= 0) {
+            chosenPattern = patternKeys[ki];
+            break;
+          }
+        }
+
+        var bucket = byPattern[chosenPattern];
+        currentPrompt = bucket[Math.floor(Math.random() * bucket.length)];
+        return;
+      }
+
+      var pool = singlePool;
       var candidates = pool.length > 1 && currentPrompt
         ? pool.filter(function (item) {
             return item !== currentPrompt;
           })
         : pool.slice();
 
-      // Silent adaptive confusion weighting: missed tones/pairs weighted 3x heavier
+      // Silent adaptive confusion weighting: missed tones weighted 3x heavier
       var totalWeight = 0;
       var weights = new Array(candidates.length);
       for (var i = 0; i < candidates.length; i++) {
@@ -1338,8 +1729,11 @@
           missCounts[weightKey] -= 1;
           if (missCounts[weightKey] <= 0) delete missCounts[weightKey];
           saveMissCounts();
+          updateWeakChipBadge();
+          if (activeSetKey === "pairs" && pairPatternFilter === "weak") {
+            renderToneCards();
+          }
         }
-        safeApi.haptic("ok");
 
         guessButtons.forEach(function (gBtn) {
           if (gBtn === btn) {
@@ -1361,6 +1755,7 @@
           safeApi.burstConfetti();
           safeApi.showToast(streakCount + " in a row! Streak Chest unlocked!");
         } else {
+          safeApi.haptic("ok");
           var pts = earMode === "pairs" ? 10 : 8;
           safeApi.earnXp(pts, "+" + pts + " XP", btn);
         }
@@ -1369,6 +1764,10 @@
         chestJustHit = false;
         missCounts[weightKey] = Math.min(10, (missCounts[weightKey] || 0) + 1);
         saveMissCounts();
+        updateWeakChipBadge();
+        if (activeSetKey === "pairs" && pairPatternFilter === "weak") {
+          renderToneCards();
+        }
         safeApi.haptic("err");
         updateProgressBar(0, false);
 
@@ -1550,14 +1949,11 @@
         if (nextLv === activeLevel) return;
         safeApi.stopAudio();
         activeLevel = nextLv;
-        activePairFilter = activeLevel === 3 && lv3Count > 0
-          ? "lv3"
-          : (activeLevel === 2 && lv2Count > 0 ? "lv2" : "lv1");
-        Array.prototype.forEach.call(pairFilterRow.querySelectorAll("button"), function (b) {
-          var on = b.dataset.filter === activePairFilter;
-          b.classList.toggle("active", on);
-          b.setAttribute("aria-pressed", on ? "true" : "false");
-        });
+        pairLevelFilter = activeLevel === 3 && lv3Count > 0
+          ? "3"
+          : (activeLevel === 2 && lv2Count > 0 ? "2" : "1");
+        syncLevelChips();
+        updateWeakChipBadge();
         if (activeSetKey === "pairs") renderToneCards();
         if (earMode === "pairs") {
           currentPrompt = null;

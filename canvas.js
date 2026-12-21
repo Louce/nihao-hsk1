@@ -113,6 +113,10 @@
     star:
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
+      "</svg>",
+    arrowRight:
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polyline points="9 18 15 12 9 6"></polyline>' +
       "</svg>"
   };
 
@@ -148,6 +152,23 @@
     var raw = Array.from(String(text || "").replace(/\s+/g, ""));
     if (raw.length === 0) return ["你", "好"];
     return raw.slice(0, MAX_CHARS);
+  }
+
+  function extractCjkChars(text) {
+    var chars = Array.from(String(text || ""));
+    var out = [];
+    for (var i = 0; i < chars.length; i++) {
+      var cp = typeof chars[i].codePointAt === "function" ? chars[i].codePointAt(0) : chars[i].charCodeAt(0);
+      if (
+        (cp >= 0x4e00 && cp <= 0x9fff) ||
+        (cp >= 0x3400 && cp <= 0x4dbf) ||
+        (cp >= 0xf900 && cp <= 0xfaff) ||
+        (cp >= 0x20000 && cp <= 0x2fa1f)
+      ) {
+        out.push(chars[i]);
+      }
+    }
+    return out.join("");
   }
 
   function flashFrame(frame) {
@@ -504,6 +525,28 @@
     };
   }
 
+  function getMedianAimPoint(median, box, targetPx) {
+    if (!median || median.length < 2) return null;
+    var p0 = mapStrokePt(median[0], box);
+    var acc = 0;
+    var prev = p0;
+    for (var m = 1; m < median.length; m++) {
+      var cur = mapStrokePt(median[m], box);
+      var seg = dist2D(prev.x, prev.y, cur.x, cur.y);
+      if (acc + seg >= targetPx && seg > 0.001) {
+        var frac = (targetPx - acc) / seg;
+        return {
+          x: prev.x + (cur.x - prev.x) * frac,
+          y: prev.y + (cur.y - prev.y) * frac,
+          dist: targetPx
+        };
+      }
+      acc += seg;
+      prev = cur;
+    }
+    return { x: prev.x, y: prev.y, dist: acc };
+  }
+
   function drawFilledStroke(ctx, stroke, box, color) {
     if (stroke.path2d) {
       var scale = box.size / 1024;
@@ -629,7 +672,12 @@
   function drawStrokeAnimOverlay(ctx, animItems, isDark) {
     if (!animItems || animItems.length === 0) return;
 
-    var primaryColor = getCssVar("--primary", isDark ? "#52c2a3" : "#1f7660");
+    var isLv3 = document.body.classList.contains("level-hsk3");
+    var isLv2 = !isLv3 && document.body.classList.contains("level-hsk2");
+    var fallbackPrimary = isLv3
+      ? (isDark ? "#6e9eff" : "#1d4ed8")
+      : (isLv2 ? (isDark ? "#a385ff" : "#6d28d9") : (isDark ? "#2dd4bf" : "#0d6962"));
+    var primaryColor = getCssVar("--primary", fallbackPrimary);
 
     for (var i = 0; i < animItems.length; i++) {
       var item = animItems[i];
@@ -740,7 +788,9 @@
       charOfficialStrokes: Object.create(null),
       charReversed: Object.create(null),
       charAvgDot: Object.create(null),
+      charOrderIssues: Object.create(null),
       pendingAutoIdx: -1,
+      readyForNext: false,
       pads: [],
       history: [],
       animPlaying: false,
@@ -755,6 +805,16 @@
         clearTimeout(autoAdvanceTimer);
         autoAdvanceTimer = null;
       }
+    }
+
+    var peekTimer = null;
+    var isPeeking = false;
+    function clearPeek() {
+      if (peekTimer) {
+        clearTimeout(peekTimer);
+        peekTimer = null;
+      }
+      isPeeking = false;
     }
 
     function useSingleFocus() {
@@ -866,6 +926,37 @@
     chipRow.appendChild(customToggleChip);
 
     var chipEntries = [];
+    function renderStarterChip(entry) {
+      var mastered = safeApi.hanko.has(entry.hanzi);
+      entry.el.classList.toggle("is-mastered", mastered);
+      entry.el.title =
+        entry.hanzi +
+        " · " +
+        entry.pinyin +
+        " (" +
+        entry.meaning +
+        ")" +
+        (mastered ? " · Mastered (优)" : "");
+      if (mastered) {
+        entry.el.innerHTML =
+          escapeHtml(entry.hanzi) +
+          ' <span class="hanko-mini" aria-hidden="true">优</span>';
+      } else {
+        entry.el.textContent = entry.hanzi;
+      }
+      entry.mastered = mastered;
+    }
+
+    function syncStarterChipSeals() {
+      for (var i = 0; i < chipEntries.length; i++) {
+        var entry = chipEntries[i];
+        var mastered = safeApi.hanko.has(entry.hanzi);
+        if (mastered !== entry.mastered) {
+          renderStarterChip(entry);
+        }
+      }
+    }
+
     function populateStarterChips() {
       while (chipRow.children.length > 1) {
         chipRow.removeChild(chipRow.lastChild);
@@ -878,8 +969,6 @@
           chip.type = "button";
           chip.className = "chip";
           chip.dataset.hanzi = item.hanzi;
-          chip.textContent = item.hanzi;
-          chip.title = item.hanzi + " · " + item.pinyin + " (" + item.meaning + ")";
           chip.setAttribute("aria-pressed", "false");
           chip.addEventListener("click", function () {
             safeApi.haptic("tap");
@@ -887,8 +976,16 @@
             customToggleChip.classList.remove("active");
             loadWord(item.hanzi, item.pinyin, item.meaning);
           });
+          var entry = {
+            hanzi: item.hanzi,
+            pinyin: item.pinyin,
+            meaning: item.meaning,
+            el: chip,
+            mastered: false
+          };
+          renderStarterChip(entry);
           chipRow.appendChild(chip);
-          chipEntries.push({ hanzi: item.hanzi, el: chip });
+          chipEntries.push(entry);
         })(list[w]);
       }
     }
@@ -974,6 +1071,10 @@
     setBtnIconLabel(checkBtn, "check", "Check Writing");
 
     function syncCheckBtnIdle() {
+      if (state.readyForNext) {
+        checkBtn.classList.remove("is-idle");
+        return;
+      }
       var any = false;
       for (var i = 0; i < state.pads.length; i++) {
         if (state.pads[i].strokes.length > 0) {
@@ -982,6 +1083,46 @@
         }
       }
       checkBtn.classList.toggle("is-idle", !any);
+    }
+
+    function getNextStarterWord() {
+      var list = getStarterWords(activeLevel);
+      if (!list || list.length === 0) return null;
+      var curIdx = -1;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].hanzi === state.hanzi) {
+          curIdx = i;
+          break;
+        }
+      }
+      if (curIdx >= 0) {
+        return list[(curIdx + 1) % list.length];
+      }
+      for (var j = 0; j < list.length; j++) {
+        if (!safeApi.hanko.has(list[j].hanzi)) return list[j];
+      }
+      return list[0];
+    }
+
+    function setCheckBtnNext(nextWord) {
+      if (isCompact || !nextWord) {
+        state.readyForNext = false;
+        setBtnIconLabel(checkBtn, "check", "Check Writing");
+        syncCheckBtnIdle();
+        return;
+      }
+      state.readyForNext = true;
+      checkBtn.classList.remove("is-idle");
+      var nextLabel = state.showGuide ? "Next Word · " + nextWord.hanzi : "Next Word";
+      setBtnIconLabel(checkBtn, "arrowRight", nextLabel);
+    }
+
+    function resetCheckBtn() {
+      if (state.readyForNext) {
+        state.readyForNext = false;
+        setBtnIconLabel(checkBtn, "check", "Check Writing");
+      }
+      syncCheckBtnIdle();
     }
 
     card.appendChild(headerRow);
@@ -1039,6 +1180,7 @@
       statusEl.textContent = "Char " + (state.charIdx + 1) + " of " + chars.length;
       charStepperEl.appendChild(pillsWrap);
       charStepperEl.appendChild(statusEl);
+      syncRecallMask();
     }
 
     function clearSeals(targetPad) {
@@ -1130,6 +1272,20 @@
       }
     }
 
+    function syncRecallMask() {
+      var masked = !state.showGuide && !isPeeking;
+      hanziEl.classList.toggle("cv-peek-mask", masked);
+      wordCol.title = masked
+        ? "Tap to peek character & hear pronunciation"
+        : "Tap to hear pronunciation";
+      if (charStepperEl) {
+        var hzEls = charStepperEl.querySelectorAll(".cv-char-hz");
+        for (var i = 0; i < hzEls.length; i++) {
+          hzEls[i].classList.toggle("cv-peek-mask", masked);
+        }
+      }
+    }
+
     function updateWordDisplay(shouldScrollChip) {
       var colored = state.pinyin ? safeApi.colorize(state.hanzi, state.pinyin) : null;
 
@@ -1160,6 +1316,7 @@
       }
 
       sepEl.style.display = state.pinyin && state.meaning ? "" : "none";
+      syncRecallMask();
       updateActiveChip(shouldScrollChip);
     }
 
@@ -1174,17 +1331,21 @@
     }
 
     function updateStrokeLabel(pad) {
+      if (!pad || !pad.labelEl) return;
+      pad.labelEl.classList.remove("cv-stroke-warn");
+      pad.labelEl.style.color = "";
       var count = pad.strokes.length;
       var official = pad.officialCount;
+      var prefix = state.showGuide ? pad.text + " · " : "";
       if (official) {
         if (count === 0) {
-          pad.labelEl.textContent = pad.text + " · " + official + (official === 1 ? " stroke" : " strokes");
+          pad.labelEl.textContent = prefix + official + (official === 1 ? " stroke" : " strokes");
         } else {
-          pad.labelEl.textContent = pad.text + " · " + count + " / " + official + (official === 1 ? " stroke" : " strokes");
+          pad.labelEl.textContent = prefix + count + " / " + official + (official === 1 ? " stroke" : " strokes");
         }
         return;
       }
-      pad.labelEl.textContent = pad.text + " · " + count + (count === 1 ? " stroke" : " strokes");
+      pad.labelEl.textContent = prefix + count + (count === 1 ? " stroke" : " strokes");
     }
 
     function syncPadDimensions(pad) {
@@ -1221,7 +1382,7 @@
 
     var cachedThemeKey = "";
     var cachedInkColor = "#eef3fb";
-    var cachedGlowColor = "#22e59b";
+    var cachedGlowColor = "#2dd4bf";
 
     function getThemeColors(isDark) {
       var isLv3 = document.body.classList.contains("level-hsk3");
@@ -1232,8 +1393,8 @@
         cachedThemeKey = key;
         cachedInkColor = getCssVar("--text", isDark ? "#eef3fb" : "#162032");
         var fallbackGlow = isLv3
-          ? (isDark ? "#38bdf8" : "#0284c7")
-          : (isLv2 ? (isDark ? "#9d7dff" : "#6d28d9") : (isDark ? "#22e59b" : "#067a4f"));
+          ? (isDark ? "#6e9eff" : "#1d4ed8")
+          : (isLv2 ? (isDark ? "#a385ff" : "#6d28d9") : (isDark ? "#2dd4bf" : "#0d6962"));
         cachedGlowColor = getCssVar("--primary", fallbackGlow);
       }
       return { ink: cachedInkColor, glow: cachedGlowColor };
@@ -1330,28 +1491,20 @@
       var inkColor = cols.ink;
       var inkWidth = getInkWidth(pad);
 
-      // Next-stroke start-dot cue on guided single-char pads (instant Skritter-style hint without clutter)
-      if (state.showGuide && !pad.wide && !pad.animItems && !pad.activeStroke && pad.strokeDataList && pad.strokeDataList[0]) {
+      // Highlight the current active stroke prominently on top of the cached background
+      var guideNextStroke = null;
+      var guideBox0 = null;
+      if (state.showGuide && !pad.wide && !pad.animItems && pad.strokeDataList && pad.strokeDataList[0]) {
         var sd0 = pad.strokeDataList[0];
         var nextIdx = pad.strokes.length;
         if (sd0.strokes && nextIdx < sd0.strokes.length) {
-          var nextMedian = sd0.strokes[nextIdx].median;
-          if (nextMedian && nextMedian.length > 0) {
-            var box0 = getPadBoxes(pad)[0];
-            if (box0) {
-              var sp = mapStrokePt(nextMedian[0], box0);
-              ctx.save();
-              ctx.globalAlpha = 0.24;
-              ctx.fillStyle = cols.glow;
-              ctx.beginPath();
-              ctx.arc(sp.x, sp.y, 11, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.globalAlpha = 0.88;
-              ctx.beginPath();
-              ctx.arc(sp.x, sp.y, 5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-            }
+          guideBox0 = getPadBoxes(pad)[0] || null;
+          if (guideBox0) {
+            guideNextStroke = sd0.strokes[nextIdx];
+            ctx.save();
+            ctx.globalAlpha = isDark ? 0.28 : 0.24;
+            drawFilledStroke(ctx, guideNextStroke, guideBox0, cols.glow);
+            ctx.restore();
           }
         }
       }
@@ -1381,6 +1534,79 @@
         }
       }
       ctx.restore();
+
+      // Next-stroke start dot + crisp directional arrow cue (drawn above ink so junctions stay legible)
+      if (guideNextStroke && guideBox0 && !pad.activeStroke) {
+        var nextMedian = guideNextStroke.median;
+        if (nextMedian && nextMedian.length > 0) {
+          var sp = mapStrokePt(nextMedian[0], guideBox0);
+          var aim = getMedianAimPoint(nextMedian, guideBox0, 18);
+          var adx = aim ? aim.x - sp.x : 0;
+          var ady = aim ? aim.y - sp.y : 0;
+          var adist = Math.sqrt(adx * adx + ady * ady);
+          var casingColor = isDark ? "rgba(10, 14, 24, 0.58)" : "rgba(255, 255, 255, 0.78)";
+
+          ctx.save();
+          ctx.globalAlpha = 0.24;
+          ctx.fillStyle = cols.glow;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 11, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (adist >= 5) {
+            var ux = adx / adist;
+            var uy = ady / adist;
+            var arrowLen = Math.max(15, Math.min(22, adist + 4));
+            var tipX = sp.x + ux * arrowLen;
+            var tipY = sp.y + uy * arrowLen;
+            var ang = Math.atan2(uy, ux);
+            var headLen = 6.5;
+            var headAngle = 0.56;
+            var lx = tipX - headLen * Math.cos(ang - headAngle);
+            var ly = tipY - headLen * Math.sin(ang - headAngle);
+            var rx = tipX - headLen * Math.cos(ang + headAngle);
+            var ry = tipY - headLen * Math.sin(ang + headAngle);
+
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+
+            ctx.globalAlpha = 0.84;
+            ctx.strokeStyle = casingColor;
+            ctx.lineWidth = 4.6;
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y);
+            ctx.lineTo(tipX, tipY);
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(tipX, tipY);
+            ctx.lineTo(rx, ry);
+            ctx.stroke();
+
+            ctx.globalAlpha = 0.94;
+            ctx.strokeStyle = cols.glow;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y);
+            ctx.lineTo(tipX, tipY);
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(tipX, tipY);
+            ctx.lineTo(rx, ry);
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = 0.84;
+          ctx.fillStyle = casingColor;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = 0.96;
+          ctx.fillStyle = cols.glow;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 4.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
     }
 
     function redraw() {
@@ -1461,6 +1687,7 @@
         clearAutoAdvance();
         cancelAnimation(false);
         clearSeals(pad);
+        resetCheckBtn();
         syncPadDimensions(pad);
         pad._rect = canvas.getBoundingClientRect();
 
@@ -1488,10 +1715,11 @@
         }
       });
 
-      function finishStroke(e) {
+      function finishStroke(e, cancelled) {
         if (pad.activePointerId === null) return;
         if (e && e.pointerId !== undefined && pad.activePointerId !== e.pointerId) return;
 
+        var isCancelled = !!cancelled || !!(e && e.type === "pointercancel");
         var pid = pad.activePointerId;
         pad._rect = null;
         if (pad._renderRaf) {
@@ -1504,21 +1732,74 @@
           }
         } catch (_) {}
 
-        if (pad.activeStroke && pad.activeStroke.length > 0) {
-          pad.strokes.push(pad.activeStroke);
-          state.history.push({ pad: pad, stroke: pad.activeStroke });
+        var committedStroke = null;
+        if (!isCancelled && pad.activeStroke && pad.activeStroke.length > 0) {
+          committedStroke = pad.activeStroke;
+          pad.strokes.push(committedStroke);
+          state.history.push({ pad: pad, stroke: committedStroke });
         }
         pad.activeStroke = null;
         pad.activePointerId = null;
 
         updateStrokeLabel(pad);
+
+        // Live instant stroke-direction feedback on normal pointerup
+        if (committedStroke) {
+          var isReversed = false;
+          if (state.showGuide && !pad.wide && pad.strokeDataList && pad.strokeDataList[0]) {
+            var sd0 = pad.strokeDataList[0];
+            var justIdx = pad.strokes.length - 1;
+            if (sd0.strokes && justIdx >= 0 && justIdx < sd0.strokes.length) {
+              var med = sd0.strokes[justIdx].median;
+              var box0 = getPadBoxes(pad)[0];
+              if (box0 && med && med.length >= 2 && committedStroke.length >= 2) {
+                var oStart = mapStrokePt(med[0], box0);
+                var oEnd = mapStrokePt(med[med.length - 1], box0);
+                var ovx = oEnd.x - oStart.x;
+                var ovy = oEnd.y - oStart.y;
+                var oLen = Math.sqrt(ovx * ovx + ovy * ovy);
+
+                var uStart = committedStroke[0];
+                var uEnd = committedStroke[committedStroke.length - 1];
+                var uvx = uEnd.x - uStart.x;
+                var uvy = uEnd.y - uStart.y;
+                var uLen = Math.sqrt(uvx * uvx + uvy * uvy);
+
+                if (uLen > 14 && oLen > 14) {
+                  var dot = (uvx * ovx + uvy * ovy) / (uLen * oLen);
+                  if (dot < -0.35) {
+                    isReversed = true;
+                  }
+                }
+              }
+            }
+          }
+
+          if (isReversed) {
+            safeApi.haptic("err");
+            if (pad.countEl) {
+              pad.countEl.textContent = "Stroke " + pad.strokes.length + " reversed — tap Undo";
+              pad.countEl.classList.add("cv-stroke-warn");
+              pad.countEl.style.color = "var(--accent)";
+            }
+          } else {
+            safeApi.haptic("tick");
+          }
+        }
+
         renderPad(pad, true);
         syncCheckBtnIdle();
       }
 
-      canvas.addEventListener("pointerup", finishStroke);
-      canvas.addEventListener("pointercancel", finishStroke);
-      canvas.addEventListener("lostpointercapture", finishStroke);
+      canvas.addEventListener("pointerup", function (e) {
+        finishStroke(e, false);
+      });
+      canvas.addEventListener("pointercancel", function (e) {
+        finishStroke(e, true);
+      });
+      canvas.addEventListener("lostpointercapture", function (e) {
+        finishStroke(e, false);
+      });
     }
 
     function buildPads() {
@@ -1588,6 +1869,7 @@
           canvas: canvas,
           ctx: canvas.getContext("2d"),
           labelEl: label,
+          countEl: label,
           strokes: [],
           activeStroke: null,
           activePointerId: null,
@@ -1620,7 +1902,7 @@
       }
 
       redraw();
-      syncCheckBtnIdle();
+      resetCheckBtn();
     }
 
     function computeCentroid(imgData, w, h) {
@@ -1800,7 +2082,7 @@
       }
 
       var avgDot = dotCount > 0 ? dotSum / dotCount : 0.7;
-      var dirAdjust = orderPenalty;
+      var dirAdjust = 0;
       if (dotCount > 0) {
         if (avgDot >= 0.72 && reversedCount === 0) {
           dirAdjust = 4;
@@ -1815,6 +2097,7 @@
           dirAdjust -= Math.min(reversedCount, 3) * 3;
         }
       }
+      dirAdjust += orderPenalty;
 
       return {
         userCount: userCount,
@@ -1822,6 +2105,7 @@
         countFactor: countFactor,
         avgDot: avgDot,
         reversedCount: reversedCount,
+        orderPenalty: orderPenalty,
         dirAdjust: dirAdjust
       };
     }
@@ -1835,6 +2119,7 @@
           officialCount: pad.officialCount || 0,
           avgDot: 0,
           reversedCount: 0,
+          orderPenalty: 0,
           hasOfficial: !!pad.officialCount
         };
       }
@@ -1950,10 +2235,10 @@
       var medianCheck = validateStrokeMedians(pad, boxes, bestDx, bestDy);
       if (medianCheck) {
         var combined = Math.round(best * medianCheck.countFactor + medianCheck.dirAdjust);
-        // Prevent completely backwards strokes from earning a 3-star 优 Hanko seal
+        // Prevent completely backwards or out-of-order strokes from earning a 3-star 优 Hanko seal
         if (medianCheck.officialCount === 1 && medianCheck.reversedCount > 0) {
           combined = Math.min(58, combined);
-        } else if (medianCheck.reversedCount > 0) {
+        } else if (medianCheck.reversedCount > 0 || medianCheck.orderPenalty < 0) {
           combined = Math.min(75, combined);
         }
         return {
@@ -1963,6 +2248,7 @@
           officialCount: medianCheck.officialCount,
           avgDot: medianCheck.avgDot,
           reversedCount: medianCheck.reversedCount,
+          orderPenalty: medianCheck.orderPenalty,
           hasOfficial: true
         };
       }
@@ -1974,6 +2260,7 @@
         officialCount: 0,
         avgDot: 0.7,
         reversedCount: 0,
+        orderPenalty: 0,
         hasOfficial: false
       };
     }
@@ -1995,6 +2282,7 @@
 
       var matched = findStarter(raw);
       clearAutoAdvance();
+      clearPeek();
       state.hanzi = raw;
       state.pinyin = pinyin !== undefined && pinyin !== "" ? pinyin : matched ? matched.pinyin : "";
       state.meaning = meaning !== undefined && meaning !== "" ? meaning : matched ? matched.meaning : "";
@@ -2005,7 +2293,10 @@
       state.charOfficialStrokes = Object.create(null);
       state.charReversed = Object.create(null);
       state.charAvgDot = Object.create(null);
+      state.charOrderIssues = Object.create(null);
       state.pendingAutoIdx = -1;
+      state.readyForNext = false;
+      setBtnIconLabel(checkBtn, "check", "Check Writing");
 
       updateWordDisplay(initialized);
       buildPads();
@@ -2018,30 +2309,44 @@
       safeApi.speak(state.hanzi);
     }
 
+    function triggerPeekAndSpeak() {
+      if (!state.showGuide) {
+        clearPeek();
+        isPeeking = true;
+        syncRecallMask();
+        peekTimer = setTimeout(function () {
+          peekTimer = null;
+          isPeeking = false;
+          syncRecallMask();
+        }, 1500);
+      }
+      speakCurrentWord();
+    }
+
     speakBtn.addEventListener("click", function (e) {
       e.stopPropagation();
       speakCurrentWord();
     });
 
     wordCol.addEventListener("click", function () {
-      speakCurrentWord();
+      triggerPeekAndSpeak();
     });
 
     wordCol.addEventListener("keydown", function (e) {
       if (e.target === speakBtn) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        speakCurrentWord();
+        triggerPeekAndSpeak();
       }
     });
 
     customForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      var val = customInput.value.trim();
-      if (!val) {
+      var cleaned = extractCjkChars(customInput.value);
+      if (!cleaned) {
         safeApi.haptic("err");
         customInput.focus();
-        safeApi.showToast("Type a Chinese word first");
+        safeApi.showToast("Type Chinese characters (e.g. 你好)");
         return;
       }
       safeApi.haptic("tap");
@@ -2049,11 +2354,11 @@
       customInput.blur();
       customForm.classList.add("hidden");
       customToggleChip.classList.remove("active");
-      var matched = findStarter(val);
+      var matched = findStarter(cleaned);
       if (matched) {
         loadWord(matched.hanzi, matched.pinyin, matched.meaning);
       } else {
-        loadWord(val, "", "Custom word");
+        loadWord(cleaned, "", "Custom word");
       }
     });
 
@@ -2085,13 +2390,21 @@
 
     guideBtn.addEventListener("click", function () {
       safeApi.haptic("tap");
+      clearPeek();
       state.showGuide = !state.showGuide;
       updateGuideBtn();
+      syncRecallMask();
+      for (var p = 0; p < state.pads.length; p++) {
+        updateStrokeLabel(state.pads[p]);
+      }
+      if (state.readyForNext) {
+        setCheckBtnNext(getNextStarterWord());
+      }
       redraw();
       setBanner(
         state.showGuide
           ? "Guide shown — trace gently over the character."
-          : "Guide hidden — write from memory.",
+          : "Guide hidden — write from memory (tap word to peek).",
         ""
       );
     });
@@ -2119,13 +2432,14 @@
         delete state.charOfficialStrokes[state.charIdx];
         delete state.charReversed[state.charIdx];
         delete state.charAvgDot[state.charIdx];
+        delete state.charOrderIssues[state.charIdx];
         renderCharStepper();
       }
       updateStrokeLabel(targetPad);
       renderPad(targetPad);
-      syncCheckBtnIdle();
+      resetCheckBtn();
       flashFrame(targetPad.frame);
-      setBanner("Undid last stroke in " + targetPad.text + ".", "");
+      setBanner(state.showGuide ? "Undid last stroke in " + targetPad.text + "." : "Undid last stroke.", "");
     });
 
     clearBtn.addEventListener("click", function () {
@@ -2141,6 +2455,7 @@
         delete state.charOfficialStrokes[state.charIdx];
         delete state.charReversed[state.charIdx];
         delete state.charAvgDot[state.charIdx];
+        delete state.charOrderIssues[state.charIdx];
         renderCharStepper();
       }
       for (var i = 0; i < state.pads.length; i++) {
@@ -2152,7 +2467,7 @@
         renderPad(pad);
         flashFrame(pad.frame);
       }
-      syncCheckBtnIdle();
+      resetCheckBtn();
       setBanner("Canvas cleared. Ready to write.", "");
     });
 
@@ -2321,6 +2636,16 @@
     });
 
     checkBtn.addEventListener("click", function () {
+      if (state.readyForNext && !isCompact) {
+        var nextStarter = getNextStarterWord();
+        if (nextStarter) {
+          safeApi.haptic("tap");
+          loadWord(nextStarter.hanzi, nextStarter.pinyin, nextStarter.meaning);
+          return;
+        }
+        resetCheckBtn();
+      }
+
       clearAutoAdvance();
       cancelAnimation(false);
       var anyStrokes = false;
@@ -2347,6 +2672,7 @@
       var totalOfficial = 0;
       var allHaveOfficial = true;
       var totalReversed = 0;
+      var totalOrderIssues = 0;
       var avgDotSum = 0;
       var dotPads = 0;
       var countMismatchPad = null;
@@ -2361,6 +2687,7 @@
         if (res.hasOfficial && res.officialCount > 0) {
           totalOfficial += res.officialCount;
           totalReversed += res.reversedCount;
+          if (res.orderPenalty < 0) totalOrderIssues++;
           avgDotSum += res.avgDot;
           dotPads++;
           var padDiff = Math.abs(res.userCount - res.officialCount);
@@ -2398,6 +2725,7 @@
         delete state.charOfficialStrokes[state.charIdx];
         delete state.charReversed[state.charIdx];
         delete state.charAvgDot[state.charIdx];
+        delete state.charOrderIssues[state.charIdx];
         renderCharStepper();
       }
 
@@ -2408,6 +2736,7 @@
         state.charOfficialStrokes[state.charIdx] = allHaveOfficial ? totalOfficial : 0;
         state.charReversed[state.charIdx] = totalReversed;
         state.charAvgDot[state.charIdx] = meanDot;
+        state.charOrderIssues[state.charIdx] = totalOrderIssues;
         renderCharStepper();
         var nextCharIdx = -1;
         for (var nc = 0; nc < allChars.length; nc++) {
@@ -2421,9 +2750,10 @@
           safeApi.haptic("ok");
           var nextChar = allChars[nextCharIdx];
           var stepMsg =
-            allChars[state.charIdx] + " " + avg + "%" +
+            (state.showGuide ? allChars[state.charIdx] + " " : "") +
+            avg + "%" +
             (allHaveOfficial && totalOfficial > 0 ? " · " + totalUser + "/" + totalOfficial + " strokes" : "") +
-            " — Great! Next: " + nextChar;
+            " — Great! Next" + (state.showGuide ? ": " + nextChar : " character");
           setBanner(stepMsg, "ok", { stars: starCount });
           clearAutoAdvance();
           var snapHanzi = state.hanzi;
@@ -2458,6 +2788,7 @@
         var userAll = 0;
         var offAll = 0;
         var revAll = 0;
+        var orderAll = 0;
         var dotSumAll = 0;
         var allOffValid = true;
         for (var ac = 0; ac < allChars.length; ac++) {
@@ -2466,6 +2797,7 @@
           scoresAll.push(allChars[ac] + " " + cs + "%");
           userAll += state.charUserStrokes[ac] || 0;
           revAll += state.charReversed[ac] || 0;
+          orderAll += state.charOrderIssues[ac] || 0;
           dotSumAll += typeof state.charAvgDot[ac] === "number" ? state.charAvgDot[ac] : meanDot;
           if (state.charOfficialStrokes[ac] > 0) {
             offAll += state.charOfficialStrokes[ac];
@@ -2474,17 +2806,22 @@
           }
         }
         avg = Math.round(sumAll / allChars.length);
+        if (revAll > 0 || orderAll > 0) {
+          avg = Math.min(75, avg);
+        }
         starCount = avg >= 78 ? 3 : avg >= 60 ? 2 : 1;
         detail = " (" + scoresAll.join(" · ") + ")";
         totalUser = userAll;
         totalOfficial = offAll;
         totalReversed = revAll;
+        totalOrderIssues = orderAll;
         meanDot = dotSumAll / allChars.length;
         allHaveOfficial = allOffValid;
       }
 
       if (avg >= 78) {
         safeApi.hanko.mark(state.hanzi);
+        syncStarterChipSeals();
         safeApi.haptic("celebrate");
         var passKey = "canvas_" + state.hanzi;
         if (!rewardedWords.has(passKey)) {
@@ -2521,6 +2858,8 @@
               : avg + "% · " + countMismatchPad.text + " needs " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate." + detail;
         } else if (totalReversed > 0) {
           goodMsg = avg + "% · Check stroke direction (left→right, top→bottom) — tap Animate." + detail;
+        } else if (totalOrderIssues > 0) {
+          goodMsg = avg + "% · Check stroke order — tap Animate to preview." + detail;
         } else if (allHaveOfficial && totalOfficial > 0) {
           goodMsg = avg + "% · " + totalUser + "/" + totalOfficial + " strokes — Good effort! Refine balance." + detail;
         } else {
@@ -2538,10 +2877,18 @@
               : avg + "% · " + countMismatchPad.text + " needs " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate." + detail;
         } else if (totalReversed > 0) {
           lowMsg = avg + "% · Check stroke direction (left→right, top→bottom) — tap Animate." + detail;
+        } else if (totalOrderIssues > 0) {
+          lowMsg = avg + "% · Check stroke order — tap Animate to preview." + detail;
         } else {
           lowMsg = avg + "% — Follow the Tianzige guide lines closely." + detail;
         }
         setBanner(lowMsg, "warn", { stars: starCount });
+      }
+
+      if (!isCompact && wordCompleted && avg >= 60) {
+        setCheckBtnNext(getNextStarterWord());
+      } else {
+        resetCheckBtn();
       }
 
       if (typeof options.onChecked === "function") {
@@ -2559,6 +2906,7 @@
 
     function destroy() {
       clearAutoAdvance();
+      clearPeek();
       cancelAnimation(false);
       if (resizeRafId !== null) {
         cancelAnimationFrame(resizeRafId);
@@ -2580,6 +2928,7 @@
         var nextFirst = getStarterWords(activeLevel)[0];
         loadWord(nextFirst.hanzi, nextFirst.pinyin, nextFirst.meaning);
       } else {
+        if (state.readyForNext) resetCheckBtn();
         updateActiveChip(false);
         redraw();
       }
@@ -2598,6 +2947,7 @@
       loadWord: loadWord,
       setLevel: setLevel,
       redraw: function () {
+        syncStarterChipSeals();
         if (state.pendingAutoIdx >= 0 && useSingleFocus()) {
           var nextIdx = state.pendingAutoIdx;
           state.pendingAutoIdx = -1;

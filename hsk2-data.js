@@ -166,7 +166,7 @@
     { h: "虽然", p: "suīrán", m: "although, though", u: "Grammar Tags", lv: 2 },
     { h: "因为", p: "yīnwèi", m: "because", u: "Grammar Tags", lv: 2 },
     { h: "所以", p: "suǒyǐ", m: "therefore, so", u: "Grammar Tags", lv: 2 },
-    { h: "得", p: "de", m: "degree / result complement particle", u: "Grammar Tags", lv: 2 },
+    { h: "得", p: "de", m: "degree / potential complement particle", u: "Grammar Tags", lv: 2 },
     { h: "过", p: "guo", m: "past experience particle", u: "Grammar Tags", lv: 2 },
     { h: "着", p: "zhe", m: "ongoing state particle", u: "Grammar Tags", lv: 2 },
     { h: "还", p: "hái", m: "still, also, yet", u: "Grammar Tags", lv: 2 },
@@ -352,7 +352,7 @@
     "一下": { h: "请让我看一下这张照片。", p: "Qǐng ràng wǒ kàn yíxià zhè zhāng zhàopiàn.", m: "Please let me take a quick look at this photo." },
     "最": { h: "我最喜欢的水果是西瓜。", p: "Wǒ zuì xǐhuan de shuǐguǒ shì xīguā.", m: "My favorite fruit is watermelon." },
     "为": { h: "妈妈为我做了一碗面条。", p: "Māma wèi wǒ zuò le yì wǎn miàntiáo.", m: "Mom made a bowl of noodles for me." },
-    "向": { h: "向右走一百米就是机场。", p: "Xiàng yòu zǒu yì bǎi mǐ jiù shì jīchǎng.", m: "Walk 100 meters to the right and there's the airport." }
+    "向": { h: "向右走一百米就是公共汽车站。", p: "Xiàng yòu zǒu yì bǎi mǐ jiù shì gōnggòng qìchēzhàn.", m: "Walk 100 meters to the right and there's the bus stop." }
   };
 
   const HSK2_EXAM_QUESTIONS = [
@@ -370,12 +370,12 @@
     {
       section: "Listening",
       wordHanzi: "机场",
-      audio: "从宾馆坐出租车到机场需要半个小时。",
-      pinyin: "Cóng bīnguǎn zuò chūzūchē dào jīchǎng xūyào bàn gè xiǎoshí.",
+      audio: "从宾馆坐出租车到机场要一个小时。",
+      pinyin: "Cóng bīnguǎn zuò chūzūchē dào jīchǎng yào yí gè xiǎoshí.",
       prompt: "How long does it take to reach the airport by taxi?",
       options: ["10 minutes", "Half an hour", "One hour", "Two hours"],
-      answer: 1,
-      note: "半个小时 (bàn gè xiǎoshí) means half an hour."
+      answer: 2,
+      note: "要一个小时 (yào yí gè xiǎoshí) means it takes one hour."
     },
     {
       section: "Listening",
@@ -410,24 +410,24 @@
     {
       section: "Listening",
       wordHanzi: "离",
-      audio: "我家离公司很近，我每天骑自行车去上班。",
-      pinyin: "Wǒ jiā lí gōngsī hěn jìn, wǒ měi tiān qí zìxíngchē qù shàngbān.",
-      prompt: "How does the speaker commute to work?",
-      options: ["By public bus", "By airplane", "By bicycle", "By boat"],
-      answer: 2,
-      note: "骑自行车 (qí zìxíngchē) means to ride a bicycle."
+      audio: "我家离公司很近，我每天走路去上班。",
+      pinyin: "Wǒ jiā lí gōngsī hěn jìn, wǒ měi tiān zǒulù qù shàngbān.",
+      prompt: "Why does the speaker walk to work every day?",
+      options: ["No bus nearby", "Home is very close to the company", "It is snowing", "Their bike is broken"],
+      answer: 1,
+      note: "离…很近 (lí… hěn jìn) means very close to."
     },
 
     // Reading (6)
     {
       section: "Reading",
-      wordHanzi: "比",
-      sentence: "哥哥 _____ 弟弟高很多。",
-      pinyin: "Gēge _____ dìdi gāo hěn duō.",
-      prompt: "Choose the comparison word:",
-      options: ["比 (bǐ)", "离 (lí)", "往 (wǎng)", "从 (cóng)"],
-      answer: 0,
-      note: "A 比 B + adjective expresses 'A is more ... than B'."
+      wordHanzi: "着",
+      sentence: "教室里坐 _____ 很多学生。",
+      pinyin: "Jiàoshì lǐ zuò _____ hěn duō xuésheng.",
+      prompt: "Choose the ongoing-state particle:",
+      options: ["得 (de)", "着 (zhe)", "过 (guo)", "吧 (ba)"],
+      answer: 1,
+      note: "Verb + 着 (zhe) indicates an ongoing state ('many students are sitting in the classroom')."
     },
     {
       section: "Reading",
@@ -451,13 +451,13 @@
     },
     {
       section: "Reading",
-      wordHanzi: "所以",
-      sentence: "因为外边下雪了，_____ 我们没去跑步。",
-      pinyin: "Yīnwèi wàibian xiàxuě le, _____ wǒmen méi qù pǎobù.",
-      prompt: "Complete the 'because… therefore…' pattern:",
-      options: ["但是 (dànshì)", "所以 (suǒyǐ)", "虽然 (suīrán)", "已经 (yǐjīng)"],
-      answer: 1,
-      note: "因为 (because) always pairs naturally with 所以 (therefore / so)."
+      wordHanzi: "往",
+      sentence: "请 _____ 左边走，宾馆就在前面。",
+      pinyin: "Qǐng _____ zuǒbian zǒu, bīnguǎn jiù zài qiánmiàn.",
+      prompt: "Choose the directional word meaning 'toward':",
+      options: ["比 (bǐ)", "离 (lí)", "为 (wèi)", "往 (wǎng)"],
+      answer: 3,
+      note: "往 (wǎng) + direction + verb means 'toward …' (往左边走 = walk toward the left)."
     },
     {
       section: "Reading",
