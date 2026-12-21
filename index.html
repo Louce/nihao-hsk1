@@ -46,19 +46,10 @@
           <h1>Nǐ Hǎo</h1>
           <p id="brandSub">HSK 1 · Jade Foundation</p>
         </div>
-      </div>
-
-      <div class="radio-dial" id="radioDial">
-        <span class="radio-band" aria-hidden="true">HSK</span>
-        <div class="radio-track" id="radioTrack" role="slider" tabindex="0" aria-label="HSK Level Radio Tuner" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="HSK 1 · Jade Foundation">
-          <div class="radio-ticks" aria-hidden="true"></div>
-          <div class="radio-stations" id="radioStations" aria-hidden="true"></div>
-          <div class="radio-needle" id="radioNeedle" aria-hidden="true">
-            <span class="radio-lens"></span>
-            <span class="radio-pin"></span>
-          </div>
-        </div>
-        <div class="radio-readout" id="radioReadout" aria-hidden="true"></div>
+        <button type="button" class="level-tuner-trigger" id="levelTunerBtn" aria-haspopup="dialog" aria-label="Open HSK 3D Rotary Level Wheel">
+          <span class="lt-knob-ico" id="ltKnobIco" aria-hidden="true"><img src="assets/art/knob-dial.webp" alt="" /></span>
+          <span class="lt-label" id="ltLabel">HSK 1</span>
+        </button>
       </div>
 
       <nav class="tabs" id="mainTabs" role="tablist">
@@ -505,7 +496,7 @@
         const lvlEl = document.getElementById("coachLvl");
         const barEl = document.getElementById("coachXpFill");
         if (xpFlame && !xpFlame.innerHTML) xpFlame.innerHTML = ICONS.flame;
-        if (xpVal) xpVal.innerHTML = `<span class="xp-streak-txt">${xpState.streakDays}d · </span>${xpState.xp}<span class="xp-unit-txt"> XP</span>`;
+        if (xpVal) xpVal.textContent = `${xpState.streakDays}d · ${xpState.xp} XP`;
         if (lvlEl) lvlEl.textContent = String(lvl);
         if (barEl) barEl.style.width = pct + "%";
         if (pop && xpPill) {
@@ -630,8 +621,8 @@
       if (appSheet) {
         appSheet.addEventListener("touchstart", (e) => {
           if (!e.touches || e.touches.length !== 1) return;
-          // Never hijack vertical calligraphy strokes inside a mounted writing canvas
-          if (e.target && e.target.closest && e.target.closest(".canvas-frame, canvas")) {
+          // Never hijack vertical calligraphy strokes or 3D rotary wheel turning
+          if (e.target && e.target.closest && e.target.closest(".canvas-frame, canvas, .wheel-bay")) {
             sheetCanDrag = false;
             sheetDragging = false;
             return;
@@ -1160,7 +1151,7 @@
           return;
         }
         const t = e.target;
-        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .fc-stage, .radio-dial, input, select"));
+        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .fc-stage, .level-tuner-trigger, .wheel-bay, input, select"));
         if (swipeSkip) return;
         swipeX = e.touches[0].clientX;
         swipeY = e.touches[0].clientY;
@@ -1204,188 +1195,335 @@
           } catch (_) {}
         }
       }
-      // Universal Analog Radio-Tuner Level Slider (future-proof for HSK 1 through HSK 6)
+      // Universal 3D Half-Submerged Nano Banana Rotary Wheel (Scalable HSK 1 through HSK 6+)
       const HSK_LEVELS = [
-        { lv: 1, short: "1", label: "HSK 1", name: "Jade Foundation", color: "#22e59b", lightColor: "#078758", unlocked: true },
-        { lv: 2, short: "2", label: "HSK 2", name: "Imperial Gold", color: "#f5b942", lightColor: "#8f5100", unlocked: true },
-        { lv: 3, short: "3", label: "HSK 3", name: "Crimson Lacquer", color: "#fb7185", lightColor: "#be123c", unlocked: false },
-        { lv: 4, short: "4", label: "HSK 4", name: "Sapphire Porcelain", color: "#38bdf8", lightColor: "#0369a1", unlocked: false },
-        { lv: 5, short: "5", label: "HSK 5", name: "Royal Lotus", color: "#c084fc", lightColor: "#7e22ce", unlocked: false },
-        { lv: 6, short: "6", label: "HSK 6", name: "Celestial Amber", color: "#fb923c", lightColor: "#c2410c", unlocked: false }
+        { lv: 1, label: "HSK 1", freq: "156 words · 66 pairs", name: "Jade Foundation", desc: "Core everyday greetings, numbers, family & survival phrases.", color: "#22e59b", lightColor: "#078758", unlocked: true },
+        { lv: 2, label: "HSK 2", freq: "163 words · 81 pairs", name: "Imperial Gold", desc: "Conversational travel, weather, hobbies & natural sentences.", color: "#f5b942", lightColor: "#8f5100", unlocked: true },
+        { lv: 3, label: "HSK 3", freq: "300 new words", name: "Crimson Lacquer", desc: "Intermediate daily storytelling, opinions & work topics.", color: "#fb7185", lightColor: "#be123c", unlocked: false },
+        { lv: 4, label: "HSK 4", freq: "600 new words", name: "Sapphire Porcelain", desc: "Fluent discussion across culture, media & nuanced grammar.", color: "#38bdf8", lightColor: "#0369a1", unlocked: false },
+        { lv: 5, label: "HSK 5", freq: "1,300 new words", name: "Royal Lotus", desc: "Read Chinese newspapers, novels & formal speeches.", color: "#c084fc", lightColor: "#7e22ce", unlocked: false },
+        { lv: 6, label: "HSK 6", freq: "2,500 new words", name: "Celestial Amber", desc: "Master-level comprehension and expressive idioms.", color: "#fb923c", lightColor: "#c2410c", unlocked: false }
       ];
-      const radioDialEl = document.getElementById("radioDial");
-      const radioTrackEl = document.getElementById("radioTrack");
-      const radioStationsEl = document.getElementById("radioStations");
-      const radioNeedleEl = document.getElementById("radioNeedle");
-      const radioReadoutEl = document.getElementById("radioReadout");
-      const radioStationNodes = [];
-      let radioReadoutTimer = null;
+      const WHEEL_STEP_DEG = 34;
+      const WHEEL_MIN_DEG = -(HSK_LEVELS.length - 1) * WHEEL_STEP_DEG;
+      const WHEEL_MAX_DEG = 0;
+      const levelTunerBtn = document.getElementById("levelTunerBtn");
+      const ltLabelEl = document.getElementById("ltLabel");
+      const ltKnobIco = document.getElementById("ltKnobIco");
 
-      function stationPct(idx) {
-        return ((idx + 0.5) / HSK_LEVELS.length) * 100;
-      }
       function getStationAccent(st) {
         return document.body.classList.contains("dark") ? st.color : st.lightColor;
       }
 
-      if (radioStationsEl) {
-        radioStationsEl.innerHTML = "";
-        HSK_LEVELS.forEach((st, idx) => {
-          const span = document.createElement("span");
-          span.className = "radio-station" + (st.unlocked ? " is-unlocked" : " is-locked");
-          span.dataset.idx = String(idx);
-          span.innerHTML = `<span class="radio-num">${st.short}</span><span class="radio-major"></span>`;
-          radioStationsEl.appendChild(span);
-          radioStationNodes.push(span);
-        });
-      }
-
-      function showRadioReadout(st, autoHideMs) {
-        if (!radioReadoutEl || !st) return;
-        if (radioReadoutTimer) { clearTimeout(radioReadoutTimer); radioReadoutTimer = null; }
-        const accent = getStationAccent(st);
-        const statusTxt = st.unlocked ? st.name : "Coming Soon";
-        radioReadoutEl.innerHTML =
-          `<span class="radio-dot" style="background:${accent}"></span>` +
-          `<strong>${st.label}</strong>` +
-          `<span class="radio-sep">·</span>` +
-          `<span class="radio-sub">${statusTxt}</span>`;
-        radioReadoutEl.classList.toggle("is-locked", !st.unlocked);
-        radioReadoutEl.classList.add("show");
-        if (autoHideMs > 0) {
-          radioReadoutTimer = setTimeout(() => {
-            radioReadoutEl.classList.remove("show");
-            radioReadoutTimer = null;
-          }, autoHideMs);
-        }
-      }
-
-      function renderRadioVisual(idx, pctOverride, previewing) {
-        const clampedIdx = Math.max(0, Math.min(HSK_LEVELS.length - 1, idx));
-        const st = HSK_LEVELS[clampedIdx];
-        const accent = getStationAccent(st);
-        const pct = typeof pctOverride === "number" ? pctOverride : stationPct(clampedIdx);
-        if (radioDialEl) radioDialEl.style.setProperty("--dial-accent", accent);
-        if (radioNeedleEl) radioNeedleEl.style.left = pct.toFixed(2) + "%";
-        radioStationNodes.forEach((node, i) => {
-          const isCur = HSK_LEVELS[i].lv === currentLevel;
-          node.classList.toggle("is-active", !previewing && isCur);
-          node.classList.toggle("is-hover", !!previewing && i === clampedIdx);
-        });
-        if (radioTrackEl && !previewing) {
-          radioTrackEl.setAttribute("aria-valuenow", String(currentLevel));
-          radioTrackEl.setAttribute("aria-valuetext", st.label + " · " + st.name);
-        }
-      }
-
       function syncGlobalLevelPills() {
-        const activeIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
-        renderRadioVisual(activeIdx, null, false);
-      }
-
-      function commitRadioStation(idx) {
-        const st = HSK_LEVELS[Math.max(0, Math.min(HSK_LEVELS.length - 1, idx))];
-        if (!st) return;
-        if (st.unlocked) {
-          if (st.lv !== currentLevel) {
-            closeSheet();
-            applyLevelChrome(st.lv, { announce: true });
-            showRadioReadout(st, 1100);
-          } else {
-            syncGlobalLevelPills();
-            haptic("tick");
-            showRadioReadout(st, 850);
-          }
-        } else {
-          haptic("tap");
-          showRadioReadout(st, 1200);
-          showToast(st.label + " (" + st.name + ") — ready to add next!");
-          syncGlobalLevelPills();
+        const idx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
+        const st = HSK_LEVELS[idx] || HSK_LEVELS[0];
+        const accent = getStationAccent(st);
+        if (ltLabelEl) ltLabelEl.textContent = st.label;
+        if (ltKnobIco) ltKnobIco.style.transform = `rotate(${(-45 + idx * 45)}deg)`;
+        if (levelTunerBtn) {
+          levelTunerBtn.style.setProperty("--lt-accent", accent);
+          levelTunerBtn.setAttribute("aria-label", st.label + " active — tap to spin 3D HSK Rotary Wheel");
         }
       }
 
-      if (radioTrackEl) {
-        let dragPid = null;
-        let lastIdx = -1;
+      function openLevelTunerSheet() {
+        haptic("tap");
+        const initIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
+        let tunedIdx = initIdx;
+        let wheelDeg = -initIdx * WHEEL_STEP_DEG;
+        let tuneDebounce = null;
+        let inertiaRaf = null;
 
-        function posFromClientX(clientX) {
-          const rect = radioTrackEl.getBoundingClientRect();
-          const minPct = stationPct(0);
-          const maxPct = stationPct(HSK_LEVELS.length - 1);
-          const rawPct = rect.width > 0 ? ((clientX - rect.left) / rect.width) * 100 : minPct;
-          const clampedPct = Math.max(minPct, Math.min(maxPct, rawPct));
-          const span = Math.max(1, maxPct - minPct);
-          const norm = (clampedPct - minPct) / span;
-          const idx = Math.max(0, Math.min(HSK_LEVELS.length - 1, Math.round(norm * (HSK_LEVELS.length - 1))));
-          return { pct: clampedPct, idx };
+        // Build 360-degree precision SVG radial ticks directly on the spinning wheel rim (340x340)
+        const CX = 170, CY = 170;
+        function polar(deg, r) {
+          const rad = ((deg - 90) * Math.PI) / 180;
+          return { x: CX + r * Math.cos(rad), y: CY + r * Math.sin(rad) };
+        }
+        let ticksSvg = "";
+        for (let deg = 0; deg < 360; deg += 5.6667) {
+          const nearStation = HSK_LEVELS.some((_, i) => Math.abs(deg - i * WHEEL_STEP_DEG) < 2.2);
+          const p1 = polar(deg, nearStation ? 151 : 155);
+          const p2 = polar(deg, 165);
+          ticksSvg += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" class="${nearStation ? "wheel-tick major" : "wheel-tick"}"/>`;
         }
 
-        radioTrackEl.addEventListener("pointerdown", (e) => {
-          if (e.pointerType === "mouse" && e.button !== 0) return;
-          e.preventDefault();
-          dragPid = e.pointerId;
-          try { radioTrackEl.setPointerCapture(e.pointerId); } catch (_) {}
-          if (radioDialEl) radioDialEl.classList.add("is-dragging");
-          const p = posFromClientX(e.clientX);
-          lastIdx = p.idx;
-          haptic("tick");
-          renderRadioVisual(p.idx, p.pct, true);
-          showRadioReadout(HSK_LEVELS[p.idx], 0);
-        });
+        // Station badges mounted directly onto the curved outer bezel of the rotating 3D wheel
+        const stationBtnsHtml = HSK_LEVELS.map((st, idx) => {
+          const ang = idx * WHEEL_STEP_DEG;
+          const pt = polar(ang, 128);
+          const leftPct = (pt.x / 340) * 100;
+          const topPct = (pt.y / 340) * 100;
+          return (
+            `<button type="button" class="wheel-ch-btn${st.unlocked ? " is-unlocked" : " is-locked"}${idx === initIdx ? " is-active" : ""}" ` +
+            `data-idx="${idx}" style="left:${leftPct.toFixed(2)}%;top:${topPct.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${ang}deg)" aria-label="${st.label} ${st.name}">` +
+              `<span class="wheel-ch-tag">HSK</span>` +
+              `<span class="wheel-ch-num">${st.lv}</span>` +
+            `</button>`
+          );
+        }).join("");
 
-        radioTrackEl.addEventListener("pointermove", (e) => {
-          if (dragPid !== e.pointerId) return;
-          e.preventDefault();
-          const p = posFromClientX(e.clientX);
-          if (p.idx !== lastIdx) {
-            lastIdx = p.idx;
-            haptic("tick");
-          }
-          renderRadioVisual(p.idx, p.pct, true);
-          showRadioReadout(HSK_LEVELS[p.idx], 0);
-        });
+        openSheet(
+          `<div class="tuner-sheet-head">` +
+            `<div>` +
+              `<div class="sheet-label" style="margin-bottom:2px">3D HSK CHANNEL WHEEL</div>` +
+              `<h3 style="margin:0;font-size:18px;color:var(--text-strong)">Spin the Wheel to Tune Level</h3>` +
+            `</div>` +
+            `<button type="button" class="btn btn-soft btn-icon" id="tunerCloseX" aria-label="Close level wheel" style="width:36px;height:36px;border-radius:50%">${ICONS.x}</button>` +
+          `</div>` +
+          `<div class="tuner-preview-card" id="tunerPreviewCard"></div>` +
+          `<div class="wheel-bay" id="wheelBay" role="slider" tabindex="0" aria-label="3D HSK Level Rotary Wheel" aria-valuemin="1" aria-valuemax="${HSK_LEVELS.length}" aria-valuenow="${currentLevel}">` +
+            `<div class="wheel-zenith-pointer" id="wheelPointer" aria-hidden="true">` +
+              `<span class="wheel-jewel"></span>` +
+              `<span class="wheel-beam"></span>` +
+            `</div>` +
+            `<div class="wheel-rotor" id="wheelRotor">` +
+              `<img src="assets/art/knob-plate.webp" alt="" class="wheel-art-plate" draggable="false" />` +
+              `<svg class="wheel-svg" viewBox="0 0 340 340" aria-hidden="true">` +
+                `<circle cx="170" cy="170" r="153" class="wheel-ring-glow" />` +
+                ticksSvg +
+              `</svg>` +
+              `<img src="assets/art/knob-dial.webp" alt="" class="wheel-art-core" draggable="false" />` +
+              stationBtnsHtml +
+            `</div>` +
+            `<div class="wheel-3d-shade" aria-hidden="true"></div>` +
+            `<div class="wheel-slot-lip" aria-hidden="true"><span></span></div>` +
+          `</div>` +
+          `<div class="tuner-hint small muted">← Spin 3D wheel left or right · bottom half recedes inside →</div>` +
+          `<button type="button" class="btn btn-primary btn-duo-cta" id="tunerConfirmBtn" style="margin-top:10px">Done</button>`,
+          (el) => {
+            const bay = el.querySelector("#wheelBay");
+            const rotor = el.querySelector("#wheelRotor");
+            const pointerEl = el.querySelector("#wheelPointer");
+            const previewCard = el.querySelector("#tunerPreviewCard");
+            const confirmBtn = el.querySelector("#tunerConfirmBtn");
+            const closeX = el.querySelector("#tunerCloseX");
+            const chBtns = Array.from(el.querySelectorAll(".wheel-ch-btn"));
 
-        function finishRadioDrag(e, cancelled) {
-          if (dragPid === null || (e && e.pointerId !== undefined && dragPid !== e.pointerId)) return;
-          const pid = dragPid;
-          dragPid = null;
-          try {
-            if (radioTrackEl.hasPointerCapture && radioTrackEl.hasPointerCapture(pid)) {
-              radioTrackEl.releasePointerCapture(pid);
+            function cancelInertia() {
+              if (inertiaRaf !== null) {
+                cancelAnimationFrame(inertiaRaf);
+                inertiaRaf = null;
+              }
             }
-          } catch (_) {}
-          if (radioDialEl) radioDialEl.classList.remove("is-dragging");
-          if (cancelled) {
-            syncGlobalLevelPills();
-            if (radioReadoutEl) radioReadoutEl.classList.remove("show");
-            return;
-          }
-          const finalIdx = e && typeof e.clientX === "number" ? posFromClientX(e.clientX).idx : lastIdx;
-          commitRadioStation(finalIdx);
-        }
 
-        radioTrackEl.addEventListener("pointerup", (e) => finishRadioDrag(e, false));
-        radioTrackEl.addEventListener("pointercancel", (e) => finishRadioDrag(e, true));
-        radioTrackEl.addEventListener("lostpointercapture", () => {
-          if (dragPid !== null) finishRadioDrag(null, true);
-        });
+            function pulsePointer() {
+              if (!pointerEl) return;
+              pointerEl.classList.remove("pulse");
+              void pointerEl.offsetWidth;
+              pointerEl.classList.add("pulse");
+            }
 
-        radioTrackEl.addEventListener("keydown", (e) => {
-          const curIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
-          if (e.key === "ArrowRight" || e.key === "ArrowUp") {
-            e.preventDefault();
-            commitRadioStation(Math.min(HSK_LEVELS.length - 1, curIdx + 1));
-          } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
-            e.preventDefault();
-            commitRadioStation(Math.max(0, curIdx - 1));
-          } else if (e.key === "Home") {
-            e.preventDefault();
-            commitRadioStation(0);
-          } else if (e.key === "End") {
-            e.preventDefault();
-            commitRadioStation(HSK_LEVELS.length - 1);
+            function idxFromDeg(deg) {
+              return Math.max(0, Math.min(HSK_LEVELS.length - 1, Math.round(-deg / WHEEL_STEP_DEG)));
+            }
+
+            function renderWheel(degVal, allowLiveSwitch, didDetentChange) {
+              const clampedDeg = Math.max(WHEEL_MIN_DEG - 14, Math.min(WHEEL_MAX_DEG + 14, degVal));
+              wheelDeg = clampedDeg;
+              const idx = idxFromDeg(clampedDeg);
+              const st = HSK_LEVELS[idx];
+              const accent = getStationAccent(st);
+
+              if (rotor) rotor.style.transform = `translateX(-50%) rotate(${clampedDeg.toFixed(2)}deg)`;
+              if (bay) {
+                bay.style.setProperty("--tuner-accent", accent);
+                bay.setAttribute("aria-valuenow", String(st.lv));
+                bay.setAttribute("aria-valuetext", st.label + " · " + st.name);
+              }
+              if (didDetentChange) pulsePointer();
+
+              chBtns.forEach((btn, i) => {
+                btn.classList.toggle("is-active", i === idx);
+              });
+
+              if (previewCard) {
+                previewCard.style.setProperty("--tuner-accent", accent);
+                const badgeText = st.unlocked
+                  ? (st.lv === currentLevel ? "ACTIVE CHANNEL" : "UNLOCKED")
+                  : "COMING SOON";
+                previewCard.innerHTML =
+                  `<div class="tuner-card-top">` +
+                    `<span class="tuner-card-tier"><span class="tuner-card-dot" style="background:${accent}"></span>${st.label} · ${st.name}</span>` +
+                    `<span class="tuner-card-badge${st.unlocked ? "" : " locked"}">${badgeText}</span>` +
+                  `</div>` +
+                  `<div class="tuner-card-freq">${st.freq}</div>` +
+                  `<div class="tuner-card-desc">${st.desc}</div>`;
+              }
+              if (confirmBtn) {
+                if (st.unlocked) {
+                  confirmBtn.textContent = st.lv === currentLevel ? ("Continue in " + st.label) : ("Tune to " + st.label);
+                  confirmBtn.classList.remove("is-idle");
+                } else {
+                  confirmBtn.textContent = st.label + " Coming Soon · Stay on HSK " + currentLevel;
+                  confirmBtn.classList.add("is-idle");
+                }
+              }
+
+              if (allowLiveSwitch && st.unlocked && st.lv !== currentLevel) {
+                if (tuneDebounce) clearTimeout(tuneDebounce);
+                tuneDebounce = setTimeout(() => {
+                  tuneDebounce = null;
+                  if (!bay || !bay.isConnected) return;
+                  if (tunedIdx === idx && st.lv !== currentLevel) {
+                    applyLevelChrome(st.lv, { announce: false });
+                    renderWheel(wheelDeg, false, false);
+                  }
+                }, 130);
+              }
+            }
+
+            function snapToIdx(targetIdx, liveSwitch) {
+              cancelInertia();
+              const clamped = Math.max(0, Math.min(HSK_LEVELS.length - 1, targetIdx));
+              const changed = clamped !== tunedIdx;
+              tunedIdx = clamped;
+              if (bay) bay.classList.remove("is-spinning");
+              renderWheel(-clamped * WHEEL_STEP_DEG, liveSwitch, changed);
+            }
+
+            renderWheel(-initIdx * WHEEL_STEP_DEG, false, false);
+
+            if (bay) {
+              let activePid = null;
+              let lastX = 0;
+              let lastTime = 0;
+              let velocity = 0; // deg per ms
+              let totalDragPx = 0;
+
+              bay.addEventListener("pointerdown", (e) => {
+                if (e.target && e.target.closest && e.target.closest(".wheel-ch-btn")) return;
+                if (e.pointerType === "mouse" && e.button !== 0) return;
+                e.preventDefault();
+                cancelInertia();
+                activePid = e.pointerId;
+                lastX = e.clientX;
+                lastTime = performance.now();
+                velocity = 0;
+                totalDragPx = 0;
+                try { bay.setPointerCapture(e.pointerId); } catch (_) {}
+                bay.classList.add("is-spinning");
+              });
+
+              bay.addEventListener("pointermove", (e) => {
+                if (activePid !== e.pointerId) return;
+                e.preventDefault();
+                const now = performance.now();
+                const dx = e.clientX - lastX;
+                const dt = Math.max(4, now - lastTime);
+                totalDragPx += Math.abs(dx);
+                // Natural 3D horizontal thumb spin: 1px drag = 0.36deg rotation
+                let dDeg = dx * 0.36;
+                // Soft rubber-band resistance past ends
+                if ((wheelDeg + dDeg > WHEEL_MAX_DEG && dDeg > 0) || (wheelDeg + dDeg < WHEEL_MIN_DEG && dDeg < 0)) {
+                  dDeg *= 0.28;
+                }
+                velocity = velocity * 0.55 + (dDeg / dt) * 0.45;
+                lastX = e.clientX;
+                lastTime = now;
+                const nextDeg = wheelDeg + dDeg;
+                const nextIdx = idxFromDeg(nextDeg);
+                const crossed = nextIdx !== tunedIdx;
+                if (crossed) {
+                  tunedIdx = nextIdx;
+                  haptic("tick");
+                }
+                renderWheel(nextDeg, true, crossed);
+              });
+
+              function finishSpin(e) {
+                if (activePid === null || (e && e.pointerId !== undefined && activePid !== e.pointerId)) return;
+                const pid = activePid;
+                activePid = null;
+                try {
+                  if (bay.hasPointerCapture && bay.hasPointerCapture(pid)) {
+                    bay.releasePointerCapture(pid);
+                  }
+                } catch (_) {}
+
+                // Coast with rotational inertia when flicked briskly, then magnetically detent-snap
+                if (Math.abs(velocity) > 0.08 && totalDragPx > 14) {
+                  let v = Math.max(-0.9, Math.min(0.9, velocity));
+                  let prevTs = performance.now();
+                  function coast(ts) {
+                    const dt = Math.min(32, Math.max(4, ts - prevTs));
+                    prevTs = ts;
+                    const nextDeg = Math.max(WHEEL_MIN_DEG - 8, Math.min(WHEEL_MAX_DEG + 8, wheelDeg + v * dt));
+                    v *= Math.pow(0.91, dt / 16);
+                    const nextIdx = idxFromDeg(nextDeg);
+                    const crossed = nextIdx !== tunedIdx;
+                    if (crossed) {
+                      tunedIdx = nextIdx;
+                      haptic("tick");
+                    }
+                    renderWheel(nextDeg, true, crossed);
+                    if (Math.abs(v) > 0.035 && nextDeg > WHEEL_MIN_DEG - 4 && nextDeg < WHEEL_MAX_DEG + 4) {
+                      inertiaRaf = requestAnimationFrame(coast);
+                    } else {
+                      inertiaRaf = null;
+                      snapToIdx(idxFromDeg(wheelDeg), true);
+                    }
+                  }
+                  inertiaRaf = requestAnimationFrame(coast);
+                } else {
+                  snapToIdx(idxFromDeg(wheelDeg), true);
+                }
+              }
+
+              bay.addEventListener("pointerup", finishSpin);
+              bay.addEventListener("pointercancel", finishSpin);
+              bay.addEventListener("lostpointercapture", () => { if (activePid !== null) finishSpin(null); });
+
+              bay.addEventListener("keydown", (e) => {
+                if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+                  e.preventDefault();
+                  haptic("tick");
+                  snapToIdx(tunedIdx + 1, true);
+                } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+                  e.preventDefault();
+                  haptic("tick");
+                  snapToIdx(tunedIdx - 1, true);
+                }
+              });
+            }
+
+            chBtns.forEach((btn, i) => {
+              btn.addEventListener("click", () => {
+                haptic("tick");
+                snapToIdx(i, true);
+              });
+            });
+
+            if (closeX) {
+              closeX.addEventListener("click", () => { haptic("tick"); closeSheet(); });
+            }
+            if (confirmBtn) {
+              confirmBtn.addEventListener("click", () => {
+                const st = HSK_LEVELS[tunedIdx];
+                if (st && st.unlocked) {
+                  if (st.lv !== currentLevel) {
+                    applyLevelChrome(st.lv, { announce: true });
+                  } else {
+                    haptic("ok");
+                  }
+                } else if (st) {
+                  haptic("tap");
+                  showToast(st.label + " (" + st.name + ") — ready to add whenever you ask!");
+                }
+                closeSheet();
+              });
+            }
+          },
+          () => {
+            cancelInertia();
+            if (tuneDebounce) { clearTimeout(tuneDebounce); tuneDebounce = null; }
           }
-        });
+        );
+      }
+
+      if (levelTunerBtn) {
+        levelTunerBtn.addEventListener("click", openLevelTunerSheet);
       }
 
       function applyLevelChrome(lv, opts) {
