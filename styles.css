@@ -336,6 +336,13 @@ body.dark.level-hsk2 .path-node.done {
 .hsk-lv-dot.lv1 { background: #22e59b; }
 .hsk-lv-dot.lv2 { background: #f5b942; }
 .hsk-lv-btn.active .hsk-lv-dot { background: currentColor; opacity: 0.72; }
+.global-level-bar {
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+.global-level-bar .hsk-lv-btn {
+  white-space: nowrap;
+}
 
 * { box-sizing: border-box; }
 html { background: var(--bg); }
@@ -1963,17 +1970,31 @@ body.dark .zen-dot.on { color: #061318; }
     box-shadow: none;
     background: var(--surface);
   }
-  .brand { gap: 9px; min-width: 0; }
+  .brand { gap: 8px; min-width: 0; }
+  .brand-text { display: none; }
   .seal { width: 34px; height: 34px; border-radius: 12px; font-size: 14px; flex-shrink: 0; }
-  .brand h1 { font-size: 16.5px; white-space: nowrap; }
-  .brand p { display: none; }
+  .global-level-bar { margin-left: 0; padding: 2.5px; gap: 2px; }
+  .global-level-bar .hsk-lv-btn { padding: 4.5px 9px; font-size: 11.5px; gap: 4px; }
+  .global-level-bar .hsk-lv-dot { width: 6px; height: 6px; }
   .tabs { display: none; }
   #voiceBtn { display: none; }
 
-  .top-right { gap: 6px; flex-shrink: 0; }
-  .xp-pill { padding: 5px 9px; font-size: 12px; }
-  #speedBtn { padding: 6px 10px; font-size: 12.5px; border-radius: 999px; }
-  .topbar .btn-icon { width: 35px; height: 35px; border-radius: 999px; }
+  .top-right { gap: 5px; flex-shrink: 0; }
+  .xp-pill { padding: 5px 8px; font-size: 11.5px; }
+  #speedBtn { padding: 5px 9px; font-size: 12px; border-radius: 999px; }
+  .topbar .btn-icon { width: 34px; height: 34px; border-radius: 999px; }
+}
+
+@media (max-width: 390px) {
+  .topbar { padding-left: 10px; padding-right: 10px; gap: 5px; }
+  .seal { width: 30px; height: 30px; }
+  .global-level-bar .hsk-lv-btn { padding: 4px 7px; font-size: 11px; }
+  .xp-pill { padding: 4px 7px; font-size: 11px; }
+  #speedBtn { padding: 4px 7px; font-size: 11px; }
+  .topbar .btn-icon { width: 31px; height: 31px; }
+}
+
+@media (max-width: 680px) {
 
   /* Edge-to-edge mobile breathing room */
   .card {

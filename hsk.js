@@ -1536,15 +1536,9 @@
     root.innerHTML =
       '<div class="card">' +
         '<div class="row" style="margin-bottom:12px">' +
-          '<div class="gap" style="align-items:center;gap:10px;width:100%;justify-content:space-between">' +
-            '<div class="gap" style="align-items:baseline;gap:8px">' +
-              '<h2 id="hsk-level-heading">HSK ' + state.level + '</h2>' +
-              '<span class="small muted" id="hsk-progress-text"></span>' +
-            '</div>' +
-            '<div class="hsk-level-bar" role="group" aria-label="HSK Level">' +
-              '<button type="button" class="hsk-lv-btn' + (state.level === 1 ? " active" : "") + '" data-lv="1" aria-pressed="' + (state.level === 1 ? "true" : "false") + '"><span class="hsk-lv-dot lv1"></span>HSK 1</button>' +
-              '<button type="button" class="hsk-lv-btn' + (state.level === 2 ? " active" : "") + '" data-lv="2" aria-pressed="' + (state.level === 2 ? "true" : "false") + '"><span class="hsk-lv-dot lv2"></span>HSK 2</button>' +
-            '</div>' +
+          '<div class="gap" style="align-items:baseline;gap:8px">' +
+            '<h2 id="hsk-level-heading">HSK ' + state.level + '</h2>' +
+            '<span class="small muted" id="hsk-progress-text"></span>' +
           '</div>' +
           '<div class="seg" role="tablist" aria-label="HSK Modes">' +
             '<button type="button" role="tab" aria-selected="true" data-tab="words" class="active">Words</button>' +
@@ -1560,7 +1554,6 @@
       '</div>';
 
     const levelHeadingEl = root.querySelector("#hsk-level-heading");
-    const levelBtns = root.querySelectorAll(".hsk-lv-btn[data-lv]");
     const progressTextEl = root.querySelector("#hsk-progress-text");
     const segBtns = root.querySelectorAll(".seg button[data-tab]");
     const panelWords = root.querySelector("#hsk-panel-words");
@@ -1572,14 +1565,9 @@
       const list = getActiveWords();
       if (levelHeadingEl) levelHeadingEl.textContent = "HSK " + state.level;
       progressTextEl.textContent = countMasteredForLevel(state.level) + " / " + list.length + " mastered";
-      for (let i = 0; i < levelBtns.length; i++) {
-        const active = Number(levelBtns[i].getAttribute("data-lv")) === state.level;
-        levelBtns[i].classList.toggle("active", active);
-        levelBtns[i].setAttribute("aria-pressed", active ? "true" : "false");
-      }
     }
 
-    function setActiveLevel(nextLv, silent) {
+    function setActiveLevel(nextLv, silent, fromGlobal) {
       const target = nextLv === 2 ? 2 : 1;
       if (state.level === target && silent) return;
       clearWritePopupTimer();
@@ -1595,15 +1583,16 @@
       state.exam.answers = [];
       state.exam.streak = 0;
       state.exam.finished = false;
-      if (typeof safeApi.setLevel === "function") safeApi.setLevel(target);
+      if (!fromGlobal && typeof safeApi.setLevel === "function") safeApi.setLevel(target);
       updateHeaderCounter();
       notifyProgress();
       renderWordsControls();
-      if (state.tab === "cards") renderCards(true);
+      const viewVisible = root.classList.contains("active");
+      if (state.tab === "cards") renderCards(viewVisible);
       else if (state.tab === "exam") {
         renderExam();
         const firstQ = state.exam.questions[0];
-        if (firstQ && firstQ.section === "Listening") speak(firstQ.audio);
+        if (viewVisible && firstQ && firstQ.section === "Listening") speak(firstQ.audio);
       } else if (state.tab === "roadmap") renderRoadmap();
       if (!silent) {
         haptic("ok");
@@ -1611,14 +1600,6 @@
           ? "HSK 2 · Imperial Gold Tier (" + HSK2_WORDS.length + " words)"
           : "HSK 1 · Jade Foundation (" + HSK1_WORDS.length + " words)");
       }
-    }
-
-    for (let i = 0; i < levelBtns.length; i++) {
-      levelBtns[i].addEventListener("click", function () {
-        const nextLv = Number(this.getAttribute("data-lv"));
-        if (nextLv === state.level) { haptic("tick"); return; }
-        setActiveLevel(nextLv, false);
-      });
     }
 
     function syncUnitChips() {
@@ -2860,6 +2841,7 @@
     }
 
     return {
+      setLevel: function (lv, silent) { setActiveLevel(lv, silent !== false, true); },
       openDueCards: openDueCards,
       getDueCountForLevel: getDueCountForLevel,
       cancelPendingPopup: clearWritePopupTimer,

@@ -42,9 +42,13 @@
         <div class="seal" id="brandSeal" style="padding:0;overflow:hidden;background:#0b101b;">
           <img id="brandMascotImg" src="assets/art/mascot.webp" alt="Nǐ Hǎo Ink-Wash Studio Emblem" style="width:100%;height:100%;object-fit:cover;display:block;" />
         </div>
-        <div>
+        <div class="brand-text">
           <h1>Nǐ Hǎo</h1>
           <p id="brandSub">HSK 1 · Jade Foundation</p>
+        </div>
+        <div class="hsk-level-bar global-level-bar" id="globalLevelBar" role="group" aria-label="Switch HSK Level">
+          <button type="button" class="hsk-lv-btn active" data-lv="1" aria-pressed="true"><span class="hsk-lv-dot lv1"></span>HSK 1</button>
+          <button type="button" class="hsk-lv-btn" data-lv="2" aria-pressed="false"><span class="hsk-lv-dot lv2"></span>HSK 2</button>
         </div>
       </div>
 
@@ -1191,8 +1195,18 @@
           } catch (_) {}
         }
       }
-      function applyLevelChrome(lv) {
+      const globalLevelBtns = document.querySelectorAll("#globalLevelBar .hsk-lv-btn[data-lv]");
+      function syncGlobalLevelPills() {
+        globalLevelBtns.forEach((btn) => {
+          const active = Number(btn.getAttribute("data-lv")) === currentLevel;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      function applyLevelChrome(lv, opts) {
         const isLv2 = lv === 2;
+        const fromHsk = !!(opts && opts.fromHsk);
+        const announce = !!(opts && opts.announce);
         currentLevel = isLv2 ? 2 : 1;
         storage.set("nihao_hsk_level", String(currentLevel));
         document.documentElement.classList.add("theme-switching");
@@ -1200,6 +1214,7 @@
         document.body.classList.toggle("level-hsk2", isLv2);
         void document.documentElement.offsetHeight;
         requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"));
+        syncGlobalLevelPills();
         const brandSub = document.getElementById("brandSub");
         const deskHskTab = document.getElementById("deskHskTab");
         const bnavHskLabel = document.getElementById("bnavHskLabel");
@@ -1209,12 +1224,31 @@
         if (bnavHskLabel) bnavHskLabel.textContent = isLv2 ? "HSK 2" : "HSK 1";
         if (spark2) spark2.setAttribute("fill", isLv2 ? "#f5b942" : "#5fd6a8");
         syncNativeTheme(document.body.classList.contains("dark"));
+        if (!fromHsk && hskCtrl && typeof hskCtrl.setLevel === "function") {
+          hskCtrl.setLevel(currentLevel, true);
+        }
         refreshCoachBanner(activeTabId);
         requestAnimationFrame(movePill);
         if (canvasCtrl && typeof canvasCtrl.setLevel === "function") canvasCtrl.setLevel(currentLevel);
         else if (canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
         if (tonesCtrl && typeof tonesCtrl.setLevel === "function") tonesCtrl.setLevel(currentLevel);
+        if (announce) {
+          haptic("ok");
+          const hsk2Count = (window.NIHAO_HSK2 && Array.isArray(window.NIHAO_HSK2.words) && window.NIHAO_HSK2.words.length) || 163;
+          showToast(isLv2
+            ? ("HSK 2 · Imperial Gold Tier (" + hsk2Count + " words)")
+            : "HSK 1 · Jade Foundation (156 words)");
+        }
       }
+
+      globalLevelBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextLv = Number(btn.getAttribute("data-lv")) === 2 ? 2 : 1;
+          if (nextLv === currentLevel) { haptic("tick"); return; }
+          closeSheet();
+          applyLevelChrome(nextLv, { announce: true });
+        });
+      });
 
       const savedTheme = storage.get("nihao_theme_v3", "1");
       const startDark = savedTheme !== "0";
@@ -1314,7 +1348,7 @@
         storage,
         hanko,
         getLevel: () => currentLevel,
-        setLevel: (lv) => { applyLevelChrome(lv); },
+        setLevel: (lv) => { applyLevelChrome(lv, { fromHsk: true }); },
         onProgress: updateProgress,
         openTones: () => switchTab("tones"),
         openDueCards: () => {
