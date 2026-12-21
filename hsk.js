@@ -673,7 +673,7 @@
     }
     if (w.h.length === 1 && ex.p) {
       const tokens = ex.p
-        .split(/[，。？！,?!；;\s]+/)
+        .split(/[，。？！,?!.;；\s]+/)
         .filter(Boolean)
         .map(stripToneMarks);
       const targetToken = stripToneMarks(w.p);
@@ -861,32 +861,49 @@
 
     function getSandhiTip(hanzi, pinyin) {
       const notes = [];
-      const clauses = String(hanzi || "").split(/[，。？！,?!；;]+/);
-      const pyClauses = String(pinyin || "").split(/[，。？！,?!；;]+/);
+      const clauses = String(hanzi || "").split(/[，。？！,?!.;；]+/);
+      const pyClauses = String(pinyin || "").split(/[，。？！,?!.;；]+/);
       const sylRe = new RegExp(SYL_RE_SRC, "gi");
       let found33 = "";
+      let foundChain3 = false;
       for (let c = 0; c < clauses.length && !found33; c++) {
         const hzChars = Array.from(clauses[c]).filter(function (ch) { return /[\u4e00-\u9fff]/.test(ch); });
-        const syls = (pyClauses[c] || "").match(sylRe) || [];
+        const pyTokens = (pyClauses[c] || "").trim().split(/\s+/).filter(Boolean);
         let hi = 0;
-        const pairs = [];
-        for (let s = 0; s < syls.length && hi < hzChars.length; s++) {
-          const isT3 = /[ǎěǐǒǔǚ]/i.test(syls[s]);
-          pairs.push({ h: hzChars[hi], p: syls[s], t3: isT3 });
-          hi++;
-          if (hi < hzChars.length && hzChars[hi] === "儿" && /r$/i.test(syls[s]) && !/^[eēéěè]r$/i.test(syls[s])) {
+        let runLen = 0;
+        let intraPair = "";
+        for (let t = 0; t < pyTokens.length && hi < hzChars.length; t++) {
+          const syls = pyTokens[t].match(sylRe) || [];
+          const tokItems = [];
+          for (let s = 0; s < syls.length && hi < hzChars.length; s++) {
+            const isT3 = /[ǎěǐǒǔǚ]/i.test(syls[s]);
+            tokItems.push({ h: hzChars[hi], t3: isT3 });
+            runLen = isT3 ? runLen + 1 : 0;
+            if (runLen >= 3) foundChain3 = true;
             hi++;
+            if (hi < hzChars.length && hzChars[hi] === "儿" && /r$/i.test(syls[s]) && !/^[eēéěè]r$/i.test(syls[s])) {
+              hi++;
+            }
+          }
+          // Only flag 3+3 sandhi inside the SAME space-delimited word token (never split across words/clauses!)
+          if (!intraPair && tokItems.length >= 2) {
+            for (let k = 0; k < tokItems.length - 1; k++) {
+              if (tokItems[k].t3 && tokItems[k + 1].t3) {
+                intraPair = tokItems[k].h + tokItems[k + 1].h;
+                break;
+              }
+            }
           }
         }
-        for (let i = 0; i < pairs.length - 1; i++) {
-          if (pairs[i].t3 && pairs[i + 1].t3) {
-            found33 = pairs[i].h + pairs[i + 1].h;
-            break;
-          }
-        }
+        if (intraPair && !foundChain3) found33 = intraPair;
+      }
+      if (!found33 && /你好/.test(hanzi) && /nǐ\s+hǎo/i.test(pinyin)) {
+        found33 = "你好";
       }
       if (found33) {
         notes.push("<strong>Tone Flow:</strong> " + esc(found33) + " has two 3rd tones — spoken as rising 2nd + 3rd naturally.");
+      } else if (foundChain3) {
+        notes.push("<strong>Tone Flow:</strong> Multiple 3rd tones in a row — group naturally by word, raising the earlier 3rd tones to 2nd.");
       }
       if (/一/.test(hanzi) && /(^|[^a-zA-Z])(yí|yì)/i.test(pinyin)) {
         notes.push("<strong>Tone Flow:</strong> 一 (yī) shifts to <strong>yí</strong> before 4th tone, or <strong>yì</strong> before 1st/2nd/3rd.");
@@ -1027,14 +1044,29 @@
       return n;
     }
 
+    const SYNONYM_GROUPS = [
+      ["非常", "真", "很", "太"],
+      ["也", "还", "都"],
+      ["往", "向"],
+      ["男", "男人"],
+      ["女", "女人"]
+    ];
+    function isSynonymConflict(h1, h2) {
+      for (let i = 0; i < SYNONYM_GROUPS.length; i++) {
+        const g = SYNONYM_GROUPS[i];
+        if (g.indexOf(h1) !== -1 && g.indexOf(h2) !== -1) return true;
+      }
+      return false;
+    }
+
     function pickDistractors(targetWord, count) {
       const wordPool = getActiveWords();
       const targetPy = targetWord.p.toLowerCase();
       const sameUnit = wordPool.filter(function (w) {
-        return w.h !== targetWord.h && w.m !== targetWord.m && w.p.toLowerCase() !== targetPy && w.u === targetWord.u;
+        return w.h !== targetWord.h && w.m !== targetWord.m && w.p.toLowerCase() !== targetPy && !isSynonymConflict(targetWord.h, w.h) && w.u === targetWord.u;
       });
       const others = wordPool.filter(function (w) {
-        return w.h !== targetWord.h && w.m !== targetWord.m && w.p.toLowerCase() !== targetPy && w.u !== targetWord.u;
+        return w.h !== targetWord.h && w.m !== targetWord.m && w.p.toLowerCase() !== targetPy && !isSynonymConflict(targetWord.h, w.h) && w.u !== targetWord.u;
       });
       const pool = shuffleArr(sameUnit).concat(shuffleArr(others));
       const out = [];
@@ -1145,7 +1177,8 @@
 
       if (section === "Listening") {
         const kind = Math.random();
-        if (kind < 0.14) {
+        // Reserve Day-1 single-syllable tone drills (ma/shi/ba) for HSK 1; HSK 2 focuses on HSK 2 Tone Pairs & sentences!
+        if (lv === 1 && kind < 0.14) {
           const tq = buildToneSingleQuestion();
           if (tq) return tq;
         } else if (kind < 0.34) {
@@ -1277,9 +1310,10 @@
         const pk = readQs[i].key || readQs[i].audio || readQs[i].sentence;
         if (pk) seenKeys.add(pk);
       }
-      // Guarantee both Single Tones & expanded HSK 1 Tone Pairs appear in every Mock/Exam
-      const wantSingle = mode === "full40" ? 4 : 2;
-      const wantPairs = mode === "full40" ? 6 : 3;
+      // Guarantee Tone coverage tailored to level: Single + Pairs in HSK 1, HSK 2 Tone Pairs in HSK 2
+      const lv = state ? state.level : 1;
+      const wantSingle = lv === 1 ? (mode === "full40" ? 4 : 2) : 0;
+      const wantPairs = lv === 1 ? (mode === "full40" ? 6 : 3) : (mode === "full40" ? 8 : 4);
       let addedSingle = 0, addedPairs = 0, g = 0;
       while (addedSingle < wantSingle && listenQs.length < half && g++ < 80) {
         const tq = buildToneSingleQuestion();
@@ -1478,7 +1512,10 @@
     }
 
     function lapseWordFromQuiz(hanzi) {
-      if (!hanzi || !VALID_WORDS.has(hanzi)) return false;
+      if (!hanzi) return false;
+      const activeWords = getActiveWords();
+      const inActiveLevel = activeWords.some(function (w) { return w.h === hanzi; });
+      if (!inActiveLevel) return false;
       const now = Date.now();
       const prev = state.srs[hanzi];
       const prevEase = prev && typeof prev.ease === "number" ? Math.min(3.0, Math.max(1.3, prev.ease)) : 2.5;
@@ -1618,8 +1655,8 @@
         '<div id="hsk-word-grid"></div>' +
         '<p class="footnote">' +
           (state.level === 2
-            ? ('HSK 2 Imperial Gold Tier · ' + HSK2_WORDS.length + ' official Level 2 words (' + ALL_WORDS.length + ' cumulative HSK 1 + 2 words).')
-            : ('HSK 1 Jade Foundation · ' + HSK1_WORDS.length + ' words covering 100% of classic HSK 2.0 Level 1. Switch to HSK 2 above when ready!')) +
+            ? ('HSK 2 Imperial Gold Tier · 150 official HSK 2.0 words + ' + Math.max(0, HSK2_WORDS.length - 150) + ' core extras (' + ALL_WORDS.length + ' total HSK 1 + 2 words).')
+            : ('HSK 1 Jade Foundation · ' + HSK1_WORDS.length + ' words covering 100% of official HSK 2.0 Level 1. Switch to HSK 2 above when ready!')) +
         '</p>';
 
       const searchEl = panelWords.querySelector("#hsk-search");
@@ -1643,7 +1680,7 @@
 
       if (list.length === 0) {
         container.innerHTML =
-          '<div class="banner">No matching HSK 1 words. Try clearing your search or switching units.</div>';
+          '<div class="banner">No matching HSK ' + state.level + ' words. Try clearing your search or switching units.</div>';
         return;
       }
 
@@ -1654,8 +1691,10 @@
         const hasHanko = !!(hanko && typeof hanko.has === "function" && hanko.has(w.h));
         const pop = !!animate && i < 20;
         const c = colorize(w.h, w.p);
+        const chLen = Array.from(w.h).length;
+        const lenCls = chLen >= 4 ? " len-4" : (chLen === 3 ? " len-3" : "");
         html +=
-          '<div class="tile word-tile word-zen' + (pop ? " card-pop" : "") + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '" role="button" tabindex="0"' + (pop ? ' style="--stagger:' + Math.min(i, 12) + '"' : '') + '>' +
+          '<div class="tile word-tile word-zen' + lenCls + (pop ? " card-pop" : "") + (done ? " done" : "") + '" data-hanzi="' + esc(w.h) + '" role="button" tabindex="0"' + (pop ? ' style="--stagger:' + Math.min(i, 12) + '"' : '') + '>' +
             '<div class="word-zen-top">' +
               '<div class="hanzi">' + c.hanziHtml + '</div>' +
               '<div style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0">' +
@@ -2232,7 +2271,7 @@
           haptic("celebrate");
           earnXp(30, "+30 XP · PASS!");
           burstConfetti();
-          showToast("Passed HSK 1 Mock Exam! (" + res.total + "/200)");
+          showToast("Passed HSK " + state.level + " Mock Exam! (" + res.total + "/200)");
         } else {
           showToast("Score: " + res.total + "/200 — keep practicing!");
         }
@@ -2259,7 +2298,7 @@
           '</div>' +
           '<button type="button" class="btn btn-soft btn-icon" id="qwCloseBtn" aria-label="Close writing pad" style="width:32px;height:32px;border-radius:999px">' + ico("x") + '</button>' +
         '</div>' +
-        '<p class="quiz-write-sub">Write <strong>' + esc(meta.hanzi) + '</strong> below to lock it into muscle memory — ' + esc(q.note || meta.meaning) + '</p>' +
+        '<p class="quiz-write-sub">Trace ' + esc(meta.hanzi) + ' to lock it into memory</p>' +
         '<div id="quizWriteCanvasMount"></div>' +
         '<div class="quiz-write-footer">' +
           '<button type="button" class="btn btn-soft" id="qwNextBtn" style="flex:1;padding:12px 14px;font-weight:800;letter-spacing:0.04em;display:inline-flex;align-items:center;justify-content:center;gap:8px">' +
@@ -2344,7 +2383,7 @@
           modeBarHtml +
           '<div class="duo-prog" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="duo-prog-fill" style="width:100%"></div></div>' +
           '<div class="tile" style="text-align:center;padding:26px">' +
-            (passed ? '<img src="assets/art/badge-master.webp" alt="HSK 1 Scholar Trophy" class="trophy-hero-img" />' : '') +
+            (passed ? '<img src="assets/art/badge-master.webp" alt="HSK ' + state.level + ' Scholar Trophy" class="trophy-hero-img" />' : '') +
             '<span class="tag ' + (passed ? "" : "accent") + '" style="display:inline-flex;align-items:center;gap:6px">' +
               (passed ? ico("trophy") : ico("sparkle")) +
               '<span>' + (passed ? ("HSK " + state.level + " Passed (≥ 120)") : "Needs Review (< 120)") + '</span>' +
@@ -2363,7 +2402,7 @@
 
       const q = ex.questions[ex.index];
       const answered = ex.answers[ex.index];
-      const pct = isEndless ? 100 : Math.round(((ex.index + (answered ? 1 : 0)) / totalQ) * 100);
+      const pct = isEndless ? 100 : Math.max(4, Math.round(((ex.index + (answered ? 1 : 0)) / totalQ) * 100));
       const totalCorrect = ex.answers.filter(function (a) { return a && a.correct; }).length;
       const totalDone = ex.answers.filter(Boolean).length;
 
@@ -2372,11 +2411,9 @@
         if (answered) {
           const ac = colorizeExamText(q.audio, q.pinyin);
           promptBlock =
-            '<div style="margin:12px 0 14px">' +
-              '<button type="button" class="btn btn-sky btn-duo-hero" data-exam="play" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;text-transform:uppercase;font-weight:800;letter-spacing:0.04em">' +
-                ico("speaker") + '<span>TAP TO LISTEN</span>' +
-              '</button>' +
-              '<div class="ctx-box" data-exam="play" role="button" tabindex="0" style="margin-top:10px;text-align:left">' +
+            '<div class="quiz-replay-bar" data-exam="play" role="button" tabindex="0" aria-label="Replay audio">' +
+              '<span class="quiz-replay-ico" aria-hidden="true">' + ico("speaker") + '</span>' +
+              '<div style="flex:1;min-width:0">' +
                 '<div class="hanzi" style="font-size:20px">' + ac.hanziHtml + '</div>' +
                 '<div class="small muted">' + ac.pinyinHtml + '</div>' +
               '</div>' +
@@ -2507,7 +2544,11 @@
           const snapQ = q;
           writePopupTimer = setTimeout(function () {
             writePopupTimer = null;
-            if (state.tab === "exam" && !state.exam.finished && state.exam.questions[state.exam.index] === snapQ) {
+            const viewEl = root.closest && root.closest(".view");
+            const viewVisible = !viewEl || viewEl.classList.contains("active");
+            const backdrop = document.getElementById("sheetBackdrop");
+            const sheetOpen = !!(backdrop && backdrop.classList.contains("open"));
+            if (viewVisible && !sheetOpen && state.tab === "exam" && !state.exam.finished && state.exam.questions[state.exam.index] === snapQ) {
               openQuizWritePopup(snapQ, ok, queuedSrs);
             }
           }, 520);
@@ -2731,7 +2772,7 @@
         if (state.level !== 1) setActiveLevel(1, true);
         switchTab("cards");
       } else if (dest === "words2") {
-        setActiveLevel(2, false);
+        if (state.level !== 2) setActiveLevel(2, false);
         switchTab("words");
       } else if (dest === "exam" || dest === "exam1" || dest === "exam2") {
         const targetLv = dest === "exam2" ? 2 : 1;
@@ -2755,6 +2796,7 @@
     });
 
     function switchTab(tab) {
+      clearWritePopupTimer();
       stopAudio();
       state.tab = tab;
       for (let i = 0; i < segBtns.length; i++) {
@@ -2806,8 +2848,21 @@
     notifyProgress();
     renderWordsControls();
 
+    function getDueCountForLevel(lv) {
+      const list = getActiveWords(lv !== undefined ? lv : state.level);
+      const now = Date.now();
+      let due = 0;
+      for (let i = 0; i < list.length; i++) {
+        const rec = state.srs[list[i].h];
+        if (rec && rec.due <= now) due++;
+      }
+      return due;
+    }
+
     return {
       openDueCards: openDueCards,
+      getDueCountForLevel: getDueCountForLevel,
+      cancelPendingPopup: clearWritePopupTimer,
       refresh: function () {
         if (state.tab === "words") renderWordsGrid(false);
         else if (state.tab === "cards") renderCards(false);

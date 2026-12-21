@@ -81,12 +81,12 @@
           </defs>
           <circle class="ph-star" cx="482" cy="42" r="34" fill="url(#moonHalo)"/>
           <circle class="ag-spark-1" cx="358" cy="53" r="1.8" fill="#ebd088" opacity="0.7"/>
-          <circle class="ag-spark-2" cx="332" cy="125" r="1.6" fill="#5fd6a8" opacity="0.65"/>
+          <circle class="ag-spark-2" id="heroSpark2" cx="332" cy="125" r="1.6" fill="#5fd6a8" opacity="0.65"/>
           <circle class="ag-spark-3" cx="418" cy="37.5" r="1.5" fill="#ebd088" opacity="0.6"/>
         </svg>
         <div class="coach-body tmh-body" id="mascotWrap">
           <div class="coach-kicker" id="coachKicker">SHANSHUI STUDIO · LEVEL <span id="coachLvl">1</span></div>
-          <p class="coach-msg" id="coachMsg">Tap a tone · 0/152 HSK 1</p>
+          <p class="coach-msg" id="coachMsg">Tap a tone · 0/156 HSK 1</p>
           <div class="tmh-bar-row">
             <div class="tmh-xp-bar"><div class="tmh-xp-fill" id="coachXpFill" style="width:0%"></div></div>
             <button type="button" class="coach-due-btn hidden" id="coachDueBtn" aria-label="Review due flashcards">Review 0 Due ›</button>
@@ -250,8 +250,8 @@
           const isNew = !hankoSet.has(key);
           hankoSet.add(key);
           saveHanko();
-          if (isNew && hskCtrl && typeof hskCtrl.refreshWords === "function") {
-            try { hskCtrl.refreshWords(); } catch (_) {}
+          if (isNew && hskCtrl && typeof hskCtrl.refresh === "function") {
+            try { hskCtrl.refresh(); } catch (_) {}
           }
           return isNew;
         },
@@ -684,6 +684,9 @@
       });
 
       function getDueCount() {
+        if (hskCtrl && typeof hskCtrl.getDueCountForLevel === "function") {
+          return hskCtrl.getDueCountForLevel(currentLevel);
+        }
         try {
           const srs = JSON.parse(storage.get("nihao_hsk1_srs", "{}"));
           const now = Date.now();
@@ -725,6 +728,7 @@
         const due = getDueCount();
         const lvl = Math.floor(xpState.xp / 100) + 1;
         const seals = hanko.count();
+        const hskTag = currentLevel === 2 ? "HSK 2" : "HSK 1";
         haptic("tap");
         cheerMascot();
         openSheet(
@@ -732,7 +736,7 @@
             <img src="assets/art/mascot-cheer.webp" alt="Ink-Wash Lotus Emblem" class="sheet-avatar" />
             <div style="flex:1;min-width:0">
               <h3>Nǐ Hǎo Ink Studio · Level ${lvl}</h3>
-              <div class="small muted">${xpState.streakDays}d streak · ${xpState.xp} XP · ${masteredStat.done}/${masteredStat.total} HSK 1${seals > 0 ? ` · ${seals} 优` : ""}${due > 0 ? ` · ${due} due` : ""}</div>
+              <div class="small muted">${xpState.streakDays}d streak · ${xpState.xp} XP · ${masteredStat.done}/${masteredStat.total} ${hskTag}${seals > 0 ? ` · ${seals} 优` : ""}${due > 0 ? ` · ${due} due` : ""}</div>
             </div>
             <img src="assets/art/badge-master.webp" alt="Sumi-e Scholar Seal" class="sheet-badge" />
           </div>
@@ -1023,7 +1027,9 @@
         if (!c) return;
         const ctx = c.getContext("2d");
         const { w, h } = syncFxCanvasSize(c, ctx);
-        const cols = ["#22e59b", "#38b6ff", "#ffd13b", "#ff5e7e", "#b57bff"];
+        const cols = currentLevel === 2
+          ? ["#f5b942", "#fde68a", "#c084fc", "#ff5e7e", "#d97706"]
+          : ["#22e59b", "#38b6ff", "#ffd13b", "#ff5e7e", "#b57bff"];
         for (let i = 0; i < 56; i++) {
           fxParticles.push({
             x: w * 0.5 + (Math.random() - 0.5) * 140,
@@ -1095,6 +1101,7 @@
         const changed = id !== activeTabId;
         if (changed) {
           tabScroll[activeTabId] = window.scrollY || document.documentElement.scrollTop || 0;
+          if (hskCtrl && typeof hskCtrl.cancelPendingPopup === "function") hskCtrl.cancelPendingPopup();
           stopAudio();
         }
         activeTabId = id;
@@ -1110,12 +1117,14 @@
         const targetY = tabScroll[id] || 0;
         window.scrollTo(0, targetY);
         if (id === "canvas" && canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
+        if (id === "hsk" && hskCtrl && typeof hskCtrl.refresh === "function") hskCtrl.refresh();
       }
       document.querySelectorAll("#mainTabs .tab-btn, #bottomNav .bnav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
       window.addEventListener("resize", movePill);
 
       // Android Hardware Back / Gesture Back Stack Handler
       window.__nihaoHandleBack = function () {
+        if (hskCtrl && typeof hskCtrl.cancelPendingPopup === "function") hskCtrl.cancelPendingPopup();
         if (sheetBackdrop && sheetBackdrop.classList.contains("open")) {
           haptic("tick");
           closeSheet();
@@ -1186,18 +1195,24 @@
         const isLv2 = lv === 2;
         currentLevel = isLv2 ? 2 : 1;
         storage.set("nihao_hsk_level", String(currentLevel));
+        document.documentElement.classList.add("theme-switching");
         document.documentElement.classList.toggle("level-hsk2", isLv2);
         document.body.classList.toggle("level-hsk2", isLv2);
+        void document.documentElement.offsetHeight;
+        requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"));
         const brandSub = document.getElementById("brandSub");
         const deskHskTab = document.getElementById("deskHskTab");
         const bnavHskLabel = document.getElementById("bnavHskLabel");
+        const spark2 = document.getElementById("heroSpark2");
         if (brandSub) brandSub.textContent = isLv2 ? "HSK 2 · Imperial Gold" : "HSK 1 · Jade Foundation";
         if (deskHskTab) deskHskTab.textContent = isLv2 ? "HSK 2" : "HSK 1";
         if (bnavHskLabel) bnavHskLabel.textContent = isLv2 ? "HSK 2" : "HSK 1";
+        if (spark2) spark2.setAttribute("fill", isLv2 ? "#f5b942" : "#5fd6a8");
         syncNativeTheme(document.body.classList.contains("dark"));
         refreshCoachBanner(activeTabId);
         requestAnimationFrame(movePill);
-        if (canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
+        if (canvasCtrl && typeof canvasCtrl.setLevel === "function") canvasCtrl.setLevel(currentLevel);
+        else if (canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
         if (tonesCtrl && typeof tonesCtrl.setLevel === "function") tonesCtrl.setLevel(currentLevel);
       }
 
@@ -1210,8 +1225,11 @@
       themeBtn.onclick = () => {
         haptic("tap");
         const dark = !document.body.classList.contains("dark");
+        document.documentElement.classList.add("theme-switching");
         document.documentElement.classList.toggle("dark", dark);
         document.body.classList.toggle("dark", dark);
+        void document.documentElement.offsetHeight;
+        requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"));
         storage.set("nihao_theme_v3", dark ? "1" : "0");
         syncNativeTheme(dark);
         if (canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
@@ -1318,9 +1336,10 @@
       };
 
       if (window.initTonesModule) tonesCtrl = window.initTonesModule(document.getElementById("view-tones"), api);
-      if (window.initCanvasModule) canvasCtrl = window.initCanvasModule(document.getElementById("view-canvas"), api);
+      if (window.initCanvasModule) canvasCtrl = window.initCanvasModule(document.getElementById("view-canvas"), api, { level: currentLevel });
       if (window.initHskModule) hskCtrl = window.initHskModule(document.getElementById("view-hsk"), api);
       if (tonesCtrl && typeof tonesCtrl.setLevel === "function") tonesCtrl.setLevel(currentLevel);
+      if (canvasCtrl && typeof canvasCtrl.setLevel === "function") canvasCtrl.setLevel(currentLevel);
       refreshCoachBanner("tones");
       requestAnimationFrame(movePill);
 
@@ -1340,6 +1359,7 @@
 
       if (offlineBtn) offlineBtn.innerHTML = ICONS.download;
 
+      const OFFLINE_CACHE_VER_KEY = "nihao_offline_cached_v9";
       if (!isNative && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
         navigator.serviceWorker.addEventListener("message", (ev) => {
@@ -1348,9 +1368,22 @@
             const pct = Math.round((d.done / Math.max(1, d.total)) * 100);
             if (d.finished) {
               lastPrecacheToastStep = -1;
-              applyOfflineCachedState(d.total);
-              storage.set("nihao_offline_cached", "1");
-              showToast("Full offline pack saved (" + d.total + " files)!");
+              if (d.error || d.done === 0) {
+                if (offlineBtn) {
+                  offlineBtn.classList.remove("is-syncing", "btn-primary");
+                  offlineBtn.classList.add("btn-soft");
+                  offlineBtn.innerHTML = ICONS.download;
+                  offlineBtn.title = "Save all audio & strokes offline";
+                }
+                showToast("Offline sync failed — connect to internet and retry.");
+              } else if (d.failed > 0) {
+                applyOfflineCachedState(d.done + "/" + d.total);
+                showToast("Saved " + d.done + "/" + d.total + " files offline (" + d.failed + " skipped).");
+              } else {
+                applyOfflineCachedState(d.total);
+                storage.set(OFFLINE_CACHE_VER_KEY, "1");
+                showToast("Full offline pack saved (" + d.total + " files)!");
+              }
             } else if (offlineBtn) {
               offlineBtn.title = "Saving offline… " + pct + "%";
               const step = Math.floor(pct / 25);
@@ -1363,7 +1396,7 @@
         });
       }
 
-      if (storage.get("nihao_offline_cached", "") === "1") {
+      if (storage.get(OFFLINE_CACHE_VER_KEY, "") === "1") {
         applyOfflineCachedState();
       }
 

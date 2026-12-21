@@ -1,4 +1,4 @@
-const CACHE_NAME = "nihao-hsk1-offline-v8";
+const CACHE_NAME = "nihao-hsk1-offline-v9";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -68,28 +68,36 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("message", (event) => {
   if (!event.data || event.data.type !== "PRECACHE_ALL") return;
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const res = await fetch("./assets/precache-list.json");
-    const urls = await res.json();
-    let done = 0;
-    const total = urls.length;
-    const notify = async (finished) => {
+    const notifyAll = async (payload) => {
       const clients = await self.clients.matchAll();
-      clients.forEach((c) => c.postMessage({ type: "PRECACHE_PROGRESS", done, total, finished }));
+      clients.forEach((c) => c.postMessage(payload));
     };
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      const res = await fetch("./assets/precache-list.json");
+      if (!res || !res.ok) throw new Error("precache-list fetch failed");
+      const urls = await res.json();
+      let done = 0;
+      let failed = 0;
+      const total = urls.length;
 
-    const BATCH = 12;
-    for (let i = 0; i < urls.length; i += BATCH) {
-      const slice = urls.slice(i, i + BATCH);
-      await Promise.all(slice.map(async (u) => {
-        try {
-          const hit = await cache.match(u);
-          if (!hit) await cache.add(u);
-        } catch (_) {}
-        done++;
-      }));
-      await notify(false);
+      const BATCH = 12;
+      for (let i = 0; i < urls.length; i += BATCH) {
+        const slice = urls.slice(i, i + BATCH);
+        await Promise.all(slice.map(async (u) => {
+          try {
+            const hit = await cache.match(u);
+            if (!hit) await cache.add(u);
+            done++;
+          } catch (_) {
+            failed++;
+          }
+        }));
+        await notifyAll({ type: "PRECACHE_PROGRESS", done, failed, total, finished: false, cacheName: CACHE_NAME });
+      }
+      await notifyAll({ type: "PRECACHE_PROGRESS", done, failed, total, finished: true, cacheName: CACHE_NAME });
+    } catch (_) {
+      await notifyAll({ type: "PRECACHE_PROGRESS", done: 0, failed: 1, total: 0, finished: true, error: true, cacheName: CACHE_NAME });
     }
-    await notify(true);
   })());
 });

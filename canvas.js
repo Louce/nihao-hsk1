@@ -16,6 +16,25 @@
     { hanzi: "好", pinyin: "hǎo", meaning: "Good" }
   ];
 
+  var STARTER_WORDS_HSK2 = [
+    { hanzi: "为什么", pinyin: "wèishénme", meaning: "Why" },
+    { hanzi: "问题", pinyin: "wèntí", meaning: "Question / problem" },
+    { hanzi: "咖啡", pinyin: "kāfēi", meaning: "Coffee" },
+    { hanzi: "公共汽车", pinyin: "gōnggòng qìchē", meaning: "Public bus" },
+    { hanzi: "服务员", pinyin: "fúwùyuán", meaning: "Waiter / attendant" },
+    { hanzi: "游泳", pinyin: "yóuyǒng", meaning: "To swim" },
+    { hanzi: "希望", pinyin: "xīwàng", meaning: "To hope / wish" },
+    { hanzi: "快乐", pinyin: "kuàilè", meaning: "Happy / joyful" },
+    { hanzi: "手机", pinyin: "shǒujī", meaning: "Mobile phone" },
+    { hanzi: "休息", pinyin: "xiūxi", meaning: "To rest" },
+    { hanzi: "知道", pinyin: "zhīdào", meaning: "To know" },
+    { hanzi: "准备", pinyin: "zhǔnbèi", meaning: "To prepare" }
+  ];
+
+  function getStarterWords(lv) {
+    return Number(lv) === 2 ? STARTER_WORDS_HSK2 : STARTER_WORDS;
+  }
+
   var CJK_FONT = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", "Heiti SC", sans-serif';
   var BOX_SIZE = 300;
   var WIDE_MAX_WIDTH = 640;
@@ -84,9 +103,12 @@
   }
 
   function findStarter(hanzi) {
-    for (var i = 0; i < STARTER_WORDS.length; i++) {
-      if (STARTER_WORDS[i].hanzi === hanzi) {
-        return STARTER_WORDS[i];
+    var lists = [STARTER_WORDS, STARTER_WORDS_HSK2];
+    for (var l = 0; l < lists.length; l++) {
+      for (var i = 0; i < lists[l].length; i++) {
+        if (lists[l][i].hanzi === hanzi) {
+          return lists[l][i];
+        }
       }
     }
     return null;
@@ -610,6 +632,7 @@
     if (!root) return null;
     var options = opts && typeof opts === "object" ? opts : {};
     var isCompact = !!options.compact;
+    var activeLevel = Number(options.level) === 2 ? 2 : 1;
 
     var safeApi = {
       speak: function (text) {
@@ -671,14 +694,18 @@
         (labelText ? "<span>" + escapeHtml(labelText) + "</span>" : "");
     }
 
+    var firstStarter = getStarterWords(activeLevel)[0];
     var state = {
-      hanzi: STARTER_WORDS[0].hanzi,
-      pinyin: STARTER_WORDS[0].pinyin,
-      meaning: STARTER_WORDS[0].meaning,
+      hanzi: firstStarter.hanzi,
+      pinyin: firstStarter.pinyin,
+      meaning: firstStarter.meaning,
       mode: "boxes",
       showGuide: true,
       charIdx: 0,
       passedChars: new Set(),
+      charScores: Object.create(null),
+      charUserStrokes: Object.create(null),
+      charOfficialStrokes: Object.create(null),
       pads: [],
       history: [],
       animPlaying: false,
@@ -804,25 +831,33 @@
     chipRow.appendChild(customToggleChip);
 
     var chipEntries = [];
-    for (var w = 0; w < STARTER_WORDS.length; w++) {
-      (function (item) {
-        var chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "chip";
-        chip.dataset.hanzi = item.hanzi;
-        chip.textContent = item.hanzi;
-        chip.title = item.hanzi + " · " + item.pinyin + " (" + item.meaning + ")";
-        chip.setAttribute("aria-pressed", "false");
-        chip.addEventListener("click", function () {
-          safeApi.haptic("tap");
-          customForm.classList.add("hidden");
-          customToggleChip.classList.remove("active");
-          loadWord(item.hanzi, item.pinyin, item.meaning);
-        });
-        chipRow.appendChild(chip);
-        chipEntries.push({ hanzi: item.hanzi, el: chip });
-      })(STARTER_WORDS[w]);
+    function populateStarterChips() {
+      while (chipRow.children.length > 1) {
+        chipRow.removeChild(chipRow.lastChild);
+      }
+      chipEntries = [];
+      var list = getStarterWords(activeLevel);
+      for (var w = 0; w < list.length; w++) {
+        (function (item) {
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.dataset.hanzi = item.hanzi;
+          chip.textContent = item.hanzi;
+          chip.title = item.hanzi + " · " + item.pinyin + " (" + item.meaning + ")";
+          chip.setAttribute("aria-pressed", "false");
+          chip.addEventListener("click", function () {
+            safeApi.haptic("tap");
+            customForm.classList.add("hidden");
+            customToggleChip.classList.remove("active");
+            loadWord(item.hanzi, item.pinyin, item.meaning);
+          });
+          chipRow.appendChild(chip);
+          chipEntries.push({ hanzi: item.hanzi, el: chip });
+        })(list[w]);
+      }
     }
+    populateStarterChips();
 
     var customForm = document.createElement("form");
     customForm.className = "cv-custom-form hidden";
@@ -900,8 +935,19 @@
     // 6. Primary Check CTA
     var checkBtn = document.createElement("button");
     checkBtn.type = "button";
-    checkBtn.className = "btn btn-primary btn-duo-cta";
+    checkBtn.className = "btn btn-primary btn-duo-cta is-idle";
     setBtnIconLabel(checkBtn, "check", "Check Writing");
+
+    function syncCheckBtnIdle() {
+      var any = false;
+      for (var i = 0; i < state.pads.length; i++) {
+        if (state.pads[i].strokes.length > 0) {
+          any = true;
+          break;
+        }
+      }
+      checkBtn.classList.toggle("is-idle", !any);
+    }
 
     card.appendChild(headerRow);
     if (!isCompact) {
@@ -1244,6 +1290,7 @@
         resizeRafId = null;
         if (!root.isConnected || canvasWrap.clientWidth <= 0) return;
         if (useSingleFocus() !== lastSingleFocus) {
+          clearAutoAdvance();
           buildPads();
           return;
         }
@@ -1294,6 +1341,7 @@
         if (pad.activePointerId !== null) return;
         e.preventDefault();
 
+        clearAutoAdvance();
         cancelAnimation(false);
         clearSeals(pad);
         syncPadDimensions(pad);
@@ -1342,6 +1390,7 @@
 
         updateStrokeLabel(pad);
         renderPad(pad);
+        syncCheckBtnIdle();
       }
 
       canvas.addEventListener("pointerup", finishStroke);
@@ -1448,6 +1497,7 @@
       }
 
       redraw();
+      syncCheckBtnIdle();
     }
 
     function computeCentroid(imgData, w, h) {
@@ -1787,7 +1837,7 @@
       var raw = String(hanzi || "").trim();
       var chars = Array.from(raw.replace(/\s+/g, ""));
       if (chars.length === 0) {
-        raw = STARTER_WORDS[0].hanzi;
+        raw = getStarterWords(activeLevel)[0].hanzi;
         chars = Array.from(raw);
       } else if (chars.length > MAX_CHARS) {
         raw = chars.slice(0, MAX_CHARS).join("");
@@ -1803,6 +1853,9 @@
       state.meaning = meaning !== undefined && meaning !== "" ? meaning : matched ? matched.meaning : "";
       state.charIdx = 0;
       state.passedChars = new Set();
+      state.charScores = Object.create(null);
+      state.charUserStrokes = Object.create(null);
+      state.charOfficialStrokes = Object.create(null);
 
       updateWordDisplay(initialized);
       buildPads();
@@ -1857,6 +1910,7 @@
     boxesBtn.addEventListener("click", function () {
       safeApi.haptic("tap");
       if (state.mode === "boxes") return;
+      clearAutoAdvance();
       state.mode = "boxes";
       boxesBtn.classList.add("active");
       boxesBtn.setAttribute("aria-pressed", "true");
@@ -1869,6 +1923,7 @@
     freehandBtn.addEventListener("click", function () {
       safeApi.haptic("tap");
       if (state.mode === "freehand") return;
+      clearAutoAdvance();
       state.mode = "freehand";
       freehandBtn.classList.add("active");
       freehandBtn.setAttribute("aria-pressed", "true");
@@ -1902,21 +1957,38 @@
       }
 
       safeApi.haptic("tap");
+      clearAutoAdvance();
       var lastEntry = state.history.pop();
       var targetPad = lastEntry.pad;
       targetPad.strokes.pop();
       clearSeals(targetPad);
+      if (useSingleFocus() && state.passedChars.has(state.charIdx)) {
+        state.passedChars.delete(state.charIdx);
+        delete state.charScores[state.charIdx];
+        delete state.charUserStrokes[state.charIdx];
+        delete state.charOfficialStrokes[state.charIdx];
+        renderCharStepper();
+      }
       updateStrokeLabel(targetPad);
       renderPad(targetPad);
+      syncCheckBtnIdle();
       flashFrame(targetPad.frame);
       setBanner("Undid last stroke in " + targetPad.text + ".", "");
     });
 
     clearBtn.addEventListener("click", function () {
       safeApi.haptic("tap");
+      clearAutoAdvance();
       cancelAnimation(false);
       clearSeals();
       state.history = [];
+      if (useSingleFocus() && state.passedChars.has(state.charIdx)) {
+        state.passedChars.delete(state.charIdx);
+        delete state.charScores[state.charIdx];
+        delete state.charUserStrokes[state.charIdx];
+        delete state.charOfficialStrokes[state.charIdx];
+        renderCharStepper();
+      }
       for (var i = 0; i < state.pads.length; i++) {
         var pad = state.pads[i];
         pad.strokes = [];
@@ -1926,11 +1998,13 @@
         renderPad(pad);
         flashFrame(pad.frame);
       }
+      syncCheckBtnIdle();
       setBanner("Canvas cleared. Ready to write.", "");
     });
 
     animateBtn.addEventListener("click", function () {
       safeApi.haptic("tap");
+      clearAutoAdvance();
       if (state.animPlaying) {
         cancelAnimation(false);
         setBanner("Stroke animation stopped.", "");
@@ -2164,6 +2238,9 @@
 
       if (focusedMulti && avg >= 60) {
         state.passedChars.add(state.charIdx);
+        state.charScores[state.charIdx] = avg;
+        state.charUserStrokes[state.charIdx] = totalUser;
+        state.charOfficialStrokes[state.charIdx] = allHaveOfficial ? totalOfficial : 0;
         renderCharStepper();
         var nextCharIdx = -1;
         for (var nc = 0; nc < allChars.length; nc++) {
@@ -2202,6 +2279,29 @@
           }
           return;
         }
+        // Aggregate true multi-character score & stroke breakdown across all completed stepper chars
+        var sumAll = 0;
+        var scoresAll = [];
+        var userAll = 0;
+        var offAll = 0;
+        var allOffValid = true;
+        for (var ac = 0; ac < allChars.length; ac++) {
+          var cs = typeof state.charScores[ac] === "number" ? state.charScores[ac] : avg;
+          sumAll += cs;
+          scoresAll.push(allChars[ac] + " " + cs + "%");
+          userAll += state.charUserStrokes[ac] || 0;
+          if (state.charOfficialStrokes[ac] > 0) {
+            offAll += state.charOfficialStrokes[ac];
+          } else {
+            allOffValid = false;
+          }
+        }
+        avg = Math.round(sumAll / allChars.length);
+        starCount = avg >= 78 ? 3 : avg >= 60 ? 2 : 1;
+        detail = " (" + scoresAll.join(" · ") + ")";
+        totalUser = userAll;
+        totalOfficial = offAll;
+        allHaveOfficial = allOffValid;
       }
 
       if (avg >= 78) {
@@ -2288,16 +2388,35 @@
       window.removeEventListener("resize", handleWindowResize);
     }
 
+    function setLevel(lv) {
+      var nextLv = Number(lv) === 2 ? 2 : 1;
+      if (nextLv === activeLevel) return;
+      var prevStarters = getStarterWords(activeLevel);
+      activeLevel = nextLv;
+      populateStarterChips();
+      var wasPrevStarter = prevStarters.some(function (w) {
+        return w.hanzi === state.hanzi;
+      });
+      if (!isCompact && wasPrevStarter && state.history.length === 0) {
+        var nextFirst = getStarterWords(activeLevel)[0];
+        loadWord(nextFirst.hanzi, nextFirst.pinyin, nextFirst.meaning);
+      } else {
+        updateActiveChip(false);
+      }
+    }
+
     // Initialize with initialWord (e.g., Quiz Write Popup) or default starter word
     if (options.initialWord && options.initialWord.hanzi) {
       loadWord(options.initialWord.hanzi, options.initialWord.pinyin, options.initialWord.meaning);
     } else {
-      loadWord(STARTER_WORDS[0].hanzi, STARTER_WORDS[0].pinyin, STARTER_WORDS[0].meaning);
+      var initWord = getStarterWords(activeLevel)[0];
+      loadWord(initWord.hanzi, initWord.pinyin, initWord.meaning);
     }
     initialized = true;
 
     return {
       loadWord: loadWord,
+      setLevel: setLevel,
       redraw: redraw,
       destroy: destroy
     };

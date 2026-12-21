@@ -89,8 +89,7 @@
     { t1: 3, t2: 0, hanzi: "椅子", pinyin: "yǐzi", meaning: "chair" },
 
     // 4th + X (all 5 combinations: 4+1, 4+2, 4+3, 4+4, 4+0)
-    { t1: 4, t2: 1, hanzi: "面包", pinyin: "miànbāo", meaning: "bread" },
-    { t1: 4, t2: 2, hanzi: "去年", pinyin: "qùnián", meaning: "last year" },
+    { t1: 4, t2: 1, hanzi: "面包", pinyin: "miànbāo", meaning: "bread", bridge: true },
     { t1: 4, t2: 3, hanzi: "电脑", pinyin: "diànnǎo", meaning: "computer" },
     { t1: 4, t2: 3, hanzi: "电影", pinyin: "diànyǐng", meaning: "movie" },
     { t1: 4, t2: 3, hanzi: "汉语", pinyin: "Hànyǔ", meaning: "Chinese language" },
@@ -134,13 +133,17 @@
       if (syls.length !== 2) continue;
       var t1 = detectT(syls[0]), t2 = detectT(syls[1]);
       if (t1 === 0) continue;
+      var isYiSandhi = w.h.charAt(0) === "一" && (t1 === 2 || t1 === 4);
       existing.add(w.h);
       h2Pairs.push({
         t1: t1,
         t2: t2,
         hanzi: w.h,
         pinyin: w.p,
-        meaning: t1 === 3 && t2 === 3 ? (w.m + " (spoken 2+3)") : w.m,
+        meaning: t1 === 3 && t2 === 3
+          ? (w.m + " (spoken 2+3)")
+          : (isYiSandhi ? (w.m + " (一 shifts 1→" + t1 + ")") : w.m),
+        sandhiYi: isYiSandhi ? t1 : 0,
         lv: 2
       });
     }
@@ -280,7 +283,7 @@
     return svg;
   }
 
-  function createPairSvg(t1, t2) {
+  function createPairSvg(t1, t2, sandhiYi) {
     var svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 120 64");
     svg.setAttribute("class", "tone-svg");
@@ -307,6 +310,19 @@
       if (sandhiPath) {
         sandhiPath.setAttribute("class", "tone-path tone-sandhi-curve t2");
       }
+    } else if (sandhiYi) {
+      // Faint dashed Tone 1 underlying guide for 一 + active spoken Tone 2/4 morph arc
+      var yiGhost = document.createElementNS(SVG_NS, "path");
+      yiGhost.setAttribute("class", "tone-sandhi-ghost t1");
+      yiGhost.setAttribute("d", tonePathD(1, 12, 54));
+      yiGhost.setAttribute("fill", "none");
+      yiGhost.setAttribute("stroke", TONE_META[1].stroke);
+      yiGhost.setAttribute("stroke-width", "2.6");
+      yiGhost.setAttribute("stroke-linecap", "round");
+      yiGhost.setAttribute("stroke-dasharray", "3 3");
+      yiGhost.setAttribute("opacity", "0.38");
+      svg.appendChild(yiGhost);
+      appendTonePath(svg, t1, 12, 54, "orb-1");
     } else {
       appendTonePath(svg, t1, 12, 54, "orb-1");
     }
@@ -450,12 +466,15 @@
       }
     });
 
-    // Prioritize phonetically confusable neighbor pairs (shared syllable tone or T2<->T3 swap)
+    // Prioritize phonetically confusable neighbor pairs, NEVER placing acoustically identical 2+3 & 3+3 together!
+    var targetIs23 = target.t1 === 2 && target.t2 === 3;
+    var targetIs33 = target.t1 === 3 && target.t2 === 3;
     var neighbors = [];
     var others = [];
     uniqueCombos.forEach(function (p) {
       var k = pairKey(p.t1, p.t2);
       if (seenKeys[k]) return;
+      if ((targetIs33 && p.t1 === 2 && p.t2 === 3) || (targetIs23 && p.t1 === 3 && p.t2 === 3)) return;
       var sharesTone = p.t1 === target.t1 || p.t2 === target.t2;
       var t23Swap =
         (target.t1 === 2 && p.t1 === 3) ||
@@ -743,18 +762,41 @@
 
         var badge = document.createElement("div");
         badge.className = "tag pair-tag";
-        var b1 = document.createElement("span");
-        b1.className = "t" + item.t1;
-        b1.textContent = String(item.t1);
-        var bPlus = document.createElement("span");
-        bPlus.className = "muted";
-        bPlus.textContent = " + ";
-        var b2 = document.createElement("span");
-        b2.className = "t" + item.t2;
-        b2.textContent = item.t2 === 0 ? "·" : String(item.t2);
-        badge.appendChild(b1);
-        badge.appendChild(bPlus);
-        badge.appendChild(b2);
+        if (item.sandhiYi) {
+          var y0 = document.createElement("span");
+          y0.className = "t1";
+          y0.textContent = "1";
+          var yArr = document.createElement("span");
+          yArr.className = "muted";
+          yArr.textContent = "→";
+          var y1 = document.createElement("span");
+          y1.className = "t" + item.t1;
+          y1.textContent = String(item.t1);
+          var yPlus = document.createElement("span");
+          yPlus.className = "muted";
+          yPlus.textContent = " + ";
+          var y2 = document.createElement("span");
+          y2.className = "t" + item.t2;
+          y2.textContent = item.t2 === 0 ? "·" : String(item.t2);
+          badge.appendChild(y0);
+          badge.appendChild(yArr);
+          badge.appendChild(y1);
+          badge.appendChild(yPlus);
+          badge.appendChild(y2);
+        } else {
+          var b1 = document.createElement("span");
+          b1.className = "t" + item.t1;
+          b1.textContent = String(item.t1);
+          var bPlus = document.createElement("span");
+          bPlus.className = "muted";
+          bPlus.textContent = " + ";
+          var b2 = document.createElement("span");
+          b2.className = "t" + item.t2;
+          b2.textContent = item.t2 === 0 ? "·" : String(item.t2);
+          badge.appendChild(b1);
+          badge.appendChild(bPlus);
+          badge.appendChild(b2);
+        }
 
         if (item.t1 === 3 && item.t2 === 3) {
           var bArrow = document.createElement("span");
@@ -783,7 +825,7 @@
         topRow.appendChild(badge);
         topRow.appendChild(speakCue);
 
-        var svg = createPairSvg(item.t1, item.t2);
+        var svg = createPairSvg(item.t1, item.t2, item.sandhiYi);
         var colored = safeApi.colorize(item.hanzi, item.pinyin);
 
         var hanziRow = document.createElement("div");
@@ -1443,7 +1485,9 @@
         if (earMode === "pairs") {
           currentPrompt = null;
           hasListened = false;
+          listenCue.textContent = "Tap anytime to replay";
           prepareNextRound();
+          renderIdleBanner("Tap TAP TO LISTEN to hear an HSK " + activeLevel + " tone pair, then pick its combo.");
         }
       }
     };

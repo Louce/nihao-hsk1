@@ -23,7 +23,7 @@
     { h: "公斤", p: "gōngjīn", m: "kilogram (kg)", u: "Numbers", lv: 2 },
     { h: "元", p: "yuán", m: "yuan (currency)", u: "Numbers", lv: 2 },
 
-    // People (13)
+    // People (15)
     { h: "哥哥", p: "gēge", m: "older brother", u: "People", lv: 2 },
     { h: "姐姐", p: "jiějie", m: "older sister", u: "People", lv: 2 },
     { h: "弟弟", p: "dìdi", m: "younger brother", u: "People", lv: 2 },
@@ -31,8 +31,10 @@
     { h: "丈夫", p: "zhàngfu", m: "husband", u: "People", lv: 2 },
     { h: "妻子", p: "qīzi", m: "wife", u: "People", lv: 2 },
     { h: "孩子", p: "háizi", m: "child, children", u: "People", lv: 2 },
-    { h: "男人", p: "nánrén", m: "man, male", u: "People", lv: 2 },
-    { h: "女人", p: "nǚrén", m: "woman, female", u: "People", lv: 2 },
+    { h: "男", p: "nán", m: "male, man", u: "People", lv: 2 },
+    { h: "女", p: "nǚ", m: "female, woman", u: "People", lv: 2 },
+    { h: "男人", p: "nánrén", m: "man, adult male", u: "People", lv: 2 },
+    { h: "女人", p: "nǚrén", m: "woman, adult female", u: "People", lv: 2 },
     { h: "服务员", p: "fúwùyuán", m: "waiter, attendant", u: "People", lv: 2 },
     { h: "姓", p: "xìng", m: "surname, family name", u: "People", lv: 2 },
     { h: "身体", p: "shēntǐ", m: "body, health", u: "People", lv: 2 },
@@ -54,7 +56,7 @@
     { h: "从", p: "cóng", m: "from", u: "Time & Space", lv: 2 },
     { h: "往", p: "wǎng", m: "toward, in the direction of", u: "Time & Space", lv: 2 },
 
-    // Places & Things (34)
+    // Places & Things (30)
     { h: "公司", p: "gōngsī", m: "company, office", u: "Places & Things", lv: 2 },
     { h: "教室", p: "jiàoshì", m: "classroom", u: "Places & Things", lv: 2 },
     { h: "房间", p: "fángjiān", m: "room", u: "Places & Things", lv: 2 },
@@ -86,7 +88,7 @@
     { h: "音乐", p: "yīnyuè", m: "music", u: "Places & Things", lv: 2 },
     { h: "熊猫", p: "xióngmāo", m: "panda", u: "Places & Things", lv: 2 },
 
-    // Verbs (46)
+    // Verbs (44)
     { h: "帮助", p: "bāngzhù", m: "to help, assist", u: "Verbs", lv: 2 },
     { h: "唱歌", p: "chànggē", m: "to sing", u: "Verbs", lv: 2 },
     { h: "跳舞", p: "tiàowǔ", m: "to dance", u: "Verbs", lv: 2 },
@@ -113,7 +115,7 @@
     { h: "欢迎", p: "huānyíng", m: "to welcome", u: "Verbs", lv: 2 },
     { h: "给", p: "gěi", m: "to give, for", u: "Verbs", lv: 2 },
     { h: "送", p: "sòng", m: "to give as gift, send", u: "Verbs", lv: 2 },
-    { h: "让", p: "ràng", m: "to let, allow", u: "Verbs", lv: 2 },
+    { h: "让", p: "ràng", m: "to let, allow, ask/tell to", u: "Verbs", lv: 2 },
     { h: "卖", p: "mài", m: "to sell", u: "Verbs", lv: 2 },
     { h: "找", p: "zhǎo", m: "to look for, find", u: "Verbs", lv: 2 },
     { h: "走", p: "zǒu", m: "to walk, leave", u: "Verbs", lv: 2 },
@@ -207,7 +209,9 @@
     "丈夫": { h: "她丈夫在医院上班。", p: "Tā zhàngfu zài yīyuàn shàngbān.", m: "Her husband works at the hospital." },
     "妻子": { h: "我妻子做的菜很好吃。", p: "Wǒ qīzi zuò de cài hěn hǎochī.", m: "The food my wife cooks is delicious." },
     "孩子": { h: "孩子们都在外边玩。", p: "Háizimen dōu zài wàibian wán.", m: "The children are all playing outside." },
-    "男人": { h: "那个高个子男人是我哥哥。", p: "Nàge gāogèzi nánrén shì wǒ gēge.", m: "That tall man is my older brother." },
+    "男": { h: "我们班有十个男学生。", p: "Wǒmen bān yǒu shí gè nán xuésheng.", m: "There are ten male students in our class." },
+    "女": { h: "那位女老师教汉语。", p: "Nà wèi nǚ lǎoshī jiāo Hànyǔ.", m: "That female teacher teaches Chinese." },
+    "男人": { h: "那个很高的男人是我哥哥。", p: "Nàge hěn gāo de nánrén shì wǒ gēge.", m: "That very tall man is my older brother." },
     "女人": { h: "那个穿白衣服的女人是李老师。", p: "Nàge chuān bái yīfu de nǚrén shì Lǐ lǎoshī.", m: "That woman in white clothes is Teacher Li." },
     "服务员": { h: "服务员，请来一杯咖啡。", p: "Fúwùyuán, qǐng lái yì bēi kāfēi.", m: "Waiter, please bring a cup of coffee." },
     "姓": { h: "我姓王，叫王明。", p: "Wǒ xìng Wáng, jiào Wáng Míng.", m: "My surname is Wang, my name is Wang Ming." },
@@ -231,14 +235,14 @@
 
     "公司": { h: "爸爸每天坐公共汽车去公司。", p: "Bàba měi tiān zuò gōnggòng qìchē qù gōngsī.", m: "Dad takes the bus to the company every day." },
     "教室": { h: "学生们都在教室里上课。", p: "Xuéshengmen dōu zài jiàoshì lǐ shàngkè.", m: "The students are all having class in the classroom." },
-    "房间": { h: "这个房间很大也很干净。", p: "Zhège fángjiān hěn dà yě hěn gānjìng.", m: "This room is big and clean too." },
+    "房间": { h: "这个房间很大也很干净。", p: "Zhège fángjiān hěn dà yě hěn gānjing.", m: "This room is big and clean too." },
     "宾馆": { h: "我们住在机场旁边的宾馆。", p: "Wǒmen zhù zài jīchǎng pángbiān de bīnguǎn.", m: "We are staying at a hotel next to the airport." },
     "机场": { h: "我坐出租车去机场。", p: "Wǒ zuò chūzūchē qù jīchǎng.", m: "I am taking a taxi to the airport." },
-    "路": { h: "请问去火车站怎么走？这条路往前走。", p: "Qǐngwèn qù huǒchēzhàn zěnme zǒu? Zhè tiáo lù wǎng qián zǒu.", m: "How do I get to the train station? Go straight along this road." },
+    "路": { h: "从这条路往前走就是火车站。", p: "Cóng zhè tiáo lù wǎng qián zǒu jiù shì huǒchēzhàn.", m: "Walk straight along this road and you will reach the train station." },
     "门": { h: "请把门打开一下。", p: "Qǐng bǎ mén dǎkāi yíxià.", m: "Please open the door for a moment." },
     "公共汽车": { h: "坐公共汽车很便宜。", p: "Zuò gōnggòng qìchē hěn piányi.", m: "Taking the public bus is very cheap." },
     "自行车": { h: "我每天骑自行车去学校。", p: "Wǒ měi tiān qí zìxíngchē qù xuéxiào.", m: "I ride a bicycle to school every day." },
-    "船": { h: "我们坐船去那个岛上玩。", p: "Wǒmen zuò chuán qù nàge dǎo shàng wán.", m: "Let's take a boat to that island for fun." },
+    "船": { h: "我们坐船去玩吧。", p: "Wǒmen zuò chuán qù wán ba.", m: "Let's take a boat out for fun." },
     "票": { h: "我已经买好火车票了。", p: "Wǒ yǐjīng mǎi hǎo huǒchēpiào le.", m: "I have already bought the train ticket." },
     "手机": { h: "这是我买的新手机。", p: "Zhè shì wǒ mǎi de xīn shǒujī.", m: "This is the new mobile phone I bought." },
     "手表": { h: "这块手表是爸爸送给我的。", p: "Zhè kuài shǒubiǎo shì bàba sòng gěi wǒ de.", m: "This wristwatch was a gift from Dad." },
@@ -278,7 +282,7 @@
     "懂": { h: "老师说得太快，我没听懂。", p: "Lǎoshī shuō de tài kuài, wǒ méi tīng dǒng.", m: "The teacher spoke too fast; I didn't understand." },
     "知道": { h: "你知道火车站在哪儿吗？", p: "Nǐ zhīdao huǒchēzhàn zài nǎr ma?", m: "Do you know where the train station is?" },
     "觉得": { h: "我觉得汉语非常有意思。", p: "Wǒ juéde Hànyǔ fēicháng yǒuyìsi.", m: "I think Chinese is really interesting." },
-    "希望": { h: "我希望明年通过HSK二级考试。", p: "Wǒ xīwàng míngnián tōngguò HSK èr jí kǎoshì.", m: "I hope to pass the HSK 2 exam next year." },
+    "希望": { h: "我希望明年去中国学习汉语。", p: "Wǒ xīwàng míngnián qù Zhōngguó xuéxí Hànyǔ.", m: "I hope to go to China to study Chinese next year." },
     "告诉": { h: "请告诉我你的电话号码。", p: "Qǐng gàosu wǒ nǐ de diànhuà hàomǎ.", m: "Please tell me your phone number." },
     "问": { h: "不懂的问题可以问老师。", p: "Bù dǒng de wèntí kěyǐ wèn lǎoshī.", m: "You can ask the teacher about questions you don't understand." },
     "回答": { h: "请回答这个问题。", p: "Qǐng huídá zhège wèntí.", m: "Please answer this question." },
@@ -321,12 +325,12 @@
     "累": { h: "跑完步我觉得很累。", p: "Pǎo wán bù wǒ juéde hěn lèi.", m: "I feel very tired after running." },
     "快乐": { h: "祝大家新年快乐！", p: "Zhù dàjiā xīnnián kuàilè!", m: "Wishing everyone a Happy New Year!" },
     "好吃": { h: "北京烤鸭非常好吃。", p: "Běijīng kǎoyā fēicháng hǎochī.", m: "Beijing roast duck is very delicious." },
-    "对": { h: "你的回答完全对！", p: "Nǐ de huídá wánquán duì!", m: "Your answer is completely right!" },
+    "对": { h: "你的回答对了！", p: "Nǐ de huídá duì le!", m: "Your answer is right!" },
     "错": { h: "对不起，我写错了一个字。", p: "Duìbuqǐ, wǒ xiě cuò le yí gè zì.", m: "Sorry, I wrote one character wrong." },
-    "晴": { h: "明天天气晴，我们去玩吧。", p: "Míngtiān tiānqì qíng, wǒmen qù wán ba.", m: "Tomorrow is sunny; let's go out for fun." },
+    "晴": { h: "明天是晴天，我们去玩吧。", p: "Míngtiān shì qíngtiān, wǒmen qù wán ba.", m: "Tomorrow is sunny; let's go out for fun." },
     "阴": { h: "今天是阴天，有点儿冷。", p: "Jīntiān shì yīntiān, yǒudiǎnr lěng.", m: "Today is overcast and a bit cold." },
     "真": { h: "今天的天气真好！", p: "Jīntiān de tiānqì zhēn hǎo!", m: "Today's weather is really nice!" },
-    "非常": { h: "我非常喜欢喝中国茶。", p: "Wǒ fēicháng xǐhuan hē Zhōngguó chá.", m: "I really love drinking Chinese tea." },
+    "非常": { h: "我非常喜欢喝中国茶。", p: "Wǒ fēicháng xǐhuan hē Zhōngguó chá.", m: "I like drinking Chinese tea very much." },
 
     "吧": { h: "我们一起喝茶吧。", p: "Wǒmen yìqǐ hē chá ba.", m: "Let's drink tea together." },
     "比": { h: "今天比昨天冷多了。", p: "Jīntiān bǐ zuótiān lěng duō le.", m: "Today is much colder than yesterday." },
@@ -338,11 +342,11 @@
     "得": { h: "你汉语说得非常好。", p: "Nǐ Hànyǔ shuō de fēicháng hǎo.", m: "You speak Chinese extremely well." },
     "过": { h: "我吃过北京烤鸭。", p: "Wǒ chī guo Běijīng kǎoyā.", m: "I have eaten Beijing roast duck before." },
     "着": { h: "他穿着一件黑色的衣服。", p: "Tā chuān zhe yí jiàn hēisè de yīfu.", m: "He is wearing a black garment." },
-    "还": { h: "我除了茶，还想喝咖啡。", p: "Wǒ chúle chá, hái xiǎng hē kāfēi.", m: "Besides tea, I also want to drink coffee." },
-    "就": { h: "我吃过早饭就去公司。", p: "Wǒ chī guo zǎofàn jiù qù gōngsī.", m: "I go to the company right after eating breakfast." },
+    "还": { h: "喝完茶，我还想喝一杯咖啡。", p: "Hē wán chá, wǒ hái xiǎng hē yì bēi kāfēi.", m: "After tea, I still want to drink a cup of coffee." },
+    "就": { h: "我吃完早饭就去公司。", p: "Wǒ chī wán zǎofàn jiù qù gōngsī.", m: "I go to the company right after finishing breakfast." },
     "也": { h: "我也想去北京旅游。", p: "Wǒ yě xiǎng qù Běijīng lǚyóu.", m: "I also want to travel to Beijing." },
     "再": { h: "请您再说一遍好吗？", p: "Qǐng nín zài shuō yí biàn hǎo ma?", m: "Could you please say that once more?" },
-    "已经": { h: "我已经学了六个月汉语。", p: "Wǒ yǐjīng xué le liù gè yuè Hànyǔ.", m: "I have already studied Chinese for six months." },
+    "已经": { h: "我已经学了六个月汉语了。", p: "Wǒ yǐjīng xué le liù gè yuè Hànyǔ le.", m: "I have already studied Chinese for six months." },
     "正在": { h: "妹妹正在房间里听音乐。", p: "Mèimei zhèngzài fángjiān lǐ tīng yīnyuè.", m: "Younger sister is listening to music in her room." },
     "一起": { h: "周末我们一起去看电影吧。", p: "Zhōumò wǒmen yìqǐ qù kàn diànyǐng ba.", m: "Let's go watch a movie together this weekend." },
     "一下": { h: "请让我看一下这张照片。", p: "Qǐng ràng wǒ kàn yíxià zhè zhāng zhàopiàn.", m: "Please let me take a quick look at this photo." },
@@ -438,12 +442,12 @@
     {
       section: "Reading",
       wordHanzi: "过",
-      sentence: "我去 _____ 两次北京旅游。",
-      pinyin: "Wǒ qù _____ liǎng cì Běijīng lǚyóu.",
+      sentence: "我去 _____ 两次北京。",
+      pinyin: "Wǒ qù _____ liǎng cì Běijīng.",
       prompt: "Choose the past-experience particle:",
       options: ["过 (guo)", "吧 (ba)", "比 (bǐ)", "最 (zuì)"],
       answer: 0,
-      note: "Verb + 过 (guo) indicates a past life experience ('have been to')."
+      note: "Verb + 过 (guo) indicates a past life experience ('have been to Beijing twice')."
     },
     {
       section: "Reading",
@@ -451,7 +455,7 @@
       sentence: "因为外边下雪了，_____ 我们没去跑步。",
       pinyin: "Yīnwèi wàibian xiàxuě le, _____ wǒmen méi qù pǎobù.",
       prompt: "Complete the 'because… therefore…' pattern:",
-      options: ["但是 (dànshì)", "所以 (suǒyǐ)", "虽然 (suīrán)", "还是 (háishi)"],
+      options: ["但是 (dànshì)", "所以 (suǒyǐ)", "虽然 (suīrán)", "已经 (yǐjīng)"],
       answer: 1,
       note: "因为 (because) always pairs naturally with 所以 (therefore / so)."
     },
