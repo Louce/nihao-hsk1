@@ -191,6 +191,7 @@
         var t1 = detectT(syls[0]), t2 = detectT(syls[1]);
         if (t1 === 0) continue;
         var isYiSandhi = w.h.charAt(0) === "一" && (t1 === 2 || t1 === 4);
+        var isBuSandhi = w.h.charAt(0) === "不" && t1 === 2 && t2 === 4;
         seen.add(w.h);
         levelPairs.push({
           t1: t1,
@@ -199,8 +200,11 @@
           pinyin: w.p,
           meaning: t1 === 3 && t2 === 3
             ? (w.m + " (spoken 2+3)")
-            : (isYiSandhi ? (w.m + " (一 shifts 1→" + t1 + ")") : w.m),
+            : (isYiSandhi
+              ? (w.m + " (一 shifts 1→" + t1 + ")")
+              : (isBuSandhi ? (w.m + " (不 shifts 4→2)") : w.m)),
           sandhiYi: isYiSandhi ? t1 : 0,
+          sandhiBu: isBuSandhi ? 2 : 0,
           lv: lv
         });
       }
@@ -349,7 +353,7 @@
     return svg;
   }
 
-  function createPairSvg(t1, t2, sandhiYi) {
+  function createPairSvg(t1, t2, sandhiYi, sandhiBu) {
     var svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 120 64");
     svg.setAttribute("class", "tone-svg");
@@ -376,6 +380,19 @@
       if (sandhiPath) {
         sandhiPath.setAttribute("class", "tone-path tone-sandhi-curve t2");
       }
+    } else if (sandhiBu || sandhiYi === "bu") {
+      // Faint dashed Tone 4 underlying guide for 不 + active spoken Tone 2 rising morph arc
+      var buGhost = document.createElementNS(SVG_NS, "path");
+      buGhost.setAttribute("class", "tone-sandhi-ghost t4");
+      buGhost.setAttribute("d", tonePathD(4, 12, 54));
+      buGhost.setAttribute("fill", "none");
+      buGhost.setAttribute("stroke", TONE_META[4].stroke);
+      buGhost.setAttribute("stroke-width", "2.6");
+      buGhost.setAttribute("stroke-linecap", "round");
+      buGhost.setAttribute("stroke-dasharray", "3 3");
+      buGhost.setAttribute("opacity", "0.38");
+      svg.appendChild(buGhost);
+      appendTonePath(svg, 2, 12, 54, "orb-1");
     } else if (sandhiYi) {
       // Faint dashed Tone 1 underlying guide for 一 + active spoken Tone 2/4 morph arc
       var yiGhost = document.createElementNS(SVG_NS, "path");
@@ -626,7 +643,8 @@
     },
     meta: TONE_META,
     formatPairLabel: formatPairLabel,
-    buildPairOptions: buildPairOptions
+    buildPairOptions: buildPairOptions,
+    createPairSvg: createPairSvg
   };
 
   function fallbackColorize(hanzi, pinyin) {
@@ -655,6 +673,12 @@
           api.earnXp(pts, label, el, dedupeKey);
         }
       },
+      trackQuest: function (kind, delta) {
+        if (api && typeof api.trackQuest === "function") {
+          return api.trackQuest(kind, delta);
+        }
+        return null;
+      },
       icon: function (name) {
         return resolveIcon(api, name);
       }
@@ -675,7 +699,7 @@
     var rewardedToneCards = new Set();
 
     var TONE_MISS_KEY = "nihao_tone_misses_v1";
-    var missCounts = (function () {
+    function loadMissCounts() {
       var m = Object.create(null);
       try {
         var raw = (api && api.storage && typeof api.storage.get === "function")
@@ -692,7 +716,8 @@
         }
       } catch (_) {}
       return m;
-    })();
+    }
+    var missCounts = loadMissCounts();
     function saveMissCounts() {
       try {
         var s = JSON.stringify(missCounts);
@@ -762,7 +787,7 @@
     function matchesPatternFilter(item, patFilter) {
       if (patFilter === "all") return true;
       if (patFilter === "neutral") return item.t2 === 0;
-      if (patFilter === "sandhi") return (item.t1 === 3 && item.t2 === 3) || !!item.sandhiYi;
+      if (patFilter === "sandhi") return (item.t1 === 3 && item.t2 === 3) || !!item.sandhiYi || !!item.sandhiBu;
       if (patFilter === "weak") return (missCounts["p:" + pairKey(item.t1, item.t2)] || 0) > 0;
       return String(item.t1) === patFilter;
     }
@@ -916,10 +941,12 @@
     }
 
     function bindTileActivation(tile, speakText, dedupeHanzi) {
-      tile.addEventListener("click", function () {
+      tile.addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest("[data-open-word]")) return;
         triggerToneCard(tile, speakText, dedupeHanzi);
       });
       tile.addEventListener("keydown", function (e) {
+        if (e.target && e.target.closest && e.target.closest("[data-open-word]")) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           triggerToneCard(tile, speakText, dedupeHanzi);
@@ -1150,6 +1177,11 @@
         return;
       }
 
+      var hskBridge = window.NIHAO_HSK_BRIDGE || null;
+      var hskWordsMap = hskBridge && typeof hskBridge.getAllWordsMap === "function"
+        ? hskBridge.getAllWordsMap()
+        : null;
+
       filteredPairs.forEach(function (item, idx) {
         var tile = document.createElement("div");
         tile.className = "tile tone-card pair-card card-pop";
@@ -1166,10 +1198,10 @@
 
         var badge = document.createElement("div");
         badge.className = "tag pair-tag";
-        if (item.sandhiYi) {
+        if (item.sandhiYi || item.sandhiBu) {
           var y0 = document.createElement("span");
-          y0.className = "t1";
-          y0.textContent = "1";
+          y0.className = item.sandhiBu ? "t4" : "t1";
+          y0.textContent = item.sandhiBu ? "4" : "1";
           var yArr = document.createElement("span");
           yArr.className = "muted";
           yArr.textContent = "→";
@@ -1221,15 +1253,50 @@
           badge.appendChild(s2);
         }
 
+        var rightTools = document.createElement("div");
+        rightTools.className = "gap";
+        rightTools.style.gap = "5px";
+        rightTools.style.flexShrink = "0";
+        rightTools.style.alignItems = "center";
+
+        if (hskBridge && typeof hskBridge.openWordSheet === "function" && hskWordsMap && hskWordsMap[item.hanzi]) {
+          var openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "btn btn-soft pair-open-word";
+          openBtn.setAttribute("data-open-word", item.hanzi);
+          openBtn.setAttribute("aria-label", "Inspect " + item.hanzi + " word details");
+          openBtn.title = "Word details & writing";
+          openBtn.style.cssText = "padding:2px 6px;min-height:22px;min-width:22px;border-radius:999px;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;opacity:0.78;";
+          openBtn.innerHTML =
+            '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>' +
+            '<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>' +
+            "</svg>";
+          openBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            safeApi.haptic("tap");
+            if (window.NIHAO_HSK_BRIDGE && typeof window.NIHAO_HSK_BRIDGE.openWordSheet === "function") {
+              window.NIHAO_HSK_BRIDGE.openWordSheet(item.hanzi);
+            }
+          });
+          openBtn.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.stopPropagation();
+            }
+          });
+          rightTools.appendChild(openBtn);
+        }
+
         var speakCue = document.createElement("span");
         speakCue.className = "tone-speak-hint muted";
         speakCue.setAttribute("aria-hidden", "true");
         speakCue.innerHTML = safeApi.icon("speaker");
+        rightTools.appendChild(speakCue);
 
         topRow.appendChild(badge);
-        topRow.appendChild(speakCue);
+        topRow.appendChild(rightTools);
 
-        var svg = createPairSvg(item.t1, item.t2, item.sandhiYi);
+        var svg = createPairSvg(item.t1, item.t2, item.sandhiYi, item.sandhiBu);
         var colored = safeApi.colorize(item.hanzi, item.pinyin);
 
         var hanziRow = document.createElement("div");
@@ -1721,10 +1788,12 @@
       var correctKey = getPromptAnswerKey(currentPrompt, earMode);
       var weightKey = getPromptWeightKey(currentPrompt, earMode);
       var isRight = chosenKey === correctKey;
+      missCounts = loadMissCounts();
 
       if (isRight) {
         correctCount += 1;
         streakCount += 1;
+        safeApi.trackQuest("tones", 1);
         if (missCounts[weightKey] > 0) {
           missCounts[weightKey] -= 1;
           if (missCounts[weightKey] <= 0) delete missCounts[weightKey];
@@ -1943,10 +2012,24 @@
     root.appendChild(toneCardWrap);
     root.appendChild(earCard);
 
+    function refresh() {
+      missCounts = loadMissCounts();
+      updateWeakChipBadge();
+      if (activeSetKey === "pairs") {
+        renderToneCards();
+      }
+    }
+
     return {
+      refresh: refresh,
       setLevel: function (lv) {
+        missCounts = loadMissCounts();
         var nextLv = normalizeLevel(lv);
-        if (nextLv === activeLevel) return;
+        if (nextLv === activeLevel) {
+          updateWeakChipBadge();
+          if (activeSetKey === "pairs") renderToneCards();
+          return;
+        }
         safeApi.stopAudio();
         activeLevel = nextLv;
         pairLevelFilter = activeLevel === 3 && lv3Count > 0

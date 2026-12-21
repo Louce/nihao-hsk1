@@ -721,6 +721,7 @@
     if (!root) return null;
     var options = opts && typeof opts === "object" ? opts : {};
     var isCompact = !!options.compact;
+    var lockGuide = !!options.lockGuide;
     var activeLevel = normalizeLevel(
       options.level !== undefined ? options.level : (api && typeof api.getLevel === "function" ? api.getLevel() : 1)
     );
@@ -753,6 +754,12 @@
         if (api && typeof api.earnXp === "function") {
           api.earnXp(pts, label, el, dedupeKey);
         }
+      },
+      trackQuest: function (kind, delta) {
+        if (api && typeof api.trackQuest === "function") {
+          return api.trackQuest(kind, delta);
+        }
+        return null;
       },
       hanko: {
         has: function (hz) {
@@ -791,7 +798,7 @@
       pinyin: firstStarter.pinyin,
       meaning: firstStarter.meaning,
       mode: "boxes",
-      showGuide: typeof options.initialGuide === "boolean" ? options.initialGuide : true,
+      showGuide: lockGuide ? false : (typeof options.initialGuide === "boolean" ? options.initialGuide : true),
       charIdx: 0,
       passedChars: new Set(),
       charScores: Object.create(null),
@@ -800,6 +807,7 @@
       charReversed: Object.create(null),
       charAvgDot: Object.create(null),
       charOrderIssues: Object.create(null),
+      charOrderPenalty: Object.create(null),
       pendingAutoIdx: -1,
       readyForNext: false,
       pads: [],
@@ -845,8 +853,11 @@
     var usrCtx = usrCanvas.getContext("2d", { willReadFrequently: true });
 
     root.innerHTML = "";
+    if (isCompact && root.classList) {
+      root.classList.add("cv-compact-merged");
+    }
     var card = document.createElement("div");
-    card.className = isCompact ? "card cv-compact" : "card";
+    card.className = isCompact ? "card cv-compact cv-compact-merged" : "card";
 
     // 1. Header row: tone-colored hanzi + pinyin + meaning on left, Boxes | Free switch on right
     var headerRow = document.createElement("div");
@@ -942,10 +953,62 @@
     chipRow.appendChild(customToggleChip);
 
     var chipEntries = [];
+    var lastFrontierKey = "";
+
+    function hasValidOfflineStrokes(hanzi) {
+      var chars = splitChars(hanzi);
+      if (!chars.length) return false;
+      var offlineList = Array.isArray(window.OFFLINE_STROKES) ? window.OFFLINE_STROKES : null;
+      for (var i = 0; i < chars.length; i++) {
+        var ch = chars[i];
+        if (!/[\u4e00-\u9fff]/.test(ch)) return false;
+        if (offlineList) {
+          var cp = typeof ch.codePointAt === "function" ? ch.codePointAt(0) : ch.charCodeAt(0);
+          var code = cp.toString(16).padStart(4, "0");
+          if (offlineList.indexOf(code) === -1) return false;
+        }
+      }
+      return true;
+    }
+
+    function getFrontierDueStarters(lv, baseList) {
+      var bridge = window.NIHAO_HSK_BRIDGE;
+      if (!bridge || typeof bridge.getRunFrontierPool !== "function") return [];
+      var pool = null;
+      try {
+        pool = bridge.getRunFrontierPool(lv);
+      } catch (_) {
+        pool = null;
+      }
+      if (!pool || typeof pool !== "object") return [];
+      var existing = new Set();
+      for (var b = 0; b < baseList.length; b++) {
+        existing.add(baseList[b].hanzi);
+      }
+      var candidates = (Array.isArray(pool.due) ? pool.due : []).concat(Array.isArray(pool.learning) ? pool.learning : []);
+      var out = [];
+      for (var i = 0; i < candidates.length && out.length < 3; i++) {
+        var w = candidates[i];
+        if (!w || !w.h || existing.has(w.h)) continue;
+        if (Array.from(w.h).length > MAX_CHARS) continue;
+        if (!hasValidOfflineStrokes(w.h)) continue;
+        existing.add(w.h);
+        out.push({
+          hanzi: w.h,
+          pinyin: w.p || "",
+          meaning: w.m || "",
+          isDue: true
+        });
+      }
+      return out;
+    }
+
     function renderStarterChip(entry) {
       var mastered = safeApi.hanko.has(entry.hanzi);
       entry.el.classList.toggle("is-mastered", mastered);
+      entry.el.classList.toggle("is-due", !!entry.isDue);
       entry.el.title =
+        (entry.isDue ? "Due · " : "") +
         entry.hanzi +
         " · " +
         entry.pinyin +
@@ -957,6 +1020,10 @@
         entry.el.innerHTML =
           escapeHtml(entry.hanzi) +
           ' <span class="hanko-mini" aria-hidden="true">优</span>';
+      } else if (entry.isDue) {
+        entry.el.innerHTML =
+          escapeHtml(entry.hanzi) +
+          ' <span class="small muted" style="font-size:10px;opacity:0.78" aria-hidden="true">Due</span>';
       } else {
         entry.el.textContent = entry.hanzi;
       }
@@ -978,13 +1045,17 @@
         chipRow.removeChild(chipRow.lastChild);
       }
       chipEntries = [];
-      var list = getStarterWords(activeLevel);
+      var baseList = getStarterWords(activeLevel);
+      var dueList = isCompact ? [] : getFrontierDueStarters(activeLevel, baseList);
+      lastFrontierKey = activeLevel + "|" + dueList.map(function (d) { return d.hanzi; }).join(",");
+      var list = dueList.concat(baseList);
       for (var w = 0; w < list.length; w++) {
         (function (item) {
           var chip = document.createElement("button");
           chip.type = "button";
-          chip.className = "chip";
+          chip.className = "chip" + (item.isDue ? " is-due" : "");
           chip.dataset.hanzi = item.hanzi;
+          if (item.isDue) chip.dataset.due = "1";
           chip.setAttribute("aria-pressed", "false");
           chip.addEventListener("click", function () {
             safeApi.haptic("tap");
@@ -996,6 +1067,7 @@
             hanzi: item.hanzi,
             pinyin: item.pinyin,
             meaning: item.meaning,
+            isDue: !!item.isDue,
             el: chip,
             mastered: false
           };
@@ -1003,6 +1075,17 @@
           chipRow.appendChild(chip);
           chipEntries.push(entry);
         })(list[w]);
+      }
+    }
+
+    function syncFrontierStarterChips() {
+      if (isCompact) return;
+      var baseList = getStarterWords(activeLevel);
+      var dueList = getFrontierDueStarters(activeLevel, baseList);
+      var nextKey = activeLevel + "|" + dueList.map(function (d) { return d.hanzi; }).join(",");
+      if (nextKey !== lastFrontierKey) {
+        populateStarterChips();
+        updateActiveChip(false);
       }
     }
     populateStarterChips();
@@ -1063,6 +1146,14 @@
     toolsStrip.appendChild(guideBtn);
     toolsStrip.appendChild(undoBtn);
     toolsStrip.appendChild(clearBtn);
+    if (lockGuide) {
+      animateBtn.disabled = true;
+      animateBtn.classList.add("hidden");
+      animateBtn.setAttribute("aria-hidden", "true");
+      guideBtn.disabled = true;
+      guideBtn.classList.add("hidden");
+      guideBtn.setAttribute("aria-hidden", "true");
+    }
 
     // 3b. Character Stepper for giant 1-character-at-a-time finger writing on mobile & Quiz popup
     var charStepperEl = document.createElement("div");
@@ -1102,7 +1193,7 @@
     }
 
     function getNextStarterWord() {
-      var list = getStarterWords(activeLevel);
+      var list = chipEntries.length > 0 ? chipEntries : getStarterWords(activeLevel);
       if (!list || list.length === 0) return null;
       var curIdx = -1;
       for (var i = 0; i < list.length; i++) {
@@ -1179,7 +1270,7 @@
           btn.setAttribute("aria-selected", isAct ? "true" : "false");
           btn.innerHTML =
             '<span class="cv-char-num">' + (idx + 1) + '</span>' +
-            '<span class="cv-char-hz">' + escapeHtml(ch) + '</span>' +
+            '<span class="cv-char-hz">' + escapeHtml(lockGuide ? "•" : ch) + '</span>' +
             (isDone ? '<span class="cv-char-chk" aria-hidden="true">' + safeApi.icon("check") + '</span>' : '');
           btn.addEventListener("click", function () {
             if (state.charIdx === idx) return;
@@ -1290,15 +1381,17 @@
     }
 
     function syncRecallMask() {
-      var masked = !state.showGuide && !isPeeking;
+      var masked = !state.showGuide && !lockGuide && !isPeeking;
       hanziEl.classList.toggle("cv-peek-mask", masked);
-      wordCol.title = masked
-        ? "Tap to peek character & hear pronunciation"
-        : "Tap to hear pronunciation";
+      hanziEl.classList.toggle("cv-locked-mask", lockGuide);
+      wordCol.title = lockGuide
+        ? "Tap to hear pronunciation"
+        : (masked ? "Tap to peek character & hear pronunciation" : "Tap to hear pronunciation");
       if (charStepperEl) {
         var hzEls = charStepperEl.querySelectorAll(".cv-char-hz");
         for (var i = 0; i < hzEls.length; i++) {
           hzEls[i].classList.toggle("cv-peek-mask", masked);
+          hzEls[i].classList.toggle("cv-locked-mask", lockGuide);
         }
       }
     }
@@ -1448,10 +1541,15 @@
     function updateWordDisplay(shouldScrollChip) {
       var colored = state.pinyin ? safeApi.colorize(state.hanzi, state.pinyin) : null;
 
-      if (colored && colored.hanziHtml) {
+      if (lockGuide) {
+        hanziEl.textContent = "•••";
+        hanziEl.setAttribute("aria-label", "Hidden target character");
+      } else if (colored && colored.hanziHtml) {
         hanziEl.innerHTML = colored.hanziHtml;
+        hanziEl.removeAttribute("aria-label");
       } else {
         hanziEl.textContent = state.hanzi;
+        hanziEl.removeAttribute("aria-label");
       }
 
       if (state.pinyin) {
@@ -1661,17 +1759,19 @@
       var inkWidth = getInkWidth(pad);
 
       // Highlight the current active stroke prominently on top of the cached background
+      // Also support First-Stroke Ghost relic (options.firstStrokeHint) on stroke 0 even with Guide OFF
       var guideNextStroke = null;
       var guideBox0 = null;
-      if (state.showGuide && !pad.wide && !pad.animItems && pad.strokeDataList && pad.strokeDataList[0]) {
+      if (!pad.wide && !pad.animItems && pad.strokeDataList && pad.strokeDataList[0]) {
         var sd0 = pad.strokeDataList[0];
-        var nextIdx = pad.strokes.length;
-        if (sd0.strokes && nextIdx < sd0.strokes.length) {
+        var showFirstGhost = !state.showGuide && !!options.firstStrokeHint && pad.strokes.length === 0;
+        var nextIdx = showFirstGhost ? 0 : pad.strokes.length;
+        if ((state.showGuide || showFirstGhost) && sd0.strokes && nextIdx < sd0.strokes.length) {
           guideBox0 = getPadBoxes(pad)[0] || null;
           if (guideBox0) {
             guideNextStroke = sd0.strokes[nextIdx];
             ctx.save();
-            ctx.globalAlpha = isDark ? 0.28 : 0.24;
+            ctx.globalAlpha = showFirstGhost ? (isDark ? 0.22 : 0.18) : (isDark ? 0.28 : 0.24);
             drawFilledStroke(ctx, guideNextStroke, guideBox0, cols.glow);
             ctx.restore();
           }
@@ -1915,7 +2015,8 @@
         // Live instant stroke-direction feedback on normal pointerup
         if (committedStroke) {
           var isReversed = false;
-          if (state.showGuide && !pad.wide && pad.strokeDataList && pad.strokeDataList[0]) {
+          var allowReverseCheck = state.showGuide || (!!options.firstStrokeHint && pad.strokes.length === 1);
+          if (allowReverseCheck && !pad.wide && pad.strokeDataList && pad.strokeDataList[0]) {
             var sd0 = pad.strokeDataList[0];
             var justIdx = pad.strokes.length - 1;
             if (sd0.strokes && justIdx >= 0 && justIdx < sd0.strokes.length) {
@@ -2464,6 +2565,7 @@
       state.charReversed = Object.create(null);
       state.charAvgDot = Object.create(null);
       state.charOrderIssues = Object.create(null);
+      state.charOrderPenalty = Object.create(null);
       state.pendingAutoIdx = -1;
       state.readyForNext = false;
       setBtnIconLabel(checkBtn, "check", "Check Writing");
@@ -2480,7 +2582,7 @@
     }
 
     function triggerPeekAndSpeak() {
-      if (!state.showGuide) {
+      if (!state.showGuide && !lockGuide) {
         clearPeek();
         isPeeking = true;
         syncRecallMask();
@@ -2559,6 +2661,7 @@
     });
 
     guideBtn.addEventListener("click", function () {
+      if (lockGuide) return;
       safeApi.haptic("tap");
       clearPeek();
       state.showGuide = !state.showGuide;
@@ -2604,6 +2707,7 @@
         delete state.charReversed[state.charIdx];
         delete state.charAvgDot[state.charIdx];
         delete state.charOrderIssues[state.charIdx];
+        delete state.charOrderPenalty[state.charIdx];
         renderCharStepper();
       }
       updateStrokeLabel(targetPad);
@@ -2627,6 +2731,7 @@
         delete state.charReversed[state.charIdx];
         delete state.charAvgDot[state.charIdx];
         delete state.charOrderIssues[state.charIdx];
+        delete state.charOrderPenalty[state.charIdx];
         renderCharStepper();
       }
       for (var i = 0; i < state.pads.length; i++) {
@@ -2643,6 +2748,7 @@
     });
 
     animateBtn.addEventListener("click", function () {
+      if (lockGuide) return;
       safeApi.haptic("tap");
       clearAutoAdvance();
       if (state.animPlaying) {
@@ -2844,6 +2950,7 @@
       var allHaveOfficial = true;
       var totalReversed = 0;
       var totalOrderIssues = 0;
+      var worstOrderPenalty = 0;
       var avgDotSum = 0;
       var dotPads = 0;
       var countMismatchPad = null;
@@ -2858,7 +2965,10 @@
         if (res.hasOfficial && res.officialCount > 0) {
           totalOfficial += res.officialCount;
           totalReversed += res.reversedCount;
-          if (res.orderPenalty < 0) totalOrderIssues++;
+          if (res.orderPenalty < 0) {
+            totalOrderIssues++;
+            if (res.orderPenalty < worstOrderPenalty) worstOrderPenalty = res.orderPenalty;
+          }
           avgDotSum += res.avgDot;
           dotPads++;
           var padDiff = Math.abs(res.userCount - res.officialCount);
@@ -2874,22 +2984,25 @@
           var stamp = document.createElement("div");
           stamp.className = "cv-seal-stamp";
           stamp.setAttribute("aria-hidden", "true");
-          stamp.textContent = res.score >= 78 ? "优" : "好";
+          stamp.textContent = (res.score >= 78 && res.orderPenalty >= 0 && res.reversedCount === 0) ? "优" : "好";
           state.pads[k].frame.appendChild(stamp);
           flashFrame(state.pads[k].frame);
         }
       }
 
       var avg = Math.round(sum / state.pads.length);
-      var starCount = avg >= 78 ? 3 : avg >= 60 ? 2 : 1;
+      var score = (totalReversed > 0 || totalOrderIssues > 0 || worstOrderPenalty < 0)
+        ? Math.min(75, avg)
+        : avg;
+      var starCount = score >= 78 ? 3 : score >= 60 ? 2 : 1;
       var detail = state.pads.length > 1 ? " (" + scores.join(" · ") + ")" : "";
       var meanDot = dotPads > 0 ? avgDotSum / dotPads : 0.7;
 
       var allChars = splitChars(state.hanzi);
       var focusedMulti = useSingleFocus() && allChars.length > 1;
-      var wordCompleted = avg >= 60;
+      var wordCompleted = score >= 60;
 
-      if (focusedMulti && avg < 60 && state.passedChars.has(state.charIdx)) {
+      if (focusedMulti && score < 60 && state.passedChars.has(state.charIdx)) {
         state.passedChars.delete(state.charIdx);
         delete state.charScores[state.charIdx];
         delete state.charUserStrokes[state.charIdx];
@@ -2897,17 +3010,19 @@
         delete state.charReversed[state.charIdx];
         delete state.charAvgDot[state.charIdx];
         delete state.charOrderIssues[state.charIdx];
+        delete state.charOrderPenalty[state.charIdx];
         renderCharStepper();
       }
 
-      if (focusedMulti && avg >= 60) {
+      if (focusedMulti && score >= 60) {
         state.passedChars.add(state.charIdx);
-        state.charScores[state.charIdx] = avg;
+        state.charScores[state.charIdx] = score;
         state.charUserStrokes[state.charIdx] = totalUser;
         state.charOfficialStrokes[state.charIdx] = allHaveOfficial ? totalOfficial : 0;
         state.charReversed[state.charIdx] = totalReversed;
         state.charAvgDot[state.charIdx] = meanDot;
         state.charOrderIssues[state.charIdx] = totalOrderIssues;
+        state.charOrderPenalty[state.charIdx] = worstOrderPenalty;
         renderCharStepper();
         var nextCharIdx = -1;
         for (var nc = 0; nc < allChars.length; nc++) {
@@ -2922,7 +3037,7 @@
           var nextChar = allChars[nextCharIdx];
           var stepMsg =
             (state.showGuide ? allChars[state.charIdx] + " " : "") +
-            avg + "%" +
+            score + "%" +
             (allHaveOfficial && totalOfficial > 0 ? " · " + totalUser + "/" + totalOfficial + " strokes" : "") +
             " — Great! Next" + (state.showGuide ? ": " + nextChar : " character");
           setBanner(stepMsg, "ok", { stars: starCount });
@@ -2943,14 +3058,17 @@
           if (typeof options.onChecked === "function") {
             try {
               options.onChecked({
-                avg: avg,
-                score: avg,
+                avg: score,
+                score: score,
+                rawScore: avg,
+                orderPenalty: worstOrderPenalty,
                 passed: true,
                 allDone: false,
-                excellent: avg >= 78,
+                excellent: score >= 78 && worstOrderPenalty >= 0 && totalReversed === 0,
                 hankoEarned: false,
                 hanzi: state.hanzi,
-                strokeCount: totalUser
+                strokeCount: totalUser,
+                showGuide: state.showGuide
               });
             } catch (_) {}
           }
@@ -2963,15 +3081,18 @@
         var offAll = 0;
         var revAll = 0;
         var orderAll = 0;
+        var worstPenaltyAll = 0;
         var dotSumAll = 0;
         var allOffValid = true;
         for (var ac = 0; ac < allChars.length; ac++) {
-          var cs = typeof state.charScores[ac] === "number" ? state.charScores[ac] : avg;
+          var cs = typeof state.charScores[ac] === "number" ? state.charScores[ac] : score;
           sumAll += cs;
           scoresAll.push(allChars[ac] + " " + cs + "%");
           userAll += state.charUserStrokes[ac] || 0;
           revAll += state.charReversed[ac] || 0;
           orderAll += state.charOrderIssues[ac] || 0;
+          var charPen = typeof state.charOrderPenalty[ac] === "number" ? state.charOrderPenalty[ac] : 0;
+          if (charPen < worstPenaltyAll) worstPenaltyAll = charPen;
           dotSumAll += typeof state.charAvgDot[ac] === "number" ? state.charAvgDot[ac] : meanDot;
           if (state.charOfficialStrokes[ac] > 0) {
             offAll += state.charOfficialStrokes[ac];
@@ -2980,21 +3101,22 @@
           }
         }
         avg = Math.round(sumAll / allChars.length);
-        if (revAll > 0 || orderAll > 0) {
-          avg = Math.min(75, avg);
-        }
-        starCount = avg >= 78 ? 3 : avg >= 60 ? 2 : 1;
-        detail = " (" + scoresAll.join(" · ") + ")";
+        worstOrderPenalty = worstPenaltyAll;
         totalUser = userAll;
         totalOfficial = offAll;
         totalReversed = revAll;
         totalOrderIssues = orderAll;
+        score = (totalReversed > 0 || totalOrderIssues > 0 || worstOrderPenalty < 0)
+          ? Math.min(75, avg)
+          : avg;
+        starCount = score >= 78 ? 3 : score >= 60 ? 2 : 1;
+        detail = " (" + scoresAll.join(" · ") + ")";
         meanDot = dotSumAll / allChars.length;
         allHaveOfficial = allOffValid;
       }
 
       var hankoEarned = false;
-      if (avg >= 78) {
+      if (score >= 78 && worstOrderPenalty >= 0 && totalReversed === 0 && totalOrderIssues === 0) {
         hankoEarned = true;
         safeApi.hanko.mark(state.hanzi);
         syncStarterChipSeals();
@@ -3005,20 +3127,30 @@
           safeApi.earnXp(15, "+15 XP · 优!", checkBtn, passKey);
         }
 
+        if (!isCompact) {
+          if (window.NIHAO_HSK_BRIDGE && typeof window.NIHAO_HSK_BRIDGE.recordCombatResult === "function") {
+            try {
+              window.NIHAO_HSK_BRIDGE.recordCombatResult(state.hanzi, state.showGuide ? "hard" : "good");
+            } catch (_) {}
+          }
+          safeApi.trackQuest("canvas", 1);
+          syncFrontierStarterChips();
+        }
+
         var passMsg;
         if (allHaveOfficial && totalOfficial > 0) {
           passMsg =
-            avg + "% · " + totalUser + "/" + totalOfficial + " strokes — " +
+            score + "% · " + totalUser + "/" + totalOfficial + " strokes — " +
             (meanDot >= 0.65 && totalReversed === 0 ? "Great stroke flow!" : "太棒了! Clean balance.") +
             detail;
         } else {
-          passMsg = avg + "% — 太棒了! Great proportion & balance." + detail;
+          passMsg = score + "% — 太棒了! Great proportion & balance." + detail;
         }
 
         setBanner(passMsg, "ok", { stars: starCount });
         safeApi.burstConfetti();
         safeApi.speak("太棒了");
-      } else if (avg >= 60) {
+      } else if (score >= 60) {
         safeApi.haptic("ok");
         var goodKey = "canvas_good_" + state.hanzi;
         if (!rewardedWords.has(goodKey) && !rewardedWords.has("canvas_" + state.hanzi)) {
@@ -3030,16 +3162,16 @@
         if (countMismatchPad) {
           goodMsg =
             state.pads.length === 1
-              ? avg + "% · Draw " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate to check order."
-              : avg + "% · " + countMismatchPad.text + " needs " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate." + detail;
+              ? score + "% · Draw " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate to check order."
+              : score + "% · " + countMismatchPad.text + " needs " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate." + detail;
         } else if (totalReversed > 0) {
-          goodMsg = avg + "% · Check stroke direction (left→right, top→bottom) — tap Animate." + detail;
+          goodMsg = score + "% · Check stroke direction (left→right, top→bottom) — tap Animate." + detail;
         } else if (totalOrderIssues > 0) {
-          goodMsg = avg + "% · Check stroke order — tap Animate to preview." + detail;
+          goodMsg = score + "% · Check stroke order — tap Animate to preview." + detail;
         } else if (allHaveOfficial && totalOfficial > 0) {
-          goodMsg = avg + "% · " + totalUser + "/" + totalOfficial + " strokes — Good effort! Refine balance." + detail;
+          goodMsg = score + "% · " + totalUser + "/" + totalOfficial + " strokes — Good effort! Refine balance." + detail;
         } else {
-          goodMsg = avg + "% — Good effort! Refine stroke placement." + detail;
+          goodMsg = score + "% — Good effort! Refine stroke placement." + detail;
         }
 
         setBanner(goodMsg, "ok", { stars: starCount });
@@ -3049,19 +3181,19 @@
         if (countMismatchPad) {
           lowMsg =
             state.pads.length === 1
-              ? avg + "% · Draw " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate to check order."
-              : avg + "% · " + countMismatchPad.text + " needs " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate." + detail;
+              ? score + "% · Draw " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate to check order."
+              : score + "% · " + countMismatchPad.text + " needs " + countMismatchPad.officialCount + " strokes (you drew " + countMismatchPad.userCount + ") — tap Animate." + detail;
         } else if (totalReversed > 0) {
-          lowMsg = avg + "% · Check stroke direction (left→right, top→bottom) — tap Animate." + detail;
+          lowMsg = score + "% · Check stroke direction (left→right, top→bottom) — tap Animate." + detail;
         } else if (totalOrderIssues > 0) {
-          lowMsg = avg + "% · Check stroke order — tap Animate to preview." + detail;
+          lowMsg = score + "% · Check stroke order — tap Animate to preview." + detail;
         } else {
-          lowMsg = avg + "% — Follow the Tianzige guide lines closely." + detail;
+          lowMsg = score + "% — Follow the Tianzige guide lines closely." + detail;
         }
         setBanner(lowMsg, "warn", { stars: starCount });
       }
 
-      if (!isCompact && wordCompleted && avg >= 60) {
+      if (!isCompact && wordCompleted && score >= 60) {
         setCheckBtnNext(getNextStarterWord());
       } else {
         resetCheckBtn();
@@ -3070,14 +3202,17 @@
       if (typeof options.onChecked === "function") {
         try {
           options.onChecked({
-            avg: avg,
-            score: avg,
-            passed: avg >= 60,
+            avg: score,
+            score: score,
+            rawScore: avg,
+            orderPenalty: worstOrderPenalty,
+            passed: score >= 60,
             allDone: wordCompleted,
-            excellent: avg >= 78,
+            excellent: hankoEarned,
             hankoEarned: hankoEarned,
             hanzi: state.hanzi,
-            strokeCount: totalUser
+            strokeCount: totalUser,
+            showGuide: state.showGuide
           });
         } catch (_) {}
       }
@@ -3087,6 +3222,9 @@
       clearAutoAdvance();
       clearPeek();
       cancelAnimation(false);
+      if (isCompact && root.classList) {
+        root.classList.remove("cv-compact-merged");
+      }
       if (resizeRafId !== null) {
         cancelAnimationFrame(resizeRafId);
         resizeRafId = null;
@@ -3096,7 +3234,10 @@
 
     function setLevel(lv) {
       var nextLv = normalizeLevel(lv);
-      if (nextLv === activeLevel) return;
+      if (nextLv === activeLevel) {
+        syncFrontierStarterChips();
+        return;
+      }
       var prevStarters = getStarterWords(activeLevel);
       activeLevel = nextLv;
       populateStarterChips();
@@ -3126,6 +3267,7 @@
       loadWord: loadWord,
       setLevel: setLevel,
       redraw: function () {
+        syncFrontierStarterChips();
         syncStarterChipSeals();
         updateIntelHook();
         if (state.pendingAutoIdx >= 0 && useSingleFocus()) {

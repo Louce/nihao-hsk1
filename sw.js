@@ -1,4 +1,4 @@
-const SHELL_CACHE = "nihao-shell-v18";
+const SHELL_CACHE = "nihao-shell-v19";
 const MEDIA_CACHE = "nihao-media-v1";
 
 const CORE_SHELL = [
@@ -26,6 +26,9 @@ const CORE_MEDIA = [
   "./assets/art/tones-hero.webp",
   "./assets/art/badge-master.webp",
   "./assets/art/path-hero.webp",
+  "./assets/art/boss-hsk1.webp",
+  "./assets/art/boss-hsk2.webp",
+  "./assets/art/boss-hsk3.webp",
   "./assets/fonts/nunito-600.woff2",
   "./assets/fonts/nunito-700.woff2",
   "./assets/fonts/nunito-800.woff2",

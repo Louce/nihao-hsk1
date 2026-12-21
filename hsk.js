@@ -952,6 +952,67 @@
       }));
     }
 
+    function ensureDailyNewToday() {
+      const today = todayKey();
+      if (state.newSeenDay !== today) {
+        state.newSeenDay = today;
+        state.newSeenToday = 0;
+        state.newCapBonus = 0;
+        saveDailyNew();
+      }
+    }
+
+    function recordNewWordSeen() {
+      ensureDailyNewToday();
+      state.newSeenToday += 1;
+      saveDailyNew();
+    }
+
+    const TONE_MISS_KEY = "nihao_tone_misses_v1";
+    function updateToneMissLedger(keys, missed) {
+      if (!Array.isArray(keys) || !keys.length) return;
+      const map = Object.create(null);
+      try {
+        const raw = store.get(TONE_MISS_KEY);
+        if (raw) {
+          const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+          if (parsed && typeof parsed === "object") {
+            const ks = Object.keys(parsed);
+            for (let i = 0; i < ks.length; i++) {
+              const n = Number(parsed[ks[i]]);
+              if (n > 0 && n <= 20) map[ks[i]] = n;
+            }
+          }
+        }
+      } catch (_) {}
+      let changed = false;
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (!k) continue;
+        const cur = Number(map[k]) || 0;
+        if (missed) {
+          map[k] = Math.min(20, cur + 1);
+          changed = true;
+        } else if (cur > 0) {
+          if (cur <= 1) delete map[k];
+          else map[k] = cur - 1;
+          changed = true;
+        }
+      }
+      if (changed) {
+        store.set(TONE_MISS_KEY, JSON.stringify(map));
+      }
+    }
+
+    function hasHankoSeal(hanzi) {
+      if (!hanko || typeof hanko.has !== "function" || !hanzi) return false;
+      const key = String(hanzi).trim();
+      if (!key) return false;
+      if (hanko.has(key)) return true;
+      const chars = Array.from(key).filter(function (ch) { return /[\u4e00-\u9fff]/.test(ch); });
+      return chars.length > 0 && chars.every(function (ch) { return hanko.has(ch); });
+    }
+
     function getSandhiTip(hanzi, pinyin) {
       const notes = [];
       const clauses = String(hanzi || "").split(/[，。？！,?!.;；]+/);
@@ -1272,8 +1333,9 @@
     function saveHabits(done, counts) {
       const today = todayKey();
       const existing = readHabitsRaw();
+      const mergedDone = Object.assign({}, existing.done, done || {});
       const mergedCounts = Object.assign({}, existing.counts, counts || (state ? state.habitCounts : {}));
-      store.set(HABITS_KEY, JSON.stringify({ day: today, done: done, counts: mergedCounts }));
+      store.set(HABITS_KEY, JSON.stringify({ day: today, done: mergedDone, counts: mergedCounts }));
     }
 
     function shuffleArr(arr) {
@@ -1414,6 +1476,7 @@
         wordHanzi: item.hanzi,
         wordPinyin: item.pinyin,
         wordMeaning: item.meaning,
+        toneMissKey: "s:" + item.tone,
         section: "Listening",
         subTag: "Tone",
         audio: item.speakText || item.hanzi,
@@ -1443,6 +1506,7 @@
         wordHanzi: item.hanzi,
         wordPinyin: item.pinyin,
         wordMeaning: item.meaning,
+        toneMissKey: "p:" + item.t1 + "-" + item.t2,
         section: "Listening",
         subTag: "Tone Pair",
         audio: item.speakText || item.hanzi,
@@ -1696,15 +1760,24 @@
       return false;
     }
 
-    function trackDailyQuest(kind) {
-      syncHabitsFromStore();
+    function trackDailyQuest(kind, silent) {
       if (kind !== "srs" && kind !== "quiz") return false;
-      state.habitCounts[kind] = (state.habitCounts[kind] || 0) + 1;
-      const threshold = kind === "srs" ? 3 : 5;
       let unlocked = false;
-      if (state.habitCounts[kind] >= threshold && !state.habits[kind]) {
-        state.habits[kind] = true;
-        unlocked = true;
+      if (typeof safeApi.trackQuest === "function") {
+        const res = safeApi.trackQuest(kind, 1);
+        syncHabitsFromStore();
+        unlocked = !!(res && res.newlyDone);
+      } else {
+        syncHabitsFromStore();
+        state.habitCounts[kind] = (state.habitCounts[kind] || 0) + 1;
+        const threshold = kind === "srs" ? 3 : 5;
+        if (state.habitCounts[kind] >= threshold && !state.habits[kind]) {
+          state.habits[kind] = true;
+          unlocked = true;
+        }
+        saveHabits(state.habits, state.habitCounts);
+      }
+      if (unlocked && !silent) {
         const today = todayKey();
         const doneAll = HABIT_LIST.filter(function (item) { return !!state.habits[item.id]; }).length;
         if (doneAll === HABIT_LIST.length) {
@@ -1717,7 +1790,6 @@
           earnXp(10, "+10 XP · Quest!", null, "quest_" + kind + "_" + today);
         }
       }
-      saveHabits(state.habits, state.habitCounts);
       return unlocked;
     }
 
@@ -2085,7 +2157,7 @@
       for (let i = 0; i < list.length; i++) {
         const w = list[i];
         const done = state.mastered.has(w.h);
-        const hasHanko = !!(hanko && typeof hanko.has === "function" && hanko.has(w.h));
+        const hasHanko = hasHankoSeal(w.h);
         const pop = !!animate && i < 20;
         const c = colorize(w.h, w.p);
         const chLen = Array.from(w.h).length;
@@ -3089,6 +3161,11 @@
         const q = state.exam.questions[idx];
         const ok = choice === q.answer;
         let queuedSrs = false;
+        if (q.toneMissKey) {
+          const missKeys = [q.toneMissKey];
+          if (q.subTag === "Tone Pair" && q.wordHanzi) missKeys.push(q.wordHanzi);
+          updateToneMissLedger(missKeys, !ok);
+        }
         if (ok) {
           state.exam.streak++;
           if (state.exam.streak % 5 === 0) {
@@ -3514,6 +3591,7 @@
       const exactDeck = getLevelWordsExact(target);
       const exactSet = new Set(exactDeck.map(function (w) { return w.h; }));
       const now = Date.now();
+      ensureDailyNewToday();
 
       const due = [];
       const learning = [];
@@ -3550,11 +3628,14 @@
         return (ra ? ra.due : 0) - (rb ? rb.due : 0);
       });
 
+      const dailyNewRemaining = Math.max(0, (DAILY_NEW_CAP + state.newCapBonus) - state.newSeenToday);
+
       return {
         due: due,
         learning: learning,
         fresh: fresh,
-        mastered: masteredList
+        mastered: masteredList,
+        dailyNewRemaining: dailyNewRemaining
       };
     }
 
@@ -3565,6 +3646,7 @@
       if (outcome === "scout") {
         if (!state.srs[key]) {
           state.srs[key] = { reps: 0, interval: 0, ease: 2.5, due: Date.now() };
+          recordNewWordSeen();
           saveSrs(state.srs);
           if (typeof safeApi.refreshBadges === "function") safeApi.refreshBadges();
         }
@@ -3575,42 +3657,74 @@
         return lapseWordFromQuiz(key, true);
       }
 
+      if (outcome === "hard") {
+        const now = Date.now();
+        const prev = state.srs[key];
+        const prevEase = prev && typeof prev.ease === "number"
+          ? Math.min(3.0, Math.max(1.3, prev.ease))
+          : 2.5;
+        if (!prev) {
+          recordNewWordSeen();
+        }
+        // Scaffolded / hinted / guided practice: seed/update learning step without ever graduating mastery,
+        // and avoid shortening an already-scheduled multi-day mastered interval.
+        const rec = (prev && prev.interval > 1 && prev.due > now + DAY_MS)
+          ? { reps: prev.reps, interval: prev.interval, ease: prevEase, due: prev.due }
+          : { reps: Math.max(1, prev ? (prev.reps || 0) : 0), interval: 1, ease: prevEase, due: now + DAY_MS };
+        state.srs[key] = rec;
+        if (state.currentCardHanzi === key) {
+          state.currentCardHanzi = null;
+          state.cardFlipped = false;
+        }
+        saveSrs(state.srs);
+        trackDailyQuest("srs", true);
+        notifyProgress();
+        updateHeaderCounter();
+        if (typeof safeApi.refreshBadges === "function") safeApi.refreshBadges();
+        wordsDirty = true;
+        return true;
+      }
+
       if (outcome === "good" || outcome === "easy") {
         const now = Date.now();
         const prev = state.srs[key];
-        const next = getNextIntervals(prev, now);
+        const isEarly = !!(prev && prev.due > now + 4 * 3600000);
         let rec;
 
-        if (next.isEarly) {
-          const steadyInterval = Math.max(1, prev.interval || 1);
-          const earlyEase = outcome === "easy" ? Math.min(3.0, +(next.ease + 0.05).toFixed(2)) : next.ease;
+        if (isEarly) {
+          // Freeze ease, due, interval, and reps when practiced early — never inflate intervals or graduate early!
           rec = {
-            due: now + steadyInterval * DAY_MS,
-            interval: steadyInterval,
+            due: prev.due,
+            interval: prev.interval,
             reps: prev.reps,
-            ease: earlyEase
+            ease: prev.ease
           };
-          if (rec.reps >= 2 || outcome === "easy") {
-            state.mastered.add(key);
-          }
-        } else if (outcome === "good") {
-          rec = {
-            due: now + next.goodDays * DAY_MS,
-            interval: next.goodDays,
-            reps: (prev ? prev.reps : 0) + 1,
-            ease: next.ease
-          };
-          if (rec.reps >= 2) {
-            state.mastered.add(key);
-          }
         } else {
-          rec = {
-            due: now + next.easyDays * DAY_MS,
-            interval: next.easyDays,
-            reps: (prev ? prev.reps : 0) + 1,
-            ease: Math.min(3.0, +(next.ease + 0.15).toFixed(2))
-          };
-          state.mastered.add(key);
+          if (!prev) {
+            recordNewWordSeen();
+          }
+          const next = getNextIntervals(prev, Math.max(now, prev ? prev.due : now));
+          if (outcome === "good") {
+            rec = {
+              due: now + next.goodDays * DAY_MS,
+              interval: next.goodDays,
+              reps: (prev ? prev.reps : 0) + 1,
+              ease: next.ease
+            };
+            if (rec.reps >= 2) {
+              state.mastered.add(key);
+            }
+          } else {
+            rec = {
+              due: now + next.easyDays * DAY_MS,
+              interval: next.easyDays,
+              reps: (prev ? prev.reps : 0) + 1,
+              ease: Math.min(3.0, +(next.ease + 0.15).toFixed(2))
+            };
+            if (rec.reps >= 2 || (!!prev && rec.reps >= 1)) {
+              state.mastered.add(key);
+            }
+          }
         }
 
         state.srs[key] = rec;
@@ -3620,7 +3734,7 @@
         }
         saveSrs(state.srs);
         saveMastered(state.mastered);
-        trackDailyQuest("srs");
+        trackDailyQuest("srs", true);
         notifyProgress();
         updateHeaderCounter();
         if (typeof safeApi.refreshBadges === "function") safeApi.refreshBadges();
@@ -3656,14 +3770,16 @@
       }
       if (!words.length) return false;
 
-      // Switch main tab first so any deferred level sync flushes before we seed the drill exam
-      if (typeof safeApi.openTab === "function") safeApi.openTab("hsk");
-
       const drillQs = [];
       for (let i = 0; i < words.length; i++) {
         const section = i % 2 === 0 ? "Listening" : "Reading";
-        drillQs.push(buildSingleDynamicQuestion(section, words[i]));
+        const q = buildSingleDynamicQuestion(section, words[i]);
+        if (q) drillQs.push(q);
       }
+      if (!drillQs.length) return false;
+
+      // Switch main tab first so any deferred level sync flushes before we seed the drill exam
+      if (typeof safeApi.openTab === "function") safeApi.openTab("hsk");
 
       clearWritePopupTimer();
       stopAudio();
@@ -3690,6 +3806,13 @@
         return ALL_BRIDGE_WORDS_MAP;
       },
       getExample: getExampleBridge,
+      isStandaloneInExample: function (w, ex) {
+        const wordObj = typeof w === "string" ? (WORD_MAP[w.trim()] || { h: w.trim(), p: "" }) : w;
+        if (!wordObj || !wordObj.h) return false;
+        const exObj = ex || getExampleBridge(wordObj);
+        return isStandaloneInExample(wordObj, exObj);
+      },
+      hasHankoSeal: hasHankoSeal,
       getGrammarTip: function (hanzi) {
         const key = typeof hanzi === "string" ? hanzi.trim() : (hanzi && hanzi.h ? String(hanzi.h).trim() : "");
         return (key && GRAMMAR_TIPS[key]) ? GRAMMAR_TIPS[key] : "";

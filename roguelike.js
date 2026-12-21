@@ -9,6 +9,102 @@
   var BASE_MAX_HP = 5;
   var BASE_RELIC_SLOTS = 3;
   var BASE_REROLLS = 1;
+  var MAX_SHIELD = 4;
+
+  var SYNONYM_GROUPS = [
+    ["高兴", "快乐", "开心"],
+    ["听", "听见"],
+    ["看", "看见"],
+    ["快", "很快"],
+    ["马上", "立刻"],
+    ["常常", "经常"],
+    ["一直", "总是"],
+    ["认为", "觉得"],
+    ["知道", "了解"],
+    ["特别", "非常", "十分"],
+    ["但是", "可是", "不过"],
+    ["漂亮", "好看", "美丽"],
+    ["明白", "懂"],
+    ["妈妈", "母亲"],
+    ["爸爸", "父亲"],
+    ["一点儿", "一些"]
+  ];
+
+  var SYNONYM_MAP = (function () {
+    var map = Object.create(null);
+    for (var i = 0; i < SYNONYM_GROUPS.length; i++) {
+      var grp = SYNONYM_GROUPS[i];
+      for (var j = 0; j < grp.length; j++) {
+        if (!map[grp[j]]) map[grp[j]] = [];
+        map[grp[j]].push(i);
+      }
+    }
+    return map;
+  })();
+
+  var INITIAL_CLUSTERS = [
+    ["zh", "z", "j"],
+    ["ch", "c", "q"],
+    ["sh", "s", "x"],
+    ["n", "l"],
+    ["b", "p"],
+    ["d", "t"],
+    ["g", "k"],
+    ["f", "h"]
+  ];
+
+  var ENEMY_CRESTS = {
+    tone_mimic:
+      '<svg class="enemy-crest-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 24c0-6.6 5.4-12 12-12s12 5.4 12 12-5.4 12-12 12"></path>' +
+        '<path d="M17 24c0-3.9 3.1-7 7-7s7 3.1 7 7c0 4.5-4 5.5-4 10a3 3 0 1 1-6 0"></path>' +
+        '<path d="M8 14c-2.5 3-4 6.4-4 10s1.5 7 4 10"></path>' +
+        '<path d="M40 14c2.5 3 4 6.4 4 10s-1.5 7-4 10"></path>' +
+      '</svg>',
+    sandhi_specter:
+      '<svg class="enemy-crest-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M6 30c4-12 9-12 13 0s9 12 13 0 7-12 10-8"></path>' +
+        '<path d="M8 18c5-6 10-6 15 0s11 6 17-3" opacity="0.55" stroke-dasharray="3 3"></path>' +
+        '<circle cx="19" cy="24" r="3"></circle>' +
+        '<circle cx="32" cy="22" r="3"></circle>' +
+      '</svg>',
+    minimal_shade:
+      '<svg class="enemy-crest-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="24" cy="24" r="16"></circle>' +
+        '<polygon points="24 11 35 31 13 31"></polygon>' +
+        '<circle cx="24" cy="24" r="3"></circle>' +
+        '<line x1="24" y1="4" x2="24" y2="11"></line>' +
+        '<line x1="24" y1="37" x2="24" y2="44"></line>' +
+      '</svg>',
+    char_twin:
+      '<svg class="enemy-crest-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="7" y="9" width="14" height="30" rx="3"></rect>' +
+        '<rect x="27" y="9" width="14" height="30" rx="3"></rect>' +
+        '<path d="M11 18h6M14 15v14M11 29h6"></path>' +
+        '<path d="M31 18h6M34 15v14M31 29h6"></path>' +
+      '</svg>',
+    measure_golem:
+      '<svg class="enemy-crest-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M24 6l15 6v12c0 10-6.5 15.5-15 18-8.5-2.5-15-8-15-18V12l15-6z"></path>' +
+        '<path d="M16 19l8 4 8-4"></path>' +
+        '<path d="M16 27l8 4 8-4"></path>' +
+        '<line x1="24" y1="12" x2="24" y2="36"></line>' +
+      '</svg>',
+    syntax_weaver:
+      '<svg class="enemy-crest-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="9" y="8" width="30" height="32" rx="4"></rect>' +
+        '<path d="M15 16h18M15 24h12M15 32h18"></path>' +
+        '<path d="M31 21l4 3-4 3"></path>' +
+        '<line x1="6" y1="14" x2="9" y2="14"></line>' +
+        '<line x1="39" y1="34" x2="42" y2="34"></line>' +
+      '</svg>'
+  };
+
+  var STANCES = [
+    { id: "strike", name: "Strike", icon: "sword", modality: "Cloze / Meaning", effect: "1.0× DMG · +1 Combo" },
+    { id: "break", name: "Break", icon: "scroll", modality: "Forge / Blind", effect: "1.7× DMG · Shatters Armor" },
+    { id: "guard", name: "Guard", icon: "shield", modality: "Tone Parry", effect: "0.8× DMG · +1 Shield (+2 vs Heavy)" }
+  ];
 
   var REALM_META = {
     1: {
@@ -112,7 +208,7 @@
     clause_cue: {
       id: "clause_cue",
       name: "Clause Cue",
-      desc: "Reveals Grammar Tip on Sentence Forge/Cloze & 2x Sentence Crit at 3+ combo.",
+      desc: "Reveals Grammar Tip on Sentence Forge/Cloze & +65% Sentence Crit at 3+ combo.",
       starter: true,
       icon: "scroll"
     },
@@ -125,7 +221,7 @@
     radical_scout: {
       id: "radical_scout",
       name: "Radical Scout",
-      desc: "Displays Hanzi component memory hooks during combat.",
+      desc: "Shows Hanzi radical components during combat (full hook post-answer).",
       icon: "eye"
     },
     first_stroke_ghost: {
@@ -155,7 +251,7 @@
     sentence_crit: {
       id: "sentence_crit",
       name: "Sentence Crit",
-      desc: "2x DMG against Realm Bosses on Sentence Forge strikes.",
+      desc: "+75% DMG against Realm Bosses on Sentence Forge strikes.",
       icon: "bolt"
     },
     sandhi_compass: {
@@ -201,7 +297,7 @@
     {
       id: "fast_ear",
       name: "Swift Ear Pact",
-      cost: "Tighter 1.9s Perfect Parry window.",
+      cost: "Tighter 0.78x post-audio Parry window.",
       reward: "Gain +1 random Relic immediately.",
       icon: "ear"
     },
@@ -209,7 +305,7 @@
       id: "no_guide",
       name: "Unguided Brush Pact",
       cost: "Stroke guides disabled on all Canvas Finishers.",
-      reward: "2x Canvas DMG & +1 Max HP (+1 Heal).",
+      reward: "+75% Canvas DMG & +1 Max HP (+1 Heal).",
       icon: "brush"
     },
     {
@@ -489,6 +585,252 @@
     return Array.from(String(text || "")).filter(isCjkChar);
   }
 
+  function areSynonyms(h1, h2) {
+    if (!h1 || !h2) return false;
+    if (h1 === h2) return true;
+    var g1 = SYNONYM_MAP[h1];
+    var g2 = SYNONYM_MAP[h2];
+    if (!g1 || !g2) return false;
+    for (var i = 0; i < g1.length; i++) {
+      if (g2.indexOf(g1[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function normalizeMeaning(m) {
+    return String(m || "")
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/[^a-z0-9\u4e00-\u9fff,;\/\s-]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function meaningsCollide(m1, m2) {
+    var a = normalizeMeaning(m1);
+    var b = normalizeMeaning(m2);
+    if (!a || !b) return false;
+    if (a === b) return true;
+    var pa = a.split(/[,;\/]/)[0].trim();
+    var pb = b.split(/[,;\/]/)[0].trim();
+    if (pa.length >= 2 && pb.length >= 2 && pa === pb) return true;
+    return false;
+  }
+
+  function extractRadicalTokens(hanzi) {
+    var tokens = Object.create(null);
+    var intelMap = window.NIHAO_HANZI_INTEL;
+    if (!intelMap || typeof intelMap !== "object") return tokens;
+    var chars = extractCjkArray(hanzi);
+    for (var i = 0; i < chars.length; i++) {
+      var entry = intelMap[chars[i]];
+      if (!entry || !entry.comp) continue;
+      if (entry.comp === "Pictograph" || entry.comp === "Ideograph") continue;
+      var parts = String(entry.comp).split("+");
+      for (var p = 0; p < parts.length; p++) {
+        var seg = parts[p].trim();
+        if (!seg) continue;
+        var first = Array.from(seg)[0];
+        if (first && first.charCodeAt(0) > 127) {
+          tokens[first] = true;
+        }
+      }
+    }
+    return tokens;
+  }
+
+  function stripPinyinTones(py) {
+    return String(py || "")
+      .toLowerCase()
+      .replace(/[āáǎà]/g, "a")
+      .replace(/[ēéěè]/g, "e")
+      .replace(/[īíǐì]/g, "i")
+      .replace(/[ōóǒò]/g, "o")
+      .replace(/[ūúǔù]/g, "u")
+      .replace(/[ǖǘǚǜü]/g, "v")
+      .trim();
+  }
+
+  function extractPinyinInitial(py) {
+    var clean = stripPinyinTones(py).split(/[\s'·-]+/)[0] || "";
+    var m = clean.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/);
+    return m ? m[1] : "";
+  }
+
+  function isCloseInitial(i1, i2) {
+    if (!i1 && !i2) return true;
+    if (!i1 || !i2) return false;
+    if (i1 === i2) return true;
+    for (var i = 0; i < INITIAL_CLUSTERS.length; i++) {
+      if (INITIAL_CLUSTERS[i].indexOf(i1) !== -1 && INITIAL_CLUSTERS[i].indexOf(i2) !== -1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isSamePinyin(p1, p2) {
+    var a = String(p1 || "").toLowerCase().replace(/[\s'·-]+/g, "");
+    var b = String(p2 || "").toLowerCase().replace(/[\s'·-]+/g, "");
+    return !!(a && b && a === b);
+  }
+
+  function guessWordPos(word) {
+    if (!word) return "other";
+    var u = String(word.u || "").toLowerCase();
+    var m = String(word.m || "").toLowerCase().trim();
+    if (/\bmeasure word\b|\bclassifier\b/.test(m)) return "measure";
+    if (/\bparticle\b/.test(m)) return "particle";
+    if (u.indexOf("number") !== -1 || /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|\d+)\b/.test(m)) return "number";
+    if (u.indexOf("pronoun") !== -1 || /^(i|me|you|he|him|she|her|we|us|they|them|this|that|who|what|which)\b/.test(m)) return "pronoun";
+    if (u.indexOf("time") !== -1 || u.indexOf("date") !== -1) return "time";
+    if (u.indexOf("verb") !== -1 || /^to\s+[a-z]/.test(m)) return "verb";
+    if (u.indexOf("adj") !== -1 || u.indexOf("desc") !== -1 || u.indexOf("feeling") !== -1) return "adj";
+    if (u.indexOf("conj") !== -1 || u.indexOf("grammar") !== -1 || u.indexOf("adverb") !== -1) return "function";
+    if (u.indexOf("people") !== -1 || u.indexOf("place") !== -1 || u.indexOf("food") !== -1 || u.indexOf("thing") !== -1) return "noun";
+    return "other";
+  }
+
+  /**
+   * Smart confusable distractor selector:
+   * Scores candidates by same unit (+4), same POS (+3), same CJK length (+3), shared radical (+4),
+   * and close toneless pinyin initial (+2), while excluding identical meanings, synonyms, & exact homophones.
+   */
+  function pickSmartDistractors(target, pool, count, rngFn) {
+    var need = Math.max(1, Number(count) || 3);
+    if (!target || !Array.isArray(pool) || !pool.length) return [];
+    var rnd = typeof rngFn === "function" ? rngFn : Math.random;
+    var targetLen = extractCjkArray(target.h).length;
+    var targetRads = extractRadicalTokens(target.h);
+    var targetRadKeys = Object.keys(targetRads);
+    var targetInit = extractPinyinInitial(target.p || "");
+    var targetUnit = target.u || "";
+    var targetPos = guessWordPos(target);
+    var seenHanzi = Object.create(null);
+    seenHanzi[target.h] = true;
+
+    var scored = [];
+    var fallback = [];
+    for (var i = 0; i < pool.length; i++) {
+      var cand = pool[i];
+      if (!cand || !cand.h || seenHanzi[cand.h]) continue;
+      seenHanzi[cand.h] = true;
+      if (areSynonyms(target.h, cand.h) || meaningsCollide(target.m, cand.m) || isSamePinyin(target.p, cand.p)) {
+        continue;
+      }
+      var score = 0;
+      var candPos = guessWordPos(cand);
+      if (targetUnit && cand.u && cand.u === targetUnit) score += 4;
+      if (targetPos !== "other" && candPos === targetPos) score += 3;
+      else if ((targetPos === "measure" || targetPos === "particle" || targetPos === "number") && candPos !== targetPos) score -= 4;
+      else if ((candPos === "measure" || candPos === "particle") && targetPos !== candPos) score -= 3;
+      if (extractCjkArray(cand.h).length === targetLen) score += 3;
+      if (targetRadKeys.length) {
+        var cRads = extractRadicalTokens(cand.h);
+        var shared = false;
+        for (var r = 0; r < targetRadKeys.length; r++) {
+          if (cRads[targetRadKeys[r]]) {
+            shared = true;
+            break;
+          }
+        }
+        if (shared) score += 4;
+      }
+      if (isCloseInitial(targetInit, extractPinyinInitial(cand.p || ""))) score += 2;
+      scored.push({ word: cand, score: score, jitter: rnd() * 1.4 });
+    }
+
+    scored.sort(function (a, b) {
+      return (b.score + b.jitter) - (a.score + a.jitter);
+    });
+
+    var picked = [];
+    for (var k = 0; k < scored.length && picked.length < need; k++) {
+      var w = scored[k].word;
+      var dup = false;
+      for (var p = 0; p < picked.length; p++) {
+        if (areSynonyms(picked[p].h, w.h) || meaningsCollide(picked[p].m, w.m) || isSamePinyin(picked[p].p, w.p)) {
+          dup = true;
+          break;
+        }
+      }
+      if (!dup) picked.push(w);
+      else fallback.push(w);
+    }
+
+    for (var f = 0; f < fallback.length && picked.length < need; f++) {
+      picked.push(fallback[f]);
+    }
+    return picked;
+  }
+
+  /**
+   * Rotating telegraphed enemy intent generator (deterministic per enemy + turn).
+   */
+  function rollEnemyNextIntent(run, combat) {
+    var enemy = combat && combat.enemy;
+    if (!enemy) return { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
+    var turn = combat.turn || 0;
+
+    if (enemy.sealActive) {
+      return {
+        kind: "special",
+        label: enemy.isFinalMandate ? "Final Mandate" : "Seal Ward",
+        dmg: 1,
+        isSpecial: true
+      };
+    }
+
+    if (enemy.isBoss) {
+      if (enemy.id === "crane") {
+        if (turn % 2 === 1) return { kind: "heavy", label: "Heavy · -2 HP", dmg: 2, isHeavy: true };
+        return { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 };
+      }
+      if (enemy.id === "serpent") {
+        if (turn % 3 === 1) return { kind: "heavy", label: "Heavy · -2 HP", dmg: 2, isHeavy: true };
+        if (turn % 3 === 2) return { kind: "fortify", label: "Fortify · +1 Armor", dmg: 1, fortify: 1, isFortify: true };
+        return enemy.phase >= 2
+          ? { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 }
+          : { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
+      }
+      // HSK 3 Emperor's Broken Seal
+      if (enemy.phase === 2) {
+        if (combat.justEnteredPhase2 || turn % 2 === 0) {
+          return { kind: "heavy", label: "Heavy Blind · -2 HP", dmg: 2, isHeavy: true, forceBlind: true };
+        }
+        return { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1, forceBlind: true };
+      }
+      if (turn % 3 === 1) return { kind: "heavy", label: "Heavy · -2 HP", dmg: 2, isHeavy: true };
+      if (turn % 3 === 2) return { kind: "fortify", label: "Fortify · +1 Armor", dmg: 1, fortify: 1, isFortify: true };
+      return { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
+    }
+
+    if (enemy.isElite) {
+      if (turn % 2 === 1) return { kind: "heavy", label: "Heavy · -2 HP", dmg: 2, isHeavy: true };
+      if ((enemy.id === "measure_golem" || enemy.id === "syntax_weaver") && turn % 3 === 2) {
+        return { kind: "fortify", label: "Fortify · +1 Armor", dmg: 1, fortify: 1, isFortify: true };
+      }
+      if (enemy.id === "sandhi_specter" || enemy.id === "minimal_shade" || enemy.id === "tone_mimic") {
+        return { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 };
+      }
+      return { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
+    }
+
+    if (enemy.id === "measure_golem" || enemy.id === "syntax_weaver") {
+      if (turn % 2 === 1) return { kind: "fortify", label: "Fortify · +1 Armor", dmg: 1, fortify: 1, isFortify: true };
+      return { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
+    }
+
+    if (enemy.id === "tone_mimic" || enemy.id === "sandhi_specter" || enemy.id === "minimal_shade" || combat.nodeType === "ambush") {
+      if (turn % 2 === 0) return { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 };
+      return { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
+    }
+
+    return turn % 2 === 1
+      ? { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 }
+      : { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
+  }
+
   function buildWordDictSet(wordMap) {
     var set = Object.create(null);
     var i;
@@ -693,16 +1035,29 @@
     };
   }
 
+  function calcHankoPower(hankoCount) {
+    var count = Math.max(0, Math.floor(Number(hankoCount) || 0));
+    var cappedBonus = Math.min(4, Math.floor(count / 10));
+    return {
+      count: count,
+      startShield: count >= 5 ? 1 : 0,
+      dmgBonus: cappedBonus,
+      bonusDmg: cappedBonus
+    };
+  }
+
   /**
-   * Pure damage calculator for combat strikes (also testable in unit smoke tests).
+   * Pure damage calculator for combat strikes (Balatro additive crit stacking capped at 2.75x).
    */
   function calcCombatDamage(params) {
     var moveType = params.moveType || "cloze";
+    var stance = params.stance || null;
     var relics = params.relics || [];
     var pacts = params.pacts || [];
     var combo = Math.max(0, Number(params.combo) || 0);
     var bonusDmg = Math.max(0, Number(params.bonusDmg) || 0);
     var isDue = !!params.isDue;
+    var isEcho = !!params.isEcho;
     var isBoss = !!params.isBoss;
     var enemyArmor = Math.max(0, Number(params.enemyArmor) || 0);
     var isPerfectParry = !!params.isPerfectParry;
@@ -711,70 +1066,97 @@
     var hasRelic = function (id) { return relics.indexOf(id) !== -1; };
     var hasPact = function (id) { return pacts.indexOf(id) !== -1; };
 
-    var dmg = 18;
+    var baseDmg = 18;
+    var mult = 1.0;
+    var armorFlat = 0;
     var isCrit = false;
+    var isGraze = false;
     var armorBroken = false;
     var armorChipped = false;
     var tags = [];
 
     if (moveType === "tone_parry") {
-      dmg = 16 + (hasRelic("tone_echo") ? 4 : 0);
+      baseDmg = 16 + (hasRelic("tone_echo") ? 4 : 0);
+      if (stance === "guard") {
+        baseDmg = Math.round(baseDmg * 0.8);
+      }
       if (isPerfectParry) {
-        dmg = Math.round(dmg * 1.25);
+        mult += 0.25;
         isCrit = true;
         tags.push("PARRY");
       }
     } else if (moveType === "sentence_forge") {
-      dmg = 26;
+      baseDmg = stance === "break" ? Math.round(18 * 1.7) : 26;
       if (enemyArmor > 0) {
-        dmg += 10;
+        armorFlat += 10;
         armorBroken = true;
         tags.push("ARMOR BREAK");
       }
       if (hasRelic("clause_cue") && combo >= 3) {
-        dmg = Math.round(dmg * 2);
+        mult += 0.65;
         isCrit = true;
-        tags.push("CLAUSE CRIT");
+        tags.push("CLAUSE +65%");
       }
       if (hasRelic("sentence_crit") && isBoss) {
-        dmg = Math.round(dmg * 2);
+        mult += 0.75;
         isCrit = true;
-        tags.push("BOSS CRIT");
+        tags.push("BOSS +75%");
       }
     } else if (moveType === "brush_finisher") {
       var effScore = canvasScore == null ? 0 : canvasScore;
-      var mult = 0.5;
+      baseDmg = stance === "guard" ? Math.round(20 * 0.65) : 20;
       if (effScore >= 78) {
-        mult = 2.5;
+        mult += 1.5;
         isCrit = true;
         armorBroken = enemyArmor > 0;
-        tags.push("2.5x CRIT");
+        tags.push(stance === "guard" ? "PERFECT SHIELD" : "2.5x CRIT");
       } else if (effScore >= 60) {
-        mult = 1.6;
+        mult += 0.6;
         armorBroken = enemyArmor > 0;
-        tags.push("1.6x SEAL");
+        tags.push(stance === "guard" ? "INK GUARD" : "1.6x SEAL");
       } else {
         mult = 0.5;
+        isGraze = true;
         tags.push("GRAZE");
       }
-      dmg = Math.round(20 * mult);
-      if (hasPact("no_guide") && effScore >= 60) {
-        dmg = Math.round(dmg * 2);
+      if (!isGraze && hasPact("no_guide") && effScore >= 60) {
+        mult += 0.75;
         isCrit = true;
-        tags.push("UNGUIDED 2x");
+        tags.push("UNGUIDED +75%");
       }
     } else {
-      dmg = 18;
+      baseDmg = 18;
+      if (stance === "break") {
+        mult += 0.7;
+        if (enemyArmor > 0) {
+          armorBroken = true;
+          tags.push("ARMOR BREAK");
+        }
+      }
     }
 
-    dmg += bonusDmg;
+    if (!isGraze) {
+      if (combo >= 3) {
+        mult += 0.15;
+        tags.push("FOCUS +15%");
+      }
+      if (isEcho) {
+        mult += 0.35;
+        tags.push("ECHO +35%");
+      }
+    }
+
+    var cappedMult = isGraze ? 0.5 : Math.min(2.75, +mult.toFixed(4));
+    var flatBonus = bonusDmg + armorFlat;
     if (isDue && hasRelic("srs_surge")) {
-      dmg += 5;
+      flatBonus += 5;
       tags.push("SRS +5");
     }
-    if (combo > 1) {
-      dmg += Math.min(10, (combo - 1) * 2);
+    if (combo > 1 && !isGraze) {
+      flatBonus += Math.min(10, (combo - 1) * 2);
     }
+
+    var dmg = Math.round(baseDmg * cappedMult) + flatBonus;
 
     if (enemyArmor > 0 && !armorBroken) {
       dmg = Math.max(6, Math.round(dmg * 0.6));
@@ -786,6 +1168,7 @@
 
     return {
       damage: Math.max(1, dmg),
+      mult: cappedMult,
       isCrit: isCrit,
       armorBroken: armorBroken,
       armorChipped: armorChipped,
@@ -867,6 +1250,14 @@
     segmentSentenceChunks: segmentSentenceChunks,
     tokenizeChinese: tokenizeChinese,
     calcCombatDamage: calcCombatDamage,
+    getHankoPower: calcHankoPower,
+    pickSmartDistractors: pickSmartDistractors,
+    areSynonyms: areSynonyms,
+    rollEnemyNextIntent: rollEnemyNextIntent,
+    MAX_SHIELD: MAX_SHIELD,
+    STANCES: STANCES,
+    ENEMY_CRESTS: ENEMY_CRESTS,
+    SYNONYM_GROUPS: SYNONYM_GROUPS,
     RELICS: RELICS,
     PACTS: PACTS,
     ASCENSIONS: ASCENSIONS
@@ -878,6 +1269,7 @@
         setLevel: function () {},
         refresh: function () {},
         pauseTimers: function () {},
+        handleBack: function () { return false; },
         getActiveSummary: function () { return null; }
       };
     }
@@ -951,6 +1343,12 @@
         if (api && typeof api.openTab === "function") {
           try { api.openTab(tabId); } catch (_) {}
         }
+      },
+      openCanvas: function (hanzi, pinyin, meaning) {
+        if (api && typeof api.openCanvas === "function") {
+          try { api.openCanvas(hanzi, pinyin, meaning); return true; } catch (_) {}
+        }
+        return false;
       },
       refreshBadges: function () {
         if (api && typeof api.refreshBadges === "function") {
@@ -1102,6 +1500,106 @@
       return null;
     }
 
+    function isWordDue(wordOrHanzi) {
+      var h = typeof wordOrHanzi === "string" ? wordOrHanzi : (wordOrHanzi && wordOrHanzi.h);
+      if (!h) return false;
+      var rec = getSrsRecord(h);
+      return !!(rec && rec.due <= Date.now());
+    }
+
+    function hasAudioForChunk(text) {
+      var clean = String(text || "").trim();
+      if (!clean) return false;
+      if (window.OFFLINE_AUDIO && typeof window.OFFLINE_AUDIO === "object" && Object.keys(window.OFFLINE_AUDIO).length > 0) {
+        return !!window.OFFLINE_AUDIO[clean];
+      }
+      var wordMap = getAllWordsMap();
+      return !!wordMap[clean];
+    }
+
+    function getHankoPower(hankoCountOverride) {
+      var count = 0;
+      if (typeof hankoCountOverride === "number") {
+        count = hankoCountOverride;
+      } else if (safeApi.hanko && typeof safeApi.hanko.count === "function") {
+        try { count = Number(safeApi.hanko.count()) || 0; } catch (_) {}
+      }
+      return calcHankoPower(count);
+    }
+
+    function enqueueEchoWord(run, hanzi, stage, turnDelayOrSource, maybeSource) {
+      if (!run || !hanzi) return;
+      if (!Array.isArray(run.echoQueue)) run.echoQueue = [];
+      var st = Math.max(1, Math.min(3, Number(stage) || 1));
+      var turnDelay = 2;
+      var source = "scout";
+      if (typeof turnDelayOrSource === "string") {
+        source = turnDelayOrSource || "scout";
+        turnDelay = source === "scout" ? 1 : 2;
+      } else {
+        turnDelay = Math.max(1, Number(turnDelayOrSource) || 2);
+        if (maybeSource) source = maybeSource;
+      }
+      var dueAt = (run.totalTurns || 0) + turnDelay;
+      for (var i = 0; i < run.echoQueue.length; i++) {
+        if (run.echoQueue[i].hanzi === hanzi) {
+          if (source === "miss") {
+            run.echoQueue[i].stage = Math.max(1, Math.min(run.echoQueue[i].stage || 1, st));
+          } else {
+            run.echoQueue[i].stage = Math.max(run.echoQueue[i].stage || 1, st);
+          }
+          run.echoQueue[i].dueAtTurn = Math.min(run.echoQueue[i].dueAtTurn || dueAt, dueAt);
+          if (source) run.echoQueue[i].source = source;
+          return;
+        }
+      }
+      if (run.echoQueue.length >= 12) run.echoQueue.shift();
+      run.echoQueue.push({
+        hanzi: hanzi,
+        stage: st,
+        dueAtTurn: dueAt,
+        source: source
+      });
+    }
+
+    function popDueEchoWord(run, opts) {
+      if (!run || !Array.isArray(run.echoQueue) || !run.echoQueue.length) return null;
+      var nowTurn = run.totalTurns || 0;
+      var avoidHanzi = opts && opts.avoidHanzi ? opts.avoidHanzi : "";
+      var requireSentence = !!(opts && opts.requireSentence);
+      var wordMap = getAllWordsMap();
+      for (var i = 0; i < run.echoQueue.length; i++) {
+        var entry = run.echoQueue[i];
+        if (!entry || !entry.hanzi) continue;
+        if (nowTurn < (entry.dueAtTurn || 0)) continue;
+        if (avoidHanzi && entry.hanzi === avoidHanzi && run.echoQueue.length > 1) continue;
+        var w = wordMap[entry.hanzi];
+        if (!w) {
+          run.echoQueue.splice(i, 1);
+          i--;
+          continue;
+        }
+        if (requireSentence) {
+          var ex = getExample(w);
+          if (!ex || extractCjkArray(ex.h).length < 4) continue;
+        }
+        run.echoQueue.splice(i, 1);
+        return { word: w, stage: entry.stage || 1, source: entry.source || "scout" };
+      }
+      return null;
+    }
+
+    function hasDueEchoReady(run) {
+      if (!run || !Array.isArray(run.echoQueue) || !run.echoQueue.length) return false;
+      var nowTurn = run.totalTurns || 0;
+      var wordMap = getAllWordsMap();
+      for (var i = 0; i < run.echoQueue.length; i++) {
+        var e = run.echoQueue[i];
+        if (e && e.hanzi && wordMap[e.hanzi] && nowTurn >= (e.dueAtTurn || 0)) return true;
+      }
+      return false;
+    }
+
     function recordCombatResult(hanzi, outcome) {
       if (!hanzi) return;
       var b = getBridge();
@@ -1132,13 +1630,35 @@
               due: Array.isArray(p.due) ? p.due : [],
               learning: Array.isArray(p.learning) ? p.learning : [],
               fresh: Array.isArray(p.fresh) ? p.fresh : [],
-              mastered: Array.isArray(p.mastered) ? p.mastered : []
+              mastered: Array.isArray(p.mastered) ? p.mastered : [],
+              dailyNewRemaining: typeof p.dailyNewRemaining === "number" ? p.dailyNewRemaining : Infinity
             };
           }
         } catch (_) {}
       }
       var words = getLevelWords(lv);
-      return { due: [], learning: [], fresh: words.slice(), mastered: [] };
+      return { due: [], learning: [], fresh: words.slice(), mastered: [], dailyNewRemaining: Infinity };
+    }
+
+    function isStandaloneExample(word, ex) {
+      if (!word || !word.h || !ex || !ex.h) return false;
+      if (ex.h.indexOf(word.h) === -1 || ex.h.length <= word.h.length + 1) return false;
+      var b = getBridge();
+      if (b && typeof b.isStandaloneInExample === "function") {
+        try { return !!b.isStandaloneInExample(word, ex); } catch (_) {}
+      }
+      return true;
+    }
+
+    function formatRadicalCompOnly(intel) {
+      if (!intel || !Array.isArray(intel.items) || !intel.items.length) return "";
+      var parts = [];
+      for (var i = 0; i < intel.items.length; i++) {
+        var it = intel.items[i];
+        if (!it || !it.comp) continue;
+        parts.push((it.ch ? it.ch + " (" : "(") + it.comp + ")");
+      }
+      return parts.join(" · ");
     }
 
     function loadToneMisses() {
@@ -1198,12 +1718,13 @@
     };
 
     var activeTimers = new Set();
-    var activeIntervals = new Set();
     var storyPlayGen = 0;
     var isPlayingStory = false;
     var activeStoryLineIdx = -1;
     var lastCombatFloatText = null;
     var activeCanvasCleanup = null;
+    var isArchiveOpen = false;
+    var isConfirmSheetOpen = false;
 
     function setSafeTimeout(fn, ms) {
       var id = setTimeout(function () {
@@ -1214,21 +1735,21 @@
       return id;
     }
 
-    function setSafeInterval(fn, ms) {
-      var id = setInterval(fn, ms);
-      activeIntervals.add(id);
-      return id;
-    }
-
     function clearTimers() {
       activeTimers.forEach(function (id) {
         clearTimeout(id);
       });
       activeTimers.clear();
-      activeIntervals.forEach(function (id) {
-        clearInterval(id);
-      });
-      activeIntervals.clear();
+    }
+
+    function resetStoryPlaybackInContainer(container) {
+      if (!container || typeof container.querySelectorAll !== "function") return;
+      var lines = container.querySelectorAll(".story-line.active");
+      for (var i = 0; i < lines.length; i++) lines[i].classList.remove("active");
+      var playBtns = container.querySelectorAll('[data-action="story-play-all"]');
+      for (var j = 0; j < playBtns.length; j++) {
+        playBtns[j].innerHTML = ico("play") + "<span>Play All</span>";
+      }
     }
 
     function pauseTimers() {
@@ -1237,16 +1758,17 @@
       isPlayingStory = false;
       activeStoryLineIdx = -1;
       safeApi.stopAudio();
-      var lines = rootEl.querySelectorAll(".story-line.active");
-      for (var i = 0; i < lines.length; i++) lines[i].classList.remove("active");
-      var playBtn = rootEl.querySelector('[data-action="story-play-all"]');
-      if (playBtn) {
-        playBtn.innerHTML = ico("play") + "<span>Play All</span>";
-      }
+      resetStoryPlaybackInContainer(rootEl);
+      var sheetBody = document.getElementById("sheetBody");
+      if (sheetBody) resetStoryPlaybackInContainer(sheetBody);
     }
 
     function onVisibilityChange() {
-      if (document.hidden) pauseTimers();
+      if (document.hidden) {
+        pauseTimers();
+      } else {
+        resumeParryTimerIfActive();
+      }
     }
     document.addEventListener("visibilitychange", onVisibilityChange);
 
@@ -1258,9 +1780,61 @@
       safeApi.storageSet(RUN_STORAGE_KEY, JSON.stringify(runsStore));
     }
 
+    function ensureRunSchema(run) {
+      if (!run || typeof run !== "object") return run;
+      if (!Array.isArray(run.echoQueue)) run.echoQueue = [];
+      if (typeof run.totalTurns !== "number") {
+        run.totalTurns = run.combat ? (Number(run.combat.turn) || 0) : 0;
+      }
+      if (typeof run.totalShardsEarned !== "number") {
+        run.totalShardsEarned = Math.max(0, Number(run.shards) || 0);
+      }
+      run.shield = Math.max(0, Math.min(MAX_SHIELD, Number(run.shield) || 0));
+      if (!run.scoutedWords || typeof run.scoutedWords !== "object") {
+        run.scoutedWords = Object.create(null);
+      }
+      if (run.phase === "combat" && run.hp <= 0) {
+        run.hp = 0;
+        run.phase = "defeat";
+        run.combat = null;
+        if (!run.summary) {
+          var att = (run.stats && run.stats.attempts) || 0;
+          var cor = (run.stats && run.stats.correct) || 0;
+          run.summary = {
+            bankedShards: 0,
+            floorReached: Math.max(1, run.floor || 1),
+            accuracy: att > 0 ? Math.round((cor / att) * 100) : 0
+          };
+        }
+      }
+      if (run.combat && Array.isArray(run.combat.returnQueue) && run.combat.returnQueue.length) {
+        for (var i = 0; i < run.combat.returnQueue.length; i++) {
+          var rq = run.combat.returnQueue[i];
+          if (rq && rq.hanzi) enqueueEchoWord(run, rq.hanzi, 1, 1, "scout");
+        }
+        run.combat.returnQueue = [];
+      }
+      if (run.combat) {
+        if (typeof run.combat.nextFinisherAt !== "number") {
+          run.combat.nextFinisherAt = hasRelic(run, "ink_shield") ? 2 : 3;
+        }
+      }
+      if (run.combat && run.combat.enemy) {
+        if (!run.combat.enemy.nextIntent) {
+          run.combat.enemy.nextIntent = rollEnemyNextIntent(run, run.combat);
+          run.combat.enemy.intent = run.combat.enemy.nextIntent.label;
+        }
+        if (typeof run.combat.enemy.prevHp !== "number") {
+          run.combat.enemy.prevHp = run.combat.enemy.hp;
+        }
+      }
+      return run;
+    }
+
     function getRun(lv) {
       var key = String(normalizeLevel(lv != null ? lv : currentLevel));
-      return runsStore.byLevel[key] || null;
+      var r = runsStore.byLevel[key] || null;
+      return r ? ensureRunSchema(r) : null;
     }
 
     function setRun(runObj, lv) {
@@ -1296,7 +1870,7 @@
       }
       var prog = getProgressForLevel(targetLv);
       var ratio = prog.total > 0 ? prog.done / prog.total : 0;
-      var pct = Math.round(ratio * 100);
+      var pct = Math.floor(ratio * 100);
       var masteryOk = ratio >= 0.8;
       var prevOk = realm.bestAsc >= 4;
       if (prevOk && masteryOk) return { unlocked: true, reason: "" };
@@ -1315,6 +1889,24 @@
 
     function hasPact(run, id) {
       return !!(run && Array.isArray(run.pacts) && run.pacts.indexOf(id) !== -1);
+    }
+
+    function isBlindAlreadyDefault(run) {
+      return !!(run && (run.level >= 3 || run.ascension >= 2));
+    }
+
+    function getPactDisplay(run, pact) {
+      if (!pact) return { id: "", name: "", cost: "", reward: "", icon: "pact" };
+      if (pact.id === "blind_hanzi" && isBlindAlreadyDefault(run)) {
+        return {
+          id: pact.id,
+          name: "Iron Blind Pact",
+          cost: "No Pinyin + Tough Foes (+20% Enemy HP).",
+          reward: "2x Ink Shards for the rest of this run.",
+          icon: pact.icon
+        };
+      }
+      return pact;
     }
 
     function getShardMultiplier(run) {
@@ -1365,7 +1957,7 @@
     }
 
     // ---------- Start / Complete / Abandon Run ----------
-    function startNewRun(lv, styleId, ascLevel) {
+    function startNewRun(lv, styleId, ascLevel, opts) {
       pauseTimers();
       var targetLv = normalizeLevel(lv);
       var lock = getAscensionLockState(targetLv, ascLevel);
@@ -1377,6 +1969,15 @@
       }
 
       var maxHp = getMaxHpForMeta();
+      var hankoPower = getHankoPower();
+      var startPacts = [];
+      if (opts && Array.isArray(opts.pacts)) {
+        for (var p = 0; p < opts.pacts.length; p++) {
+          if (opts.pacts[p] && startPacts.indexOf(opts.pacts[p]) === -1) {
+            startPacts.push(opts.pacts[p]);
+          }
+        }
+      }
       var seed = (Date.now() ^ ((meta.totalRuns + 1) * 2654435761) ^ (targetLv * 9973)) >>> 0;
       var run = {
         id: "run_" + Date.now() + "_" + targetLv,
@@ -1386,18 +1987,21 @@
         seed: seed,
         hp: maxHp,
         maxHp: maxHp,
-        shield: 0,
+        shield: hankoPower.startShield,
         shards: 0,
         totalShardsEarned: 0,
-        bonusDmg: 0,
+        bonusDmg: hankoPower.bonusDmg,
+        hankoPowerAtStart: hankoPower,
         relics: [styleObj.starterRelic],
         relicCap: getRelicCapForMeta(),
         rerollsLeft: getRerollsForMeta(),
-        pacts: [],
+        pacts: startPacts,
         secondBrushUsed: false,
         lanternFloorUsed: 0,
         lanternFloorNum: 0,
         scoutedWords: Object.create(null),
+        echoQueue: [],
+        totalTurns: 0,
         seenStories: [],
         missedWords: [],
         stats: {
@@ -1411,6 +2015,7 @@
         },
         map: generateRunMap(seed, targetLv),
         currentNodeId: null,
+        prevClearedNodeId: null,
         visitedNodeIds: [],
         floor: 0,
         phase: "map", // "map" | "combat" | "relic_draft" | "story" | "pact" | "shrine" | "shop" | "victory" | "defeat"
@@ -1427,13 +2032,17 @@
       saveMeta();
       setRun(run, targetLv);
       safeApi.haptic("ok");
+      safeApi.refreshBadges();
       render();
     }
 
     function finishNodeAndReturnToMap(run, nextPhaseOverride) {
       if (!run) return;
       var node = getNodeById(run, run.currentNodeId);
-      if (node) node.cleared = true;
+      if (node) {
+        node.cleared = true;
+        run.prevClearedNodeId = node.id;
+      }
       run.combat = null;
       run.story = null;
       run.pactRoom = null;
@@ -1450,14 +2059,17 @@
       if (!run) return;
       if (fatalWord && fatalWord.h) recordMissedWord(run, fatalWord);
 
-      var banked = Math.floor((run.shards || 0) * 0.5);
+      var earnedTotal = Math.max(run.shards || 0, run.totalShardsEarned || 0);
+      var banked = Math.floor(earnedTotal * 0.5);
       meta.shards += banked;
       saveMeta();
 
       run.hp = 0;
       run.phase = "defeat";
+      run.combat = null;
       run.summary = {
         bankedShards: banked,
+        totalShardsEarned: earnedTotal,
         floorReached: Math.max(1, run.floor || 1),
         accuracy: run.stats.attempts > 0 ? Math.round((run.stats.correct / run.stats.attempts) * 100) : 0
       };
@@ -1469,14 +2081,22 @@
       render();
     }
 
-    function triggerVictory(run) {
+    function triggerVictory(run, extraInfo) {
       pauseTimers();
       if (!run) return;
       var bossNode = getNodeById(run, run.currentNodeId);
-      if (bossNode) bossNode.cleared = true;
+      if (bossNode) {
+        bossNode.cleared = true;
+        run.prevClearedNodeId = bossNode.id;
+      }
+
+      var cleanBonus = 0;
+      if (run.combat && run.combat.missesInRoom === 0 && hasRelic(run, "clean_room")) {
+        cleanBonus = addRunShards(run, 12);
+      }
 
       var clearBonus = addRunShards(run, 30 + run.ascension * 10);
-      var banked = run.shards;
+      var banked = Math.max(run.shards || 0, run.totalShardsEarned || 0);
       meta.shards += banked;
 
       var realmKey = String(run.level);
@@ -1503,6 +2123,8 @@
       run.summary = {
         bankedShards: banked,
         clearBonus: clearBonus,
+        cleanBonus: cleanBonus,
+        solvedSentence: (extraInfo && extraInfo.solvedSentence) || null,
         xpGain: xpGain,
         unlockedNewAsc: unlockedNewAsc,
         earnedCert: earnedCert,
@@ -1643,21 +2265,16 @@
       var avoidHanzi = combat && combat.lastWordHanzi ? combat.lastWordHanzi : "";
       var wordMap = getAllWordsMap();
 
-      // Check returning scouted words scheduled for 2 turns after scouting!
-      if (combat && Array.isArray(combat.returnQueue) && combat.returnQueue.length) {
-        for (var rq = 0; rq < combat.returnQueue.length; rq++) {
-          if (combat.turn >= combat.returnQueue[rq].dueTurn) {
-            var entry = combat.returnQueue.splice(rq, 1)[0];
-            var found = wordMap[entry.hanzi] || null;
-            if (found) {
-              if (!requireSentence || (getExample(found) && extractCjkArray(getExample(found).h).length >= 4)) {
-                return { word: found, bucket: "scout_return", isDue: true };
-              }
-              // Put back if this turn specifically requires a sentence and word lacks one
-              combat.returnQueue.unshift(entry);
-            }
-          }
-        }
+      // Check run-wide Memory Echo queue (persists & escalates across floors!)
+      var echoHit = popDueEchoWord(run, { avoidHanzi: avoidHanzi, requireSentence: requireSentence });
+      if (echoHit && echoHit.word) {
+        return {
+          word: echoHit.word,
+          bucket: "echo",
+          isDue: true,
+          isEcho: true,
+          echoStage: echoHit.stage || 1
+        };
       }
 
       var pool = getFrontierPool(lv);
@@ -1690,24 +2307,52 @@
       var freshCands = filterCand(fresh);
       var mastCands = filterCand(mastered);
 
+      // Sort dueCands by earliest overdue timestamp (run-missed words float to the very top)
+      var missedSet = Object.create(null);
+      if (Array.isArray(run.missedWords)) {
+        for (var ms = 0; ms < run.missedWords.length; ms++) {
+          if (run.missedWords[ms] && run.missedWords[ms].h) missedSet[run.missedWords[ms].h] = true;
+        }
+      }
+      dueCands = dueCands.slice().sort(function (a, b) {
+        var am = missedSet[a.h] ? 0 : 1;
+        var bm = missedSet[b.h] ? 0 : 1;
+        if (am !== bm) return am - bm;
+        var ra = getSrsRecord(a.h);
+        var rb = getSrsRecord(b.h);
+        var da = ra && typeof ra.due === "number" ? ra.due : Number.MAX_SAFE_INTEGER;
+        var db = rb && typeof rb.due === "number" ? rb.due : Number.MAX_SAFE_INTEGER;
+        return da - db;
+      });
+
       var dueWeight = hasPact(run, "lapse_bounty") ? 0.78 : 0.62;
       var freshCap = hasPact(run, "lapse_bounty") ? 0.90 : 0.86;
       var r = Math.random();
 
       if (r < dueWeight && dueCands.length) {
-        return { word: pickOne(dueCands), bucket: "due", isDue: true };
+        var dw = pickOne(dueCands.slice(0, 5));
+        return { word: dw, bucket: "due", isDue: true, isEcho: false, echoStage: 0 };
       }
       if (r < freshCap && freshCands.length) {
-        return { word: pickOne(freshCands), bucket: "fresh", isDue: false };
+        var fw = freshCands[0];
+        return { word: fw, bucket: "fresh", isDue: isWordDue(fw), isEcho: false, echoStage: 0 };
       }
       if (mastCands.length) {
-        return { word: pickOne(mastCands), bucket: "mastered", isDue: false };
+        var mw2 = pickOne(mastCands);
+        return { word: mw2, bucket: "mastered", isDue: isWordDue(mw2), isEcho: false, echoStage: 0 };
       }
-      if (dueCands.length) return { word: pickOne(dueCands), bucket: "due", isDue: true };
-      if (freshCands.length) return { word: pickOne(freshCands), bucket: "fresh", isDue: false };
+      if (dueCands.length) {
+        var dw2 = pickOne(dueCands.slice(0, 5));
+        return { word: dw2, bucket: "due", isDue: true, isEcho: false, echoStage: 0 };
+      }
+      if (freshCands.length) {
+        var fw2 = freshCands[0];
+        return { word: fw2, bucket: "fresh", isDue: isWordDue(fw2), isEcho: false, echoStage: 0 };
+      }
 
       var allLv = filterCand(getLevelWords(lv));
-      return { word: pickOne(allLv) || getLevelWords(lv)[0], bucket: "fallback", isDue: false };
+      var fbW = pickOne(allLv) || getLevelWords(lv)[0];
+      return { word: fbW, bucket: "fallback", isDue: isWordDue(fbW), isEcho: false, echoStage: 0 };
     }
 
     function needsTeachBeforeDamage(run, combat, word) {
@@ -1715,9 +2360,24 @@
       if (run.scoutedWords && run.scoutedWords[word.h]) return false;
       var rec = getSrsRecord(word.h);
       if (rec) return false;
-      // Avoid scouting twice in a row on a brand-new profile so player engages quickly!
       if (combat && combat.justScouted) return false;
       return true;
+    }
+
+    function pickPendingScoutWord(run, combat) {
+      if (!run || !combat || combat.justScouted) return null;
+      if (hasDueEchoReady(run)) return null;
+      var pool = getFrontierPool(run.level);
+      if (typeof pool.dailyNewRemaining === "number" && pool.dailyNewRemaining <= 0) return null;
+      var unseenFresh = (pool.fresh || []).filter(function (w) {
+        return needsTeachBeforeDamage(run, combat, w);
+      });
+      if (!unseenFresh.length) return null;
+      var dueCount = (pool.due ? pool.due.length : 0) + (pool.learning ? pool.learning.length : 0);
+      if (dueCount === 0 || Math.random() < 0.28) {
+        return unseenFresh[0];
+      }
+      return null;
     }
 
     function spawnEnemyForNode(run, node) {
@@ -1725,9 +2385,11 @@
       var ascCfg = getAscConfig(run.ascension);
       var floorScale = 1 + Math.max(0, node.floor - 1) * 0.08;
 
+      var toughBlindMult = (hasPact(run, "blind_hanzi") && isBlindAlreadyDefault(run)) ? 1.2 : 1.0;
+
       if (node.type === "boss") {
         var b = REALM_META[lv].boss;
-        var bossHp = Math.round(b.baseHp * ascCfg.bossHpMult);
+        var bossHp = Math.round(b.baseHp * ascCfg.bossHpMult * toughBlindMult);
         return {
           id: b.id,
           name: b.name,
@@ -1738,14 +2400,17 @@
           isElite: false,
           maxHp: bossHp,
           hp: bossHp,
+          prevHp: bossHp,
           armor: b.armor || 0,
           maxArmor: b.armor || 0,
           phase: 1,
+          maxPhases: lv === 3 ? 3 : 2,
           sealActive: false,
           sealChar: null,
           isFinalMandate: false,
           mandateDone: false,
-          intent: lv === 1 ? "Tone Swoop" : (lv === 2 ? "Forge Armor" : "Pinyin-Free Seal"),
+          intent: lv === 1 ? "Tone Hex · -1 HP" : "Strike · -1 HP",
+          nextIntent: null,
           icon: "crown",
           forceBlind: lv === 3
         };
@@ -1770,7 +2435,7 @@
 
       var tpl = ENEMY_ARCHETYPES[archKey] || ENEMY_ARCHETYPES.tone_mimic;
       var isElite = node.type === "elite" || node.type === "elite_forge";
-      var hpMult = ascCfg.enemyHpMult * floorScale * (isElite ? 1.28 : 1.0);
+      var hpMult = ascCfg.enemyHpMult * floorScale * (isElite ? 1.28 : 1.0) * toughBlindMult;
       var maxHp = Math.round(tpl.baseHp * hpMult);
       var armor = tpl.armor || 0;
       if (isElite && armor === 0 && node.type === "elite_forge") armor = 2;
@@ -1785,14 +2450,17 @@
         isElite: isElite,
         maxHp: maxHp,
         hp: maxHp,
+        prevHp: maxHp,
         armor: armor,
         maxArmor: armor,
         phase: 1,
+        maxPhases: 1,
         sealActive: false,
         sealChar: null,
         isFinalMandate: false,
         mandateDone: false,
         intent: tpl.intent,
+        nextIntent: null,
         icon: tpl.icon,
         forceBlind: !!tpl.forceBlind,
         moves: tpl.moves.slice()
@@ -1803,6 +2471,10 @@
       var node = getNodeById(run, nodeId);
       if (!node) return;
       pauseTimers();
+      var prevNode = getNodeById(run, run.currentNodeId);
+      if (prevNode && prevNode.cleared) {
+        run.prevClearedNodeId = prevNode.id;
+      }
       run.currentNodeId = node.id;
       run.floor = node.floor;
       if (run.visitedNodeIds.indexOf(node.id) === -1) run.visitedNodeIds.push(node.id);
@@ -1840,51 +2512,24 @@
         enemy: enemy,
         turn: 0,
         combo: 0,
+        nextFinisherAt: hasRelic(run, "ink_shield") ? 2 : 3,
         missesInRoom: 0,
         contourEchoUsed: false,
         hankoBastionWords: Object.create(null),
-        returnQueue: [],
         lastWordHanzi: "",
         justScouted: false,
+        justEnteredPhase2: false,
+        pendingScout: false,
+        selectedStance: null,
         prompt: null,
         feedback: null,
         lanternRevealed: false
       };
 
-      generateNextCombatTurn(run);
+      prepareCombatTurn(run);
       saveRuns();
       render();
       autoPlayPromptAudio(run);
-    }
-
-    function chooseNextMoveKind(run, combat) {
-      var enemy = combat.enemy;
-      if (enemy.sealActive) return "boss_seal";
-
-      if (enemy.isBoss) {
-        if (run.level === 1) {
-          if (enemy.phase === 1) return combat.turn % 2 === 0 ? "tone_pair" : "cloze";
-          return combat.turn % 2 === 0 ? "sentence_forge" : "tone_pair";
-        }
-        if (run.level === 2) {
-          if (enemy.phase === 1) return enemy.armor > 0 ? "sentence_forge" : (combat.turn % 2 === 0 ? "sentence_forge" : "cloze");
-          return combat.turn % 2 === 0 ? "tone_sandhi" : "sentence_forge";
-        }
-        // HSK 3 Emperor's Broken Seal
-        if (enemy.phase === 1) return enemy.armor > 0 ? "sentence_forge" : "cloze";
-        if (enemy.phase === 2) return combat.turn % 2 === 0 ? "tone_minimal" : "cloze";
-        return "boss_seal";
-      }
-
-      if (combat.nodeType === "ambush") {
-        return combat.turn % 3 === 0 ? "tone_minimal" : (combat.turn % 2 === 0 ? "tone_sandhi" : "tone_pair");
-      }
-      if (combat.nodeType === "elite_forge") {
-        return combat.turn % 3 === 2 ? "cloze" : "sentence_forge";
-      }
-
-      var moves = enemy.moves || ["tone_pair", "cloze", "sentence_forge"];
-      return moves[combat.turn % moves.length];
     }
 
     function isPromptBlind(run, combat) {
@@ -1892,6 +2537,8 @@
       if (run.level >= 2) return true;
       if (hasPact(run, "blind_hanzi")) return true;
       if (combat && combat.enemy && combat.enemy.forceBlind) return true;
+      if (combat && combat.enemy && combat.enemy.nextIntent && combat.enemy.nextIntent.forceBlind) return true;
+      if (combat && combat.enemy && combat.enemy.nextIntent && combat.enemy.nextIntent.kind === "ambush") return true;
       return false;
     }
 
@@ -1901,20 +2548,23 @@
       if (run.ascension >= 2) return true;
       if (hasPact(run, "blind_hanzi")) return true;
       if (combat && combat.enemy && combat.enemy.forceBlind) return true;
+      if (combat && combat.enemy && combat.enemy.nextIntent && combat.enemy.nextIntent.forceBlind) return true;
       return false;
     }
 
-    function buildToneParryPrompt(run, combat, subtype) {
+    function buildToneParryPrompt(run, combat, subtype, opts) {
       var toneMisses = loadToneMisses();
       var lv = run.level;
       var wordMap = getAllWordsMap();
+      var stance = opts && opts.stance ? opts.stance : null;
 
       if (subtype === "tone_minimal") {
         var groups = getMinimalSoundsPool();
         var group = pickOne(groups);
-        var items = group && Array.isArray(group.items) ? group.items : [];
+        var items = group && Array.isArray(group.items) ? group.items.slice(0, 3) : [];
         var target = pickOne(items);
         if (target) {
+          // Strict 3-word phonetic contrast group — never inject an unrelated 4th word!
           var choices = items.map(function (it) {
             return {
               key: it.hanzi,
@@ -1924,36 +2574,26 @@
               pinyin: it.pinyin
             };
           });
-          // Add 4th distractor from another group if group has 3 items
-          if (choices.length < 4 && groups.length > 1) {
-            var otherGroup = groups.find(function (g) { return g.id !== group.id; }) || groups[0];
-            if (otherGroup && otherGroup.items && otherGroup.items.length) {
-              var extra = pickOne(otherGroup.items);
-              if (extra && !choices.some(function (c) { return c.key === extra.hanzi; })) {
-                choices.push({
-                  key: extra.hanzi,
-                  label: extra.sound + " · " + extra.hanzi,
-                  sub: extra.meaning,
-                  hanzi: extra.hanzi,
-                  pinyin: extra.pinyin
-                });
-              }
-            }
-          }
+          var minWord = wordMap[target.hanzi] || { h: target.hanzi, p: target.pinyin, m: target.meaning };
           return {
             kind: "tone_parry",
             subkind: "minimal",
             moveType: "tone_parry",
+            stance: stance,
             title: "Minimal-Pair Parry",
             promptText: "Listen carefully (" + group.title + ") and pick the matching sound.",
             cue: group.cue || "",
             speakText: target.hanzi,
             answerKey: target.hanzi,
             options: shuffle(choices),
-            word: wordMap[target.hanzi] || { h: target.hanzi, p: target.pinyin, m: target.meaning },
-            isDue: false,
+            word: minWord,
+            isDue: isWordDue(minWord),
+            isEcho: false,
+            echoStage: 0,
             isSandhi: false,
             missKey: null,
+            audioListening: true,
+            timerStarted: false,
             shownAt: Date.now()
           };
         }
@@ -1967,29 +2607,33 @@
           for (var c = 0; c < wMult; c++) weighted.push(singles[s]);
         }
         var tgt = pickOne(weighted) || singles[0];
-        var opts = [
+        var optsArr = [
           { key: "1", label: "1st · Flat ˉ", tone: 1 },
           { key: "2", label: "2nd · Rising ˊ", tone: 2 },
           { key: "3", label: "3rd · Dipping ˇ", tone: 3 },
-          { key: "4", label: "4th · Falling ˋ", tone: 4 }
+          { key: "4", label: "4th · Falling ˋ", tone: 4 },
+          { key: "0", label: "Neutral · Light", tone: 0 }
         ];
-        if (tgt.tone === 0) {
-          opts[3] = { key: "0", label: "Neutral · Light", tone: 0 };
-        }
+        var singleWord = wordMap[tgt.hanzi] || { h: tgt.hanzi, p: tgt.pinyin, m: tgt.meaning };
         return {
           kind: "tone_parry",
           subkind: "single",
           moveType: "tone_parry",
+          stance: stance,
           title: "Tone Ear Parry",
           promptText: "Identify the Mandarin tone you hear.",
           speakText: tgt.speakText || tgt.hanzi,
           answerKey: String(tgt.tone),
-          options: opts,
+          options: optsArr,
           toneInfo: tgt,
-          word: wordMap[tgt.hanzi] || { h: tgt.hanzi, p: tgt.pinyin, m: tgt.meaning },
-          isDue: false,
+          word: singleWord,
+          isDue: isWordDue(singleWord),
+          isEcho: false,
+          echoStage: 0,
           isSandhi: false,
           missKey: "s:" + tgt.tone,
+          audioListening: true,
+          timerStarted: false,
           shownAt: Date.now()
         };
       }
@@ -2003,14 +2647,34 @@
         if (sandhiList.length >= 3) pairs = sandhiList;
       }
 
-      var weightedPairs = [];
-      for (var i = 0; i < pairs.length; i++) {
-        var pItem = pairs[i];
-        var pk = "p:" + pItem.t1 + "-" + pItem.t2;
-        var mult = (toneMisses[pk] || 0) > 0 ? 4 : 1;
-        for (var j = 0; j < mult; j++) weightedPairs.push(pItem);
+      // If an echo word at Stage 1 matches a pair in the tone bank, surface it for cross-modality Echo recall!
+      var matchedEcho = null;
+      var targetPair = null;
+      if (Array.isArray(run.echoQueue) && run.echoQueue.length && subtype !== "tone_sandhi") {
+        var nowT = run.totalTurns || 0;
+        for (var eqi = 0; eqi < run.echoQueue.length; eqi++) {
+          var eq = run.echoQueue[eqi];
+          if (!eq || nowT < (eq.dueAtTurn || 0)) continue;
+          var foundPair = pairs.find(function (pp) { return pp.hanzi === eq.hanzi; });
+          if (foundPair) {
+            targetPair = foundPair;
+            matchedEcho = run.echoQueue.splice(eqi, 1)[0];
+            break;
+          }
+        }
       }
-      var targetPair = pickOne(weightedPairs) || pairs[0];
+
+      if (!targetPair) {
+        var weightedPairs = [];
+        for (var i = 0; i < pairs.length; i++) {
+          var pItem = pairs[i];
+          var pk = "p:" + pItem.t1 + "-" + pItem.t2;
+          var mult = (toneMisses[pk] || 0) > 0 ? 4 : 1;
+          for (var j = 0; j < mult; j++) weightedPairs.push(pItem);
+        }
+        targetPair = pickOne(weightedPairs) || pairs[0];
+      }
+
       var pairOptions = buildSafePairOptions(targetPair).map(function (o) {
         return {
           key: o.key,
@@ -2023,32 +2687,59 @@
       var sandhiNote = targetPair.t1 === 3 && targetPair.t2 === 3
         ? "Sandhi Shift: 3+3 spoken as 2+3"
         : (targetPair.sandhiYi ? "一 Tone Shift: 1 → " + targetPair.sandhiYi : (isSandhi ? "不 Tone Sandhi Active" : ""));
+      var pairWord = wordMap[targetPair.hanzi] || { h: targetPair.hanzi, p: targetPair.pinyin, m: targetPair.meaning };
 
       return {
         kind: "tone_parry",
         subkind: subtype === "tone_sandhi" ? "sandhi" : "pair",
         moveType: "tone_parry",
+        stance: stance,
         title: subtype === "tone_sandhi" ? "Sandhi Ear Parry" : "Tone Pair Parry",
         promptText: "Listen and parry with the matching 2-syllable tone pattern.",
         speakText: targetPair.hanzi,
         answerKey: targetPair.t1 + "-" + targetPair.t2,
         options: pairOptions,
         pairInfo: targetPair,
-        word: wordMap[targetPair.hanzi] || { h: targetPair.hanzi, p: targetPair.pinyin, m: targetPair.meaning },
-        isDue: !!(getSrsRecord(targetPair.hanzi) && getSrsRecord(targetPair.hanzi).due <= Date.now()),
+        word: pairWord,
+        isDue: isWordDue(pairWord) || !!matchedEcho,
+        isEcho: !!matchedEcho,
+        echoStage: matchedEcho ? (matchedEcho.stage || 1) : 0,
         isSandhi: isSandhi,
         sandhiNote: sandhiNote,
         missKey: "p:" + targetPair.t1 + "-" + targetPair.t2,
+        audioListening: true,
+        timerStarted: false,
         shownAt: Date.now()
       };
     }
 
-    function buildSentenceForgePrompt(run, combat) {
+    function derangeTiles(chunks) {
+      var targetClean = chunks.join("");
+      var tiles = shuffle(chunks);
+      if (tiles.length > 1 && tiles.join("") === targetClean) {
+        var swapIdx = -1;
+        for (var ti = 1; ti < tiles.length; ti++) {
+          if (tiles[ti] !== tiles[0]) {
+            swapIdx = ti;
+            break;
+          }
+        }
+        if (swapIdx !== -1) {
+          var tmp = tiles[0];
+          tiles[0] = tiles[swapIdx];
+          tiles[swapIdx] = tmp;
+        }
+      }
+      return tiles;
+    }
+
+    function buildSentenceForgePrompt(run, combat, opts) {
+      var skipScout = !!(opts && opts.skipScout);
+      var stance = opts && opts.stance ? opts.stance : null;
       var pick = selectFrontierWord(run, combat, { requireSentence: true });
       var word = pick.word;
 
-      // Teach-before-damage check!
-      if (needsTeachBeforeDamage(run, combat, word)) {
+      if (!skipScout && needsTeachBeforeDamage(run, combat, word)) {
         return {
           kind: "scout",
           word: word,
@@ -2067,28 +2758,25 @@
 
       var chunks = segmentSentenceChunks(ex.h, wordMap);
       var targetClean = chunks.join("");
-      var tiles = shuffle(chunks);
-      if (tiles.length > 1 && tiles.join("") === targetClean) {
-        var tmp = tiles[0];
-        tiles[0] = tiles[1];
-        tiles[1] = tmp;
-      }
+      var tiles = derangeTiles(chunks);
 
       return {
         kind: "sentence_forge",
         moveType: "sentence_forge",
-        title: "Sentence Forge Strike",
+        stance: stance,
+        title: stance === "break" ? "Break · Sentence Forge" : "Sentence Forge Strike",
         promptText: "Assemble the Mandarin sentence in natural order.",
         meaningCue: ex.m || "",
         example: ex,
         word: word,
-        isDue: pick.isDue,
+        isDue: !!(pick.isDue || isWordDue(word)),
+        isEcho: !!pick.isEcho,
+        echoStage: pick.echoStage || 0,
         targetClean: targetClean,
         chunks: chunks,
         tiles: tiles,
         placed: [],
         grammarTip: getGrammarTip(word.h) || (function () {
-          // Check if any chunk has a grammar tip
           for (var c = 0; c < chunks.length; c++) {
             var gt = getGrammarTip(chunks[c]);
             if (gt) return chunks[c] + ": " + gt;
@@ -2099,11 +2787,16 @@
       };
     }
 
-    function buildClozeOrMeaningPrompt(run, combat, forceMeaning) {
+    function buildClozeOrMeaningPrompt(run, combat, opts) {
+      var forceMeaning = typeof opts === "boolean" ? opts : !!(opts && opts.forceMeaning);
+      var skipScout = !!(opts && typeof opts === "object" && opts.skipScout);
+      var stance = opts && typeof opts === "object" && opts.stance ? opts.stance : null;
+      var forceBlind = !!(opts && typeof opts === "object" && opts.forceBlind);
+
       var pick = selectFrontierWord(run, combat, { requireSentence: false });
       var word = pick.word;
 
-      if (needsTeachBeforeDamage(run, combat, word)) {
+      if (!skipScout && needsTeachBeforeDamage(run, combat, word)) {
         return {
           kind: "scout",
           word: word,
@@ -2114,17 +2807,17 @@
 
       var ex = getExample(word);
       var lvWords = getLevelWords(run.level);
-      var distractors = shuffle(lvWords.filter(function (x) {
-        return x && x.h && x.h !== word.h && x.m !== word.m;
-      })).slice(0, 3);
+      var distractors = pickSmartDistractors(word, lvWords, 3);
 
-      var canCloze = !forceMeaning && ex && ex.h && ex.h.indexOf(word.h) !== -1 && ex.h.length > word.h.length + 1;
-      var blind = isPromptBlind(run, combat);
-      var hidePinyin = isPromptPinyinHidden(run, combat);
+      // Echo escalation: Stage 1 prefers Meaning, Stage 2 prefers Cloze, Stage 3 forces Blind!
+      var preferMeaning = forceMeaning || (pick.isEcho && pick.echoStage === 1);
+      var canCloze = !preferMeaning && isStandaloneExample(word, ex);
+      var blind = forceBlind || isPromptBlind(run, combat) || (pick.isEcho && pick.echoStage >= 3);
+      var hidePinyin = forceBlind || isPromptPinyinHidden(run, combat) || (pick.isEcho && pick.echoStage >= 3);
 
       if (canCloze) {
         var blanked = ex.h.split(word.h).join("_____");
-        var opts = shuffle([word].concat(distractors)).map(function (item) {
+        var optsList = shuffle([word].concat(distractors)).map(function (item) {
           return {
             key: item.h,
             hanzi: item.h,
@@ -2136,15 +2829,18 @@
           kind: "cloze",
           subkind: "cloze",
           moveType: "cloze",
-          title: "Context Cloze Strike",
+          stance: stance,
+          title: stance === "break" ? "Blind Recall Break" : "Context Cloze Strike",
           promptText: "Choose the missing word to complete the sentence.",
           sentence: blanked,
           meaningCue: ex.m || "",
           example: ex,
           word: word,
-          isDue: pick.isDue,
+          isDue: !!(pick.isDue || isWordDue(word)),
+          isEcho: !!pick.isEcho,
+          echoStage: pick.echoStage || 0,
           answerKey: word.h,
-          options: opts,
+          options: optsList,
           blind: blind,
           hidePinyin: hidePinyin,
           grammarTip: getGrammarTip(word.h),
@@ -2152,7 +2848,6 @@
         };
       }
 
-      // Meaning Strike
       var meaningOpts = shuffle([word].concat(distractors)).map(function (item) {
         return {
           key: item.h,
@@ -2165,11 +2860,14 @@
         kind: "cloze",
         subkind: "meaning",
         moveType: "cloze",
-        title: "Meaning Strike",
+        stance: stance,
+        title: stance === "break" ? "Blind Recall Break" : "Meaning Strike",
         promptText: "Select the accurate meaning for this word.",
         word: word,
         example: ex,
-        isDue: pick.isDue,
+        isDue: !!(pick.isDue || isWordDue(word)),
+        isEcho: !!pick.isEcho,
+        echoStage: pick.echoStage || 0,
         answerKey: word.h,
         options: meaningOpts,
         blind: blind,
@@ -2179,83 +2877,212 @@
       };
     }
 
-    function generateNextCombatTurn(run) {
+    function buildBossSealPrompt(run, combat) {
+      var sealChar = combat.enemy.sealChar || pickSealChar(run);
+      combat.enemy.sealChar = sealChar;
+      var wMap = getAllWordsMap();
+      var sealWord = wMap[sealChar] || { h: sealChar, p: "", m: "Boss Seal Character" };
+      return {
+        kind: "boss_seal",
+        moveType: "brush_finisher",
+        stance: null,
+        title: combat.enemy.isFinalMandate ? "Final Mandate Seal" : "Boss Calligraphy Seal",
+        promptText: "Trace 「" + sealChar + "」 cleanly on the Ink Canvas (>=60% to break, >=78% for 2.5x CRIT).",
+        sealChar: sealChar,
+        word: sealWord,
+        isDue: isWordDue(sealWord),
+        isEcho: false,
+        echoStage: 0,
+        shownAt: Date.now()
+      };
+    }
+
+    function prepareCombatTurn(run) {
       var combat = run.combat;
       if (!combat) return;
       combat.feedback = null;
       combat.lanternRevealed = false;
+      combat.selectedStance = null;
+      combat.pendingScout = false;
+      combat.enemy.prevHp = combat.enemy.hp;
 
-      var moveKind = chooseNextMoveKind(run, combat);
-      var prompt;
+      // Rotate telegraphed enemy intent for this turn
+      combat.enemy.nextIntent = rollEnemyNextIntent(run, combat);
+      combat.enemy.intent = combat.enemy.nextIntent.label;
+      combat.justEnteredPhase2 = false;
 
-      if (moveKind === "boss_seal") {
-        var sealChar = combat.enemy.sealChar || pickSealChar(run);
-        combat.enemy.sealChar = sealChar;
-        var wMap = getAllWordsMap();
-        var sealWord = wMap[sealChar] || { h: sealChar, p: "", m: "Boss Seal Character" };
-        prompt = {
-          kind: "boss_seal",
-          moveType: "brush_finisher",
-          title: combat.enemy.isFinalMandate ? "Final Mandate Seal" : "Boss Calligraphy Seal",
-          promptText: "Trace 「" + sealChar + "」 cleanly on the Ink Canvas (>=60% to break, >=78% for 2.5x CRIT).",
-          sealChar: sealChar,
-          word: sealWord,
-          isDue: false,
-          shownAt: Date.now()
+      // 1. Mandatory Boss Seal Phase bypasses stance choice automatically
+      if (combat.enemy.sealActive) {
+        combat.prompt = buildBossSealPrompt(run, combat);
+        return;
+      }
+
+      // 2. Auto-handle unseen Scout word without extra taps before stance choice
+      var scoutWord = pickPendingScoutWord(run, combat);
+      if (scoutWord) {
+        combat.pendingScout = true;
+        combat.justScouted = true;
+        combat.prompt = {
+          kind: "scout",
+          word: scoutWord,
+          example: getExample(scoutWord),
+          isDue: false
         };
-      } else if (moveKind === "tone_single" || moveKind === "tone_pair" || moveKind === "tone_sandhi" || moveKind === "tone_minimal") {
-        prompt = buildToneParryPrompt(run, combat, moveKind);
-      } else if (moveKind === "sentence_forge") {
-        prompt = buildSentenceForgePrompt(run, combat);
-      } else {
-        prompt = buildClozeOrMeaningPrompt(run, combat, moveKind === "meaning");
+        return;
       }
 
-      combat.prompt = prompt;
-      if (prompt.kind !== "scout" && prompt.word && prompt.word.h) {
-        combat.lastWordHanzi = prompt.word.h;
-      }
-      combat.justScouted = prompt.kind === "scout";
+      // 3. Normal turn start: render 3-Stance Selector!
+      combat.prompt = null;
+      combat.justScouted = false;
     }
 
-    function startParryBarTimer(run) {
-      if (!run || run.phase !== "combat" || !run.combat || !run.combat.prompt || run.combat.feedback) return;
-      var p = run.combat.prompt;
-      if (p.kind !== "tone_parry") return;
+    function chooseGuardParrySubtype(run, combat) {
+      var enemy = combat.enemy;
+      if (enemy.id === "sandhi_specter" || (enemy.isBoss && run.level === 2 && enemy.phase >= 2)) {
+        return "tone_sandhi";
+      }
+      if (enemy.id === "minimal_shade" || (enemy.isBoss && run.level === 3 && enemy.phase >= 2)) {
+        return "tone_minimal";
+      }
+      if (enemy.id === "tone_mimic") {
+        return combat.turn % 2 === 0 ? "tone_single" : "tone_pair";
+      }
+      if (combat.nodeType === "ambush") {
+        return combat.turn % 3 === 0 ? "tone_minimal" : (combat.turn % 2 === 0 ? "tone_sandhi" : "tone_pair");
+      }
+      return run.level >= 2 && combat.turn % 2 === 1 ? "tone_sandhi" : "tone_pair";
+    }
+
+    function buildPromptForStance(run, combatOrStance, maybeStance) {
+      var combat = typeof combatOrStance === "string" ? (run && run.combat) : combatOrStance;
+      var stance = typeof combatOrStance === "string" ? combatOrStance : maybeStance;
+      if (!combat) return null;
+      var enemy = combat.enemy;
+      combat.selectedStance = stance;
+      var built = null;
+
+      if (stance === "break") {
+        if (enemy.armor === 0 && (enemy.id === "char_twin" || (enemy.nextIntent && enemy.nextIntent.forceBlind)) && combat.turn % 2 === 1) {
+          built = buildClozeOrMeaningPrompt(run, combat, { skipScout: true, stance: "break", forceBlind: true });
+        } else {
+          built = buildSentenceForgePrompt(run, combat, { skipScout: true, stance: "break" });
+        }
+      } else if (stance === "guard") {
+        if (run.style === "calligrapher") {
+          var guardChar = pickSealChar(run);
+          var wMap = getAllWordsMap();
+          var guardWord = wMap[guardChar] || { h: guardChar, p: "", m: "Calligraphy Guard Seal" };
+          built = {
+            kind: "guard_seal",
+            moveType: "brush_finisher",
+            stance: "guard",
+            title: "Calligrapher · Ink Shield Seal",
+            promptText: "Trace 「" + guardChar + "」 cleanly (0.65× DMG · +1 Shield, +2 vs Heavy or >=78%!).",
+            sealChar: guardChar,
+            word: guardWord,
+            isDue: isWordDue(guardWord),
+            isEcho: false,
+            echoStage: 0,
+            shownAt: Date.now()
+          };
+        } else {
+          var subtype = chooseGuardParrySubtype(run, combat);
+          built = buildToneParryPrompt(run, combat, subtype, { stance: "guard" });
+        }
+      } else {
+        // Default: Strike stance (Cloze / Meaning)
+        var forceMeaning = combat.turn % 3 === 2;
+        built = buildClozeOrMeaningPrompt(run, combat, { skipScout: true, stance: "strike", forceMeaning: forceMeaning });
+      }
+
+      combat.prompt = built;
+      return built;
+    }
+
+    function getParryLimitMs(run) {
       var ascCfg = getAscConfig(run.ascension);
-      var limit = hasPact(run, "fast_ear") ? Math.min(ascCfg.parryMs, 1900) : ascCfg.parryMs;
-      var startAt = p.shownAt || Date.now();
-      var timerId = setSafeInterval(function () {
-        var fill = rootEl.querySelector(".run-timer-fill");
-        if (!fill || getRun() !== run || run.phase !== "combat" || !run.combat || run.combat.feedback) {
-          clearInterval(timerId);
-          activeIntervals.delete(timerId);
-          return;
-        }
-        var rem = Math.max(0, 1 - (Date.now() - startAt) / limit);
-        fill.style.width = Math.round(rem * 100) + "%";
-        fill.classList.toggle("low", rem < 0.35);
-        if (rem <= 0) {
-          clearInterval(timerId);
-          activeIntervals.delete(timerId);
-        }
-      }, 90);
+      var base = ascCfg.parryMs || 2500;
+      if (hasPact(run, "fast_ear")) {
+        base = Math.round(base * 0.78);
+      }
+      var rate = Math.max(0.65, Math.min(1.4, Number(safeApi.getRate()) || 1.0));
+      if (rate < 0.95) {
+        base = Math.round(base / rate);
+      }
+      return Math.max(1200, base);
+    }
+
+    function startParryBarDrain(run, prompt) {
+      if (!run || run.phase !== "combat" || !run.combat || run.combat.feedback) return;
+      var p = prompt || run.combat.prompt;
+      if (!p || p.kind !== "tone_parry" || p.echoRetryActive) return;
+      var limit = getParryLimitMs(run);
+      p.audioListening = false;
+      p.timerStarted = true;
+      p.shownAt = Date.now();
+      var statusEl = rootEl.querySelector("[data-parry-status]");
+      if (statusEl) {
+        statusEl.textContent = "Parry <" + (limit / 1000).toFixed(1) + "s (+25% DMG)";
+      }
+      var fill = rootEl.querySelector(".run-timer-fill");
+      if (!fill) return;
+      fill.style.setProperty("--parry-ms", limit + "ms");
+      fill.classList.remove("is-draining");
+      void fill.offsetWidth;
+      fill.classList.add("is-draining");
+    }
+
+    function resumeParryTimerIfActive() {
+      var run = getRun(currentLevel);
+      if (!run || run.phase !== "combat" || !run.combat || run.combat.feedback) return;
+      var p = run.combat.prompt;
+      if (p && p.kind === "tone_parry" && !p.echoRetryActive) {
+        startParryBarDrain(run, p);
+      }
+    }
+
+    function speakDelayed(text, delayMs, opts) {
+      if (!text) return;
+      setSafeTimeout(function () {
+        safeApi.speak(text, opts);
+      }, typeof delayMs === "number" ? delayMs : 180);
     }
 
     function autoPlayPromptAudio(run) {
-      if (!run || run.phase !== "combat" || !run.combat || !run.combat.prompt) return;
+      if (!run || run.phase !== "combat" || !run.combat || !run.combat.prompt || run.combat.feedback) return;
       var p = run.combat.prompt;
       if (p.kind === "tone_parry" && p.speakText) {
-        p.shownAt = Date.now();
-        startParryBarTimer(run);
+        p.audioListening = true;
+        p.timerStarted = false;
+        var playRate = p.echoRetryActive ? 0.8 : Math.max(0.65, Number(safeApi.getRate()) || 1.0);
         setSafeTimeout(function () {
-          if (getRun() === run && run.phase === "combat") {
-            safeApi.speak(p.speakText);
+          if (getRun() !== run || run.phase !== "combat" || !run.combat || run.combat.prompt !== p || run.combat.feedback) return;
+          var settled = false;
+          var fallbackId = null;
+          function onAudioDone() {
+            if (settled) return;
+            settled = true;
+            if (fallbackId !== null) {
+              clearTimeout(fallbackId);
+              activeTimers.delete(fallbackId);
+              fallbackId = null;
+            }
+            if (getRun() === run && run.phase === "combat" && run.combat && run.combat.prompt === p && !run.combat.feedback) {
+              if (!p.echoRetryActive) {
+                startParryBarDrain(run, p);
+              } else {
+                p.audioListening = false;
+              }
+            }
           }
-        }, 180);
+          var cjkLen = Math.max(1, extractCjkArray(p.speakText).length);
+          var safetyMs = Math.max(2400, Math.round((cjkLen * 450 + 1600) / playRate));
+          fallbackId = setSafeTimeout(onAudioDone, safetyMs);
+          safeApi.speak(p.speakText, { rate: playRate, onEnded: onAudioDone });
+        }, 120);
       } else if (p.kind === "scout" && p.word && p.word.h) {
         setSafeTimeout(function () {
-          if (getRun() === run && run.phase === "combat") {
+          if (getRun() === run && run.phase === "combat" && run.combat && run.combat.prompt === p && !run.combat.feedback) {
             safeApi.speak(p.word.h);
           }
         }, 160);
@@ -2272,39 +3099,85 @@
       return false;
     }
 
-    function applyCombatHit(run, calc, word, extraNote, outcome) {
+    function applyCombatHit(run, calc, word, extraNote, outcome, hitOpts) {
       var combat = run.combat;
       var enemy = combat.enemy;
+      var prompt = combat.prompt;
+      var opts = hitOpts && typeof hitOpts === "object" ? hitOpts : {};
+      var effMoveType = opts.moveType || (prompt ? prompt.moveType : "cloze") || "cloze";
+      var effStance = opts.stance !== undefined ? opts.stance : (prompt ? prompt.stance : null);
+      var extraCombo = Number(opts.extraCombo) || 0;
+      if (effStance === "strike" && effMoveType !== "brush_finisher") {
+        extraCombo += 1;
+      }
 
       run.stats.attempts += 1;
       run.stats.correct += 1;
-      combat.combo += 1;
+      run.totalTurns = (run.totalTurns || 0) + 1;
+
+      var prevCombo = combat.combo;
+      combat.combo += 1 + extraCombo;
       if (combat.combo > run.stats.maxCombo) run.stats.maxCombo = combat.combo;
 
       if (word && word.h) {
         recordCombatResult(word.h, outcome || (calc.isCrit ? "easy" : "good"));
       }
 
-      // Relic triggers on hit
       var bonusNotes = [];
       if (extraNote) bonusNotes.push(extraNote);
+      if (effStance === "strike" && effMoveType !== "brush_finisher") {
+        bonusNotes.push("Strike +1 Combo");
+      }
+
+      // Guard Stance Shield Gain (+1 Shield, +2 on Perfect!)
+      var guardShieldGain = Number(opts.shieldGain) || 0;
+      if (guardShieldGain > 0) {
+        var beforeSh = run.shield;
+        run.shield = Math.min(MAX_SHIELD, run.shield + guardShieldGain);
+        var actualSh = run.shield - beforeSh;
+        if (actualSh > 0) {
+          bonusNotes.push("Guard +" + actualSh + " Shield" + (guardShieldGain >= 2 ? " (Perfect!)" : ""));
+        } else {
+          bonusNotes.push("Shield Full (" + MAX_SHIELD + ")");
+        }
+      }
+
+      // Flow Tier: 5x Flow grants +1 Shield whenever crossing a multiple of 5
+      var crossedFive = Math.floor(combat.combo / 5) > Math.floor(prevCombo / 5);
+      if (crossedFive) {
+        if (run.shield < MAX_SHIELD) {
+          run.shield += 1;
+          bonusNotes.push("5× Flow +1 Shield");
+        }
+        if (hasRelic(run, "combo_drain") && run.hp < run.maxHp) {
+          run.hp = Math.min(run.maxHp, run.hp + 1);
+          bonusNotes.push("Combo Drain +1 HP");
+        }
+      }
 
       if (hasRelic(run, "hanko_bastion") && word && word.h && !combat.hankoBastionWords[word.h] && checkHankoForWord(word.h)) {
         combat.hankoBastionWords[word.h] = true;
-        if (run.shield < 3) {
+        if (run.shield < MAX_SHIELD) {
           run.shield += 1;
           bonusNotes.push("Hanko Bastion +1 Shield");
         }
       }
 
-      if (hasRelic(run, "combo_drain") && combat.combo > 0 && combat.combo % 5 === 0 && run.hp < run.maxHp) {
-        run.hp = Math.min(run.maxHp, run.hp + 1);
-        bonusNotes.push("Combo Drain +1 HP");
-      }
-
-      if (hasPact(run, "lapse_bounty") && combat.prompt && combat.prompt.isDue) {
+      var effIsDue = opts.isDue !== undefined ? !!opts.isDue : !!(prompt && prompt.isDue);
+      if (hasPact(run, "lapse_bounty") && effIsDue) {
         var lb = addRunShards(run, 3);
         bonusNotes.push("Bounty +" + lb + " Shards");
+      }
+
+      // Run-wide Memory Echo escalation across floors!
+      if (prompt && prompt.isEcho && effMoveType !== "brush_finisher" && prompt.word && prompt.word.h) {
+        var curStage = prompt.echoStage || 1;
+        if (curStage < 3) {
+          enqueueEchoWord(run, prompt.word.h, curStage + 1, 3, "echo");
+          bonusNotes.push("Memory Echo → Stage " + (curStage + 1));
+        } else {
+          bonusNotes.push("Memory Echo Mastered!");
+        }
       }
 
       if (calc.armorBroken && enemy.armor > 0) {
@@ -2315,55 +3188,98 @@
       }
 
       var prevHp = enemy.hp;
+      enemy.prevHp = prevHp;
       enemy.hp = Math.max(0, enemy.hp - calc.damage);
 
-      // Boss phase transition checks!
+      // Active Intent Counter-Play (Zero HP damage to player on correct answer!)
+      var curIntent = enemy.nextIntent || null;
+      if (effStance === "guard" && effMoveType === "tone_parry" && curIntent && curIntent.kind === "ambush") {
+        bonusNotes.push("Tone Hex Parried!");
+      }
+      if (enemy.hp > 0 && curIntent && curIntent.fortify && curIntent.fortify > 0) {
+        if (effStance === "break" || effMoveType === "sentence_forge" || calc.armorBroken) {
+          bonusNotes.push("Countered Fortify!");
+        } else {
+          enemy.armor = (enemy.armor || 0) + curIntent.fortify;
+          enemy.maxArmor = Math.max(enemy.maxArmor || 0, enemy.armor);
+          bonusNotes.push(enemy.name + " fortified (+" + curIntent.fortify + " Armor)!");
+        }
+      }
+
+      // Hades Boss Phase Gates (50% HSK 1/2; 60% & 30% HSK 3) + Overkill -> +1 Combo + Single SFX
       var phaseBanner = "";
+      var phaseTriggered = false;
+      var overkillAbsorbed = false;
       if (enemy.isBoss) {
-        var hpRatio = enemy.hp / Math.max(1, enemy.maxHp);
-        if (run.level === 1 && enemy.phase === 1 && hpRatio <= 0.5 && enemy.hp > 0) {
-          enemy.phase = 2;
-          enemy.sealActive = true;
-          enemy.sealChar = pickSealChar(run, word);
-          enemy.intent = "Cloud Seal";
-          phaseBanner = "Phase 2 · Four-Tones Crane raises a Cloud Seal!";
-          safeApi.haptic("boss_slam");
-          safeApi.playSfx("boss_slam");
-        } else if (run.level === 2 && enemy.phase === 1 && hpRatio <= 0.5 && enemy.hp > 0) {
-          enemy.phase = 2;
-          enemy.armor = 2;
-          enemy.sealActive = true;
-          enemy.sealChar = pickSealChar(run, word);
-          enemy.intent = "Sandhi Gale";
-          phaseBanner = "Phase 2 · Twin-Bridge Serpent unleashes Sandhi Gale!";
-          safeApi.haptic("boss_slam");
-          safeApi.playSfx("boss_slam");
-        } else if (run.level === 3) {
-          if (enemy.phase === 1 && hpRatio <= 0.6 && enemy.hp > 0) {
+        if (run.level === 1 && enemy.phase === 1) {
+          var gate1 = Math.ceil(enemy.maxHp * 0.50);
+          if (enemy.hp <= gate1) {
+            if (enemy.hp < gate1) overkillAbsorbed = true;
+            enemy.hp = gate1;
             enemy.phase = 2;
-            enemy.intent = "Inkstorm";
-            phaseBanner = "Phase 2 · Inkstorm begins!";
-            safeApi.haptic("boss_slam");
-            safeApi.playSfx("boss_slam");
+            enemy.sealActive = true;
+            enemy.sealChar = pickSealChar(run, word);
+            enemy.intent = "Cloud Seal";
+            enemy.nextIntent = { kind: "special", label: "Cloud Seal", dmg: 1, isSpecial: true };
+            phaseBanner = "Phase 2 · Four-Tones Crane raises a Cloud Seal!";
+            phaseTriggered = true;
           }
-          if (enemy.phase <= 2 && !enemy.mandateDone && (hpRatio <= 0.3 || (prevHp > 0 && enemy.hp === 0))) {
-            // Clamp at 1 HP once so the Emperor's Final Mandate Brush Finisher always shines!
-            if (enemy.hp === 0) enemy.hp = 1;
+        } else if (run.level === 2 && enemy.phase === 1) {
+          var gate2 = Math.ceil(enemy.maxHp * 0.50);
+          if (enemy.hp <= gate2) {
+            if (enemy.hp < gate2) overkillAbsorbed = true;
+            enemy.hp = gate2;
+            enemy.phase = 2;
+            enemy.armor = (enemy.armor || 0) + 1;
+            enemy.maxArmor = Math.max(enemy.maxArmor || 0, enemy.armor);
+            enemy.sealActive = true;
+            enemy.sealChar = pickSealChar(run, word);
+            enemy.intent = "Sandhi Gale";
+            enemy.nextIntent = { kind: "special", label: "Sandhi Gale", dmg: 1, isSpecial: true };
+            phaseBanner = "Phase 2 · Twin-Bridge Serpent regens +1 Armor & unleashes Sandhi Gale!";
+            phaseTriggered = true;
+          }
+        } else if (run.level === 3) {
+          var gate3P2 = Math.ceil(enemy.maxHp * 0.60);
+          var gate3P3 = Math.ceil(enemy.maxHp * 0.30);
+          if (enemy.phase === 1 && enemy.hp <= gate3P2) {
+            if (enemy.hp < gate3P2) overkillAbsorbed = true;
+            enemy.hp = gate3P2;
+            enemy.phase = 2;
+            enemy.forceBlind = true;
+            combat.justEnteredPhase2 = true;
+            enemy.intent = "Heavy Blind · -2 HP";
+            enemy.nextIntent = { kind: "heavy", label: "Heavy Blind · -2 HP", dmg: 2, isHeavy: true, forceBlind: true };
+            phaseBanner = "Phase 2 · Emperor's Inkstorm — Heavy Blind strikes incoming!";
+            phaseTriggered = true;
+          } else if (enemy.phase === 2 && !enemy.mandateDone && enemy.hp <= gate3P3) {
+            if (enemy.hp < gate3P3) overkillAbsorbed = true;
+            enemy.hp = gate3P3;
             enemy.phase = 3;
             enemy.sealActive = true;
             enemy.isFinalMandate = true;
             enemy.sealChar = pickSealChar(run, word);
             enemy.intent = "Final Mandate";
+            enemy.nextIntent = { kind: "special", label: "Final Mandate", dmg: 1, isSpecial: true };
             phaseBanner = "Phase 3 · Final Mandate! Trace 「" + enemy.sealChar + "」 to shatter the Seal!";
-            safeApi.haptic("boss_slam");
-            safeApi.playSfx("boss_slam");
+            phaseTriggered = true;
           }
         }
       }
 
-      if (calc.isCrit) {
-        safeApi.haptic(combat.prompt && combat.prompt.kind === "tone_parry" ? "parry" : "crit");
-        safeApi.playSfx(combat.prompt && combat.prompt.kind === "tone_parry" ? "parry" : "crit");
+      if (overkillAbsorbed) {
+        combat.combo += 1;
+        if (combat.combo > run.stats.maxCombo) run.stats.maxCombo = combat.combo;
+        bonusNotes.push("Phase Gate · +1 Combo");
+      }
+
+      var isParryMove = effMoveType === "tone_parry";
+      if (phaseTriggered) {
+        safeApi.haptic("boss_slam");
+        safeApi.playSfx("boss_slam");
+      } else if (calc.isCrit) {
+        safeApi.haptic(isParryMove ? "parry" : "crit");
+        safeApi.playSfx(isParryMove ? "parry" : "crit");
       } else {
         safeApi.haptic("ok");
         safeApi.playSfx("hit");
@@ -2371,16 +3287,19 @@
 
       lastCombatFloatText = {
         text: "-" + calc.damage + (calc.tags.length ? " " + calc.tags[0] + "!" : ""),
-        variant: calc.isCrit ? (combat.prompt && combat.prompt.kind === "tone_parry" ? "parry" : "crit") : ""
+        variant: calc.isCrit ? (isParryMove ? "parry" : "crit") : ""
       };
+
+      var solvedSentence = (effMoveType === "sentence_forge" && prompt && prompt.example && prompt.example.h)
+        ? { h: prompt.example.h, p: prompt.example.p || "", m: prompt.example.m || "" }
+        : null;
 
       if (enemy.hp <= 0) {
         run.stats.enemiesFelled += 1;
         if (enemy.isBoss) {
-          triggerVictory(run);
+          triggerVictory(run, { solvedSentence: solvedSentence });
           return;
         }
-        // Combat victory rewards -> Relic Draft
         var baseShardReward = combat.nodeType === "elite" || combat.nodeType === "elite_forge" ? 32 : (combat.nodeType === "skirmish" ? 16 : 20);
         var earnedShards = addRunShards(run, baseShardReward);
         var cleanBonus = 0;
@@ -2392,10 +3311,17 @@
         openRelicDraft(run, {
           defeatedName: enemy.name,
           shardsEarned: earnedShards,
-          cleanBonus: cleanBonus
+          cleanBonus: cleanBonus,
+          solvedSentence: solvedSentence
         });
         return;
       }
+
+      var answerSummary = typeof opts.answerSummary === "string"
+        ? opts.answerSummary
+        : (effMoveType === "brush_finisher" ? (word && word.h ? ("Traced 「" + word.h + "」") : "") : buildAnswerRevealSummary(prompt));
+      var fbExample = effMoveType === "brush_finisher" ? null : (prompt ? prompt.example : null);
+      var fbGrammarTip = (effMoveType !== "brush_finisher" && prompt && prompt.grammarTip) || (word && word.h ? getGrammarTip(word.h) : "");
 
       combat.feedback = {
         type: "hit",
@@ -2404,83 +3330,118 @@
         bonusNotes: bonusNotes,
         phaseBanner: phaseBanner,
         word: word,
-        example: combat.prompt ? combat.prompt.example : null,
-        answerSummary: buildAnswerRevealSummary(combat.prompt)
+        example: fbExample,
+        answerSummary: answerSummary,
+        intel: word && word.h ? getIntel(word.h) : null,
+        grammarTip: fbGrammarTip,
+        sandhiTip: word && word.h ? getSandhiTip(word.h, word.p || "") : "",
+        toneSvgHtml: (prompt && prompt.kind === "tone_parry") ? renderPostAnswerToneSvg(prompt) : ""
       };
 
       saveRuns();
       render();
       triggerArenaHitAnim(calc.isCrit ? "is-crit" : "is-hit");
+      animateEnemyHpTrail(enemy);
     }
 
-    function applyCombatMiss(run, word, customMsg) {
+    function applyCombatMiss(run, word, customMsg, missOpts) {
       var combat = run.combat;
+      var enemy = combat.enemy;
       var prompt = combat.prompt;
+      var opts = missOpts && typeof missOpts === "object" ? missOpts : {};
 
       // Contour Echo relic: first Listening miss per room auto-replays at 0.8x for free retry!
       if (prompt && prompt.kind === "tone_parry" && hasRelic(run, "contour_echo") && !combat.contourEchoUsed) {
+        clearTimers();
         combat.contourEchoUsed = true;
+        prompt.echoRetryActive = true;
+        prompt.audioListening = false;
         safeApi.haptic("tick");
         safeApi.showToast("Contour Echo! Replaying at 0.8x for a free retry.");
         safeApi.speak(prompt.speakText, { rate: 0.8 });
-        prompt.echoRetryActive = true;
         saveRuns();
         render();
         return;
       }
 
       run.stats.attempts += 1;
-      combat.combo = 0;
+      run.totalTurns = (run.totalTurns || 0) + 1;
       combat.missesInRoom += 1;
 
       if (word && word.h) {
         recordCombatResult(word.h, "miss");
         recordMissedWord(run, word);
+        var wMap = getAllWordsMap();
+        if (wMap[word.h]) {
+          var echoNextStage = (prompt && prompt.isEcho) ? Math.max(1, (prompt.echoStage || 1) - 1) : 1;
+          enqueueEchoWord(run, word.h, echoNextStage, 2, "miss");
+        }
       }
 
+      var intent = enemy.nextIntent || { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
+      var incomingDmg = Math.max(1, Number(intent.dmg) || 1);
       var shieldAbsorbed = false;
+      var missNotes = [];
+
+      // Enemy Fortify intent grants +1 Armor on miss!
+      if (intent.fortify && intent.fortify > 0) {
+        enemy.armor = (enemy.armor || 0) + intent.fortify;
+        enemy.maxArmor = Math.max(enemy.maxArmor || 0, enemy.armor);
+        missNotes.push(enemy.name + " fortified (+" + intent.fortify + " Armor)!");
+      }
+
       if (run.shield > 0) {
+        // 1 Shield absorbs the full hit (even Heavy -2 HP!) and PRESERVES combo!
         run.shield -= 1;
         shieldAbsorbed = true;
         safeApi.haptic("tick");
       } else {
-        run.hp = Math.max(0, run.hp - 1);
+        var nextHp = Math.max(0, run.hp - incomingDmg);
+        combat.combo = 0;
+        combat.nextFinisherAt = hasRelic(run, "ink_shield") ? 2 : 3;
+
+        // Atomic Second Brush Revive: NEVER persist hp: 0 in phase "combat" before revive resolves!
+        if (nextHp <= 0 && hasRelic(run, "second_brush") && !run.secondBrushUsed && run.ascension < 5) {
+          safeApi.haptic("err");
+          safeApi.playSfx("hurt");
+          openSecondBrushSheet(run, word);
+          return;
+        }
+
+        run.hp = nextHp;
         safeApi.haptic("err");
         safeApi.playSfx("hurt");
       }
 
-      // Check fatal blow & Second Brush Revive
       if (run.hp <= 0) {
-        if (hasRelic(run, "second_brush") && !run.secondBrushUsed && run.ascension < 5) {
-          run.secondBrushUsed = true;
-          saveRuns();
-          openSecondBrushSheet(run, word);
-          return;
-        }
         triggerDefeat(run, word);
         return;
       }
 
       lastCombatFloatText = {
-        text: shieldAbsorbed ? "SHIELD BLOCKED" : "-1 HP",
+        text: shieldAbsorbed ? "SHIELD BLOCKED" : ("-" + incomingDmg + " HP"),
         variant: shieldAbsorbed ? "block" : "hurt"
       };
 
       combat.feedback = {
         type: "miss",
         shieldAbsorbed: shieldAbsorbed,
+        dmgTaken: shieldAbsorbed ? 0 : incomingDmg,
         customMsg: customMsg || "",
+        bonusNotes: missNotes,
+        forgeDiff: Array.isArray(opts.forgeDiff) ? opts.forgeDiff : null,
         word: word,
         example: prompt ? prompt.example : null,
         answerSummary: buildAnswerRevealSummary(prompt),
         intel: word && word.h ? getIntel(word.h) : null,
-        grammarTip: word && word.h ? getGrammarTip(word.h) : "",
-        sandhiTip: word && word.h ? getSandhiTip(word.h, word.p || "") : ""
+        grammarTip: (prompt && prompt.grammarTip) || (word && word.h ? getGrammarTip(word.h) : ""),
+        sandhiTip: word && word.h ? getSandhiTip(word.h, word.p || "") : "",
+        toneSvgHtml: (prompt && prompt.kind === "tone_parry") ? renderPostAnswerToneSvg(prompt) : ""
       };
 
       saveRuns();
       render();
-      if (!shieldAbsorbed) triggerArenaHitAnim("is-hurt");
+      triggerArenaHitAnim(shieldAbsorbed ? "is-shield" : "is-hurt");
     }
 
     function buildAnswerRevealSummary(prompt) {
@@ -2505,39 +3466,86 @@
       return "";
     }
 
+    function animateEnemyHpTrail(enemy) {
+      if (!enemy) return;
+      var trail = rootEl.querySelector(".enemy-hp-trail");
+      if (!trail) return;
+      var targetPct = Math.max(0, Math.min(100, Math.round((enemy.hp / Math.max(1, enemy.maxHp)) * 100)));
+      setSafeTimeout(function () {
+        var curTrail = rootEl.querySelector(".enemy-hp-trail");
+        if (curTrail) curTrail.style.width = targetPct + "%";
+      }, 90);
+    }
+
     function triggerArenaHitAnim(cls) {
       var card = rootEl.querySelector(".arena-card");
       if (!card) return;
-      card.classList.remove("is-hit", "is-crit", "is-hurt");
+      card.classList.remove("is-hit", "is-crit", "is-hurt", "is-shield");
       void card.offsetWidth;
       card.classList.add(cls);
       setSafeTimeout(function () {
         card.classList.remove(cls);
-      }, 215);
+      }, 240);
     }
 
     // ---------- Canvas Brush Finisher & Second Brush Sheet ----------
     function openBrushCanvasSheet(run, opts) {
       var targetChar = opts.targetChar || pickSealChar(run);
       var isBoss = !!(run.combat && run.combat.enemy && run.combat.enemy.isBoss);
-      var noGuide = hasPact(run, "no_guide") || (isBoss && run.ascension >= 3);
+      var noGuide = typeof opts.forceNoGuide === "boolean"
+        ? opts.forceNoGuide
+        : (hasPact(run, "no_guide") || (isBoss && run.ascension >= 3));
       var ghostActive = hasRelic(run, "first_stroke_ghost") && noGuide;
       var wMap = getAllWordsMap();
       var wordInfo = wMap[targetChar] || { h: targetChar, p: "", m: "" };
       var handled = false;
+      var resolved = false;
+      var pendingResult = null;
+      var autoCloseId = null;
+
+      function cancelAutoClose() {
+        if (autoCloseId !== null) {
+          clearTimeout(autoCloseId);
+          activeTimers.delete(autoCloseId);
+          autoCloseId = null;
+        }
+      }
+
+      function deliverResult() {
+        cancelAutoClose();
+        if (resolved || !pendingResult) return;
+        resolved = true;
+        if (typeof opts.onResult === "function") {
+          opts.onResult(pendingResult);
+        }
+      }
+
+      // Skritter Recall: When noGuide (lockGuide: true), NEVER show unmasked target Hanzi in banner!
+      var mergedTitle = noGuide
+        ? (wordInfo.p
+            ? (wordInfo.p + (wordInfo.m ? " — " + wordInfo.m : ""))
+            : (wordInfo.m || "Write from memory"))
+        : (opts.title || ("Trace 「" + targetChar + "」" + (wordInfo.p ? " · " + wordInfo.p : "")));
 
       var html =
         '<div class="run-canvas-sheet">' +
-          '<div class="row" style="margin-bottom:8px">' +
-            '<div>' +
-              '<span class="tag gold">' + esc(opts.badge || "Brush Finisher") + '</span>' +
-              '<h3 style="margin:6px 0 2px">' + esc(opts.title || ("Trace 「" + targetChar + "」")) + '</h3>' +
-              '<div class="small muted">' + esc(opts.subtitle || ">=78% (优) = 2.5x CRIT · 60-77% = 1.6x Strike") + '</div>' +
+          '<div class="row" style="margin-bottom:8px;align-items:flex-start;gap:8px">' +
+            '<div style="flex:1;min-width:0">' +
+              '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
+                '<span class="tag gold">' + esc(opts.badge || "Brush Finisher") + '</span>' +
+                (noGuide ? '<span class="tag">Recall · No Guide</span>' : '') +
+              '</div>' +
+              '<div class="row" style="justify-content:flex-start;gap:8px;margin-top:5px">' +
+                '<strong style="font-size:15px">' + esc(mergedTitle) + '</strong>' +
+                '<button type="button" class="btn btn-soft btn-icon" id="runSheetSpeakBtn" style="width:30px;height:30px;border-radius:10px" aria-label="Hear character">' + ico("speaker") + '</button>' +
+              '</div>' +
+              '<div class="small muted" style="margin-top:2px">' + esc(opts.subtitle || ">=78% (优) = 2.5x CRIT · 60-77% = 1.6x Strike") + '</div>' +
             '</div>' +
             '<button type="button" class="btn btn-soft btn-icon" id="runSheetCloseBtn" aria-label="Close">' + ico("x") + '</button>' +
           '</div>' +
-          (ghostActive ? '<div class="intel-hook" style="margin-bottom:8px">' + ico("brush") + ' <span>First-Stroke Ghost active: begin top-left / horizontal-first (+8% stability).</span></div>' : '') +
+          (ghostActive ? '<div class="intel-hook" style="margin-bottom:8px">' + ico("brush") + ' <span>First-Stroke Ghost active: opening stroke cue enabled (+8% seal stability).</span></div>' : '') +
           '<div id="runCompactCanvasHost"></div>' +
+          '<div id="runCanvasFooter" style="margin-top:10px"></div>' +
         '</div>';
 
       safeApi.openSheet(
@@ -2549,6 +3557,43 @@
               safeApi.closeSheet();
             });
           }
+          var speakBtn = sheetBody.querySelector("#runSheetSpeakBtn");
+          if (speakBtn) {
+            speakBtn.addEventListener("click", function () {
+              safeApi.haptic("tap");
+              safeApi.speak(targetChar);
+            });
+          }
+          if (noGuide) {
+            setSafeTimeout(function () { safeApi.speak(targetChar); }, 140);
+          }
+
+          function presentContinueButton(resObj) {
+            var footer = sheetBody.querySelector("#runCanvasFooter");
+            if (footer) {
+              footer.innerHTML =
+                '<button type="button" class="btn btn-primary" style="width:100%" id="runCanvasContinueBtn">' +
+                  '<span>Continue (' + resObj.score + '%)</span>' + ico("arrowRight") +
+                '</button>';
+              var contBtn = footer.querySelector("#runCanvasContinueBtn");
+              if (contBtn) {
+                contBtn.addEventListener("click", function () {
+                  cancelAutoClose();
+                  safeApi.closeSheet();
+                  deliverResult();
+                });
+              }
+            }
+            // Smooth 1.1s hold ONLY on clean >=78% non-boss strikes (so diagnostics & "太棒了" never clip)
+            if (resObj.score >= 78 && !(resObj.orderPenalty < 0) && !isBoss && !opts.requireManualContinue) {
+              autoCloseId = setSafeTimeout(function () {
+                autoCloseId = null;
+                safeApi.closeSheet();
+                deliverResult();
+              }, 1100);
+            }
+          }
+
           var host = sheetBody.querySelector("#runCompactCanvasHost");
           if (host && typeof window.initCanvasModule === "function") {
             activeCanvasCleanup = window.initCanvasModule(host, api, {
@@ -2556,34 +3601,36 @@
               level: run.level,
               initialWord: { hanzi: targetChar, pinyin: wordInfo.p || "", meaning: wordInfo.m || "" },
               initialGuide: !noGuide,
+              lockGuide: noGuide,
               firstStrokeHint: ghostActive,
               onChecked: function (res) {
                 if (handled) return;
                 handled = true;
-                var rawScore = Number(res && res.score) || 0;
-                var finalScore = ghostActive ? Math.min(100, rawScore + 8) : rawScore;
-                if (finalScore >= 78 && safeApi.hanko && typeof safeApi.hanko.mark === "function") {
+                var rawScore = Number(res && (res.rawScore != null ? res.rawScore : res.score)) || 0;
+                var orderPenalty = Number(res && res.orderPenalty) || 0;
+                var boosted = ghostActive ? Math.min(100, rawScore + 8) : rawScore;
+                var finalScore = orderPenalty < 0 ? Math.min(75, boosted) : boosted;
+                var hankoEarned = rawScore >= 78 && !(orderPenalty < 0);
+                if (hankoEarned && safeApi.hanko && typeof safeApi.hanko.mark === "function") {
                   safeApi.hanko.mark(targetChar);
                 }
-                setSafeTimeout(function () {
-                  safeApi.closeSheet();
-                  if (typeof opts.onResult === "function") {
-                    opts.onResult({
-                      score: finalScore,
-                      rawScore: rawScore,
-                      passed: finalScore >= 60,
-                      hankoEarned: finalScore >= 78,
-                      hanzi: targetChar
-                    });
-                  }
-                }, 420);
+                pendingResult = {
+                  score: finalScore,
+                  rawScore: rawScore,
+                  orderPenalty: orderPenalty,
+                  passed: finalScore >= 60,
+                  hankoEarned: hankoEarned,
+                  wasGuided: !noGuide,
+                  hanzi: targetChar
+                };
+                presentContinueButton(pendingResult);
               }
             });
           } else if (host) {
             // Safe fallback if canvas.js is unavailable in unit tests
             host.innerHTML =
               '<div class="tile" style="text-align:center;padding:20px">' +
-                '<div class="hanzi" style="font-size:56px">' + esc(targetChar) + '</div>' +
+                '<div class="hanzi" style="font-size:56px">' + (noGuide ? '?' : esc(targetChar)) + '</div>' +
                 '<div class="small muted" style="margin:8px 0">Ink Canvas unavailable in this environment.</div>' +
                 '<button type="button" class="btn btn-primary" id="runFallbackTraceBtn">Complete Brush Seal</button>' +
               '</div>';
@@ -2592,20 +3639,31 @@
               fbBtn.addEventListener("click", function () {
                 if (handled) return;
                 handled = true;
+                pendingResult = {
+                  score: 82,
+                  rawScore: 82,
+                  orderPenalty: 0,
+                  passed: true,
+                  hankoEarned: true,
+                  wasGuided: !noGuide,
+                  hanzi: targetChar
+                };
                 safeApi.closeSheet();
-                if (typeof opts.onResult === "function") {
-                  opts.onResult({ score: 82, rawScore: 82, passed: true, hankoEarned: true, hanzi: targetChar });
-                }
+                deliverResult();
               });
             }
           }
         },
         function () {
+          cancelAutoClose();
           if (activeCanvasCleanup && typeof activeCanvasCleanup.destroy === "function") {
             try { activeCanvasCleanup.destroy(); } catch (_) {}
           }
           activeCanvasCleanup = null;
-          if (!handled && typeof opts.onCancel === "function") {
+          if (handled && !resolved) {
+            deliverResult();
+          } else if (!handled && !resolved && typeof opts.onCancel === "function") {
+            resolved = true;
             opts.onCancel();
           }
         }
@@ -2619,7 +3677,9 @@
         title: "Trace 「" + targetChar + "」 to Survive!",
         subtitle: "Score >=60% on the fatal character to revive at 1 HP.",
         targetChar: targetChar,
+        requireManualContinue: true,
         onResult: function (res) {
+          run.secondBrushUsed = true;
           if (res.score >= 60) {
             run.hp = 1;
             safeApi.haptic("celebrate");
@@ -2627,10 +3687,12 @@
             if (run.combat) {
               run.combat.feedback = {
                 type: "hit",
+                isRevive: true,
                 damage: 0,
                 tags: ["REVIVED"],
                 bonusNotes: ["Second Brush saved you at 1 HP!"],
                 word: fatalWord,
+                intel: fatalWord && fatalWord.h ? getIntel(fatalWord.h) : null,
                 answerSummary: "Traced 「" + targetChar + "」 (" + res.score + "%)"
               };
             }
@@ -2641,7 +3703,58 @@
           }
         },
         onCancel: function () {
+          run.secondBrushUsed = true;
           triggerDefeat(run, fatalWord);
+        }
+      });
+    }
+
+    function launchGuardCanvasShield(run) {
+      var combat = run.combat;
+      if (!combat || !combat.prompt || combat.prompt.kind !== "guard_seal") return;
+      var targetChar = combat.prompt.sealChar || pickSealChar(run);
+      var wMap = getAllWordsMap();
+      var word = wMap[targetChar] || combat.prompt.word || { h: targetChar, p: "", m: "" };
+
+      openBrushCanvasSheet(run, {
+        badge: "CALLIGRAPHER GUARD SEAL",
+        title: "Guard Seal 「" + targetChar + "」",
+        subtitle: ">=78% = 0.65× Strike +2 Shield · 60-77% = 0.65× Strike +1 Shield (+2 vs Heavy)",
+        targetChar: targetChar,
+        onResult: function (res) {
+          run.stats.finishers += 1;
+          var calc = calcCombatDamage({
+            moveType: "brush_finisher",
+            stance: "guard",
+            relics: run.relics,
+            pacts: run.pacts,
+            combo: combat.combo,
+            bonusDmg: run.bonusDmg,
+            isDue: isWordDue(word),
+            isBoss: combat.enemy.isBoss,
+            enemyArmor: combat.enemy.armor,
+            canvasScore: res.score
+          });
+
+          if (res.score >= 60) {
+            var isHeavy = !!(combat.enemy.nextIntent && combat.enemy.nextIntent.isHeavy);
+            var shieldGain = (isHeavy || res.score >= 78) ? 2 : 1;
+            var extra = "Guard Seal " + res.score + "%" + (isHeavy ? " · Countered Heavy!" : "");
+            if (res.score >= 78 && hasRelic(run, "ink_shield") && run.shield + shieldGain < MAX_SHIELD) {
+              shieldGain += 1;
+              extra += " · Ink Shield Bonus";
+            }
+            var sm2Outcome = res.wasGuided ? "hard" : (res.score >= 78 ? "easy" : "good");
+            applyCombatHit(run, calc, word, extra, sm2Outcome, {
+              moveType: "brush_finisher",
+              stance: "guard",
+              shieldGain: shieldGain,
+              isDue: isWordDue(word),
+              answerSummary: "Guard Seal 「" + targetChar + "」 (" + res.score + "%)"
+            });
+          } else {
+            applyCombatMiss(run, word, "Guard Seal " + res.score + "% — needed 60%+ to raise Ink Shield!");
+          }
         }
       });
     }
@@ -2654,12 +3767,15 @@
         : pickSealChar(run, combat.prompt ? combat.prompt.word : null);
       var wMap = getAllWordsMap();
       var word = wMap[targetChar] || (combat.prompt ? combat.prompt.word : { h: targetChar, p: "", m: "" });
+      var wordDue = isWordDue(word);
+      var finisherStep = hasRelic(run, "ink_shield") ? 2 : 3;
 
       openBrushCanvasSheet(run, {
         badge: isBossSeal ? (combat.enemy.isFinalMandate ? "FINAL MANDATE" : "BOSS SEAL WARD") : "BRUSH FINISHER",
         title: "Write 「" + targetChar + "」",
         subtitle: ">=78% (优) = 2.5x CRIT" + (hasRelic(run, "ink_shield") ? " + 1 Shield" : "") + " · 60-77% = 1.6x",
         targetChar: targetChar,
+        requireManualContinue: !!isBossSeal,
         onResult: function (res) {
           run.stats.finishers += 1;
           var calc = calcCombatDamage({
@@ -2668,7 +3784,7 @@
             pacts: run.pacts,
             combo: combat.combo,
             bonusDmg: run.bonusDmg,
-            isDue: combat.prompt ? combat.prompt.isDue : false,
+            isDue: wordDue,
             isBoss: combat.enemy.isBoss,
             enemyArmor: combat.enemy.armor,
             canvasScore: res.score
@@ -2676,7 +3792,7 @@
 
           if (res.score >= 60) {
             var extra = "Brush Score " + res.score + "%";
-            if (res.score >= 78 && hasRelic(run, "ink_shield") && run.shield < 3) {
+            if (res.score >= 78 && hasRelic(run, "ink_shield") && run.shield < MAX_SHIELD) {
               run.shield += 1;
               extra += " · Ink Shield +1";
             }
@@ -2684,30 +3800,42 @@
               combat.enemy.sealActive = false;
               if (combat.enemy.isFinalMandate) {
                 combat.enemy.mandateDone = true;
-                // Final Mandate clear ensures decisive victory!
                 calc.damage = Math.max(calc.damage, combat.enemy.hp);
               }
+            } else {
+              combat.nextFinisherAt = (combat.combo + 1) + finisherStep;
             }
-            // Regular voluntary finisher spends combo surge cleanly
-            if (!isBossSeal) combat.combo = 0;
-            applyCombatHit(run, calc, word, extra, res.score >= 78 ? "easy" : "good");
+            var sm2Outcome = res.wasGuided ? "hard" : (res.score >= 78 ? "easy" : "good");
+            applyCombatHit(run, calc, word, extra, sm2Outcome, {
+              moveType: "brush_finisher",
+              stance: null,
+              isDue: wordDue,
+              answerSummary: "Brush Seal 「" + targetChar + "」 (" + res.score + "%)"
+            });
+            if (!isBossSeal && run.combat) {
+              run.combat.nextFinisherAt = run.combat.combo + finisherStep;
+              saveRuns();
+            }
           } else {
             // <60%: 0.5x graze; if mandatory Boss Seal, seal holds and player takes a hit!
+            combat.enemy.prevHp = combat.enemy.hp;
             combat.enemy.hp = Math.max(1, combat.enemy.hp - calc.damage);
             if (isBossSeal) {
               applyCombatMiss(run, word, "Brush Score " + res.score + "% — grazed for " + calc.damage + " DMG, but the Seal held!");
             } else {
-              combat.combo = 0;
+              combat.nextFinisherAt = combat.combo + finisherStep;
               combat.feedback = {
                 type: "hit",
                 damage: calc.damage,
                 tags: ["GRAZE"],
-                bonusNotes: ["Brush Score " + res.score + "% — needed 60%+ for full strike."],
+                bonusNotes: ["Brush Score " + res.score + "% — needed 60%+ for full strike (combo preserved)."],
                 word: word,
-                answerSummary: "「" + targetChar + "」"
+                intel: word && word.h ? getIntel(word.h) : null,
+                answerSummary: "Brush Graze 「" + targetChar + "」 (" + res.score + "%)"
               };
               saveRuns();
               render();
+              animateEnemyHpTrail(combat.enemy);
             }
           }
         }
@@ -2728,7 +3856,10 @@
 
     function openRelicDraft(run, rewardInfo) {
       var node = getNodeById(run, run.currentNodeId);
-      if (node) node.cleared = true;
+      if (node) {
+        node.cleared = true;
+        run.prevClearedNodeId = node.id;
+      }
       run.combat = null;
       run.phase = "relic_draft";
       run.draft = {
@@ -2788,6 +3919,8 @@
           data: chosen,
           showPinyin: run.level === 1,
           showEnglish: false,
+          usedEnglish: false,
+          pureReadingBonus: false,
           pickedIdx: null,
           outcomeText: "",
           rewardNote: ""
@@ -2806,8 +3939,8 @@
       pauseTimers();
       isPlayingStory = true;
       var myGen = ++storyPlayGen;
-      var btn = containerEl.querySelector('[data-action="story-play-all"]');
-      if (btn) btn.innerHTML = ico("stop") + "<span>Stop</span>";
+      var startBtn = containerEl.querySelector('[data-action="story-play-all"]');
+      if (startBtn) startBtn.innerHTML = ico("stop") + "<span>Stop</span>";
 
       function step(idx) {
         if (myGen !== storyPlayGen || !isPlayingStory) return;
@@ -2818,18 +3951,34 @@
         if (idx >= lines.length) {
           isPlayingStory = false;
           activeStoryLineIdx = -1;
-          if (btn) btn.innerHTML = ico("play") + "<span>Play All</span>";
+          var doneBtn = containerEl.querySelector('[data-action="story-play-all"]');
+          if (doneBtn) doneBtn.innerHTML = ico("play") + "<span>Play All</span>";
           return;
         }
         activeStoryLineIdx = idx;
         var text = lines[idx].h || "";
-        safeApi.speak(text);
-        var rate = Math.max(0.65, safeApi.getRate());
+        var advanced = false;
+        var safetyId = null;
+
+        function advanceNext() {
+          if (advanced) return;
+          advanced = true;
+          if (safetyId !== null) {
+            clearTimeout(safetyId);
+            activeTimers.delete(safetyId);
+            safetyId = null;
+          }
+          if (myGen !== storyPlayGen || !isPlayingStory) return;
+          setSafeTimeout(function () {
+            step(idx + 1);
+          }, 220);
+        }
+
+        var rate = Math.max(0.65, Number(safeApi.getRate()) || 1.0);
         var cjkLen = Math.max(2, extractCjkArray(text).length);
-        var durMs = Math.max(1550, Math.round((cjkLen * 320 + 700) / rate));
-        setSafeTimeout(function () {
-          step(idx + 1);
-        }, durMs);
+        var safetyMs = Math.max(3500, Math.round((cjkLen * 480 + 2200) / rate));
+        safetyId = setSafeTimeout(advanceNext, safetyMs);
+        safeApi.speak(text, { onEnded: advanceNext });
       }
 
       step(0);
@@ -2857,12 +4006,14 @@
       if (run.pacts.indexOf(pactId) === -1) run.pacts.push(pactId);
       var note = "";
       if (pactId === "blind_hanzi") {
-        note = "Blind Ink Pact sealed — all Ink Shards doubled (2x) for this run.";
+        note = isBlindAlreadyDefault(run)
+          ? "Iron Blind Pact sealed — No Pinyin & +20% Enemy HP for 2x Ink Shards!"
+          : "Blind Ink Pact sealed — all Ink Shards doubled (2x) for this run.";
       } else if (pactId === "fast_ear") {
         var bonusChoices = rollRelicChoices(run, []);
         if (bonusChoices.length && run.relics.length < run.relicCap) {
           equipRelic(run, bonusChoices[0]);
-          note = "Swift Ear Pact sealed — gained Relic: " + RELICS[bonusChoices[0]].name + "!";
+          note = "Swift Ear Pact sealed — 0.78x Parry window & gained Relic: " + RELICS[bonusChoices[0]].name + "!";
         } else {
           var sGain = addRunShards(run, 24);
           note = "Swift Ear Pact sealed — Relic slots full, gained +" + sGain + " Shards!";
@@ -2870,7 +4021,7 @@
       } else if (pactId === "no_guide") {
         run.maxHp += 1;
         run.hp = Math.min(run.maxHp, run.hp + 1);
-        note = "Unguided Brush Pact sealed — +1 Max HP (healed +1) & 2x Canvas DMG!";
+        note = "Unguided Brush Pact sealed — +1 Max HP (healed +1) & +75% Canvas DMG!";
       } else if (pactId === "lapse_bounty") {
         note = "Weak-Word Bounty sealed — +3 Shards for every due/weak word defeated!";
       }
@@ -2905,8 +4056,12 @@
         words: sharpenList,
         idx: 0,
         hits: 0,
+        stepKind: "listening", // cycles: "listening" -> "cloze" -> "canvas"
+        sentence: "",
+        sealChar: "",
         options: [],
         answered: null,
+        canvasPassed: null,
         resultNote: ""
       };
       saveRuns();
@@ -2918,11 +4073,43 @@
       if (!sh || sh.idx >= sh.words.length) return;
       var target = sh.words[sh.idx];
       var lvWords = getLevelWords(run.level);
-      var dist = shuffle(lvWords.filter(function (w) { return w && w.h !== target.h && w.m !== target.m; })).slice(0, 3);
+      var cycleMod = sh.idx % 3;
+      sh.answered = null;
+      sh.canvasPassed = null;
+      sh.sentence = "";
+      sh.sealChar = "";
+      sh.options = [];
+
+      if (cycleMod === 2) {
+        sh.stepKind = "canvas";
+        sh.sealChar = pickSealChar(run, target);
+        safeApi.speak(sh.sealChar);
+        return;
+      }
+
+      var dist = pickSmartDistractors(target, lvWords, 3);
+      if (cycleMod === 1) {
+        var ex = getExample(target);
+        if (isStandaloneExample(target, ex)) {
+          sh.stepKind = "cloze";
+          sh.sentence = ex.h.split(target.h).join("_____");
+          sh.options = shuffle([target].concat(dist)).map(function (w) {
+            return { key: w.h, label: w.h, hanzi: w.h, pinyin: w.p || "", meaning: w.m || "" };
+          });
+          return;
+        }
+        sh.stepKind = "meaning";
+        sh.options = shuffle([target].concat(dist)).map(function (w) {
+          return { key: w.h, label: w.m, hanzi: w.h, pinyin: w.p || "" };
+        });
+        return;
+      }
+
+      // cycleMod === 0: Listening
+      sh.stepKind = "listening";
       sh.options = shuffle([target].concat(dist)).map(function (w) {
         return { key: w.h, label: w.m, hanzi: w.h, pinyin: w.p || "" };
       });
-      sh.answered = null;
       safeApi.speak(target.h);
     }
 
@@ -2936,12 +4123,12 @@
       if (relicIds[1]) {
         items.push({ id: "relic_1", kind: "relic", relicId: relicIds[1], name: RELICS[relicIds[1]].name, desc: RELICS[relicIds[1]].desc, cost: 34, bought: false, icon: RELICS[relicIds[1]].icon });
       }
-      items.push({ id: "shield", kind: "shield", name: "Ink Shield (+1)", desc: "Absorb the next damage hit cleanly.", cost: 14, bought: false, icon: "shield" });
+      items.push({ id: "shield", kind: "shield", name: "Ink Shield (+1)", desc: "Absorb the next damage hit cleanly (up to " + MAX_SHIELD + ").", cost: 14, bought: false, icon: "shield" });
       items.push({ id: "heal", kind: "heal", name: "Warm Tea (+2 HP)", desc: "Restore up to 2 Cinnabar Seals.", cost: 16, bought: false, icon: "heart" });
       items.push({ id: "reroll", kind: "reroll", name: "Draft Reroll (+1)", desc: "Gain +1 Relic Draft Reroll.", cost: 12, bought: false, icon: "refresh" });
 
       run.phase = "shop";
-      run.shop = { items: items };
+      run.shop = { items: items, swapCandidate: null };
       saveRuns();
       render();
     }
@@ -2952,9 +4139,66 @@
       var doneSet = Object.create(null);
       meta.storiesDone.forEach(function (id) { doneSet[id] = true; });
       var unlockedCount = stories.filter(function (s) { return !!doneSet[s.id]; }).length;
+      var activeArchiveLv = currentLevel;
+      var activeStory = null;
+      var arcPy = false;
+      var arcEn = false;
+      var inspectedWord = null;
+      var boundSheetBody = null;
+
+      function getSrsStatusLabel(hanzi) {
+        var b = getBridge();
+        if (b && typeof b.isMastered === "function") {
+          try { if (b.isMastered(hanzi)) return { label: "Mastered", cls: "tag gold" }; } catch (_) {}
+        }
+        var rec = getSrsRecord(hanzi);
+        if (!rec) return { label: "New", cls: "tag" };
+        if (rec.due <= Date.now()) return { label: "Due SRS", cls: "tag" };
+        return { label: "Learning", cls: "tag" };
+      }
+
+      function renderInlineInspector(hanzi) {
+        if (!hanzi) return '<div class="story-inspector hidden" id="archiveStoryInspector"></div>';
+        var wordMap = getAllWordsMap();
+        var wObj = wordMap[hanzi] || { h: hanzi, p: "", m: "" };
+        var col = colorizePair(wObj.h, wObj.p || "", false);
+        var stInfo = getSrsStatusLabel(wObj.h);
+        var intel = getIntel(wObj.h);
+        return (
+          '<div class="story-inspector" id="archiveStoryInspector">' +
+            '<div class="story-inspector-head">' +
+              '<div class="story-inspector-word">' +
+                '<span class="hanzi">' + col.hanziHtml + '</span>' +
+                (wObj.p ? '<span class="pinyin">' + col.pinyinHtml + '</span>' : '') +
+                '<span class="' + stInfo.cls + '">' + esc(stInfo.label) + '</span>' +
+              '</div>' +
+              '<button type="button" class="btn btn-soft btn-icon" style="width:28px;height:28px;border-radius:8px" data-inspector-close aria-label="Close word">' + ico("x") + '</button>' +
+            '</div>' +
+            (wObj.m ? '<div class="story-inspector-meaning">' + esc(wObj.m) + '</div>' : '') +
+            (intel && intel.summary ? '<div class="small muted">' + esc(intel.summary) + '</div>' : '') +
+            '<div class="story-inspector-actions">' +
+              '<button type="button" class="btn btn-sky" data-inspector-speak="' + esc(wObj.h) + '">' + ico("speaker") + '<span>Speak</span></button>' +
+              '<button type="button" class="btn btn-soft" data-inspector-canvas="' + esc(wObj.h) + '">' + ico("brush") + '<span>Write on Canvas</span></button>' +
+              '<button type="button" class="btn btn-soft" data-inspector-flag="' + esc(wObj.h) + '">' + ico("flag") + '<span>Flag for SRS</span></button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
 
       function renderArchiveList() {
-        var rows = stories.map(function (st) {
+        var tabsHtml = [1, 2, 3].map(function (lv) {
+          var lvStories = stories.filter(function (s) { return Number(s.level) === lv; });
+          var lvDone = lvStories.filter(function (s) { return !!doneSet[s.id]; }).length;
+          var isAct = activeArchiveLv === lv;
+          return (
+            '<button type="button" class="btn ' + (isAct ? 'btn-primary' : 'btn-soft') + '" style="flex:1;padding:7px 8px;font-size:12px" data-archive-level="' + lv + '" aria-pressed="' + (isAct ? 'true' : 'false') + '">' +
+              'HSK ' + lv + ' (' + lvDone + '/' + lvStories.length + ')' +
+            '</button>'
+          );
+        }).join("");
+
+        var shownStories = stories.filter(function (s) { return Number(s.level) === activeArchiveLv; });
+        var rows = shownStories.map(function (st) {
           var isUnlocked = !!doneSet[st.id];
           return (
             '<div class="tile ' + (isUnlocked ? 'story-archive-item' : 'story-archive-item is-locked') + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px">' +
@@ -2974,15 +4218,16 @@
 
         return (
           '<div class="run-archive-sheet">' +
-            '<div class="row" style="margin-bottom:12px">' +
+            '<div class="row" style="margin-bottom:10px">' +
               '<div>' +
                 '<span class="tag gold">Story Archive</span>' +
                 '<h3 style="margin:4px 0 2px">HSK 1–3 Branching Dialogues</h3>' +
-                '<div class="small muted">' + unlockedCount + ' / ' + stories.length + ' unlocked · Tap any word inside to study</div>' +
+                '<div class="small muted">' + unlockedCount + ' / ' + stories.length + ' unlocked · Tap any word inside to inspect</div>' +
               '</div>' +
               '<button type="button" class="btn btn-soft btn-icon" data-archive-close aria-label="Close">' + ico("x") + '</button>' +
             '</div>' +
-            '<div style="display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow-y:auto">' + rows + '</div>' +
+            '<div class="row" style="gap:6px;margin-bottom:10px">' + tabsHtml + '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto">' + rows + '</div>' +
           '</div>'
         );
       }
@@ -3021,111 +4266,215 @@
               '<button type="button" class="btn btn-primary" data-action="story-play-all">' + ico("play") + '<span>Play All</span></button>' +
               '<button type="button" class="btn ' + (showPy ? 'btn-sky' : 'btn-soft') + '" data-archive-toggle="py">Pinyin: ' + (showPy ? 'ON' : 'OFF') + '</button>' +
               '<button type="button" class="btn ' + (showEn ? 'btn-sky' : 'btn-soft') + '" data-archive-toggle="en">English: ' + (showEn ? 'ON' : 'OFF') + '</button>' +
+              '<button type="button" class="btn btn-soft" data-archive-drill>' + ico("scroll") + '<span>Drill Story Vocab</span></button>' +
             '</div>' +
-            '<div class="story-lines" style="display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto">' + linesHtml + '</div>' +
+            '<div id="archiveInspectorSlot">' + renderInlineInspector(inspectedWord) + '</div>' +
+            '<div class="story-lines" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto">' + linesHtml + '</div>' +
           '</div>'
         );
       }
 
-      var activeStory = null;
-      var arcPy = false;
-      var arcEn = false;
-
+      isArchiveOpen = true;
       safeApi.openSheet(
         renderArchiveList(),
         function (sheetBody) {
-          function bindArchiveEvents() {
-            sheetBody.onclick = function (e) {
-              var closeBtn = e.target.closest("[data-archive-close]");
-              if (closeBtn) { pauseTimers(); safeApi.closeSheet(); return; }
+          boundSheetBody = sheetBody;
+          sheetBody.onclick = function (e) {
+            var closeBtn = e.target.closest("[data-archive-close]");
+            if (closeBtn) { pauseTimers(); safeApi.closeSheet(); return; }
 
-              var backBtn = e.target.closest("[data-archive-back]");
-              if (backBtn) {
-                pauseTimers();
-                activeStory = null;
-                sheetBody.innerHTML = renderArchiveList();
-                return;
-              }
+            var lvBtn = e.target.closest("[data-archive-level]");
+            if (lvBtn) {
+              activeArchiveLv = normalizeLevel(lvBtn.getAttribute("data-archive-level"));
+              activeStory = null;
+              inspectedWord = null;
+              safeApi.haptic("tap");
+              sheetBody.innerHTML = renderArchiveList();
+              return;
+            }
 
-              var openBtn = e.target.closest("[data-archive-story]");
-              if (openBtn) {
-                var sid = openBtn.getAttribute("data-archive-story");
-                activeStory = stories.find(function (s) { return s.id === sid; }) || null;
-                if (activeStory) {
-                  arcPy = Number(activeStory.level) === 1;
-                  arcEn = false;
-                  sheetBody.innerHTML = renderArchiveReader(activeStory, arcPy, arcEn);
-                }
-                return;
-              }
+            var backBtn = e.target.closest("[data-archive-back]");
+            if (backBtn) {
+              pauseTimers();
+              activeStory = null;
+              inspectedWord = null;
+              sheetBody.innerHTML = renderArchiveList();
+              return;
+            }
 
-              var togBtn = e.target.closest("[data-archive-toggle]");
-              if (togBtn && activeStory) {
-                pauseTimers();
-                var which = togBtn.getAttribute("data-archive-toggle");
-                if (which === "py") arcPy = !arcPy;
-                if (which === "en") arcEn = !arcEn;
+            var openBtn = e.target.closest("[data-archive-story]");
+            if (openBtn) {
+              var sid = openBtn.getAttribute("data-archive-story");
+              activeStory = stories.find(function (s) { return s.id === sid; }) || null;
+              if (activeStory) {
+                arcPy = Number(activeStory.level) === 1;
+                arcEn = false;
+                inspectedWord = null;
                 sheetBody.innerHTML = renderArchiveReader(activeStory, arcPy, arcEn);
-                return;
               }
+              return;
+            }
 
-              var playAllBtn = e.target.closest('[data-action="story-play-all"]');
-              if (playAllBtn && activeStory) {
-                playAllStoryLines(activeStory.lines || [], sheetBody);
-                return;
-              }
+            var togBtn = e.target.closest("[data-archive-toggle]");
+            if (togBtn && activeStory) {
+              pauseTimers();
+              var which = togBtn.getAttribute("data-archive-toggle");
+              if (which === "py") arcPy = !arcPy;
+              if (which === "en") arcEn = !arcEn;
+              sheetBody.innerHTML = renderArchiveReader(activeStory, arcPy, arcEn);
+              return;
+            }
 
-              var spkBtn = e.target.closest("[data-archive-speak]");
-              if (spkBtn && activeStory) {
-                var li = Number(spkBtn.getAttribute("data-archive-speak"));
-                var line = activeStory.lines && activeStory.lines[li];
-                if (line && line.h) {
-                  safeApi.haptic("tap");
-                  safeApi.speak(line.h);
-                }
-                return;
+            var drillBtn = e.target.closest("[data-archive-drill]");
+            if (drillBtn && activeStory) {
+              pauseTimers();
+              var wm = getAllWordsMap();
+              var vocabList = [];
+              var vSeen = Object.create(null);
+              (activeStory.lines || []).forEach(function (ln) {
+                tokenizeChinese(ln.h, wm).forEach(function (tk) {
+                  if (tk.isWord && tk.word && !vSeen[tk.word]) {
+                    vSeen[tk.word] = true;
+                    vocabList.push(tk.word);
+                  }
+                });
+              });
+              safeApi.closeSheet();
+              var br = getBridge();
+              var okDrill = false;
+              if (br && typeof br.startWordsDrill === "function" && vocabList.length) {
+                try { okDrill = !!br.startWordsDrill(vocabList); } catch (_) { okDrill = false; }
               }
+              if (!okDrill) safeApi.openTab("hsk");
+              return;
+            }
 
-              var tok = e.target.closest(".story-tok");
-              if (tok) {
-                var w = tok.getAttribute("data-word");
-                if (w) {
-                  safeApi.haptic("tap");
-                  safeApi.speak(w);
-                  var b = getBridge();
-                  if (b && typeof b.openWordSheet === "function") b.openWordSheet(w);
-                }
+            var playAllBtn = e.target.closest('[data-action="story-play-all"]');
+            if (playAllBtn && activeStory) {
+              playAllStoryLines(activeStory.lines || [], sheetBody);
+              return;
+            }
+
+            var spkBtn = e.target.closest("[data-archive-speak]");
+            if (spkBtn && activeStory) {
+              pauseTimers();
+              var li = Number(spkBtn.getAttribute("data-archive-speak"));
+              var line = activeStory.lines && activeStory.lines[li];
+              if (line && line.h) {
+                safeApi.haptic("tap");
+                safeApi.speak(line.h);
               }
-            };
-          }
-          bindArchiveEvents();
+              return;
+            }
+
+            var insClose = e.target.closest("[data-inspector-close]");
+            if (insClose) {
+              inspectedWord = null;
+              var slot0 = sheetBody.querySelector("#archiveInspectorSlot");
+              if (slot0) slot0.innerHTML = renderInlineInspector(null);
+              return;
+            }
+
+            var insSpeak = e.target.closest("[data-inspector-speak]");
+            if (insSpeak) {
+              var sw = insSpeak.getAttribute("data-inspector-speak");
+              if (sw) {
+                safeApi.haptic("tap");
+                safeApi.speak(sw);
+              }
+              return;
+            }
+
+            var insCanvas = e.target.closest("[data-inspector-canvas]");
+            if (insCanvas) {
+              var cw = insCanvas.getAttribute("data-inspector-canvas");
+              var wm2 = getAllWordsMap();
+              var cwObj = wm2[cw] || { h: cw, p: "", m: "" };
+              pauseTimers();
+              safeApi.closeSheet();
+              safeApi.openCanvas(cwObj.h, cwObj.p || "", cwObj.m || "");
+              return;
+            }
+
+            var insFlag = e.target.closest("[data-inspector-flag]");
+            if (insFlag) {
+              var fw = insFlag.getAttribute("data-inspector-flag");
+              if (fw) {
+                recordCombatResult(fw, "miss");
+                safeApi.haptic("ok");
+                safeApi.showToast("Flagged 「" + fw + "」 for SRS review!");
+                var slot1 = sheetBody.querySelector("#archiveInspectorSlot");
+                if (slot1) slot1.innerHTML = renderInlineInspector(fw);
+              }
+              return;
+            }
+
+            var tok = e.target.closest(".story-tok");
+            if (tok) {
+              var w = tok.getAttribute("data-word");
+              if (w) {
+                pauseTimers();
+                inspectedWord = w;
+                safeApi.haptic("tap");
+                safeApi.speak(w);
+                var slot = sheetBody.querySelector("#archiveInspectorSlot");
+                if (slot) slot.innerHTML = renderInlineInspector(w);
+              }
+            }
+          };
         },
         function () {
+          isArchiveOpen = false;
           pauseTimers();
+          if (boundSheetBody) {
+            boundSheetBody.onclick = null;
+            boundSheetBody = null;
+          }
+          var sb = document.getElementById("sheetBody");
+          if (sb) sb.onclick = null;
         }
       );
     }
 
     // ---------- HTML Renderers ----------
-    function renderMiniToneSvg(t1, t2) {
-      function segPath(tone, x0, x1) {
+    function renderMiniToneSvg(t1, t2, sandhiYi) {
+      function segPath(tone, x0, x1, halfThird) {
         var w = x1 - x0;
         var p = function (r) { return (x0 + w * r).toFixed(1); };
         if (tone === 1) return "M " + x0 + " 12 L " + x1 + " 12";
         if (tone === 2) return "M " + x0 + " 34 Q " + p(0.5) + " 28 " + x1 + " 12";
-        if (tone === 3) return "M " + x0 + " 32 C " + p(0.3) + " 44 " + p(0.55) + " 46 " + x1 + " 20";
+        if (tone === 3) {
+          if (halfThird) return "M " + x0 + " 34 Q " + p(0.45) + " 43 " + x1 + " 44";
+          return "M " + x0 + " 32 C " + p(0.3) + " 44 " + p(0.55) + " 46 " + x1 + " 20";
+        }
         if (tone === 4) return "M " + x0 + " 12 Q " + p(0.48) + " 24 " + x1 + " 42";
         return "M " + p(0.28) + " 28 Q " + p(0.5) + " 26 " + p(0.72) + " 29";
       }
       var colorOf = function (t) { return "var(--tone" + (t >= 0 && t <= 4 ? t : 0) + ")"; };
       var paths = "";
       if (typeof t2 === "number") {
-        var spoken1 = (t1 === 3 && t2 === 3) ? 2 : t1;
-        paths =
-          '<path d="' + segPath(spoken1, 10, 52) + '" fill="none" stroke="' + colorOf(spoken1) + '" stroke-width="3.6" stroke-linecap="round"></path>' +
-          '<path d="' + segPath(t2, 68, 110) + '" fill="none" stroke="' + colorOf(t2) + '" stroke-width="3.6" stroke-linecap="round"></path>';
+        if (t1 === 3 && t2 === 3) {
+          paths =
+            '<path d="' + segPath(3, 10, 52, false) + '" fill="none" stroke="' + colorOf(3) + '" stroke-width="2.4" stroke-dasharray="3 3" opacity="0.38" stroke-linecap="round"></path>' +
+            '<path d="' + segPath(2, 10, 52, false) + '" fill="none" stroke="' + colorOf(2) + '" stroke-width="3.6" stroke-linecap="round"></path>' +
+            '<path d="' + segPath(3, 68, 110, false) + '" fill="none" stroke="' + colorOf(3) + '" stroke-width="3.6" stroke-linecap="round"></path>';
+        } else if (sandhiYi) {
+          paths =
+            '<path d="' + segPath(1, 10, 52, false) + '" fill="none" stroke="' + colorOf(1) + '" stroke-width="2.4" stroke-dasharray="3 3" opacity="0.38" stroke-linecap="round"></path>' +
+            '<path d="' + segPath(t1, 10, 52, false) + '" fill="none" stroke="' + colorOf(t1) + '" stroke-width="3.6" stroke-linecap="round"></path>' +
+            '<path d="' + segPath(t2, 68, 110, false) + '" fill="none" stroke="' + colorOf(t2) + '" stroke-width="3.6" stroke-linecap="round"></path>';
+        } else if (t1 === 3 && t2 !== 3) {
+          // Authentic Half-3rd (21) contour before tones 1, 2, 4, or Neutral!
+          paths =
+            '<path d="' + segPath(3, 10, 52, true) + '" fill="none" stroke="' + colorOf(3) + '" stroke-width="3.6" stroke-linecap="round"></path>' +
+            '<path d="' + segPath(t2, 68, 110, false) + '" fill="none" stroke="' + colorOf(t2) + '" stroke-width="3.6" stroke-linecap="round"></path>';
+        } else {
+          paths =
+            '<path d="' + segPath(t1, 10, 52, false) + '" fill="none" stroke="' + colorOf(t1) + '" stroke-width="3.6" stroke-linecap="round"></path>' +
+            '<path d="' + segPath(t2, 68, 110, false) + '" fill="none" stroke="' + colorOf(t2) + '" stroke-width="3.6" stroke-linecap="round"></path>';
+        }
       } else {
-        paths = '<path d="' + segPath(t1, 18, 102) + '" fill="none" stroke="' + colorOf(t1) + '" stroke-width="3.8" stroke-linecap="round"></path>';
+        paths = '<path d="' + segPath(t1, 18, 102, false) + '" fill="none" stroke="' + colorOf(t1) + '" stroke-width="3.8" stroke-linecap="round"></path>';
       }
       return (
         '<svg viewBox="0 0 120 52" style="width:120px;height:42px;display:block;margin:6px auto 0" aria-hidden="true">' +
@@ -3135,6 +4484,24 @@
           paths +
         '</svg>'
       );
+    }
+
+    function renderPostAnswerToneSvg(prompt) {
+      if (!prompt) return "";
+      if (prompt.pairInfo) {
+        var bank = getToneBank();
+        if (bank && typeof bank.createPairSvg === "function") {
+          try {
+            var svgEl = bank.createPairSvg(prompt.pairInfo.t1, prompt.pairInfo.t2, prompt.pairInfo.sandhiYi);
+            if (svgEl && typeof svgEl.outerHTML === "string") return svgEl.outerHTML;
+          } catch (_) {}
+        }
+        return renderMiniToneSvg(prompt.pairInfo.t1, prompt.pairInfo.t2, prompt.pairInfo.sandhiYi);
+      }
+      if (prompt.toneInfo) {
+        return renderMiniToneSvg(prompt.toneInfo.tone);
+      }
+      return "";
     }
 
     function renderIntelHook(label, text) {
@@ -3195,6 +4562,10 @@
       var rStat = meta.realms[String(currentLevel)] || { clears: 0, bestAsc: -1, a5Cleared: false };
       var prog = getProgressForLevel(currentLevel);
       var masteryPct = prog.total > 0 ? Math.round((prog.done / prog.total) * 100) : 0;
+      var frontier = getFrontierPool(currentLevel);
+      var dueCount = (frontier.due ? frontier.due.length : 0) + (frontier.learning ? frontier.learning.length : 0);
+      var weakTonesCount = Object.keys(loadToneMisses()).length;
+      var hankoPower = getHankoPower();
 
       var selectedAsc = lobbyUi.selectedAscByLevel[currentLevel] || 0;
       if (!getAscensionLockState(currentLevel, selectedAsc).unlocked) {
@@ -3203,17 +4574,17 @@
       }
       var ascCfg = getAscConfig(selectedAsc);
 
+      var selectedStyleObj = RUN_STYLES[0];
       var stylesHtml = RUN_STYLES.map(function (st) {
-        var starter = RELICS[st.starterRelic];
         var isSel = lobbyUi.selectedStyle === st.id;
+        if (isSel) selectedStyleObj = st;
         return (
           '<button type="button" class="style-card' + (isSel ? ' selected active' : '') + '" data-action="pick-style" data-style="' + esc(st.id) + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
             '<div class="style-card-title">' + ico(st.icon) + '<span>' + esc(st.name) + '</span></div>' +
-            '<div class="style-card-desc">' + esc(st.tagline) + '</div>' +
-            '<div class="small" style="color:var(--primary);font-weight:800;margin-top:2px">' + esc(starter.name) + ': ' + esc(starter.desc) + '</div>' +
           '</button>'
         );
       }).join("");
+      var selStarter = RELICS[selectedStyleObj.starterRelic];
 
       var ascPillsHtml = ASCENSIONS.map(function (a) {
         var lock = getAscensionLockState(currentLevel, a.level);
@@ -3222,7 +4593,7 @@
           '<button type="button" class="asc-pill' + (isSel ? ' active' : '') + (!lock.unlocked ? ' locked' : '') + '" ' +
             'data-action="pick-asc" data-asc="' + a.level + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" ' +
             'title="' + esc(lock.unlocked ? (a.name + ": " + a.desc) : lock.reason) + '">' +
-            (!lock.unlocked ? ico("lock") + ' ' : '') +
+            (!lock.unlocked ? ico("lock") : '') +
             '<span>' + esc(a.code) + '</span>' +
           '</button>'
         );
@@ -3248,49 +4619,57 @@
 
       var stories = getStoriesBank();
       var doneCount = stories.filter(function (s) { return meta.storiesDone.indexOf(s.id) !== -1; }).length;
+      var hankoLabel = hankoPower.count + " 优" +
+        (hankoPower.startShield ? " · +" + hankoPower.startShield + " Shield" : "") +
+        (hankoPower.dmgBonus ? " · +" + hankoPower.dmgBonus + " DMG" : "");
 
       return (
         '<div class="run-lobby">' +
           '<section class="run-lobby-hero">' +
-            '<div class="row" style="align-items:flex-start;gap:12px">' +
+            '<img class="lobby-boss-bg" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
+            '<div class="row" style="align-items:flex-start;gap:10px">' +
               '<div style="flex:1;min-width:0">' +
-                '<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">' +
-                  '<span class="tag">Realm ' + currentLevel + '</span>' +
-                  (rStat.a5Cleared ? '<span class="tag gold">' + ico("seal") + ' Certified Seal</span>' : '') +
+                '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
+                  '<span class="tag">Realm ' + currentLevel + ' · ' + masteryPct + '%</span>' +
+                  (rStat.bestAsc >= 0 ? '<span class="tag">Best A' + rStat.bestAsc + '</span>' : '') +
+                  (rStat.a5Cleared ? '<span class="tag gold">' + ico("seal") + ' Certified</span>' : '') +
                 '</div>' +
-                '<h2 style="margin:6px 0 2px">' + esc(realm.name) + '</h2>' +
+                '<h2 style="margin:5px 0 2px;font-size:19px">' + esc(realm.name) + '</h2>' +
                 '<div class="small muted">' + esc(realm.subtitle) + '</div>' +
               '</div>' +
-              '<span class="run-hud-stat shards">' + ico("gem") + '<span>' + meta.shards + ' Shards</span></span>' +
+              '<span class="run-hud-stat shards">' + ico("gem") + '<span>' + meta.shards + '</span></span>' +
             '</div>' +
-            '<div class="gap" style="margin-top:12px;flex-wrap:wrap">' +
-              '<span class="run-hud-stat">Mastery ' + masteryPct + '% (' + prog.done + '/' + prog.total + ')</span>' +
-              '<span class="run-hud-stat">Best Asc: ' + (rStat.bestAsc >= 0 ? 'A' + rStat.bestAsc : '—') + '</span>' +
-              '<span class="run-hud-stat">Clears: ' + rStat.clears + '</span>' +
+            '<div class="bounty-strip" style="margin-top:8px">' +
+              '<span class="bounty-pill ' + (dueCount > 0 ? 'is-due' : 'is-ready') + '">' + ico("flame") + '<span>' + (dueCount > 0 ? (dueCount + ' Due SRS') : 'SRS Ready') + '</span></span>' +
+              '<span class="bounty-pill is-tones">' + ico("ear") + '<span>' + (weakTonesCount > 0 ? (weakTonesCount + ' Weak Tones') : 'Tones Sharp') + '</span></span>' +
+              '<span class="bounty-pill is-hanko">' + ico("seal") + '<span>' + esc(hankoLabel) + '</span></span>' +
             '</div>' +
           '</section>' +
 
-          '<section class="run-lobby-card">' +
-            '<h3 style="margin:0 0 10px">Starting Run Style</h3>' +
+          '<section class="run-lobby-card" style="padding:13px 14px">' +
             '<div class="style-grid">' + stylesHtml + '</div>' +
+            '<div class="style-detail-strip">' +
+              ico(selStarter.icon) +
+              '<span><strong>' + esc(selStarter.name) + ':</strong> ' + esc(selStarter.desc) + '</span>' +
+            '</div>' +
 
-            '<div style="margin-top:16px">' +
-              '<div class="row" style="margin-bottom:8px">' +
-                '<h3 style="margin:0">Ascension</h3>' +
+            '<div style="margin-top:11px">' +
+              '<div class="row" style="margin-bottom:6px">' +
+                '<strong style="font-size:13px">Ascension</strong>' +
                 '<span class="small muted">' + esc(ascCfg.code + " · " + ascCfg.name) + '</span>' +
               '</div>' +
               '<div class="asc-row">' + ascPillsHtml + '</div>' +
-              '<div class="small muted" style="margin-top:6px">' + esc(ascCfg.desc) + '</div>' +
+              '<div class="small muted" style="margin-top:5px;font-size:11.5px">' + esc(ascCfg.desc) + '</div>' +
             '</div>' +
 
-            '<div class="row" style="margin-top:16px;gap:10px;flex-wrap:wrap">' +
-              '<button type="button" class="btn btn-primary" style="flex:1;min-width:170px;padding:12px 16px" data-action="start-run">' +
+            '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">' +
+              '<button type="button" class="btn btn-primary" style="flex:1;min-width:155px;padding:11px 14px" data-action="start-run">' +
                 ico("sword") +
                 '<span>Start Run (' + esc(ascCfg.code) + ')</span>' +
               '</button>' +
-              '<button type="button" class="btn btn-soft" data-action="open-archive">' +
+              '<button type="button" class="btn btn-soft" style="padding:11px 12px" data-action="open-archive">' +
                 ico("scroll") +
-                '<span>Story Archive (' + doneCount + '/' + stories.length + ')</span>' +
+                '<span>Stories (' + doneCount + '/' + stories.length + ')</span>' +
               '</button>' +
             '</div>' +
           '</section>' +
@@ -3345,10 +4724,10 @@
           '<div style="position:absolute;left:' + n.x + '%;top:' + n.y + '%;transform:translate(-50%,-50%);z-index:2">' +
             '<button type="button" class="' + cls + '" ' +
               'data-action="enter-node" data-node="' + esc(n.id) + '" ' +
+              'title="' + esc(n.title + (n.sub ? " · " + n.sub : "")) + '" ' +
               (isAvail ? '' : 'disabled') + '>' +
               '<span>' + (isCleared ? ico("check") : ico(n.icon)) + '</span>' +
               '<span>' + esc(n.title) + '</span>' +
-              '<span style="font-size:9.5px;opacity:0.78">' + esc(n.sub) + '</span>' +
             '</button>' +
           '</div>'
         );
@@ -3364,7 +4743,7 @@
             '</div>' +
             '<span class="tag">Floor ' + Math.min(TOTAL_FLOORS, (run.floor || 0) + 1) + '/' + TOTAL_FLOORS + '</span>' +
           '</div>' +
-          '<div style="position:relative;width:100%;height:480px">' +
+          '<div style="position:relative;width:100%;height:460px">' +
             '<svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
               edgesSvg +
             '</svg>' +
@@ -3374,27 +4753,99 @@
       );
     }
 
+    function renderStanceSelector(run, combat) {
+      var enemy = combat.enemy;
+      var intent = enemy.nextIntent || { kind: "strike", label: enemy.intent || "Strike · -1 HP", dmg: 1 };
+      var recBreak = enemy.armor > 0 || !!intent.isFortify;
+      var recGuard = !!intent.isHeavy;
+      var isCallig = run.style === "calligrapher";
+      var echoReady = hasDueEchoReady(run);
+
+      var cueText = "Choose your tactical stance for this turn.";
+      if (intent.isHeavy) {
+        cueText = "Heavy (-2 HP) telegraphed — Guard counters for +2 Shield!";
+      } else if (enemy.armor > 0) {
+        cueText = "Enemy Armor active — Break shatters Armor for bonus DMG!";
+      } else if (intent.isFortify) {
+        cueText = "Fortify (+1 Armor) incoming — Break stops the Armor gain!";
+      } else if (intent.kind === "ambush") {
+        cueText = "Tone Hex incoming — Guard Tone Parry clears the hex!";
+      }
+
+      var btnsHtml = STANCES.map(function (st) {
+        var isRec = (st.id === "break" && recBreak) || (st.id === "guard" && recGuard);
+        var modText = st.modality;
+        var effText = st.effect;
+        if (st.id === "guard" && isCallig) {
+          modText = "Ink Shield Seal";
+          effText = "0.65× · +1/+2 Shield";
+        } else if (st.id === "guard") {
+          effText = intent.isHeavy ? "0.8× · +2 Shield!" : "0.8× · +1 Shield";
+        } else if (st.id === "break") {
+          effText = enemy.armor > 0 ? "1.7× · Shatters!" : "1.7× · Armor Break";
+        }
+        return (
+          '<button type="button" class="stance-btn' + (isRec ? ' is-recommended' : '') + '" data-action="pick-stance" data-stance="' + esc(st.id) + '">' +
+            ico(st.icon) +
+            '<span>' + esc(st.name) + '</span>' +
+            '<span class="stance-btn-sub">' + esc(modText) + '</span>' +
+            '<span class="stance-btn-sub">' + esc(effText) + '</span>' +
+          '</button>'
+        );
+      }).join("");
+
+      return (
+        '<div>' +
+          '<div class="row" style="margin-bottom:6px;gap:6px;flex-wrap:wrap">' +
+            '<span class="small muted" style="font-weight:700">' + esc(cueText) + '</span>' +
+            (echoReady ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo Ready</span></span>' : '') +
+          '</div>' +
+          '<div class="stance-row">' + btnsHtml + '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderGuardSealPrompt(run, prompt) {
+      var noGuide = hasPact(run, "no_guide") || (run.combat && run.combat.enemy && run.combat.enemy.isBoss && run.ascension >= 3);
+      var w = prompt.word || { h: prompt.sealChar, p: "", m: "" };
+      return (
+        '<div class="run-prompt-box">' +
+          '<span class="tag gold">' + esc(prompt.title || "Calligrapher · Ink Shield Seal") + '</span>' +
+          (noGuide
+            ? '<div class="hanzi" style="font-size:48px;line-height:1.15;margin:10px 0">?</div>' +
+              '<div class="pinyin" style="font-size:17px">' + esc(w.p || "Listen & write from memory") + '</div>' +
+              (w.m ? '<div class="small muted" style="margin-top:2px">' + esc(w.m) + '</div>' : '')
+            : '<div class="hanzi" style="font-size:58px;line-height:1.15;margin:10px 0">' + esc(prompt.sealChar) + '</div>') +
+          '<div class="small muted" style="margin:8px 0 12px">' + esc(prompt.promptText) + (noGuide ? ' (Unguided!)' : '') + '</div>' +
+          '<button type="button" class="btn btn-primary" style="width:100%" data-action="guard-seal-draw">' +
+            ico("brush") + '<span>Raise Ink Shield Seal' + (noGuide ? '' : (' — 「' + esc(prompt.sealChar) + '」')) + '</span>' +
+          '</button>' +
+        '</div>'
+      );
+    }
+
     function renderCombatView(run) {
       var combat = run.combat;
       var enemy = combat.enemy;
       var prompt = combat.prompt;
       var hpPct = Math.max(0, Math.min(100, Math.round((enemy.hp / Math.max(1, enemy.maxHp)) * 100)));
+      var prevHpPct = Math.max(hpPct, Math.min(100, Math.round(((typeof enemy.prevHp === "number" ? enemy.prevHp : enemy.hp) / Math.max(1, enemy.maxHp)) * 100)));
       var finisherThreshold = hasRelic(run, "ink_shield") ? 2 : 3;
-      var canVoluntaryFinisher = !combat.feedback && prompt && prompt.kind !== "scout" && prompt.kind !== "boss_seal" && combat.combo >= finisherThreshold;
+      var nextFinAt = typeof combat.nextFinisherAt === "number" ? combat.nextFinisherAt : finisherThreshold;
+      var canVoluntaryFinisher = !combat.feedback && !enemy.sealActive && !combat.pendingScout &&
+        (!prompt || (prompt.kind !== "scout" && prompt.kind !== "boss_seal" && prompt.kind !== "guard_seal")) &&
+        combat.combo >= nextFinAt;
 
       var armorPipsHtml = "";
-      if (enemy.maxArmor > 0) {
+      if (enemy.maxArmor > 0 || enemy.armor > 0) {
+        var totalArm = Math.max(enemy.maxArmor || 0, enemy.armor || 0);
         var pipsArr = [];
-        for (var a = 0; a < enemy.maxArmor; a++) {
+        for (var a = 0; a < totalArm; a++) {
           var broken = a >= enemy.armor;
           pipsArr.push('<span class="armor-pip' + (broken ? ' broken' : '') + '" title="' + (broken ? 'Armor Shattered' : 'Armor — break with Sentence Forge') + '">甲</span>');
         }
         armorPipsHtml = '<div class="enemy-armor-row">' + pipsArr.join("") + '<span class="small muted">' + (enemy.armor > 0 ? (enemy.armor + ' Armor') : 'Armor Broken') + '</span></div>';
       }
-
-      var artHtml = enemy.art
-        ? '<div class="boss-art-frame"><img src="' + esc(enemy.art) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" /></div>'
-        : '<div class="boss-art-frame"><span style="font-size:26px;font-weight:900;color:var(--primary)">' + esc(enemy.hanzi) + '</span></div>';
 
       var floatHtml = "";
       if (lastCombatFloatText) {
@@ -3403,15 +4854,95 @@
         lastCombatFloatText = null;
       }
 
-      var intentVariant = enemy.armor > 0 ? " armor" : (enemy.sealActive ? " special" : "");
+      var intent = enemy.nextIntent || { kind: "strike", label: enemy.intent || "Strike · -1 HP" };
+      var intentVariant = "";
+      if (enemy.sealActive || intent.isSpecial) intentVariant = " special";
+      else if (intent.isHeavy) intentVariant = " is-heavy";
+      else if (intent.isFortify) intentVariant = " is-fortify";
+      else if (enemy.armor > 0) intentVariant = " armor";
+
+      var heat = combat.combo >= 5 ? 3 : (combat.combo >= 3 ? 2 : (combat.combo >= 1 ? 1 : 0));
+      var comboHtml = '<span class="combo-pill" data-heat="' + heat + '" title="Hit Combo">' + ico("flame") + '<span>' + combat.combo + '×</span></span>';
+
+      var stageHtml = "";
+      if (enemy.isBoss) {
+        var phasePips = "";
+        var maxP = enemy.maxPhases || 2;
+        for (var pp = 1; pp <= maxP; pp++) {
+          var pCls = pp < enemy.phase ? "done" : (pp === enemy.phase ? "is-active" : "");
+          phasePips += '<span class="' + pCls + '">P' + pp + '</span>';
+        }
+        stageHtml =
+          '<div class="enemy-stage is-boss">' +
+            (enemy.art ? '<img class="boss-hero-img" src="' + esc(enemy.art) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' : '') +
+            '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
+            '<div class="boss-hero-content">' +
+              '<div class="enemy-head-row">' +
+                '<div style="min-width:0">' +
+                  '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
+                    '<div class="enemy-name">' + esc(enemy.name) + '</div>' +
+                    '<div class="boss-phase-pips" aria-label="Boss Phase ' + enemy.phase + ' of ' + maxP + '">' + phasePips + '</div>' +
+                  '</div>' +
+                  '<div class="small muted">' + esc(enemy.hanzi) + '</div>' +
+                '</div>' +
+                '<div class="gap">' +
+                  '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
+                  comboHtml +
+                '</div>' +
+              '</div>' +
+              '<div class="enemy-hp-bar">' +
+                '<div class="enemy-hp-trail" style="width:' + prevHpPct + '%"></div>' +
+                '<div class="enemy-hp-fill" style="width:' + hpPct + '%"></div>' +
+              '</div>' +
+              '<div class="row small muted">' +
+                (armorPipsHtml || '<span>' + esc(enemy.subtitle || '') + '</span>') +
+                '<strong>' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      } else {
+        var crestSvg = ENEMY_CRESTS[enemy.id] || ico(enemy.icon);
+        var wmChar = enemy.hanzi ? Array.from(enemy.hanzi)[0] : "墨";
+        stageHtml =
+          '<div class="enemy-stage">' +
+            '<div class="enemy-crest" aria-hidden="true">' +
+              '<span class="enemy-crest-wm">' + esc(wmChar) + '</span>' +
+              crestSvg +
+            '</div>' +
+            '<div class="enemy-info">' +
+              '<div class="enemy-head-row">' +
+                '<div>' +
+                  '<div class="enemy-name">' + esc(enemy.name) + '</div>' +
+                  '<div class="small muted">' + esc(enemy.subtitle || '') + '</div>' +
+                '</div>' +
+                '<div class="gap">' +
+                  '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
+                  comboHtml +
+                '</div>' +
+              '</div>' +
+              '<div class="enemy-hp-bar">' +
+                '<div class="enemy-hp-trail" style="width:' + prevHpPct + '%"></div>' +
+                '<div class="enemy-hp-fill" style="width:' + hpPct + '%"></div>' +
+              '</div>' +
+              '<div class="row small muted">' +
+                (armorPipsHtml || '<span>' + esc(enemy.hanzi) + '</span>') +
+                '<strong>' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
 
       var bodyHtml = "";
       if (combat.feedback) {
         bodyHtml = renderCombatFeedback(run, combat);
+      } else if (!prompt) {
+        bodyHtml = renderStanceSelector(run, combat);
       } else if (prompt.kind === "scout") {
         bodyHtml = renderScoutPrompt(prompt);
       } else if (prompt.kind === "boss_seal") {
         bodyHtml = renderBossSealPrompt(run, prompt);
+      } else if (prompt.kind === "guard_seal") {
+        bodyHtml = renderGuardSealPrompt(run, prompt);
       } else if (prompt.kind === "tone_parry") {
         bodyHtml = renderToneParryPrompt(run, combat, prompt);
       } else if (prompt.kind === "sentence_forge") {
@@ -3424,26 +4955,7 @@
         renderHud(run) +
         '<section class="arena-card">' +
           floatHtml +
-          '<div class="enemy-stage' + (enemy.isBoss ? ' is-boss' : '') + '">' +
-            artHtml +
-            '<div class="enemy-info">' +
-              '<div class="enemy-head-row">' +
-                '<div>' +
-                  '<div class="enemy-name">' + esc(enemy.name) + (enemy.isBoss ? (' · P' + enemy.phase) : '') + '</div>' +
-                  '<div class="small muted">' + esc(enemy.subtitle || '') + '</div>' +
-                '</div>' +
-                '<div class="gap">' +
-                  '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(enemy.intent) + '</span></span>' +
-                  '<span class="combo-pill" title="Hit Combo">' + ico("flame") + '<span>' + combat.combo + '</span></span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="enemy-hp-bar"><div class="enemy-hp-fill" style="width:' + hpPct + '%"></div></div>' +
-              '<div class="row small muted">' +
-                (armorPipsHtml || '<span>' + esc(enemy.hanzi) + '</span>') +
-                '<strong>' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
+          stageHtml +
 
           (canVoluntaryFinisher
             ? '<button type="button" class="btn btn-primary" style="width:100%" data-action="brush-finisher">' +
@@ -3477,7 +4989,7 @@
                 '<div class="small muted">' + esc(ex.p || "") + ' · ' + esc(ex.m || "") + '</div>' +
               '</div>'
             : '') +
-          '<div class="small muted" style="margin:10px 0">Zero damage on first sight — returns in 2 turns for active recall!</div>' +
+          '<div class="small muted" style="margin:10px 0">Zero damage on first sight — queued into Memory Echo for active recall!</div>' +
           '<button type="button" class="btn btn-primary" style="width:100%" data-action="scout-engage">' +
             ico("check") + '<span>Got It — Engage!</span>' +
           '</button>' +
@@ -3487,21 +4999,32 @@
 
     function renderBossSealPrompt(run, prompt) {
       var noGuide = hasPact(run, "no_guide") || run.ascension >= 3;
+      var w = prompt.word || { h: prompt.sealChar, p: "", m: "" };
       return (
         '<div class="run-prompt-box">' +
           '<span class="tag gold">' + esc(prompt.title) + '</span>' +
-          '<div class="hanzi" style="font-size:62px;line-height:1.15;margin:10px 0">' + esc(prompt.sealChar) + '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">' + esc(prompt.promptText) + (noGuide ? ' (Unguided!)' : '') + '</div>' +
+          (noGuide
+            ? '<div class="hanzi" style="font-size:52px;line-height:1.15;margin:10px 0">?</div>' +
+              '<div class="row" style="justify-content:center;gap:8px;margin-bottom:4px">' +
+                '<strong class="pinyin" style="font-size:18px">' + esc(w.p || "Write from memory") + '</strong>' +
+                '<button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;border-radius:10px" data-action="speak-text" data-text="' + esc(prompt.sealChar) + '" aria-label="Hear character">' + ico("speaker") + '</button>' +
+              '</div>' +
+              (w.m ? '<div class="small muted">' + esc(w.m) + '</div>' : '')
+            : '<div class="hanzi" style="font-size:62px;line-height:1.15;margin:10px 0">' + esc(prompt.sealChar) + '</div>') +
+          '<div class="small muted" style="margin:8px 0 12px">' + (noGuide ? 'Unguided Boss Seal: draw from memory (>=60% to break, >=78% CRIT).' : esc(prompt.promptText)) + '</div>' +
           '<button type="button" class="btn btn-primary" style="width:100%" data-action="boss-seal-draw">' +
-            ico("brush") + '<span>Break Seal Ward — Draw 「' + esc(prompt.sealChar) + '」</span>' +
+            ico("brush") + '<span>Break Seal Ward' + (noGuide ? '' : (' — Draw 「' + esc(prompt.sealChar) + '」')) + '</span>' +
           '</button>' +
         '</div>'
       );
     }
 
     function renderToneParryPrompt(run, combat, prompt) {
-      var ascCfg = getAscConfig(run.ascension);
-      var parrySec = ((hasPact(run, "fast_ear") ? Math.min(ascCfg.parryMs, 1900) : ascCfg.parryMs) / 1000).toFixed(1);
+      var parrySec = (getParryLimitMs(run) / 1000).toFixed(1);
+      var statusText = prompt.echoRetryActive
+        ? "0.8× Contour Echo Retry"
+        : (prompt.audioListening ? "Listening..." : ("Parry <" + parrySec + "s (+25% DMG)"));
+
       var optsHtml = (prompt.options || []).map(function (opt) {
         return (
           '<button type="button" class="opt" data-action="answer-parry" data-key="' + esc(opt.key) + '">' +
@@ -3513,9 +5036,12 @@
 
       return (
         '<div>' +
-          '<div class="row" style="margin-bottom:6px">' +
-            '<span class="tag">' + esc(prompt.title) + '</span>' +
-            '<span class="small muted">Parry &lt;' + parrySec + 's (+25% DMG)</span>' +
+          '<div class="row" style="margin-bottom:6px;gap:6px;flex-wrap:wrap">' +
+            '<div class="gap">' +
+              '<span class="tag">' + esc(prompt.title) + '</span>' +
+              (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '') +
+            '</div>' +
+            '<span class="small muted" data-parry-status>' + esc(statusText) + '</span>' +
           '</div>' +
           '<div class="run-timer-bar" style="margin-bottom:10px"><div class="run-timer-fill" style="width:100%"></div></div>' +
           (prompt.isSandhi && hasRelic(run, "sandhi_compass") && prompt.sandhiNote
@@ -3524,18 +5050,17 @@
           (prompt.echoRetryActive
             ? '<div class="intel-hook">' +
                 '<div class="intel-hook-head">' + ico("wave") + '<span>Contour Echo · 0.8x Free Retry</span></div>' +
-                '<p>Listen closely to the pitch contour and parry again.</p>' +
-                (hasRelic(run, "tone_echo") && prompt.pairInfo ? renderMiniToneSvg(prompt.pairInfo.t1, prompt.pairInfo.t2) : (hasRelic(run, "tone_echo") && prompt.toneInfo ? renderMiniToneSvg(prompt.toneInfo.tone) : '')) +
+                '<p>Listen closely at 0.8× speed and parry again (pitch curve reveals after answering).</p>' +
               '</div>'
             : '') +
           '<div class="run-prompt-box" style="margin:8px 0 10px">' +
-            '<button type="button" class="btn btn-sky" data-action="speak-text" data-text="' + esc(prompt.speakText) + '">' +
-              ico("speaker") + '<span>Replay Audio</span>' +
+            '<button type="button" class="btn btn-sky" data-action="speak-text" data-text="' + esc(prompt.speakText) + '"' + (prompt.echoRetryActive ? ' data-rate="0.8"' : '') + '>' +
+              ico("speaker") + '<span>' + (prompt.echoRetryActive ? 'Replay 0.8× Audio' : 'Replay Audio') + '</span>' +
             '</button>' +
             '<div class="small muted" style="margin-top:8px">' + esc(prompt.promptText) + '</div>' +
             (prompt.cue ? '<div class="small muted" style="margin-top:2px">' + esc(prompt.cue) + '</div>' : '') +
           '</div>' +
-          '<div class="opts">' + optsHtml + '</div>' +
+          '<div class="opts' + (prompt.subkind === "single" ? ' opts-tones5' : '') + '">' + optsHtml + '</div>' +
         '</div>'
       );
     }
@@ -3558,16 +5083,20 @@
 
       var ready = placed.length === (prompt.tiles || []).length;
       var intel = hasRelic(run, "radical_scout") && prompt.word ? getIntel(prompt.word.h) : null;
+      var compOnly = formatRadicalCompOnly(intel);
 
       return (
         '<div class="forge-tray">' +
           '<div class="row">' +
-            '<span class="tag gold">' + esc(prompt.title) + '</span>' +
+            '<div class="gap">' +
+              '<span class="tag gold">' + esc(prompt.title) + '</span>' +
+              (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '') +
+            '</div>' +
             (combat.enemy.armor > 0 ? '<span class="small muted">Shatters Armor (+10 DMG)</span>' : '') +
           '</div>' +
           '<div class="run-prompt-box"><strong>"' + esc(prompt.meaningCue) + '"</strong></div>' +
           (hasRelic(run, "clause_cue") && prompt.grammarTip ? renderIntelHook("Clause Cue", prompt.grammarTip) : '') +
-          (intel && intel.summary ? renderIntelHook("Radical Scout", intel.summary) : '') +
+          (compOnly ? renderIntelHook("Radical Components", compOnly) : '') +
           '<div class="forge-slots" aria-label="Sentence assembly slots">' + slotsHtml + '</div>' +
           '<div class="forge-bank" aria-label="Word tiles">' + trayHtml + '</div>' +
           '<div class="row" style="gap:8px">' +
@@ -3587,12 +5116,16 @@
       var lanternLeft = Math.max(0, 2 - (run.lanternFloorUsed || 0));
       var canLantern = hasRelic(run, "pinyin_lantern") && hidePinyin && run.ascension < 5 && lanternLeft > 0;
       var intel = hasRelic(run, "radical_scout") ? getIntel(w.h) : null;
+      var compOnly = formatRadicalCompOnly(intel);
+
+      // Fade Cloze English meaningCue OFF at HSK 2+ or A1+ so players read Chinese context!
+      var showMeaningCue = run.level === 1 && run.ascension === 0 && !!prompt.meaningCue;
 
       var displayHtml = "";
       if (prompt.subkind === "cloze") {
         displayHtml =
           '<div class="hanzi" style="font-size:24px;line-height:1.4">' + esc(prompt.sentence) + '</div>' +
-          '<div class="small muted" style="margin-top:4px">' + esc(prompt.meaningCue) + '</div>';
+          (showMeaningCue ? '<div class="small muted" style="margin-top:4px">' + esc(prompt.meaningCue) + '</div>' : '');
       } else {
         var col = colorizePair(w.h, w.p || "", stripTones);
         displayHtml =
@@ -3619,15 +5152,18 @@
 
       return (
         '<div>' +
-          '<div class="row" style="margin-bottom:8px">' +
-            '<span class="tag">' + esc(prompt.title) + (stripTones ? ' · Blind' : '') + '</span>' +
+          '<div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap">' +
+            '<div class="gap">' +
+              '<span class="tag">' + esc(prompt.title) + (stripTones ? ' · Blind' : '') + '</span>' +
+              (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '') +
+            '</div>' +
             (canLantern
               ? '<button type="button" class="relic-chip usable" data-action="use-lantern">' + ico("lantern") + '<span>Peek Pinyin (' + lanternLeft + ')</span></button>'
               : '') +
           '</div>' +
           '<div class="run-prompt-box" style="margin-bottom:10px">' + displayHtml + '</div>' +
           (hasRelic(run, "clause_cue") && prompt.grammarTip ? renderIntelHook("Clause Cue", prompt.grammarTip) : '') +
-          (intel && intel.summary ? renderIntelHook("Radical Scout", intel.summary) : '') +
+          (compOnly ? renderIntelHook("Radical Components", compOnly) : '') +
           '<div class="opts" style="margin-top:8px">' + optsHtml + '</div>' +
         '</div>'
       );
@@ -3640,16 +5176,68 @@
       var speakTarget = (fb.example && fb.example.h) || (w && w.h) || "";
       var col = w ? colorizePair(w.h, w.p || "", false) : null;
 
+      var headline = "";
+      if (fb.isRevive) {
+        headline = "Second Brush Revive · Back at 1 HP!";
+      } else if (isHit) {
+        headline = "Strike Landed · -" + fb.damage + " HP";
+      } else if (fb.shieldAbsorbed) {
+        headline = "Shield Blocked Hit!";
+      } else {
+        headline = "Direct Hit · -" + (fb.dmgTaken || 1) + " HP";
+      }
+
+      var forgeDiffHtml = "";
+      if (Array.isArray(fb.forgeDiff) && fb.forgeDiff.length) {
+        forgeDiffHtml =
+          '<div class="forge-diff-row" aria-label="Your forged order">' +
+            fb.forgeDiff.map(function (d) {
+              return '<span class="' + (d.ok ? 'forge-diff-ok' : 'forge-diff-err') + '">' + esc(d.text) + '</span>';
+            }).join("") +
+          '</div>';
+      }
+
+      var detailBlocks = "";
+      if (fb.answerSummary && (!col || (fb.example && fb.example.h))) {
+        detailBlocks += '<div class="small" style="margin-top:6px">' + esc(fb.answerSummary) + '</div>';
+      }
+      if (fb.intel && fb.intel.summary) {
+        detailBlocks += renderIntelHook("Radical Memory Hook", fb.intel.summary);
+      }
+      if (fb.grammarTip) {
+        detailBlocks += renderIntelHook("Grammar Note", fb.grammarTip);
+      }
+      if (fb.sandhiTip) {
+        detailBlocks += '<div class="small" style="margin-top:6px">' + fb.sandhiTip + '</div>';
+      }
+      if (fb.toneSvgHtml) {
+        detailBlocks += '<div style="margin-top:6px">' + fb.toneSvgHtml + '</div>';
+      }
+
+      var detailsHtml = detailBlocks
+        ? '<details class="fb-details"' + (!isHit ? ' open' : '') + ' style="margin-top:8px">' +
+            '<summary class="small" style="cursor:pointer;font-weight:800">' + (isHit ? 'Breakdown &amp; Study Notes' : 'Why &amp; Breakdown') + '</summary>' +
+            detailBlocks +
+          '</details>'
+        : '';
+
       return (
         '<div class="banner ' + (isHit ? 'ok' : 'err') + '">' +
-          '<div class="row" style="margin-bottom:6px">' +
-            '<strong>' + (isHit ? ('Strike Landed · -' + fb.damage + ' HP') : (fb.shieldAbsorbed ? 'Shield Absorbed Hit!' : 'Direct Hit · -1 HP')) + '</strong>' +
-            (speakTarget
-              ? '<button type="button" class="btn btn-soft btn-icon" data-action="speak-text" data-text="' + esc(speakTarget) + '" aria-label="Replay audio">' + ico("speaker") + '</button>'
-              : '') +
+          '<div class="row" style="margin-bottom:6px;gap:6px">' +
+            '<strong>' + esc(headline) + '</strong>' +
+            '<div class="gap">' +
+              (speakTarget
+                ? '<button type="button" class="btn btn-soft btn-icon" style="width:32px;height:32px;border-radius:10px" data-action="speak-text" data-text="' + esc(speakTarget) + '" aria-label="Replay audio">' + ico("speaker") + '</button>'
+                : '') +
+              (w && w.h
+                ? '<button type="button" class="btn btn-soft btn-icon" style="width:32px;height:32px;border-radius:10px" data-action="open-word" data-word="' + esc(w.h) + '" aria-label="Inspect word">' + ico("scroll") + '</button>' +
+                  '<button type="button" class="btn btn-soft btn-icon" style="width:32px;height:32px;border-radius:10px" data-action="trace-word" data-word="' + esc(w.h) + '" aria-label="Trace on Canvas">' + ico("brush") + '</button>'
+                : '') +
+            '</div>' +
           '</div>' +
-          (fb.customMsg ? '<div class="small" style="margin-bottom:6px">' + esc(fb.customMsg) + '</div>' : '') +
-          (fb.phaseBanner ? '<div class="tag gold" style="margin-bottom:8px">' + esc(fb.phaseBanner) + '</div>' : '') +
+          (fb.phaseBanner ? '<div class="phase-banner">' + ico("crown") + '<span>' + esc(fb.phaseBanner) + '</span></div>' : '') +
+          (fb.customMsg ? '<div class="small" style="margin-bottom:4px">' + esc(fb.customMsg) + '</div>' : '') +
+          forgeDiffHtml +
           (col
             ? '<div style="margin:4px 0">' +
                 '<span class="hanzi" style="font-size:24px">' + col.hanziHtml + '</span> ' +
@@ -3657,21 +5245,11 @@
                 (w.m ? ' <span class="small muted">— ' + esc(w.m) + '</span>' : '') +
               '</div>'
             : '') +
-          (fb.answerSummary && (!col || (fb.example && fb.example.h))
-            ? '<div class="small" style="margin-top:4px">' + esc(fb.answerSummary) + '</div>'
-            : '') +
           (fb.bonusNotes && fb.bonusNotes.length
-            ? '<div class="small" style="margin-top:5px;font-weight:800">' + esc(fb.bonusNotes.join(" · ")) + '</div>'
+            ? '<div class="small" style="margin-top:4px;font-weight:800">' + esc(fb.bonusNotes.join(" · ")) + '</div>'
             : '') +
-          (fb.intel && fb.intel.summary ? renderIntelHook("Radical Memory Hook", fb.intel.summary) : '') +
-          (fb.grammarTip ? renderIntelHook("Grammar Note", fb.grammarTip) : '') +
-          (fb.sandhiTip ? '<div class="small" style="margin-top:6px">' + fb.sandhiTip + '</div>' : '') +
-          (!isHit && hasRelic(run, "tone_echo") && combat.prompt && combat.prompt.kind === "tone_parry"
-            ? (combat.prompt.pairInfo
-                ? renderMiniToneSvg(combat.prompt.pairInfo.t1, combat.prompt.pairInfo.t2)
-                : (combat.prompt.toneInfo ? renderMiniToneSvg(combat.prompt.toneInfo.tone) : ''))
-            : '') +
-          '<button type="button" class="btn ' + (isHit ? 'btn-primary' : 'btn-sky') + '" style="width:100%;margin-top:12px" data-action="combat-next">' +
+          detailsHtml +
+          '<button type="button" class="btn ' + (isHit ? 'btn-primary' : 'btn-sky') + '" style="width:100%;margin-top:10px" data-action="combat-next">' +
             '<span>Continue</span>' + ico("arrowRight") +
           '</button>' +
         '</div>'
@@ -3764,12 +5342,15 @@
       if (stState.pickedIdx === null) {
         choicesHtml =
           '<div class="story-choices">' +
-            '<h4 style="margin:6px 0 2px">' + esc(st.question || "How do you respond?") + '</h4>' +
+            '<div class="row" style="gap:6px;flex-wrap:wrap">' +
+              '<h4 style="margin:6px 0 2px">' + esc(st.question || "How do you respond?") + '</h4>' +
+              (!stState.usedEnglish ? '<span class="tag gold">Pure Reading: +8 Shards, +1 Shield</span>' : '') +
+            '</div>' +
             (st.choices || []).map(function (ch, idx) {
               return (
                 '<button type="button" class="opt" data-action="story-choice" data-idx="' + idx + '">' +
-                  '<strong>' + esc(ch.label || "") + '</strong>' +
-                  (ch.h ? '<span class="small muted"> · ' + esc(ch.h) + '</span>' : '') +
+                  (ch.h ? '<strong class="hanzi" style="font-size:16px">' + esc(ch.h) + '</strong>' : '') +
+                  (ch.label ? '<span class="small muted">' + (ch.h ? ' · ' : '') + esc(ch.label) + '</span>' : '') +
                 '</button>'
               );
             }).join("") +
@@ -3823,11 +5404,12 @@
       }
 
       var cards = (pr.offers || []).map(function (p) {
+        var disp = getPactDisplay(run, p);
         return (
           '<button type="button" class="pact-card" data-action="pact-accept" data-pact="' + esc(p.id) + '">' +
-            '<div class="relic-card-title">' + ico(p.icon) + '<span>' + esc(p.name) + '</span></div>' +
-            '<div class="small" style="color:var(--accent)">Risk: ' + esc(p.cost) + '</div>' +
-            '<div class="small" style="color:var(--ok)">Reward: ' + esc(p.reward) + '</div>' +
+            '<div class="relic-card-title">' + ico(disp.icon) + '<span>' + esc(disp.name) + '</span></div>' +
+            '<div class="small" style="color:var(--accent)">Risk: ' + esc(disp.cost) + '</div>' +
+            '<div class="small" style="color:var(--ok)">Reward: ' + esc(disp.reward) + '</div>' +
           '</button>'
         );
       }).join("");
@@ -3861,26 +5443,71 @@
       if (sh.mode === "sharpen") {
         var cur = sh.words[sh.idx];
         var col = colorizePair(cur.h, cur.p, false);
+        var kind = sh.stepKind || "listening";
+        var stepBadge = kind === "listening" ? "Listening" : (kind === "cloze" ? "Cloze" : (kind === "canvas" ? "Canvas Seal" : "Meaning"));
+
+        if (kind === "canvas") {
+          var sealChar = sh.sealChar || pickSealChar(run, cur);
+          return (
+            renderHud(run) +
+            '<section class="run-panel">' +
+              '<div class="row" style="margin-bottom:8px">' +
+                '<span class="tag gold">Sharpen · ' + (sh.idx + 1) + '/' + sh.words.length + ' · ' + stepBadge + '</span>' +
+                '<button type="button" class="btn btn-soft btn-icon" data-action="speak-text" data-text="' + esc(sealChar) + '">' + ico("speaker") + '</button>' +
+              '</div>' +
+              '<div class="run-prompt-box" style="margin-bottom:10px">' +
+                '<div class="hanzi" style="font-size:52px;line-height:1.15">' + esc(sealChar) + '</div>' +
+                '<div class="pinyin" style="margin-top:4px">' + col.pinyinHtml + (cur.m ? ' · ' + esc(cur.m) : '') + '</div>' +
+                '<div class="small muted" style="margin-top:6px">Trace this character on the Ink Canvas (&ge;60% to sharpen).</div>' +
+              '</div>' +
+              (sh.answered === null
+                ? '<button type="button" class="btn btn-primary" style="width:100%" data-action="shrine-canvas-draw">' +
+                    ico("brush") + '<span>Trace 「' + esc(sealChar) + '」</span>' +
+                  '</button>'
+                : '<div class="banner ' + (sh.canvasPassed ? 'ok' : 'err') + '" style="margin-bottom:10px">' +
+                    '<strong>' + (sh.canvasPassed ? 'Character Sharpened!' : 'Needs More Practice') + '</strong>' +
+                    '<div class="small">' + esc(sh.answered) + '</div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-primary" style="width:100%" data-action="shrine-next">Next ' + ico("arrowRight") + '</button>') +
+            '</section>'
+          );
+        }
+
         var optsHtml = (sh.options || []).map(function (o) {
           var cls = "opt";
           if (sh.answered !== null) {
-            if (o.key === cur.h) cls += " ok";
-            else if (o.key === sh.answered) cls += " err";
+            if (o.key === cur.h) cls += " correct";
+            else if (o.key === sh.answered) cls += " wrong";
           }
-          return '<button type="button" class="' + cls + '" data-action="shrine-answer" data-key="' + esc(o.key) + '"' + (sh.answered !== null ? ' disabled' : '') + '>' + esc(o.label) + '</button>';
+          var optBody = kind === "cloze"
+            ? '<strong style="font-size:18px">' + esc(o.hanzi) + '</strong>' + (sh.answered !== null && o.pinyin ? '<span class="small muted"> ' + esc(o.pinyin) + '</span>' : '')
+            : esc(o.label);
+          return '<button type="button" class="' + cls + '" data-action="shrine-answer" data-key="' + esc(o.key) + '"' + (sh.answered !== null ? ' disabled' : '') + '>' + optBody + '</button>';
         }).join("");
+
+        var promptInner = "";
+        if (kind === "listening") {
+          promptInner = sh.answered === null
+            ? '<button type="button" class="btn btn-sky" data-action="speak-text" data-text="' + esc(cur.h) + '">' + ico("speaker") + '<span>Listen &amp; Match Meaning</span></button>'
+            : '<div class="hanzi" style="font-size:40px;line-height:1.15">' + col.hanziHtml + '</div><div class="pinyin" style="margin-top:4px">' + col.pinyinHtml + '</div>';
+        } else if (kind === "cloze") {
+          promptInner =
+            '<div class="hanzi" style="font-size:22px;line-height:1.4">' + esc(sh.sentence) + '</div>' +
+            (sh.answered !== null ? '<div class="pinyin" style="margin-top:6px">' + col.hanziHtml + ' (' + col.pinyinHtml + ') — ' + esc(cur.m) + '</div>' : '');
+        } else {
+          promptInner =
+            '<div class="hanzi" style="font-size:44px;line-height:1.15">' + col.hanziHtml + '</div>' +
+            (sh.answered !== null ? '<div class="pinyin" style="margin-top:4px">' + col.pinyinHtml + '</div>' : '');
+        }
 
         return (
           renderHud(run) +
           '<section class="run-panel">' +
             '<div class="row" style="margin-bottom:8px">' +
-              '<span class="tag gold">Sharpen Weak Words · ' + (sh.idx + 1) + '/' + sh.words.length + '</span>' +
+              '<span class="tag gold">Sharpen · ' + (sh.idx + 1) + '/' + sh.words.length + ' · ' + stepBadge + '</span>' +
               '<button type="button" class="btn btn-soft btn-icon" data-action="speak-text" data-text="' + esc(cur.h) + '">' + ico("speaker") + '</button>' +
             '</div>' +
-            '<div class="run-prompt-box" style="margin-bottom:10px">' +
-              '<div class="hanzi" style="font-size:44px;line-height:1.15">' + col.hanziHtml + '</div>' +
-              (sh.answered !== null ? '<div class="pinyin" style="margin-top:4px">' + col.pinyinHtml + '</div>' : '') +
-            '</div>' +
+            '<div class="run-prompt-box" style="margin-bottom:10px">' + promptInner + '</div>' +
             '<div class="opts">' + optsHtml + '</div>' +
             (sh.answered !== null
               ? '<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" data-action="shrine-next">Next ' + ico("arrowRight") + '</button>'
@@ -3911,14 +5538,15 @@
 
     function renderShopView(run) {
       var shop = run.shop;
+      var slotsFull = run.relics.length >= run.relicCap;
       var itemsHtml = (shop.items || []).map(function (it) {
-        var slotBlocked = it.kind === "relic" && run.relics.length >= run.relicCap;
-        var canAfford = !it.bought && !slotBlocked && run.shards >= it.cost;
+        var canAfford = !it.bought && run.shards >= it.cost;
+        var swapHint = it.kind === "relic" && slotsFull && !it.bought ? ' · Tap to swap a Relic' : '';
         return (
           '<div class="shrine-card">' +
             '<div class="shrine-info">' +
               '<div class="shrine-name">' + esc(it.name) + '</div>' +
-              '<div class="shrine-desc">' + esc(it.desc) + (slotBlocked && !it.bought ? ' (Relic slots full)' : '') + '</div>' +
+              '<div class="shrine-desc">' + esc(it.desc) + swapHint + '</div>' +
             '</div>' +
             (it.bought
               ? '<span class="tag">Sold</span>'
@@ -3927,17 +5555,37 @@
         );
       }).join("");
 
+      var swapHtml = "";
+      if (shop.swapCandidate && RELICS[shop.swapCandidate.relicId]) {
+        var inc = RELICS[shop.swapCandidate.relicId];
+        var existingBtns = run.relics.map(function (rid, idx) {
+          var er = RELICS[rid];
+          return '<button type="button" class="btn btn-soft" data-action="shop-swap" data-idx="' + idx + '">Replace ' + esc(er ? er.name : rid) + '</button>';
+        }).join("");
+        swapHtml =
+          '<div class="banner" style="margin-top:12px">' +
+            '<strong>Relic Slots Full (' + run.relics.length + '/' + run.relicCap + ')</strong>' +
+            '<div class="small muted" style="margin:4px 0 8px">Choose a Relic to replace with <strong>' + esc(inc.name) + '</strong> (' + shop.swapCandidate.cost + ' Shards):</div>' +
+            '<div class="gap" style="flex-wrap:wrap">' +
+              existingBtns +
+              '<button type="button" class="btn btn-soft" data-action="shop-swap-cancel">Cancel</button>' +
+            '</div>' +
+          '</div>';
+      }
+
       return (
         renderHud(run) +
         '<section class="run-panel">' +
-          '<div class="row" style="margin-bottom:12px">' +
+          '<div class="row" style="margin-bottom:8px">' +
             '<div>' +
               '<span class="tag gold">Ink Peddler</span>' +
               '<h3 style="margin:6px 0 2px">Trade Run Shards</h3>' +
             '</div>' +
             '<span class="run-hud-stat shards">' + ico("gem") + '<span>' + run.shards + ' Shards</span></span>' +
           '</div>' +
+          '<div class="small muted" style="margin-bottom:12px">Spend freely — 100% of total Shards earned this run still bank on victory (50% on defeat)!</div>' +
           '<div class="shrine-grid">' + itemsHtml + '</div>' +
+          swapHtml +
           '<button type="button" class="btn btn-primary" style="width:100%;margin-top:14px" data-action="room-leave">Leave Peddler ' + ico("arrowRight") + '</button>' +
         '</section>'
       );
@@ -3996,30 +5644,39 @@
       var sum = run.summary || { bankedShards: 0, clearBonus: 0, xpGain: 35, accuracy: 100 };
       var nextAsc = run.ascension + 1;
       var nextLock = nextAsc <= 5 ? getAscensionLockState(run.level, nextAsc) : { unlocked: false };
+      var hasMissed = run.missedWords && run.missedWords.length > 0;
+      var realm = REALM_META[run.level];
 
       return (
         '<section class="run-lobby-hero">' +
+          '<img class="lobby-boss-bg" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
           '<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">' +
             '<span class="tag gold">' + ico("trophy") + ' Realm Cleared · A' + run.ascension + '</span>' +
             (sum.earnedCert ? '<span class="tag gold">' + ico("seal") + ' Certification Seal Stamped!</span>' : '') +
           '</div>' +
-          '<h2 style="margin:8px 0 4px">' + esc(REALM_META[run.level].boss.name) + ' Vanquished</h2>' +
+          '<h2 style="margin:8px 0 4px">' + esc(realm.boss.name) + ' Vanquished</h2>' +
           '<div class="small muted">+' + sum.xpGain + ' XP · +' + sum.bankedShards + ' Ink Shards banked (includes +' + sum.clearBonus + ' Boss Bonus)</div>' +
           '<div class="gap" style="margin:12px 0;flex-wrap:wrap">' +
             '<span class="run-hud-stat">Accuracy: ' + sum.accuracy + '%</span>' +
             '<span class="run-hud-stat">Best Combo: ' + run.stats.maxCombo + '</span>' +
             '<span class="run-hud-stat">Relics: ' + run.relics.length + '</span>' +
           '</div>' +
-          (run.missedWords && run.missedWords.length
-            ? '<h3 style="margin:12px 0 8px">Words To Review</h3>' + renderMissedCodexList(run.missedWords)
-            : '') +
-          '<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">' +
+          '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">' +
             (nextAsc <= 5 && nextLock.unlocked
               ? '<button type="button" class="btn btn-primary" data-action="next-asc" data-asc="' + nextAsc + '">' + ico("sword") + '<span>Next Ascension (A' + nextAsc + ')</span></button>'
               : '') +
+            (hasMissed
+              ? '<button type="button" class="btn btn-sky" data-action="drill-missed">' + ico("scroll") + '<span>Drill Missed Words</span></button>'
+              : '') +
             '<button type="button" class="btn btn-soft" data-action="exit-to-lobby">Return to Lobby</button>' +
           '</div>' +
-        '</section>'
+        '</section>' +
+        (hasMissed
+          ? '<section class="run-panel">' +
+              '<h3 style="margin:0 0 8px">Words To Review</h3>' +
+              renderMissedCodexList(run.missedWords) +
+            '</section>'
+          : '')
       );
     }
 
@@ -4059,6 +5716,7 @@
       if (tok) {
         var word = tok.getAttribute("data-word");
         if (word) {
+          pauseTimers();
           safeApi.haptic("tap");
           safeApi.speak(word);
           var b = getBridge();
@@ -4074,9 +5732,15 @@
 
       if (action === "speak-text") {
         var txt = btn.getAttribute("data-text");
+        var rateAttr = btn.getAttribute("data-rate");
         if (txt) {
+          if (isPlayingStory) pauseTimers();
           safeApi.haptic("tap");
-          safeApi.speak(txt);
+          if (rateAttr && Number(rateAttr) > 0) {
+            safeApi.speak(txt, { rate: Number(rateAttr) });
+          } else {
+            safeApi.speak(txt);
+          }
         }
         return;
       }
@@ -4088,6 +5752,17 @@
           safeApi.speak(hw);
           var br = getBridge();
           if (br && typeof br.openWordSheet === "function") br.openWordSheet(hw);
+        }
+        return;
+      }
+
+      if (action === "trace-word") {
+        var tw = btn.getAttribute("data-word");
+        if (tw) {
+          var wm = getAllWordsMap();
+          var twObj = wm[tw] || { h: tw, p: "", m: "" };
+          safeApi.haptic("tap");
+          safeApi.openCanvas(twObj.h, twObj.p || "", twObj.m || "");
         }
         return;
       }
@@ -4170,41 +5845,51 @@
         var pid = btn.getAttribute("data-pact");
         var pact = PACTS.find(function (x) { return x.id === pid; });
         if (pact) {
+          var pDisp = getPactDisplay(run, pact);
           safeApi.haptic("tap");
-          safeApi.showToast(pact.name + " — " + pact.cost + " " + pact.reward);
+          safeApi.showToast(pDisp.name + " — " + pDisp.cost + " " + pDisp.reward);
         }
         return;
       }
 
       if (action === "abandon-confirm") {
         safeApi.haptic("tap");
+        var earnedSoFar = Math.max(run.shards || 0, run.totalShardsEarned || 0);
+        var halfBank = Math.floor(earnedSoFar * 0.5);
         var confirmHtml =
           '<div style="padding:4px 2px">' +
             '<span class="tag">Abandon Run</span>' +
             '<h3 style="margin:8px 0 4px">Leave ' + esc(REALM_META[run.level].name) + '?</h3>' +
-            '<div class="small muted" style="margin-bottom:14px">Your XP, SM-2 records, and permanent Shards are always safe. Half of current run Shards (+' + Math.floor(run.shards * 0.5) + ') will be banked.</div>' +
+            '<div class="small muted" style="margin-bottom:14px">Your XP, SM-2 records, and permanent Shards are always safe. Half of total Shards earned this run (+' + halfBank + ') will be banked.</div>' +
             '<div class="row" style="gap:8px">' +
               '<button type="button" class="btn btn-soft" style="flex:1" id="runCancelAbandon">Keep Playing</button>' +
               '<button type="button" class="btn btn-primary" style="flex:1" id="runDoAbandon">Abandon Run</button>' +
             '</div>' +
           '</div>';
-        safeApi.openSheet(confirmHtml, function (sb) {
-          var cBtn = sb.querySelector("#runCancelAbandon");
-          var dBtn = sb.querySelector("#runDoAbandon");
-          if (cBtn) cBtn.addEventListener("click", function () { safeApi.closeSheet(); });
-          if (dBtn) dBtn.addEventListener("click", function () {
-            safeApi.closeSheet();
-            pauseTimers();
-            var banked = Math.floor((run.shards || 0) * 0.5);
-            if (banked > 0) {
-              meta.shards += banked;
-              saveMeta();
-            }
-            setRun(null, currentLevel);
-            safeApi.showToast("Run abandoned" + (banked > 0 ? " (+" + banked + " Shards banked)" : ""));
-            render();
-          });
-        });
+        isConfirmSheetOpen = true;
+        safeApi.openSheet(
+          confirmHtml,
+          function (sb) {
+            var cBtn = sb.querySelector("#runCancelAbandon");
+            var dBtn = sb.querySelector("#runDoAbandon");
+            if (cBtn) cBtn.addEventListener("click", function () { safeApi.closeSheet(); });
+            if (dBtn) dBtn.addEventListener("click", function () {
+              safeApi.closeSheet();
+              pauseTimers();
+              if (halfBank > 0) {
+                meta.shards += halfBank;
+                saveMeta();
+              }
+              setRun(null, currentLevel);
+              safeApi.refreshBadges();
+              safeApi.showToast("Run abandoned" + (halfBank > 0 ? " (+" + halfBank + " Shards banked)" : ""));
+              render();
+            });
+          },
+          function () {
+            isConfirmSheetOpen = false;
+          }
+        );
         return;
       }
 
@@ -4219,16 +5904,36 @@
       }
 
       // ---- Combat Actions ----
+      if (action === "pick-stance" && run.combat && !run.combat.feedback && !run.combat.prompt) {
+        var chosenStance = btn.getAttribute("data-stance") || "strike";
+        safeApi.haptic("tap");
+        var builtPrompt = buildPromptForStance(run, chosenStance);
+        saveRuns();
+        render();
+        if (builtPrompt && builtPrompt.kind === "guard_seal") {
+          launchGuardCanvasShield(run);
+        } else {
+          autoPlayPromptAudio(run);
+        }
+        return;
+      }
+
+      if (action === "guard-seal-draw" && run.combat && run.combat.prompt && run.combat.prompt.kind === "guard_seal") {
+        safeApi.haptic("tap");
+        launchGuardCanvasShield(run);
+        return;
+      }
+
       if (action === "scout-engage" && run.combat && run.combat.prompt && run.combat.prompt.kind === "scout") {
         var scoutWord = run.combat.prompt.word;
         if (scoutWord && scoutWord.h) {
           recordCombatResult(scoutWord.h, "scout");
           run.scoutedWords[scoutWord.h] = true;
-          run.combat.returnQueue.push({ hanzi: scoutWord.h, dueTurn: run.combat.turn + 2 });
+          enqueueEchoWord(run, scoutWord.h, 1, "scout");
         }
         safeApi.haptic("ok");
         run.combat.turn += 1;
-        generateNextCombatTurn(run);
+        prepareCombatTurn(run);
         saveRuns();
         render();
         autoPlayPromptAudio(run);
@@ -4241,7 +5946,10 @@
         return;
       }
 
-      if (action === "brush-finisher" && run.combat) {
+      if (action === "brush-finisher" && run.combat && !run.combat.feedback) {
+        var finStep = hasRelic(run, "ink_shield") ? 2 : 3;
+        var nextFinGate = typeof run.combat.nextFinisherAt === "number" ? run.combat.nextFinisherAt : finStep;
+        if (run.combat.combo < nextFinGate) return;
         safeApi.haptic("tap");
         launchBrushFinisher(run, false);
         return;
@@ -4260,11 +5968,11 @@
       }
 
       if (action === "answer-parry" && run.combat && run.combat.prompt && !run.combat.feedback) {
+        clearTimers();
         var p = run.combat.prompt;
         var chosenKey = btn.getAttribute("data-key");
-        var elapsed = Date.now() - (p.shownAt || Date.now());
-        var ascCfg = getAscConfig(run.ascension);
-        var parryLimit = hasPact(run, "fast_ear") ? Math.min(ascCfg.parryMs, 1900) : ascCfg.parryMs;
+        var elapsed = p.timerStarted ? (Date.now() - (p.shownAt || Date.now())) : 0;
+        var parryLimit = getParryLimitMs(run);
         var isRight = chosenKey === p.answerKey;
 
         if (p.missKey) updateToneMiss(p.missKey, !isRight);
@@ -4273,25 +5981,39 @@
           var perfect = elapsed <= parryLimit && !p.echoRetryActive;
           if (perfect) {
             run.stats.parries += 1;
-            run.combat.combo += 1; // +1 extra Combo on Perfect Parry!
           }
-          var extra = "";
+          var extraParts = [];
           if (p.isSandhi && hasRelic(run, "sandhi_compass")) {
             var sc = addRunShards(run, 2);
-            extra = "Sandhi Compass +" + sc + " Shards";
+            extraParts.push("Sandhi Compass +" + sc + " Shards");
+          }
+          var isHeavyIntent = !!(run.combat.enemy.nextIntent && run.combat.enemy.nextIntent.isHeavy);
+          var guardShield = 0;
+          if (p.stance === "guard") {
+            guardShield = isHeavyIntent ? 2 : 1;
+            if (isHeavyIntent) extraParts.push("Countered Heavy!");
           }
           var calc = calcCombatDamage({
             moveType: "tone_parry",
+            stance: p.stance,
             relics: run.relics,
             pacts: run.pacts,
-            combo: run.combat.combo,
+            combo: run.combat.combo + (perfect ? 1 : 0),
             bonusDmg: run.bonusDmg,
             isDue: p.isDue,
+            isEcho: p.isEcho,
             isBoss: run.combat.enemy.isBoss,
             enemyArmor: run.combat.enemy.armor,
             isPerfectParry: perfect
           });
-          applyCombatHit(run, calc, p.word, extra, perfect ? "easy" : "good");
+          // Scaffold-aware SM-2: tone-only / contour_echo retry always logs "hard"
+          applyCombatHit(run, calc, p.word, extraParts.join(" · "), "hard", {
+            moveType: "tone_parry",
+            stance: p.stance,
+            extraCombo: perfect ? 1 : 0,
+            shieldGain: guardShield,
+            isDue: p.isDue
+          });
         } else {
           applyCombatMiss(run, p.word);
         }
@@ -4305,6 +6027,10 @@
           pl.push(idx);
           run.combat.prompt.placed = pl;
           safeApi.haptic("tick");
+          var tileTxt = run.combat.prompt.tiles && run.combat.prompt.tiles[idx];
+          if (tileTxt && hasAudioForChunk(tileTxt)) {
+            safeApi.speak(tileTxt);
+          }
           render();
         }
         return;
@@ -4331,24 +6057,34 @@
 
       if (action === "forge-submit" && run.combat && run.combat.prompt && run.combat.prompt.kind === "sentence_forge" && !run.combat.feedback) {
         var fp = run.combat.prompt;
-        var built = (fp.placed || []).map(function (ti) { return fp.tiles[ti]; }).join("");
+        var builtChunks = (fp.placed || []).map(function (ti) { return fp.tiles[ti]; });
+        var built = builtChunks.join("");
         if (built === fp.targetClean) {
           run.stats.forges += 1;
-          if (fp.example && fp.example.h) safeApi.speak(fp.example.h);
           var fCalc = calcCombatDamage({
             moveType: "sentence_forge",
+            stance: fp.stance,
             relics: run.relics,
             pacts: run.pacts,
             combo: run.combat.combo,
             bonusDmg: run.bonusDmg,
             isDue: fp.isDue,
+            isEcho: fp.isEcho,
             isBoss: run.combat.enemy.isBoss,
             enemyArmor: run.combat.enemy.armor
           });
-          applyCombatHit(run, fCalc, fp.word, "", "easy");
+          applyCombatHit(run, fCalc, fp.word, "", "easy", {
+            moveType: "sentence_forge",
+            stance: fp.stance,
+            isDue: fp.isDue
+          });
+          if (fp.example && fp.example.h) speakDelayed(fp.example.h, 180);
         } else {
-          if (fp.example && fp.example.h) safeApi.speak(fp.example.h);
-          applyCombatMiss(run, fp.word, "Forged: " + built);
+          var forgeDiff = builtChunks.map(function (txt, ci) {
+            return { text: txt, ok: !!(fp.chunks && fp.chunks[ci] === txt) };
+          });
+          applyCombatMiss(run, fp.word, "Compare your order against the target sentence:", { forgeDiff: forgeDiff });
+          if (fp.example && fp.example.h) speakDelayed(fp.example.h, 180);
         }
         return;
       }
@@ -4356,30 +6092,43 @@
       if (action === "answer-cloze" && run.combat && run.combat.prompt && run.combat.prompt.kind === "cloze" && !run.combat.feedback) {
         var cp = run.combat.prompt;
         var key = btn.getAttribute("data-key");
+        var usedLantern = !!run.combat.lanternRevealed;
+        var speakAfter = (cp.subkind === "cloze" && cp.example && cp.example.h)
+          ? cp.example.h
+          : (cp.word && cp.word.h ? cp.word.h : "");
         if (key === cp.answerKey) {
-          if (cp.word && cp.word.h) safeApi.speak(cp.word.h);
           var cCalc = calcCombatDamage({
             moveType: "cloze",
+            stance: cp.stance,
             relics: run.relics,
             pacts: run.pacts,
             combo: run.combat.combo,
             bonusDmg: run.bonusDmg,
             isDue: cp.isDue,
+            isEcho: cp.isEcho,
             isBoss: run.combat.enemy.isBoss,
             enemyArmor: run.combat.enemy.armor
           });
-          applyCombatHit(run, cCalc, cp.word, "", "good");
+          // Scaffold-aware SM-2: pinyin_lantern -> "hard"; unassisted Hanzi recall -> "good"
+          var clozeOutcome = usedLantern ? "hard" : "good";
+          applyCombatHit(run, cCalc, cp.word, "", clozeOutcome, {
+            moveType: "cloze",
+            stance: cp.stance,
+            isDue: cp.isDue
+          });
+          if (speakAfter) speakDelayed(speakAfter, 180);
         } else {
-          if (cp.word && cp.word.h) safeApi.speak(cp.word.h);
           applyCombatMiss(run, cp.word);
+          if (speakAfter) speakDelayed(speakAfter, 180);
         }
         return;
       }
 
       if (action === "combat-next" && run.combat) {
+        pauseTimers();
         safeApi.haptic("tap");
         run.combat.turn += 1;
-        generateNextCombatTurn(run);
+        prepareCombatTurn(run);
         saveRuns();
         render();
         autoPlayPromptAudio(run);
@@ -4433,9 +6182,13 @@
       }
 
       if (action === "story-toggle" && run.story) {
+        pauseTimers();
         var field = btn.getAttribute("data-field");
         if (field === "showPinyin" || field === "showEnglish") {
           run.story[field] = !run.story[field];
+          if (field === "showEnglish" && run.story.showEnglish) {
+            run.story.usedEnglish = true;
+          }
           safeApi.haptic("tap");
           saveRuns();
           render();
@@ -4466,6 +6219,13 @@
         if (rew.shards) {
           var sg = addRunShards(run, rew.shards);
           notes.push("+" + sg + " Shards");
+        }
+        if (choice.correct && !run.story.usedEnglish) {
+          run.story.pureReadingBonus = true;
+          var prShards = addRunShards(run, 8);
+          var prevSh = run.shield;
+          run.shield = Math.min(MAX_SHIELD, run.shield + 1);
+          notes.push("Pure Reading Bonus (+" + prShards + " Shards" + (run.shield > prevSh ? ", +1 Shield" : "") + ")");
         }
         var sXp = choice.correct ? 12 : 5;
         safeApi.earnXp(sXp, "+" + sXp + " XP", btn, "story_" + stData.id + "_" + run.id);
@@ -4498,9 +6258,10 @@
       if (action === "shrine-heal" && run.shrine) {
         var before = run.hp;
         run.hp = Math.min(run.maxHp, run.hp + 2);
-        run.shield = Math.min(3, run.shield + 1);
+        var beforeSh2 = run.shield;
+        run.shield = Math.min(MAX_SHIELD, run.shield + 1);
         run.shrine.mode = "done";
-        run.shrine.resultNote = "Restored +" + (run.hp - before) + " HP & +1 Ink Shield at the Tea Pavilion.";
+        run.shrine.resultNote = "Restored +" + (run.hp - before) + " HP" + (run.shield > beforeSh2 ? " & +1 Ink Shield" : " (Shield Full)") + " at the Tea Pavilion.";
         safeApi.haptic("ok");
         saveRuns();
         render();
@@ -4525,7 +6286,8 @@
         run.shrine.answered = ansKey;
         if (ok) {
           run.shrine.hits += 1;
-          recordCombatResult(curW.h, "good");
+          var shOutcome = run.shrine.stepKind === "listening" ? "hard" : "good";
+          recordCombatResult(curW.h, shOutcome);
           safeApi.haptic("ok");
         } else {
           recordCombatResult(curW.h, "miss");
@@ -4533,6 +6295,35 @@
         }
         saveRuns();
         render();
+        return;
+      }
+
+      if (action === "shrine-canvas-draw" && run.shrine && run.shrine.stepKind === "canvas" && run.shrine.answered === null) {
+        var curW2 = run.shrine.words[run.shrine.idx];
+        var sealCh = run.shrine.sealChar || pickSealChar(run, curW2);
+        safeApi.haptic("tap");
+        openBrushCanvasSheet(run, {
+          badge: "SHRINE CALLIGRAPHY SEAL",
+          title: "Trace 「" + sealCh + "」",
+          subtitle: ">=60% sharpens this word & boosts your run DMG!",
+          targetChar: sealCh,
+          onResult: function (res) {
+            if (!run.shrine) return;
+            var passed = res.score >= 60;
+            run.shrine.canvasPassed = passed;
+            run.shrine.answered = "Traced 「" + sealCh + "」 (" + res.score + "%)";
+            if (passed) {
+              run.shrine.hits += 1;
+              recordCombatResult(curW2.h, res.wasGuided ? "hard" : (res.score >= 78 ? "easy" : "good"));
+              safeApi.haptic("ok");
+            } else {
+              recordCombatResult(curW2.h, "miss");
+              safeApi.haptic("err");
+            }
+            saveRuns();
+            render();
+          }
+        });
         return;
       }
 
@@ -4560,17 +6351,46 @@
         var item = run.shop.items.find(function (x) { return x.id === itemId; });
         if (!item || item.bought || run.shards < item.cost) return;
         if (item.kind === "relic" && run.relics.length >= run.relicCap) {
-          safeApi.showToast("Relic slots full!");
+          run.shop.swapCandidate = { itemId: item.id, relicId: item.relicId, cost: item.cost };
+          safeApi.haptic("tap");
+          saveRuns();
+          render();
           return;
         }
         run.shards -= item.cost;
         item.bought = true;
+        run.shop.swapCandidate = null;
         if (item.kind === "relic") equipRelic(run, item.relicId);
-        else if (item.kind === "shield") { run.shield = Math.min(3, run.shield + 1); safeApi.showToast("+1 Ink Shield"); }
+        else if (item.kind === "shield") { run.shield = Math.min(MAX_SHIELD, run.shield + 1); safeApi.showToast("+1 Ink Shield"); }
         else if (item.kind === "heal") { run.hp = Math.min(run.maxHp, run.hp + 2); safeApi.showToast("Healed +2 HP"); }
         else if (item.kind === "reroll") { run.rerollsLeft += 1; safeApi.showToast("+1 Draft Reroll"); }
         safeApi.haptic("ok");
         saveRuns();
+        render();
+        return;
+      }
+
+      if (action === "shop-swap" && run.shop && run.shop.swapCandidate) {
+        var swIdx = Number(btn.getAttribute("data-idx"));
+        var cand = run.shop.swapCandidate;
+        var swItem = run.shop.items.find(function (x) { return x.id === cand.itemId; });
+        if (!swItem || swItem.bought || run.shards < swItem.cost) {
+          run.shop.swapCandidate = null;
+          render();
+          return;
+        }
+        run.shards -= swItem.cost;
+        swItem.bought = true;
+        equipRelic(run, swItem.relicId, swIdx);
+        run.shop.swapCandidate = null;
+        saveRuns();
+        render();
+        return;
+      }
+
+      if (action === "shop-swap-cancel" && run.shop) {
+        run.shop.swapCandidate = null;
+        safeApi.haptic("tap");
         render();
         return;
       }
@@ -4583,12 +6403,17 @@
 
       // ---- Defeat / Victory Actions ----
       if (action === "drill-missed") {
+        pauseTimers();
         var list = (run.missedWords || []).map(function (w) { return w.h; }).filter(Boolean);
         setRun(null, currentLevel);
+        safeApi.refreshBadges();
+        render();
         var b2 = getBridge();
+        var startedDrill = false;
         if (b2 && typeof b2.startWordsDrill === "function" && list.length) {
-          b2.startWordsDrill(list);
-        } else {
+          try { startedDrill = !!b2.startWordsDrill(list); } catch (_) { startedDrill = false; }
+        }
+        if (!startedDrill) {
           safeApi.openTab("hsk");
         }
         return;
@@ -4611,9 +6436,100 @@
       if (action === "exit-to-lobby") {
         pauseTimers();
         setRun(null, currentLevel);
+        safeApi.refreshBadges();
         safeApi.haptic("tap");
         render();
       }
+    }
+
+    function stepBackToMapFromRoom(run) {
+      pauseTimers();
+      var curId = run.currentNodeId;
+      if (curId && Array.isArray(run.visitedNodeIds)) {
+        var vIdx = run.visitedNodeIds.indexOf(curId);
+        if (vIdx !== -1) run.visitedNodeIds.splice(vIdx, 1);
+      }
+      var prevNode = run.prevClearedNodeId ? getNodeById(run, run.prevClearedNodeId) : null;
+      run.currentNodeId = prevNode ? prevNode.id : null;
+      run.floor = prevNode ? prevNode.floor : 0;
+      run.story = null;
+      run.shrine = null;
+      run.shop = null;
+      run.pactRoom = null;
+      run.phase = "map";
+      saveRuns();
+      render();
+    }
+
+    function handleBack() {
+      if (isArchiveOpen || isConfirmSheetOpen) {
+        pauseTimers();
+        safeApi.closeSheet();
+        return true;
+      }
+      var run = getRun(currentLevel);
+      if (!run) return false; // On Lobby -> let app handle back
+
+      if (run.phase === "victory" || run.phase === "defeat") {
+        pauseTimers();
+        setRun(null, currentLevel);
+        safeApi.refreshBadges();
+        render();
+        return true;
+      }
+
+      if (run.phase === "story") {
+        if (run.story && run.story.pickedIdx === null) {
+          stepBackToMapFromRoom(run);
+        } else {
+          pauseTimers();
+          finishNodeAndReturnToMap(run);
+        }
+        return true;
+      }
+
+      if (run.phase === "shrine") {
+        if (run.shrine && run.shrine.mode === "choose") {
+          stepBackToMapFromRoom(run);
+        } else if (run.shrine && run.shrine.mode === "done") {
+          finishNodeAndReturnToMap(run);
+        } else {
+          safeApi.showToast("Finish sharpening your words to return to the Map.");
+        }
+        return true;
+      }
+
+      if (run.phase === "shop") {
+        var anyBought = !!(run.shop && Array.isArray(run.shop.items) && run.shop.items.some(function (i) { return i.bought; }));
+        if (!anyBought) {
+          stepBackToMapFromRoom(run);
+        } else {
+          finishNodeAndReturnToMap(run);
+        }
+        return true;
+      }
+
+      if (run.phase === "pact") {
+        if (run.pactRoom && !run.pactRoom.resolved) {
+          stepBackToMapFromRoom(run);
+        } else {
+          finishNodeAndReturnToMap(run);
+        }
+        return true;
+      }
+
+      if (run.phase === "relic_draft") {
+        safeApi.showToast("Pick a Relic or tap Skip to return to the Map.");
+        return true;
+      }
+
+      if (run.phase === "combat") {
+        pauseTimers();
+        safeApi.showToast("Combat paused — finish the room or tap Abandon to leave.");
+        return true;
+      }
+
+      return false;
     }
 
     function handleRootKeydown(e) {
@@ -4651,23 +6567,37 @@
       },
       refresh: function () {
         render();
+        resumeParryTimerIfActive();
       },
       pauseTimers: pauseTimers,
+      handleBack: handleBack,
       getActiveSummary: function () {
         var run = getRun(currentLevel);
         var prog = getProgressForLevel(currentLevel);
         var realm = meta.realms[String(currentLevel)] || { clears: 0, bestAsc: -1, a5Cleared: false };
+        var active = !!(run && run.phase !== "victory" && run.phase !== "defeat");
+        var asc = run ? run.ascension : (lobbyUi.selectedAscByLevel[currentLevel] || 0);
+        var hankoCount = 0;
+        if (safeApi.hanko && typeof safeApi.hanko.count === "function") {
+          try { hankoCount = Number(safeApi.hanko.count()) || 0; } catch (_) {}
+        }
         return {
+          active: active,
+          hasActiveRun: active,
           level: currentLevel,
-          hasActiveRun: !!(run && run.phase !== "victory" && run.phase !== "defeat"),
           phase: run ? run.phase : "lobby",
           floor: run ? Math.max(1, run.floor || 1) : 0,
           totalFloors: TOTAL_FLOORS,
+          asc: asc,
+          ascension: asc,
           hp: run ? run.hp : getMaxHpForMeta(),
           maxHp: run ? run.maxHp : getMaxHpForMeta(),
           shield: run ? run.shield : 0,
-          shards: run ? run.shards : meta.shards,
-          ascension: run ? run.ascension : (lobbyUi.selectedAscByLevel[currentLevel] || 0),
+          shards: run ? run.shards : 0,
+          metaShards: meta.shards,
+          clears: realm.clears || 0,
+          bestAsc: realm.bestAsc != null ? realm.bestAsc : -1,
+          hankoCount: hankoCount,
           masteryPct: prog.total > 0 ? Math.round((prog.done / prog.total) * 100) : 0,
           a5Cleared: !!realm.a5Cleared
         };

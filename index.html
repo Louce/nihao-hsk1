@@ -140,6 +140,7 @@
             <circle cx="12" cy="12" r="9"></circle>
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
           </svg>
+          <span class="bnav-run-dot hidden" id="bnavRunDot" aria-hidden="true"></span>
         </span>
         <span>Run</span>
       </button>
@@ -227,7 +228,7 @@
       let activeSource = null, activeSourceGain = null;
       let activeAudio = null, activeMediaNode = null, activeMediaGain = null, activeBlobUrl = null;
       let sharedHtmlAudio = null;
-      let fallbackTimer = null, hasAudioFocus = false, speakGen = 0;
+      let fallbackTimer = null, speakSafetyTimer = null, hasAudioFocus = false, speakGen = 0;
       const BUF_CACHE_MAX = 28;
       const bufCache = new Map();
 
@@ -300,6 +301,9 @@
           if (isNew && hskCtrl && typeof hskCtrl.refresh === "function") {
             try { hskCtrl.refresh(); } catch (_) {}
           }
+          if (isNew && runCtrl && typeof runCtrl.refresh === "function") {
+            try { runCtrl.refresh(); } catch (_) {}
+          }
           return isNew;
         },
         count() {
@@ -340,6 +344,10 @@
           clearTimeout(fallbackTimer);
           fallbackTimer = null;
         }
+        if (speakSafetyTimer) {
+          clearTimeout(speakSafetyTimer);
+          speakSafetyTimer = null;
+        }
         if (activeSource) {
           try { activeSource.onended = null; activeSource.stop(); activeSource.disconnect(); } catch (_) {}
           activeSource = null;
@@ -352,6 +360,7 @@
           try {
             activeAudio.onended = null;
             activeAudio.onerror = null;
+            activeAudio.onloadedmetadata = null;
             activeAudio.pause();
             activeAudio.removeAttribute("src");
             activeAudio.load();
@@ -411,6 +420,42 @@
         return audioCtx;
       }
 
+      // One-time iOS Safari / mobile AudioContext unlock on first user gesture so playSfx() works on tap 1
+      (function bindAudioContextUnlock() {
+        let unlocked = false;
+        const cleanup = () => {
+          window.removeEventListener("pointerdown", unlock, true);
+          window.removeEventListener("touchstart", unlock, true);
+        };
+        const unlock = () => {
+          if (unlocked) return;
+          try {
+            const ctx = ensureAudioBus();
+            if (!ctx) {
+              unlocked = true;
+              cleanup();
+              return;
+            }
+            if (ctx.state === "running") {
+              unlocked = true;
+              cleanup();
+              return;
+            }
+            const res = ctx.resume();
+            if (res && typeof res.then === "function") {
+              res.then(() => {
+                if (ctx.state === "running") {
+                  unlocked = true;
+                  cleanup();
+                }
+              }).catch(() => {});
+            }
+          } catch (_) {}
+        };
+        window.addEventListener("pointerdown", unlock, { capture: true, passive: true });
+        window.addEventListener("touchstart", unlock, { capture: true, passive: true });
+      })();
+
       // Lightweight Guohua pentatonic oscillator chimes (silent if AudioContext suspended; never interferes with speak())
       function playSfx(kind) {
         try {
@@ -446,6 +491,9 @@
           } else if (kind === "parry") {
             chime(783.99, 0, 0.10, 0.07, "sine");
             chime(1046.5, 0.04, 0.16, 0.075, "triangle");
+          } else if (kind === "boss_slam") {
+            chime(130.0, 0, 0.16, 0.11, "triangle", 48.0);
+            chime(92.5, 0.015, 0.22, 0.085, "sine", 42.0);
           } else if (kind === "hurt") {
             chime(196.0, 0, 0.16, 0.075, "triangle", 123.47);
           } else if (kind === "win") {
@@ -824,15 +872,60 @@
         } catch (_) { return 0; }
       }
 
+      function getRunSummary() {
+        if (runCtrl && typeof runCtrl.getActiveSummary === "function") {
+          try { return runCtrl.getActiveSummary(); } catch (_) {}
+        }
+        return null;
+      }
+
+      function isRunSummaryActive(summary) {
+        return !!(summary && (summary.active || summary.hasActiveRun));
+      }
+
+      function getRunSummaryForLevel(lv) {
+        const targetLv = lv === 3 ? 3 : (lv === 2 ? 2 : 1);
+        const s = getRunSummary();
+        if (s && (s.level === undefined || Number(s.level) === targetLv)) {
+          return s;
+        }
+        try {
+          const runs = JSON.parse(storage.get("nihao_run_v1", "{}"));
+          const run = (runs && runs.byLevel && runs.byLevel[String(targetLv)]) || (runs && runs[String(targetLv)]);
+          const active = !!(run && run.phase && run.phase !== "victory" && run.phase !== "defeat");
+          return {
+            level: targetLv,
+            active,
+            hasActiveRun: active,
+            floor: run ? Math.max(1, Number(run.floor) || 1) : 0,
+            totalFloors: 6
+          };
+        } catch (_) {}
+        return s;
+      }
+
+      function syncRunDot() {
+        const dot = document.getElementById("bnavRunDot");
+        if (!dot) return;
+        const summary = getRunSummaryForLevel(currentLevel);
+        dot.classList.toggle("hidden", !isRunSummaryActive(summary));
+      }
+
       function refreshCoachBanner(tabId) {
         const hero = document.getElementById("coachHero");
         const kicker = document.getElementById("coachKicker");
         const msg = document.getElementById("coachMsg");
         const dueBtn = document.getElementById("coachDueBtn");
         const guidePill = document.getElementById("coachGuidePill");
+        const due = getDueCount();
+        const dueBadge = document.getElementById("bnavDueBadge");
+        if (dueBadge) {
+          dueBadge.classList.toggle("hidden", due <= 0);
+          if (due > 0) dueBadge.textContent = due > 99 ? "99+" : String(due);
+        }
+        syncRunDot();
         if (!hero) return;
         hero.style.display = tabId === "tones" ? "flex" : "none";
-        const due = getDueCount();
         const lvTag = currentLevel === 3 ? "HSK 3" : (currentLevel === 2 ? "HSK 2" : "HSK 1");
         if (kicker) {
           const lvl = Math.floor(xpState.xp / 100) + 1;
@@ -846,11 +939,6 @@
         if (dueBtn) {
           dueBtn.classList.toggle("hidden", due <= 0);
           if (due > 0) dueBtn.textContent = `Review ${due} Due ›`;
-        }
-        const dueBadge = document.getElementById("bnavDueBadge");
-        if (dueBadge) {
-          dueBadge.classList.toggle("hidden", due <= 0);
-          if (due > 0) dueBadge.textContent = due > 99 ? "99+" : String(due);
         }
         if (guidePill) {
           guidePill.classList.toggle("hidden", due > 0);
@@ -886,11 +974,120 @@
         return count;
       }
 
+      const HABITS_KEY = "nihao_hsk1_habits_v1";
+      const QUEST_THRESHOLDS = { tones: 3, srs: 3, quiz: 5, canvas: 1 };
+      const QUEST_LIST = [
+        { id: "tones", label: "Identify 3 Tones or Pairs", goal: 3 },
+        { id: "srs", label: "Review 3 SRS cards or combat words", goal: 3 },
+        { id: "quiz", label: "Answer 5+ Quiz questions", goal: 5 },
+        { id: "canvas", label: "Write 1 Hanzi character on Canvas", goal: 1 }
+      ];
+
+      function habitsDayKey(date) {
+        const d = date || new Date();
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
+
+      function readHabitsState() {
+        const day = habitsDayKey();
+        const padded = todayStamp();
+        const done = {};
+        const counts = { tones: 0, srs: 0, quiz: 0, canvas: 0 };
+        try {
+          const rawHabits = storage.get(HABITS_KEY, "");
+          if (rawHabits) {
+            const parsedH = JSON.parse(rawHabits);
+            if (parsedH && (parsedH.day === day || parsedH.day === padded)) {
+              if (parsedH.done && typeof parsedH.done === "object") Object.assign(done, parsedH.done);
+              if (parsedH.counts && typeof parsedH.counts === "object") {
+                Object.keys(parsedH.counts).forEach((k) => {
+                  counts[k] = Math.max(0, Number(parsedH.counts[k]) || 0);
+                });
+              }
+            }
+          }
+        } catch (_) {}
+        return { day, done, counts };
+      }
+
+      function trackQuest(kind, countDelta) {
+        const k = String(kind || "").trim();
+        if (!k) return { done: false, count: 0, newlyDone: false };
+        const st = readHabitsState();
+        const wasDone = !!st.done[k];
+        const threshold = Object.prototype.hasOwnProperty.call(QUEST_THRESHOLDS, k) ? QUEST_THRESHOLDS[k] : 0;
+        let nextCount = Math.max(0, Number(st.counts[k]) || 0);
+        let nextDone = wasDone;
+
+        if (countDelta === "toggle") {
+          nextDone = !wasDone;
+        } else {
+          const delta = countDelta === undefined ? 1 : Number(countDelta);
+          if (isFinite(delta) && delta > 0) {
+            nextCount += delta;
+            st.counts[k] = nextCount;
+          }
+          if (threshold > 0 && nextCount >= threshold) {
+            nextDone = true;
+          } else if (threshold === 0 && isFinite(delta) && delta > 0) {
+            nextDone = true;
+          }
+        }
+
+        st.done[k] = nextDone;
+        const newlyDone = !wasDone && nextDone;
+        storage.set(HABITS_KEY, JSON.stringify({ day: st.day, done: st.done, counts: st.counts }));
+        return { done: nextDone, count: nextCount, newlyDone };
+      }
+
       function openCoachGuideSheet() {
         const due = getDueCount();
         const lvl = Math.floor(xpState.xp / 100) + 1;
         const seals = hanko.count();
         const hskTag = currentLevel === 3 ? "HSK 3" : (currentLevel === 2 ? "HSK 2" : "HSK 1");
+        const runSummary = getRunSummaryForLevel(currentLevel);
+        let runMeta = null;
+        try { runMeta = JSON.parse(storage.get("nihao_run_meta_v1", "null")); } catch (_) {}
+        const realmStat = (runMeta && runMeta.realms && runMeta.realms[String(currentLevel)]) || null;
+        const runShards = runSummary && typeof runSummary.metaShards === "number"
+          ? runSummary.metaShards
+          : (runSummary && typeof runSummary.shards === "number"
+            ? runSummary.shards
+            : (runMeta && typeof runMeta.shards === "number" ? runMeta.shards : 0));
+        const runClears = runSummary && typeof runSummary.clears === "number"
+          ? runSummary.clears
+          : (realmStat && typeof realmStat.clears === "number" ? realmStat.clears : 0);
+        const rawBestAsc = runSummary && typeof runSummary.bestAsc === "number"
+          ? runSummary.bestAsc
+          : (runSummary && typeof runSummary.bestAscension === "number"
+            ? runSummary.bestAscension
+            : (realmStat && typeof realmStat.bestAsc === "number" ? realmStat.bestAsc : -1));
+        const bestAscLabel = rawBestAsc >= 0 ? ("A" + rawBestAsc) : "—";
+        const runSeals = runSummary && typeof runSummary.hankoCount === "number" ? runSummary.hankoCount : seals;
+        const activeFloorTag = isRunSummaryActive(runSummary)
+          ? ` · Floor ${runSummary.floor || 1}/${runSummary.totalFloors || 6}`
+          : "";
+
+        const habitsState = readHabitsState();
+        const habitsTodayKey = habitsState.day;
+        const habitsDone = habitsState.done;
+        const habitCounts = habitsState.counts;
+        const doneQuestCount = QUEST_LIST.filter((q) => !!habitsDone[q.id]).length;
+        const questPct = Math.round((doneQuestCount / QUEST_LIST.length) * 100);
+        const questItemsHtml = QUEST_LIST.map((q) => {
+          const checked = !!habitsDone[q.id];
+          const prog = q.goal && !checked
+            ? `<span class="small muted quest-prog" style="flex-shrink:0">${Math.min(habitCounts[q.id] || 0, q.goal)}/${q.goal}</span>`
+            : "";
+          return (
+            `<button type="button" class="btn quest-btn${checked ? " done" : ""}" data-sheet-quest="${q.id}" aria-pressed="${checked ? "true" : "false"}" style="padding:8px 10px;border-radius:12px;gap:10px;font-size:13px">` +
+              `<span class="quest-ico${checked ? " done" : ""}" style="width:22px;height:22px" aria-hidden="true">${ICONS.check}</span>` +
+              `<span style="flex:1">${q.label}</span>` +
+              prog +
+            `</button>`
+          );
+        }).join("");
+
         haptic("tap");
         cheerMascot();
         openSheet(
@@ -901,6 +1098,28 @@
               <div class="small muted">${xpState.streakDays}d streak · ${xpState.xp} XP · ${masteredStat.done}/${masteredStat.total} ${hskTag}${seals > 0 ? ` · ${seals} 优` : ""}${due > 0 ? ` · ${due} due` : ""}</div>
             </div>
             <img src="assets/art/badge-master.webp" alt="Sumi-e Scholar Seal" class="sheet-badge" />
+          </div>
+          <div class="sheet-section">
+            <div class="sheet-label">Run Progress · ${hskTag}${activeFloorTag}</div>
+            <div class="small" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:700;margin-top:4px">
+              <span>${runShards} Shards</span>
+              <span class="muted">·</span>
+              <span>${runClears} Clear${runClears === 1 ? "" : "s"}</span>
+              <span class="muted">·</span>
+              <span>Best ${bestAscLabel}</span>
+              <span class="muted">·</span>
+              <span>${runSeals} 优 Seal${runSeals === 1 ? "" : "s"}</span>
+            </div>
+          </div>
+          <div class="sheet-section">
+            <div class="row" style="align-items:center;gap:8px">
+              <div class="sheet-label" style="margin:0">Today's Study Quests</div>
+              <span id="sheetQuestBadge" class="small muted" style="font-weight:800">${doneQuestCount}/${QUEST_LIST.length} Today</span>
+            </div>
+            <div id="sheetQuestProg" class="duo-prog" role="progressbar" aria-valuenow="${questPct}" aria-valuemin="0" aria-valuemax="100" style="margin:8px 0">
+              <div id="sheetQuestFill" class="duo-prog-fill" style="width:${questPct}%"></div>
+            </div>
+            <div style="display:grid;gap:6px">${questItemsHtml}</div>
           </div>
           <div class="sheet-section">
             <div class="sheet-label">Tone Colors</div>
@@ -937,6 +1156,43 @@
           (el) => {
             const cb = el.querySelector("#sheetCloseBtn");
             if (cb) cb.onclick = () => { haptic("tick"); closeSheet(); };
+
+            const questBtns = el.querySelectorAll("button[data-sheet-quest]");
+            const questBadge = el.querySelector("#sheetQuestBadge");
+            const questProg = el.querySelector("#sheetQuestProg");
+            const questFill = el.querySelector("#sheetQuestFill");
+            questBtns.forEach((qBtn) => {
+              qBtn.onclick = () => {
+                const qid = qBtn.getAttribute("data-sheet-quest");
+                if (!qid) return;
+                const res = trackQuest(qid, "toggle");
+                const nextVal = res.done;
+                habitsDone[qid] = nextVal;
+                haptic(nextVal ? "ok" : "tick");
+                qBtn.classList.toggle("done", nextVal);
+                qBtn.setAttribute("aria-pressed", nextVal ? "true" : "false");
+                const qIco = qBtn.querySelector(".quest-ico");
+                if (qIco) qIco.classList.toggle("done", nextVal);
+                const qProgSpan = qBtn.querySelector(".quest-prog");
+                if (qProgSpan) qProgSpan.style.display = nextVal ? "none" : "";
+                const doneNow = QUEST_LIST.filter((q) => !!habitsDone[q.id]).length;
+                const pctNow = Math.round((doneNow / QUEST_LIST.length) * 100);
+                if (questBadge) questBadge.textContent = `${doneNow}/${QUEST_LIST.length} Today`;
+                if (questProg) questProg.setAttribute("aria-valuenow", String(pctNow));
+                if (questFill) questFill.style.width = pctNow + "%";
+                if (nextVal) {
+                  if (doneNow === QUEST_LIST.length) {
+                    const allNew = earnXp(25, "+25 XP · ALL QUESTS!", qBtn, "quest_all_" + habitsTodayKey);
+                    if (allNew) {
+                      haptic("celebrate");
+                      burstConfetti();
+                    }
+                  } else {
+                    earnXp(5, "+5 XP · Quest!", qBtn, "quest_" + qid + "_" + habitsTodayKey);
+                  }
+                }
+              };
+            });
 
             const copyTextFallback = async (text) => {
               if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
@@ -1130,38 +1386,124 @@
         });
       }
 
-      function speakFallback(text, myGen) {
+      function speakFallback(text, myGen, playRate, hooks) {
         if (!("speechSynthesis" in window)) {
           setSpeakingUi(false);
           releaseFocus();
+          if (myGen === undefined || myGen === speakGen) {
+            if (hooks && hooks.fireStart) hooks.fireStart();
+            if (hooks && hooks.fireEnded) hooks.fireEnded();
+          }
           return;
         }
         try { speechSynthesis.cancel(); } catch (_) {}
         const u = new SpeechSynthesisUtterance(text);
+        const safeRate = Math.max(0.4, (Number(playRate) > 0) ? Number(playRate) : rate);
         u.lang = "zh-CN";
-        u.rate = rate;
+        u.rate = safeRate;
         if (zhVoice) u.voice = zhVoice;
         requestFocus();
         setSpeakingUi(true);
+        const estDur = Math.max(1.6, String(text || "").length * 0.26);
+        const safetyMs = Math.min(7500, Math.max(900, Math.round(estDur * 1000 / safeRate) + 450));
+        u.onstart = () => {
+          if (myGen === undefined || myGen === speakGen) {
+            if (hooks && hooks.fireStart) hooks.fireStart();
+          }
+        };
         const off = () => {
           if (myGen === undefined || myGen === speakGen) {
             if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+            if (speakSafetyTimer) { clearTimeout(speakSafetyTimer); speakSafetyTimer = null; }
             setSpeakingUi(false);
             releaseFocus();
+            if (hooks && hooks.fireStart) hooks.fireStart();
+            if (hooks && hooks.fireEnded) hooks.fireEnded();
           }
         };
         u.onend = off;
         u.onerror = off;
         speechSynthesis.speak(u);
-        fallbackTimer = setTimeout(off, 6000);
+        fallbackTimer = setTimeout(off, safetyMs);
       }
 
-      async function speak(text) {
+      async function speak(text, opts) {
         if (!text) return;
         const clean = String(text).replace(/ \/ .*/, "").trim();
         if (!clean) return;
         clearActivePlayback();
         const myGen = ++speakGen;
+        const playRate = (opts && Number(opts.rate) > 0) ? Number(opts.rate) : rate;
+        const onStartCb = opts && typeof opts.onStart === "function" ? opts.onStart : null;
+        const onEndedCb = opts && typeof opts.onEnded === "function" ? opts.onEnded : null;
+        let startedFired = false;
+        let endedFired = false;
+
+        const clearSafety = () => {
+          if (speakSafetyTimer) {
+            clearTimeout(speakSafetyTimer);
+            speakSafetyTimer = null;
+          }
+        };
+        const fireStart = () => {
+          if (startedFired || myGen !== speakGen) return;
+          startedFired = true;
+          if (onStartCb) {
+            try { onStartCb(); } catch (_) {}
+          }
+        };
+        const fireEnded = () => {
+          if (endedFired || myGen !== speakGen) return;
+          endedFired = true;
+          clearSafety();
+          if (onEndedCb) {
+            try { onEndedCb(); } catch (_) {}
+          }
+        };
+        const armSafetyTimeout = (durSec, rateOverride) => {
+          clearSafety();
+          const effRate = Math.max(0.4, Number(rateOverride) > 0 ? Number(rateOverride) : playRate);
+          const safeDur = (typeof durSec === "number" && isFinite(durSec) && durSec > 0) ? durSec : 1.6;
+          const ms = Math.min(7500, Math.max(900, Math.round((safeDur * 1000) / effRate) + 450));
+          speakSafetyTimer = setTimeout(() => {
+            speakSafetyTimer = null;
+            if (myGen !== speakGen) return;
+            if (activeSource) {
+              try { activeSource.onended = null; activeSource.stop(); activeSource.disconnect(); } catch (_) {}
+              activeSource = null;
+            }
+            if (activeSourceGain) {
+              try { activeSourceGain.disconnect(); } catch (_) {}
+              activeSourceGain = null;
+            }
+            if (activeAudio) {
+              try {
+                activeAudio.onended = null;
+                activeAudio.onerror = null;
+                activeAudio.onloadedmetadata = null;
+                activeAudio.pause();
+              } catch (_) {}
+              activeAudio = null;
+            }
+            if (activeMediaNode) {
+              try { activeMediaNode.disconnect(); } catch (_) {}
+              activeMediaNode = null;
+            }
+            if (activeMediaGain) {
+              try { activeMediaGain.disconnect(); } catch (_) {}
+              activeMediaGain = null;
+            }
+            if (activeBlobUrl) {
+              try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+              activeBlobUrl = null;
+            }
+            setSpeakingUi(false);
+            releaseFocus();
+            fireStart();
+            fireEnded();
+          }, ms);
+        };
+        const hooks = { fireStart, fireEnded };
 
         const offlineMap = window.OFFLINE_AUDIO || {};
         const bundledUrl = offlineMap[clean] ? ("./" + offlineMap[clean]) : null;
@@ -1171,20 +1513,21 @@
         const useBundled = !!bundledUrl && (isNative || !hasLocalTtsServer || voiceMode === "female" || isOffline);
 
         if (!useBundled && (!hasLocalTtsServer || isOffline)) {
-          speakFallback(clean, myGen);
+          speakFallback(clean, myGen, playRate, hooks);
           return;
         }
 
-        const slowFlag = rate < 0.95 ? "1" : "0";
+        const slowFlag = playRate < 0.95 ? "1" : "0";
         const url = useBundled
           ? bundledUrl
           : `/tts?q=${encodeURIComponent(clean)}&voice=${voiceMode}&slow=${slowFlag}`;
         const key = useBundled ? `bundle|${clean}` : `${voiceMode}|${slowFlag}|${clean}`;
-        const usePitchTrueSlow = useBundled && rate < 0.95;
+        const usePitchTrueSlow = useBundled && playRate < 0.95;
+        const effectiveRate = (!useBundled && playRate < 0.95) ? 1.0 : playRate;
         setSpeakingUi(true);
 
         // iOS Safari: play directly via reusable <audio playsinline> to survive ringer mute, lock-screen "interrupted" state & pitch-true 0.8x
-        function playDirectHtmlAudio(audioUrl, playRate) {
+        function playDirectHtmlAudio(audioUrl, htmlRate) {
           return new Promise((resolve, reject) => {
             try {
               if (!sharedHtmlAudio) {
@@ -1195,37 +1538,55 @@
               const a = sharedHtmlAudio;
               a.onended = null;
               a.onerror = null;
+              a.onloadedmetadata = null;
               try { a.pause(); } catch (_) {}
               a.src = audioUrl;
               a.preservesPitch = true;
               a.webkitPreservesPitch = true;
-              a.playbackRate = playRate;
+              a.playbackRate = htmlRate;
               activeAudio = a;
+              a.onloadedmetadata = () => {
+                if (activeAudio === a && myGen === speakGen && !endedFired && isFinite(a.duration) && a.duration > 0) {
+                  armSafetyTimeout(a.duration, htmlRate);
+                }
+              };
               a.onended = () => {
                 if (activeAudio === a && myGen === speakGen) {
+                  a.onloadedmetadata = null;
                   activeAudio = null;
                   setSpeakingUi(false);
                   releaseFocus();
+                  fireEnded();
                 }
               };
               a.onerror = () => {
+                a.onloadedmetadata = null;
                 if (activeAudio === a) activeAudio = null;
+                clearSafety();
                 reject(new Error("HTMLAudio error"));
               };
               requestFocus();
               const p = a.play();
-              if (p && typeof p.then === "function") {
-                p.then(() => {
-                  if (myGen !== speakGen) { try { a.pause(); } catch (_) {} return; }
-                  a.preservesPitch = true;
-                  a.webkitPreservesPitch = true;
-                  a.playbackRate = playRate;
-                  resolve();
-                }).catch(reject);
-              } else {
+              const onStarted = () => {
+                if (myGen !== speakGen) { try { a.pause(); } catch (_) {} return; }
+                a.preservesPitch = true;
+                a.webkitPreservesPitch = true;
+                a.playbackRate = htmlRate;
+                fireStart();
+                const estDur = (isFinite(a.duration) && a.duration > 0) ? a.duration : Math.max(1.6, clean.length * 0.26);
+                armSafetyTimeout(estDur, htmlRate);
                 resolve();
+              };
+              if (p && typeof p.then === "function") {
+                p.then(onStarted).catch((err) => {
+                  clearSafety();
+                  reject(err);
+                });
+              } else {
+                onStarted();
               }
             } catch (err) {
+              clearSafety();
               reject(err);
             }
           });
@@ -1233,7 +1594,7 @@
 
         if (isIOS && useBundled) {
           try {
-            await playDirectHtmlAudio(url, usePitchTrueSlow ? rate : 1.0);
+            await playDirectHtmlAudio(url, playRate);
             return;
           } catch (_) {
             if (myGen !== speakGen) return;
@@ -1280,7 +1641,7 @@
                 a.preservesPitch = true;
                 a.mozPreservesPitch = true;
                 a.webkitPreservesPitch = true;
-                a.playbackRate = rate;
+                a.playbackRate = playRate;
 
                 mediaSrc = ctx.createMediaElementSource(a);
                 clipGain = ctx.createGain();
@@ -1311,11 +1672,16 @@
                   }
                 };
 
-                a.onended = cleanupMedia;
+                a.onended = () => {
+                  const mine = myGen === speakGen && activeAudio === a;
+                  cleanupMedia();
+                  if (mine) fireEnded();
+                };
                 a.onerror = () => {
                   const wasMine = myGen === speakGen && activeAudio === a;
+                  clearSafety();
                   cleanupMedia();
-                  if (wasMine) speakFallback(clean, myGen);
+                  if (wasMine) speakFallback(clean, myGen, playRate, hooks);
                 };
                 requestFocus();
                 await a.play();
@@ -1326,9 +1692,12 @@
                 }
                 a.preservesPitch = true;
                 a.webkitPreservesPitch = true;
-                a.playbackRate = rate;
+                a.playbackRate = playRate;
+                fireStart();
+                armSafetyTimeout(entry && entry.buffer ? entry.buffer.duration : 1.6, playRate);
                 return;
               } catch (_) {
+                clearSafety();
                 try { if (a) { a.onended = null; a.onerror = null; a.pause(); } } catch (_) {}
                 try { if (mediaSrc) mediaSrc.disconnect(); } catch (_) {}
                 try { if (clipGain) clipGain.disconnect(); } catch (_) {}
@@ -1342,7 +1711,7 @@
                 if (myGen !== speakGen) return;
                 // Pitch-true direct HTMLAudio fallback before BufferSource so Mandarin tones never pitch-shift at 0.8x
                 try {
-                  await playDirectHtmlAudio(url, rate);
+                  await playDirectHtmlAudio(url, playRate);
                   return;
                 } catch (_) {
                   if (myGen !== speakGen) return;
@@ -1354,7 +1723,7 @@
             const src = ctx.createBufferSource();
             const clipGain = ctx.createGain();
             src.buffer = entry.buffer;
-            src.playbackRate.value = usePitchTrueSlow ? rate : 1.0;
+            src.playbackRate.value = effectiveRate;
             clipGain.gain.value = entry.gain;
             src.connect(clipGain);
             clipGain.connect(masterComp);
@@ -1368,10 +1737,13 @@
                 activeSourceGain = null;
                 setSpeakingUi(false);
                 releaseFocus();
+                fireEnded();
               }
             };
             requestFocus();
             src.start(0);
+            fireStart();
+            armSafetyTimeout(entry && entry.buffer ? entry.buffer.duration : 1.6, effectiveRate);
             return;
           }
 
@@ -1384,27 +1756,47 @@
           const a = new Audio(blobUrl);
           a.preservesPitch = true;
           a.webkitPreservesPitch = true;
-          a.playbackRate = useBundled ? rate : 1.0;
+          a.playbackRate = effectiveRate;
           activeAudio = a;
           activeBlobUrl = blobUrl;
-          const cleanupPlain = () => {
+          a.onloadedmetadata = () => {
+            if (activeAudio === a && myGen === speakGen && !endedFired && isFinite(a.duration) && a.duration > 0) {
+              armSafetyTimeout(a.duration, effectiveRate);
+            }
+          };
+          const cleanupPlain = (isErr) => {
+            const mine = activeAudio === a && myGen === speakGen;
             if (activeAudio === a) {
+              a.onloadedmetadata = null;
               activeAudio = null;
               if (activeBlobUrl === blobUrl) activeBlobUrl = null;
               setSpeakingUi(false);
               releaseFocus();
             }
             try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+            if (mine) {
+              if (isErr) fireStart();
+              fireEnded();
+            }
           };
-          a.onended = cleanupPlain;
-          a.onerror = cleanupPlain;
+          a.onended = () => cleanupPlain(false);
+          a.onerror = () => cleanupPlain(true);
           requestFocus();
           await a.play();
+          if (myGen !== speakGen) {
+            try { a.pause(); } catch (_) {}
+            cleanupPlain(false);
+            return;
+          }
+          fireStart();
+          const estDur = (isFinite(a.duration) && a.duration > 0) ? a.duration : Math.max(1.6, clean.length * 0.26);
+          armSafetyTimeout(estDur, effectiveRate);
         } catch (_) {
+          clearSafety();
           if (myGen === speakGen) {
             setSpeakingUi(false);
             releaseFocus();
-            speakFallback(clean, myGen);
+            speakFallback(clean, myGen, playRate, hooks);
           }
         }
       }
@@ -1524,6 +1916,7 @@
         pendingLevelSync[id] = false;
         if (id === "run" && runCtrl && typeof runCtrl.setLevel === "function") {
           runCtrl.setLevel(currentLevel);
+          syncRunDot();
         } else if (id === "hsk" && hskCtrl && typeof hskCtrl.setLevel === "function") {
           hskCtrl.setLevel(currentLevel, true);
         } else if (id === "canvas") {
@@ -1581,6 +1974,7 @@
         window.scrollTo(0, targetY);
         if (id === "canvas" && canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
         if (id === "hsk" && hskCtrl && typeof hskCtrl.refresh === "function") hskCtrl.refresh();
+        if (id === "tones" && tonesCtrl && typeof tonesCtrl.refresh === "function") tonesCtrl.refresh();
         if (id === "run" && runCtrl && typeof runCtrl.refresh === "function") runCtrl.refresh();
       }
       document.querySelectorAll("#mainTabs .tab-btn, #bottomNav .bnav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
@@ -2001,7 +2395,7 @@
         if (st.unlocked) {
           if (st.lv !== currentLevel) {
             closeSheet();
-            applyLevelChrome(st.lv, { announce: false });
+            applyLevelChrome(st.lv, { announce: false, fromBarrel: true });
             haptic("ok");
           } else {
             drawInlineBarrel(-idx * WHEEL_STEP_DEG);
@@ -2176,12 +2570,15 @@
       }
 
       function applyLevelChrome(lv, opts) {
+        const prevLv = currentLevel;
         const numLv = Number(lv);
         const nextLv = numLv === 3 ? 3 : (numLv === 2 ? 2 : 1);
         const isLv2 = nextLv === 2;
         const isLv3 = nextLv === 3;
-        const fromHsk = !!(opts && opts.fromHsk);
-        const announce = !!(opts && opts.announce);
+        const fromHsk = !!(opts && typeof opts === "object" && opts.fromHsk);
+        const announce = typeof opts === "boolean" ? opts : !!(opts && opts.announce);
+        const fromBarrel = !!(opts && typeof opts === "object" && opts.fromBarrel);
+        const prevRunPaused = prevLv !== nextLv && isRunSummaryActive(getRunSummaryForLevel(prevLv));
         currentLevel = nextLv;
         storage.set("nihao_hsk_level", String(currentLevel));
         document.documentElement.classList.toggle("level-hsk2", isLv2);
@@ -2216,13 +2613,20 @@
         pendingLevelSync.tones = true;
         flushPendingTabSync(activeTabId);
         refreshCoachBanner(activeTabId);
+        syncRunDot();
         requestAnimationFrame(movePill);
         scheduleIdleLevelSync();
         if (announce) {
           haptic("ok");
-          showToast(isLv3
-            ? ("HSK 3 (" + hsk3Count + " words)")
-            : (isLv2 ? ("HSK 2 (" + hsk2Count + " words)") : "HSK 1 (157 words)"));
+          if (prevRunPaused) {
+            showToast(`HSK ${prevLv} run paused · HSK ${nextLv}`);
+          } else {
+            showToast(isLv3
+              ? ("HSK 3 (" + hsk3Count + " words)")
+              : (isLv2 ? ("HSK 2 (" + hsk2Count + " words)") : "HSK 1 (157 words)"));
+          }
+        } else if (fromBarrel && prevRunPaused) {
+          showToast(`HSK ${prevLv} run paused · HSK ${nextLv}`);
         }
       }
 
@@ -2320,6 +2724,7 @@
         colorize,
         haptic,
         earnXp,
+        trackQuest,
         cheerMascot,
         icons: ICONS,
         openSheet,
@@ -2336,6 +2741,7 @@
             masteredStat = hskCtrl.getProgressForLevel(currentLevel);
           }
           refreshCoachBanner(activeTabId);
+          syncRunDot();
           syncXpUi(false);
         },
         openTones: () => switchTab("tones"),
@@ -2371,6 +2777,7 @@
       pendingLevelSync.canvas = false;
       if (idleSyncHandle !== null) { clearTimeout(idleSyncHandle); idleSyncHandle = null; }
       refreshCoachBanner(activeTabId);
+      syncRunDot();
       requestAnimationFrame(movePill);
 
       // PWA Service Worker + 1-click Full Offline Precacher (Disabled inside Native Capacitor APK)
