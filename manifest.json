@@ -1,7 +1,7 @@
 {
-  "name": "Nǐ Hǎo — HSK 1 Chinese Studio",
-  "short_name": "Nǐ Hǎo HSK 1",
-  "description": "Offline-ready HSK 1 Chinese learning app with Neural Mandarin audio, tone pairs, 3D SRS flashcards, mock exams, and animated stroke-order writing canvas.",
+  "name": "Nǐ Hǎo — HSK 1 & 2",
+  "short_name": "Nǐ Hǎo",
+  "description": "Offline HSK 1 & 2 Mandarin learning app with audio, tones, flashcards, mock exams, and stroke-order writing canvas.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

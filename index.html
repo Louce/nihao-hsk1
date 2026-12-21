@@ -6,7 +6,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#090B10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Nǐ Hǎo — HSK 1 &amp; 2 Chinese Studio</title>
+  <title>Nǐ Hǎo — HSK 1 &amp; 2</title>
   <script>
     (function () {
       var dark = true, lv = "1";
@@ -44,14 +44,14 @@
         </div>
         <div class="brand-text">
           <h1>Nǐ Hǎo</h1>
-          <p id="brandSub">HSK 1 · Jade Foundation</p>
+          <p id="brandSub">HSK 1 · 156 words</p>
         </div>
       </div>
 
       <div class="tw-inline-wrap" id="inlineWheelWrap">
         <div class="tw-inline-housing">
           <span class="tw-mini-notch top" aria-hidden="true"></span>
-          <div class="tw-inline-bay" id="inlineWheelBay" role="slider" tabindex="0" aria-label="3D HSK Level Thumbwheel" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="HSK 1 · Jade Foundation">
+          <div class="tw-inline-bay" id="inlineWheelBay" role="slider" tabindex="0" aria-label="HSK Level Wheel" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="HSK 1 · 156 words">
             <canvas class="tw-inline-canvas" id="inlineWheelCanvas" width="520" height="104" aria-hidden="true"></canvas>
             <div class="tw-inline-reticle" id="inlineWheelReticle" aria-hidden="true"></div>
           </div>
@@ -97,7 +97,7 @@
           <circle class="ag-spark-3" cx="418" cy="37.5" r="1.5" fill="#ebd088" opacity="0.6"/>
         </svg>
         <div class="coach-body tmh-body" id="mascotWrap">
-          <div class="coach-kicker" id="coachKicker">SHANSHUI STUDIO · LEVEL <span id="coachLvl">1</span></div>
+          <div class="coach-kicker" id="coachKicker">HSK 1 · LV <span id="coachLvl">1</span></div>
           <p class="coach-msg" id="coachMsg">Tap a tone · 0/156 HSK 1</p>
           <div class="tmh-bar-row">
             <div class="tmh-xp-bar"><div class="tmh-xp-fill" id="coachXpFill" style="width:0%"></div></div>
@@ -588,7 +588,7 @@
           haptic("celebrate");
           burstConfetti();
           cheerMascot("Level " + newLvl + " unlocked! 太棒了!");
-          showToast("Level " + newLvl + " Scholar unlocked! (" + xpState.xp + " XP)");
+          showToast("Level " + newLvl + " unlocked! (" + xpState.xp + " XP)");
         } else if (add >= 10) {
           cheerMascot();
         }
@@ -744,7 +744,7 @@
         const lvTag = currentLevel === 2 ? "HSK 2" : "HSK 1";
         if (kicker) {
           const lvl = Math.floor(xpState.xp / 100) + 1;
-          kicker.innerHTML = (currentLevel === 2 ? "IMPERIAL STUDIO · HSK 2 · LV " : "SHANSHUI STUDIO · HSK 1 · LV ") + `<span id="coachLvl">${lvl}</span>`;
+          kicker.innerHTML = (currentLevel === 2 ? "HSK 2 · LV " : "HSK 1 · LV ") + `<span id="coachLvl">${lvl}</span>`;
         }
         if (msg) {
           msg.textContent = due > 0
@@ -771,13 +771,13 @@
           `<div class="sheet-coach-head">
             <img src="assets/art/mascot-cheer.webp" alt="Ink-Wash Lotus Emblem" class="sheet-avatar" />
             <div style="flex:1;min-width:0">
-              <h3>Nǐ Hǎo Ink Studio · Level ${lvl}</h3>
+              <h3>Nǐ Hǎo · Level ${lvl}</h3>
               <div class="small muted">${xpState.streakDays}d streak · ${xpState.xp} XP · ${masteredStat.done}/${masteredStat.total} ${hskTag}${seals > 0 ? ` · ${seals} 优` : ""}${due > 0 ? ` · ${due} due` : ""}</div>
             </div>
             <img src="assets/art/badge-master.webp" alt="Sumi-e Scholar Seal" class="sheet-badge" />
           </div>
           <div class="sheet-section">
-            <div class="sheet-label">Tone Color-Coding (Dual-Coding Memory)</div>
+            <div class="sheet-label">Tone Colors</div>
             <div class="sheet-tone-list">
               <div><strong class="t1">1st Flat (55)</strong> · High &amp; steady — mā (妈)</div>
               <div><strong class="t2">2nd Rising (35)</strong> · Question lift — má (麻)</div>
@@ -1248,12 +1248,12 @@
       }
       // Universal Inline 3D Front-Facing Knurled Barrel Thumbwheel (Directly Integrated in Main Header — HSK 1 through 6+)
       const HSK_LEVELS = [
-        { lv: 1, label: "HSK 1", freq: "156 words", name: "Jade Foundation", color: "#22e59b", lightColor: "#078758", unlocked: true },
-        { lv: 2, label: "HSK 2", freq: "163 words", name: "Imperial Gold", color: "#f5b942", lightColor: "#8f5100", unlocked: true },
-        { lv: 3, label: "HSK 3", freq: "300 words", name: "Crimson Lacquer", color: "#fb7185", lightColor: "#be123c", unlocked: false },
-        { lv: 4, label: "HSK 4", freq: "600 words", name: "Sapphire Porcelain", color: "#38bdf8", lightColor: "#0369a1", unlocked: false },
-        { lv: 5, label: "HSK 5", freq: "1,300 words", name: "Royal Lotus", color: "#c084fc", lightColor: "#7e22ce", unlocked: false },
-        { lv: 6, label: "HSK 6", freq: "2,500 words", name: "Celestial Amber", color: "#fb923c", lightColor: "#c2410c", unlocked: false }
+        { lv: 1, label: "HSK 1", freq: "156 words", color: "#22e59b", lightColor: "#078758", unlocked: true },
+        { lv: 2, label: "HSK 2", freq: "163 words", color: "#f5b942", lightColor: "#8f5100", unlocked: true },
+        { lv: 3, label: "HSK 3", freq: "300 words", color: "#fb7185", lightColor: "#be123c", unlocked: false },
+        { lv: 4, label: "HSK 4", freq: "600 words", color: "#38bdf8", lightColor: "#0369a1", unlocked: false },
+        { lv: 5, label: "HSK 5", freq: "1,300 words", color: "#c084fc", lightColor: "#7e22ce", unlocked: false },
+        { lv: 6, label: "HSK 6", freq: "2,500 words", color: "#fb923c", lightColor: "#c2410c", unlocked: false }
       ];
       const WHEEL_STEP_DEG = 32;
       const WHEEL_MIN_DEG = -(HSK_LEVELS.length - 1) * WHEEL_STEP_DEG;
@@ -1303,7 +1303,7 @@
         if (!inlineReadout || !st) return;
         if (inlineReadoutTimer) { clearTimeout(inlineReadoutTimer); inlineReadoutTimer = null; }
         const accent = getStationAccent(st);
-        const sub = st.unlocked ? (st.name + " · " + st.freq) : (st.name + " · Coming Soon");
+        const sub = st.unlocked ? st.freq : "Coming soon";
         inlineReadout.innerHTML =
           `<span class="tw-ro-dot" style="background:${accent}"></span>` +
           `<strong>${st.label}</strong>` +
@@ -1339,7 +1339,7 @@
         if (inlineWrapEl) inlineWrapEl.style.setProperty("--tuner-accent", accentHex);
         if (inlineBayEl) {
           inlineBayEl.setAttribute("aria-valuenow", String(activeSt.lv));
-          inlineBayEl.setAttribute("aria-valuetext", activeSt.label + " · " + activeSt.name);
+          inlineBayEl.setAttribute("aria-valuetext", activeSt.label + " · " + activeSt.freq);
         }
 
         ctx.save();
@@ -1483,6 +1483,7 @@
             inlineTunedIdx = idx;
             haptic("tick");
             pulseInlineReticle();
+            if (inlineReadout && inlineReadout.classList.contains("show")) showInlineReadout(HSK_LEVELS[idx], 0);
           }
           drawInlineBarrel(inlineWheelDeg);
           if (t < 1) {
@@ -1503,17 +1504,17 @@
         const st = HSK_LEVELS[Math.max(0, Math.min(HSK_LEVELS.length - 1, idx))];
         if (!st) return;
         if (st.unlocked) {
-          showInlineReadout(st, 1100);
+          showInlineReadout(st, 950);
           if (st.lv !== currentLevel) {
             closeSheet();
-            applyLevelChrome(st.lv, { announce: true });
+            applyLevelChrome(st.lv, { announce: false });
+            haptic("ok");
           } else {
             drawInlineBarrel(-idx * WHEEL_STEP_DEG);
           }
         } else {
           haptic("tap");
           showInlineReadout(st, 950);
-          showToast(st.label + " (" + st.name + ") — ready to add next!");
           inlineBounceTimer = setTimeout(() => {
             inlineBounceTimer = null;
             if (!inlineDragging && inlineAnimRaf === null) {
@@ -1702,7 +1703,7 @@
         const deskHskTab = document.getElementById("deskHskTab");
         const bnavHskLabel = document.getElementById("bnavHskLabel");
         const spark2 = document.getElementById("heroSpark2");
-        if (brandSub) brandSub.textContent = isLv2 ? "HSK 2 · Imperial Gold" : "HSK 1 · Jade Foundation";
+        if (brandSub) brandSub.textContent = isLv2 ? "HSK 2 · 163 words" : "HSK 1 · 156 words";
         if (deskHskTab) deskHskTab.textContent = isLv2 ? "HSK 2" : "HSK 1";
         if (bnavHskLabel) bnavHskLabel.textContent = isLv2 ? "HSK 2" : "HSK 1";
         if (spark2) spark2.setAttribute("fill", isLv2 ? "#f5b942" : "#5fd6a8");
@@ -1719,8 +1720,8 @@
           haptic("ok");
           const hsk2Count = (window.HSK2_DATA && Array.isArray(window.HSK2_DATA.words) && window.HSK2_DATA.words.length) || 163;
           showToast(isLv2
-            ? ("HSK 2 · Imperial Gold Tier (" + hsk2Count + " words)")
-            : "HSK 1 · Jade Foundation (156 words)");
+            ? ("HSK 2 (" + hsk2Count + " words)")
+            : "HSK 1 (156 words)");
         }
       }
 
@@ -1749,12 +1750,12 @@
         voiceBtn.onclick = () => {
           haptic("tap");
           if (!hasLocalTtsServer) {
-            showToast("Bundled Xiaoxiao Studio Voice active");
+            showToast("Voice: Xiaoxiao");
             return;
           }
           voiceMode = voiceMode === "female" ? "male" : "female";
           voiceBtn.textContent = voiceMode === "female" ? "Xiaoxiao" : "Yunxi";
-          showToast(voiceMode === "female" ? "Voice: Xiaoxiao Neural" : "Voice: Yunxi Neural");
+          showToast(voiceMode === "female" ? "Voice: Xiaoxiao" : "Voice: Yunxi");
         };
       }
 
@@ -1764,7 +1765,7 @@
           haptic("tap");
           rate = rate === 1.0 ? 0.8 : 1.0;
           speedBtn.textContent = rate === 1.0 ? "1.0×" : "0.8×";
-          showToast(rate === 1.0 ? "Normal Studio Pitch (1.0×)" : "Slow Study · Pitch-True (0.8×)");
+          showToast(rate === 1.0 ? "Speed: 1.0×" : "Speed: 0.8× (Slow)");
         };
       }
 

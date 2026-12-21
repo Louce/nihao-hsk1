@@ -1600,8 +1600,8 @@
       if (!silent) {
         haptic("ok");
         showToast(target === 2
-          ? "HSK 2 · Imperial Gold Tier (" + HSK2_WORDS.length + " words)"
-          : "HSK 1 · Jade Foundation (" + HSK1_WORDS.length + " words)");
+          ? "HSK 2 (" + HSK2_WORDS.length + " words)"
+          : "HSK 1 (" + HSK1_WORDS.length + " words)");
       }
     }
 
@@ -1639,8 +1639,8 @@
         '<div id="hsk-word-grid"></div>' +
         '<p class="footnote">' +
           (state.level === 2
-            ? ('HSK 2 Imperial Gold Tier · 150 official HSK 2.0 words + ' + Math.max(0, HSK2_WORDS.length - 150) + ' core extras (' + ALL_WORDS.length + ' total HSK 1 + 2 words).')
-            : ('HSK 1 Jade Foundation · ' + HSK1_WORDS.length + ' words covering 100% of official HSK 2.0 Level 1. Switch to HSK 2 above when ready!')) +
+            ? ('HSK 2 · ' + HSK2_WORDS.length + ' words (' + ALL_WORDS.length + ' total across HSK 1 &amp; 2).')
+            : ('HSK 1 · ' + HSK1_WORDS.length + ' words covering official HSK 1.')) +
         '</p>';
 
       const searchEl = panelWords.querySelector("#hsk-search");
@@ -2659,8 +2659,8 @@
               '<div style="flex:1;min-width:0">' +
                 '<div class="row" style="align-items:flex-start">' +
                   '<div style="flex:1;min-width:160px">' +
-                    '<span class="tag">Act 2 · HSK 1 · Jade Foundation</span>' +
-                    '<h3 style="margin-top:6px">HSK 1 Certificate Boss Prep</h3>' +
+                    '<span class="tag">Act 2 · HSK 1</span>' +
+                    '<h3 style="margin-top:6px">HSK 1 Exam Prep</h3>' +
                     '<div class="small muted">Finish all ' + HSK1_WORDS.length + ' HSK 1 words, trace on Canvas, and score 160+/200 on the 40-Q Exam.</div>' +
                   '</div>' +
                   '<div class="gap">' +
@@ -2679,7 +2679,7 @@
               '<div style="flex:1;min-width:0">' +
                 '<div class="row" style="align-items:flex-start">' +
                   '<div style="flex:1;min-width:160px">' +
-                    '<span class="tag gold">Act 3 · HSK 2 · Imperial Gold</span>' +
+                    '<span class="tag gold">Act 3 · HSK 2</span>' +
                     '<h3 style="margin-top:6px">HSK 2 Conversation &amp; Grammar (' + HSK2_WORDS.length + ' Words)</h3>' +
                     '<div class="small muted">Master comparisons (比), past experience (过), 因为…所以…, 虽然…但是…, and real daily speech.</div>' +
                   '</div>' +
