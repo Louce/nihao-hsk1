@@ -871,6 +871,7 @@
         const pyTokens = (pyClauses[c] || "").trim().split(/\s+/).filter(Boolean);
         let hi = 0;
         let runLen = 0;
+        let clauseChain3 = false;
         let intraPair = "";
         for (let t = 0; t < pyTokens.length && hi < hzChars.length; t++) {
           const syls = pyTokens[t].match(sylRe) || [];
@@ -879,7 +880,7 @@
             const isT3 = /[ǎěǐǒǔǚ]/i.test(syls[s]);
             tokItems.push({ h: hzChars[hi], t3: isT3 });
             runLen = isT3 ? runLen + 1 : 0;
-            if (runLen >= 3) foundChain3 = true;
+            if (runLen >= 3) clauseChain3 = true;
             hi++;
             if (hi < hzChars.length && hzChars[hi] === "儿" && /r$/i.test(syls[s]) && !/^[eēéěè]r$/i.test(syls[s])) {
               hi++;
@@ -895,7 +896,8 @@
             }
           }
         }
-        if (intraPair && !foundChain3) found33 = intraPair;
+        if (clauseChain3) foundChain3 = true;
+        if (intraPair && !found33) found33 = intraPair;
       }
       if (!found33 && /你好/.test(hanzi) && /nǐ\s+hǎo/i.test(pinyin)) {
         found33 = "你好";
@@ -1447,7 +1449,7 @@
       } else {
         state.mastered.delete(hanzi);
         if (state.srs[hanzi]) {
-          state.srs[hanzi] = { due: now, interval: 0, reps: 0, ease: state.srs[hanzi].ease || 2.5 };
+          delete state.srs[hanzi];
         }
         haptic("tap");
       }
@@ -1471,11 +1473,12 @@
         haptic("tap");
       } else if (next.isEarly) {
         const steadyInterval = Math.max(1, prev.interval || 1);
+        const earlyEase = rating === "easy" ? Math.min(3.0, +(next.ease + 0.05).toFixed(2)) : next.ease;
         rec = {
           due: now + steadyInterval * DAY_MS,
           interval: steadyInterval,
           reps: prev.reps,
-          ease: next.ease
+          ease: earlyEase
         };
         state.mastered.add(w.h);
         haptic("ok");
@@ -2569,7 +2572,7 @@
 
     panelExam.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
-      const playBox = e.target && e.target.closest && e.target.closest('.ctx-box[data-exam="play"]');
+      const playBox = e.target && e.target.closest && e.target.closest('[data-exam="play"]');
       if (playBox) {
         e.preventDefault();
         haptic("tap");
@@ -2580,6 +2583,9 @@
 
     function renderRoadmap() {
       ensureTodayHabits();
+      const lv1PairsCount = (window.NIHAO_TONE_BANK && typeof window.NIHAO_TONE_BANK.getPairsForLevel === "function")
+        ? window.NIHAO_TONE_BANK.getPairsForLevel(1).length
+        : 66;
       const doneLv1 = countMasteredForLevel(1);
       const doneLv2 = countMasteredForLevel(2);
       const act1Pct = Math.min(100, Math.round((doneLv1 / 60) * 100));
@@ -2638,7 +2644,7 @@
                   '<div style="flex:1;min-width:160px">' +
                     '<span class="tag">Act 1 · Weeks 1–3</span>' +
                     '<h3 style="margin-top:6px">Sound &amp; First 60 HSK 1 Words</h3>' +
-                    '<div class="small muted">Lock in 4 Tones, all 67 HSK 1 Tone Pairs, and say 5 daily phrases to your girlfriend.</div>' +
+                    '<div class="small muted">Lock in 4 Tones, all ' + lv1PairsCount + ' HSK 1 Tone Pairs, and say 5 daily phrases to your girlfriend.</div>' +
                   '</div>' +
                   '<button type="button" class="btn btn-primary" data-jump="tones" style="display:inline-flex;align-items:center;gap:6px"><span>Open Tones</span>' + ico("arrowRight") + '</button>' +
                 '</div>' +
@@ -2712,10 +2718,14 @@
         const doneAll = HABIT_LIST.filter(function (item) { return !!state.habits[item.id]; }).length;
         const today = todayKey();
         if (doneAll === HABIT_LIST.length && nextVal) {
-          haptic("celebrate");
-          earnXp(25, "+25 XP · ALL QUESTS!", hb, "quest_" + id + "_" + today);
-          burstConfetti();
-          showToast("All 4 daily quests done today!");
+          const allBonusNew = earnXp(25, "+25 XP · ALL QUESTS!", hb, "quest_all_" + today);
+          if (allBonusNew) {
+            haptic("celebrate");
+            burstConfetti();
+            showToast("All 4 daily quests done today!");
+          } else {
+            haptic("ok");
+          }
         } else {
           if (nextVal) earnXp(10, "+10 XP", hb, "quest_" + id + "_" + today);
           haptic(nextVal ? "ok" : "tap");

@@ -88,7 +88,7 @@
     { t1: 3, t2: 0, hanzi: "怎么", pinyin: "zěnme", meaning: "how" },
     { t1: 3, t2: 0, hanzi: "椅子", pinyin: "yǐzi", meaning: "chair" },
 
-    // 4th + X (all 5 combinations: 4+1, 4+2, 4+3, 4+4, 4+0)
+    // 4th + X (4+1, 4+3, 4+4, 4+0 in HSK 1; 4+2 added in HSK 2 e.g. 问题, 去年, 不同)
     { t1: 4, t2: 1, hanzi: "面包", pinyin: "miànbāo", meaning: "bread", bridge: true },
     { t1: 4, t2: 3, hanzi: "电脑", pinyin: "diànnǎo", meaning: "computer" },
     { t1: 4, t2: 3, hanzi: "电影", pinyin: "diànyǐng", meaning: "movie" },
@@ -1474,7 +1474,10 @@
 
     return {
       setLevel: function (lv) {
-        activeLevel = lv === 2 ? 2 : 1;
+        var nextLv = lv === 2 ? 2 : 1;
+        if (nextLv === activeLevel) return;
+        safeApi.stopAudio();
+        activeLevel = nextLv;
         activePairFilter = activeLevel === 2 ? "lv2" : "lv1";
         Array.prototype.forEach.call(pairFilterRow.querySelectorAll("button"), function (b) {
           var on = b.dataset.filter === activePairFilter;

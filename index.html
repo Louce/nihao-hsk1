@@ -450,9 +450,9 @@
         }, 2200);
       }
 
-      // Daily XP + Real Consecutive-Day Streak + Session Dedupe Motivation Engine
+      // Daily XP + Real Consecutive-Day Streak + Persistent Daily Dedupe Motivation Engine
       const XP_KEY = "nihao_xp_v1";
-      const awardedXpKeys = new Set();
+      const XP_KEYS_KEY = "nihao_xp_keys_v1";
 
       function todayStamp(date) {
         const d = date || new Date();
@@ -460,6 +460,22 @@
         const m = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
         return `${y}-${m}-${day}`;
+      }
+
+      let awardedXpDay = todayStamp();
+      const awardedXpKeys = (() => {
+        try {
+          const raw = JSON.parse(storage.get(XP_KEYS_KEY, "null"));
+          if (raw && raw.day === awardedXpDay && Array.isArray(raw.keys)) {
+            return new Set(raw.keys);
+          }
+        } catch (_) {}
+        return new Set();
+      })();
+      function saveAwardedXpKeys() {
+        try {
+          storage.set(XP_KEYS_KEY, JSON.stringify({ day: awardedXpDay, keys: Array.from(awardedXpKeys) }));
+        } catch (_) {}
       }
 
       function parseDayStamp(stamp) {
@@ -483,16 +499,16 @@
             const st = {
               xp: Math.max(0, Math.floor(raw.xp)),
               day: typeof raw.day === "string" ? raw.day : "",
-              streakDays: Math.max(1, Math.floor(Number(raw.streakDays) || 1))
+              streakDays: Math.max(0, Math.floor(Number(raw.streakDays) || 0))
             };
             if (st.day) {
               const gap = diffCalendarDays(st.day, todayStamp());
-              if (gap !== null && (gap > 1 || gap < 0)) st.streakDays = 1;
+              if (gap !== null && (gap > 1 || gap < 0)) st.streakDays = 0;
             }
             return st;
           }
         } catch (_) {}
-        return { xp: 0, day: "", streakDays: 1 };
+        return { xp: 0, day: "", streakDays: 0 };
       })();
 
       function syncXpUi(pop) {
@@ -504,7 +520,10 @@
         const lvlEl = document.getElementById("coachLvl");
         const barEl = document.getElementById("coachXpFill");
         if (xpFlame && !xpFlame.innerHTML) xpFlame.innerHTML = ICONS.flame;
-        if (xpVal) xpVal.innerHTML = `<span class="xp-streak-txt">${xpState.streakDays}d · </span>${xpState.xp}<span class="xp-unit-txt"> XP</span>`;
+        if (xpVal) {
+          const streakHtml = xpState.streakDays > 0 ? `<span class="xp-streak-txt">${xpState.streakDays}d · </span>` : "";
+          xpVal.innerHTML = `${streakHtml}${xpState.xp}<span class="xp-unit-txt"> XP</span>`;
+        }
         if (lvlEl) lvlEl.textContent = String(lvl);
         if (barEl) barEl.style.width = pct + "%";
         if (pop && xpPill) {
@@ -534,14 +553,19 @@
       }
 
       function earnXp(pts, label, originEl, dedupeKey) {
+        const today = todayStamp();
+        if (awardedXpDay !== today) {
+          awardedXpDay = today;
+          awardedXpKeys.clear();
+        }
         if (dedupeKey) {
           const dk = String(dedupeKey);
           if (awardedXpKeys.has(dk)) return false;
           awardedXpKeys.add(dk);
+          saveAwardedXpKeys();
         }
         const add = Math.max(1, Number(pts) || 0);
         const oldLvl = Math.floor(xpState.xp / 100) + 1;
-        const today = todayStamp();
         if (!xpState.day) {
           xpState.streakDays = 1;
         } else {
@@ -630,7 +654,7 @@
         appSheet.addEventListener("touchstart", (e) => {
           if (!e.touches || e.touches.length !== 1) return;
           // Never hijack vertical calligraphy strokes or 3D rotary wheel turning
-          if (e.target && e.target.closest && e.target.closest(".canvas-frame, canvas, .wheel-bay")) {
+          if (e.target && e.target.closest && e.target.closest(".canvas-frame, canvas, .tw-inline-bay")) {
             sheetCanDrag = false;
             sheetDragging = false;
             return;
@@ -812,8 +836,8 @@
         requestFocus();
         setSpeakingUi(true);
         const off = () => {
-          if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
           if (myGen === undefined || myGen === speakGen) {
+            if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
             setSpeakingUi(false);
             releaseFocus();
           }
@@ -854,7 +878,14 @@
         try {
           const ctx = ensureAudioBus();
           if (ctx) {
-            if (ctx.state === "suspended") await ctx.resume();
+            if (ctx.state === "suspended") {
+              await Promise.race([
+                ctx.resume().catch(() => {}),
+                new Promise((resolve) => setTimeout(resolve, 1000))
+              ]);
+              if (myGen !== speakGen) return;
+              if (ctx.state === "suspended") throw new Error("AudioContext suspended");
+            }
             if (myGen !== speakGen) return;
 
             let entry = cacheGet(key);
@@ -916,7 +947,11 @@
                 };
 
                 a.onended = cleanupMedia;
-                a.onerror = cleanupMedia;
+                a.onerror = () => {
+                  const wasMine = myGen === speakGen && activeAudio === a;
+                  cleanupMedia();
+                  if (wasMine) speakFallback(clean, myGen);
+                };
                 requestFocus();
                 await a.play();
                 if (myGen !== speakGen) {
@@ -940,15 +975,15 @@
                   if (activeBlobUrl === blobUrl) activeBlobUrl = null;
                 }
                 if (myGen !== speakGen) return;
-                // Fall back cleanly to Web Audio BufferSource at 1.0x pitch-accurate studio level
+                // Fall back to BufferSource honoring requested speed (0.8x slow or 1.0x normal)
               }
             }
 
-            // Instant Normal 1.0x via Web Audio BufferSource -> ClipGain -> MasterComp -> MasterGain
+            // Instant BufferSource -> ClipGain -> MasterComp -> MasterGain
             const src = ctx.createBufferSource();
             const clipGain = ctx.createGain();
             src.buffer = entry.buffer;
-            src.playbackRate.value = 1.0;
+            src.playbackRate.value = usePitchTrueSlow ? rate : 1.0;
             clipGain.gain.value = entry.gain;
             src.connect(clipGain);
             clipGain.connect(masterComp);
@@ -1149,10 +1184,14 @@
         return false;
       };
 
-      // Ergonomic one-handed horizontal swipe between tabs (blocks when sheet open, canvas, chips, or 3D cards)
+      // Ergonomic one-handed horizontal swipe between tabs (blocks when sheet open, pinch, canvas, chips, wheel, or 3D cards)
       let swipeX = null, swipeY = null, swipeSkip = false;
       document.addEventListener("touchstart", (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
+        if (!e.touches || e.touches.length !== 1) {
+          swipeSkip = true;
+          swipeX = null;
+          return;
+        }
         if (sheetBackdrop && sheetBackdrop.classList.contains("open")) {
           swipeSkip = true;
           swipeX = null;
@@ -1163,6 +1202,10 @@
         if (swipeSkip) return;
         swipeX = e.touches[0].clientX;
         swipeY = e.touches[0].clientY;
+      }, { passive: true });
+      document.addEventListener("touchcancel", () => {
+        swipeSkip = true;
+        swipeX = null;
       }, { passive: true });
       document.addEventListener("touchend", (e) => {
         if (swipeSkip || swipeX === null || !e.changedTouches || !e.changedTouches.length) { swipeX = null; return; }
@@ -1227,6 +1270,7 @@
       let inlineTunedIdx = 0;
       let inlineLastTooth = 0;
       let inlineAnimRaf = null;
+      let inlineBounceTimer = null;
       let inlineReadoutTimer = null;
       let inlineDragging = false;
 
@@ -1236,7 +1280,14 @@
       function inlineIdxFromDeg(deg) {
         return Math.max(0, Math.min(HSK_LEVELS.length - 1, Math.round(-deg / WHEEL_STEP_DEG)));
       }
+      function cancelInlineBounce() {
+        if (inlineBounceTimer !== null) {
+          clearTimeout(inlineBounceTimer);
+          inlineBounceTimer = null;
+        }
+      }
       function cancelInlineAnim() {
+        cancelInlineBounce();
         if (inlineAnimRaf !== null) {
           cancelAnimationFrame(inlineAnimRaf);
           inlineAnimRaf = null;
@@ -1448,6 +1499,7 @@
       }
 
       function commitInlineStation(idx) {
+        cancelInlineBounce();
         const st = HSK_LEVELS[Math.max(0, Math.min(HSK_LEVELS.length - 1, idx))];
         if (!st) return;
         if (st.unlocked) {
@@ -1460,16 +1512,21 @@
           }
         } else {
           haptic("tap");
-          showInlineReadout(st, 1300);
+          showInlineReadout(st, 950);
           showToast(st.label + " (" + st.name + ") — ready to add next!");
-          const curIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
-          setTimeout(() => {
-            if (!inlineDragging) animateInlineToIdx(curIdx, false);
+          inlineBounceTimer = setTimeout(() => {
+            inlineBounceTimer = null;
+            if (!inlineDragging && inlineAnimRaf === null) {
+              const curIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
+              if (inlineReadout) inlineReadout.classList.remove("show");
+              animateInlineToIdx(curIdx, false);
+            }
           }, 420);
         }
       }
 
       function syncGlobalLevelPills() {
+        cancelInlineAnim();
         const idx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
         inlineTunedIdx = idx;
         inlineWheelDeg = -idx * WHEEL_STEP_DEG;
@@ -1487,6 +1544,7 @@
 
         inlineBayEl.addEventListener("pointerdown", (e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (activePid !== null) return;
           e.preventDefault();
           cancelInlineAnim();
           inlineDragging = true;
@@ -1549,18 +1607,28 @@
             return;
           }
 
-          // Quick tap left/right side of inline 3D barrel rolls cleanly -1 / +1 channel!
+          // Quick tap left/right side of inline 3D barrel rolls cleanly -1 / +1 channel without boundary fallthrough!
           if (totalDragPx < 8 && e && typeof e.clientX === "number") {
             const rect = inlineBayEl.getBoundingClientRect();
             const rel = (e.clientX - rect.left) / Math.max(1, rect.width);
-            if (rel < 0.34 && inlineTunedIdx > 0) {
+            if (rel < 0.34) {
               haptic("tick");
-              animateInlineToIdx(inlineTunedIdx - 1, true);
+              if (inlineTunedIdx > 0) {
+                animateInlineToIdx(inlineTunedIdx - 1, true);
+              } else {
+                pulseInlineReticle();
+                showInlineReadout(HSK_LEVELS[0], 900);
+              }
               return;
             }
-            if (rel > 0.66 && inlineTunedIdx < HSK_LEVELS.length - 1) {
+            if (rel > 0.66) {
               haptic("tick");
-              animateInlineToIdx(inlineTunedIdx + 1, true);
+              if (inlineTunedIdx < HSK_LEVELS.length - 1) {
+                animateInlineToIdx(inlineTunedIdx + 1, true);
+              } else {
+                pulseInlineReticle();
+                showInlineReadout(HSK_LEVELS[HSK_LEVELS.length - 1], 900);
+              }
               return;
             }
             // Center tap: toggle smoothly between HSK 1 & HSK 2 for effortless 1-tap switching too!
@@ -1569,6 +1637,9 @@
             animateInlineToIdx(otherIdx, true);
             return;
           }
+
+          // Invalidate stale velocity if finger paused before releasing
+          if (performance.now() - lastTime > 110) velocity = 0;
 
           // Rotational inertia coasting on brisk flick
           if (Math.abs(velocity) > 0.09 && totalDragPx > 12) {
@@ -1646,7 +1717,7 @@
         if (tonesCtrl && typeof tonesCtrl.setLevel === "function") tonesCtrl.setLevel(currentLevel);
         if (announce) {
           haptic("ok");
-          const hsk2Count = (window.NIHAO_HSK2 && Array.isArray(window.NIHAO_HSK2.words) && window.NIHAO_HSK2.words.length) || 163;
+          const hsk2Count = (window.HSK2_DATA && Array.isArray(window.HSK2_DATA.words) && window.HSK2_DATA.words.length) || 163;
           showToast(isLv2
             ? ("HSK 2 · Imperial Gold Tier (" + hsk2Count + " words)")
             : "HSK 1 · Jade Foundation (156 words)");
@@ -1815,8 +1886,13 @@
                 }
                 showToast("Offline sync failed — connect to internet and retry.");
               } else if (d.failed > 0) {
-                applyOfflineCachedState(d.done + "/" + d.total);
-                showToast("Saved " + d.done + "/" + d.total + " files offline (" + d.failed + " skipped).");
+                if (offlineBtn) {
+                  offlineBtn.classList.remove("is-syncing", "btn-primary");
+                  offlineBtn.classList.add("btn-soft");
+                  offlineBtn.innerHTML = ICONS.download;
+                  offlineBtn.title = "Saved " + d.done + "/" + d.total + " (" + d.failed + " skipped — tap to retry)";
+                }
+                showToast("Saved " + d.done + "/" + d.total + " files offline (" + d.failed + " skipped — tap to retry).");
               } else {
                 applyOfflineCachedState(d.total);
                 storage.set(OFFLINE_CACHE_VER_KEY, "1");
@@ -1840,6 +1916,7 @@
 
       if (offlineBtn) {
         offlineBtn.onclick = async () => {
+          if (offlineBtn.classList.contains("is-syncing")) return;
           haptic("tap");
           if (isNative || !("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
             showToast("Offline assets are already bundled in this app!");

@@ -706,6 +706,9 @@
       charScores: Object.create(null),
       charUserStrokes: Object.create(null),
       charOfficialStrokes: Object.create(null),
+      charReversed: Object.create(null),
+      charAvgDot: Object.create(null),
+      pendingAutoIdx: -1,
       pads: [],
       history: [],
       animPlaying: false,
@@ -1809,6 +1812,12 @@
       var medianCheck = validateStrokeMedians(pad, boxes, bestDx, bestDy);
       if (medianCheck) {
         var combined = Math.round(best * medianCheck.countFactor + medianCheck.dirAdjust);
+        // Prevent completely backwards strokes from earning a 3-star 优 Hanko seal
+        if (medianCheck.officialCount === 1 && medianCheck.reversedCount > 0) {
+          combined = Math.min(58, combined);
+        } else if (medianCheck.reversedCount > 0) {
+          combined = Math.min(75, combined);
+        }
         return {
           text: pad.text,
           score: Math.max(0, Math.min(100, combined)),
@@ -1856,6 +1865,9 @@
       state.charScores = Object.create(null);
       state.charUserStrokes = Object.create(null);
       state.charOfficialStrokes = Object.create(null);
+      state.charReversed = Object.create(null);
+      state.charAvgDot = Object.create(null);
+      state.pendingAutoIdx = -1;
 
       updateWordDisplay(initialized);
       buildPads();
@@ -1967,6 +1979,8 @@
         delete state.charScores[state.charIdx];
         delete state.charUserStrokes[state.charIdx];
         delete state.charOfficialStrokes[state.charIdx];
+        delete state.charReversed[state.charIdx];
+        delete state.charAvgDot[state.charIdx];
         renderCharStepper();
       }
       updateStrokeLabel(targetPad);
@@ -1987,6 +2001,8 @@
         delete state.charScores[state.charIdx];
         delete state.charUserStrokes[state.charIdx];
         delete state.charOfficialStrokes[state.charIdx];
+        delete state.charReversed[state.charIdx];
+        delete state.charAvgDot[state.charIdx];
         renderCharStepper();
       }
       for (var i = 0; i < state.pads.length; i++) {
@@ -2167,6 +2183,7 @@
     });
 
     checkBtn.addEventListener("click", function () {
+      clearAutoAdvance();
       cancelAnimation(false);
       var anyStrokes = false;
       for (var i = 0; i < state.pads.length; i++) {
@@ -2236,11 +2253,23 @@
       var focusedMulti = useSingleFocus() && allChars.length > 1;
       var wordCompleted = avg >= 60;
 
+      if (focusedMulti && avg < 60 && state.passedChars.has(state.charIdx)) {
+        state.passedChars.delete(state.charIdx);
+        delete state.charScores[state.charIdx];
+        delete state.charUserStrokes[state.charIdx];
+        delete state.charOfficialStrokes[state.charIdx];
+        delete state.charReversed[state.charIdx];
+        delete state.charAvgDot[state.charIdx];
+        renderCharStepper();
+      }
+
       if (focusedMulti && avg >= 60) {
         state.passedChars.add(state.charIdx);
         state.charScores[state.charIdx] = avg;
         state.charUserStrokes[state.charIdx] = totalUser;
         state.charOfficialStrokes[state.charIdx] = allHaveOfficial ? totalOfficial : 0;
+        state.charReversed[state.charIdx] = totalReversed;
+        state.charAvgDot[state.charIdx] = meanDot;
         renderCharStepper();
         var nextCharIdx = -1;
         for (var nc = 0; nc < allChars.length; nc++) {
@@ -2259,9 +2288,15 @@
             " — Great! Next: " + nextChar;
           setBanner(stepMsg, "ok", { stars: starCount });
           clearAutoAdvance();
+          var snapHanzi = state.hanzi;
           autoAdvanceTimer = setTimeout(function () {
             autoAdvanceTimer = null;
-            if (!root.isConnected) return;
+            if (!root.isConnected || !useSingleFocus() || state.hanzi !== snapHanzi) return;
+            var hostView = root.closest ? root.closest(".view") : null;
+            if (hostView && !hostView.classList.contains("active")) {
+              state.pendingAutoIdx = nextCharIdx;
+              return;
+            }
             state.charIdx = nextCharIdx;
             setBanner("", "");
             buildPads();
@@ -2279,17 +2314,21 @@
           }
           return;
         }
-        // Aggregate true multi-character score & stroke breakdown across all completed stepper chars
+        // Aggregate true multi-character score, stroke counts, & direction metrics across all completed stepper chars
         var sumAll = 0;
         var scoresAll = [];
         var userAll = 0;
         var offAll = 0;
+        var revAll = 0;
+        var dotSumAll = 0;
         var allOffValid = true;
         for (var ac = 0; ac < allChars.length; ac++) {
           var cs = typeof state.charScores[ac] === "number" ? state.charScores[ac] : avg;
           sumAll += cs;
           scoresAll.push(allChars[ac] + " " + cs + "%");
           userAll += state.charUserStrokes[ac] || 0;
+          revAll += state.charReversed[ac] || 0;
+          dotSumAll += typeof state.charAvgDot[ac] === "number" ? state.charAvgDot[ac] : meanDot;
           if (state.charOfficialStrokes[ac] > 0) {
             offAll += state.charOfficialStrokes[ac];
           } else {
@@ -2301,6 +2340,8 @@
         detail = " (" + scoresAll.join(" · ") + ")";
         totalUser = userAll;
         totalOfficial = offAll;
+        totalReversed = revAll;
+        meanDot = dotSumAll / allChars.length;
         allHaveOfficial = allOffValid;
       }
 
@@ -2397,7 +2438,7 @@
       var wasPrevStarter = prevStarters.some(function (w) {
         return w.hanzi === state.hanzi;
       });
-      if (!isCompact && wasPrevStarter && state.history.length === 0) {
+      if (!isCompact && wasPrevStarter && state.history.length === 0 && state.passedChars.size === 0) {
         var nextFirst = getStarterWords(activeLevel)[0];
         loadWord(nextFirst.hanzi, nextFirst.pinyin, nextFirst.meaning);
       } else {
@@ -2417,7 +2458,17 @@
     return {
       loadWord: loadWord,
       setLevel: setLevel,
-      redraw: redraw,
+      redraw: function () {
+        if (state.pendingAutoIdx >= 0 && useSingleFocus()) {
+          var nextIdx = state.pendingAutoIdx;
+          state.pendingAutoIdx = -1;
+          state.charIdx = nextIdx;
+          setBanner("", "");
+          buildPads();
+          return;
+        }
+        redraw();
+      },
       destroy: destroy
     };
   };
