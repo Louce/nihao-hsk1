@@ -435,10 +435,21 @@
       });
     }
 
+    var radStrokes = [];
+    if (Array.isArray(raw.radStrokes)) {
+      for (var r = 0; r < raw.radStrokes.length; r++) {
+        var ri = Number(raw.radStrokes[r]);
+        if (ri >= 0 && ri < prepared.length && Math.floor(ri) === ri && radStrokes.indexOf(ri) === -1) {
+          radStrokes.push(ri);
+        }
+      }
+    }
+
     return {
       char: ch,
       count: prepared.length,
-      strokes: prepared
+      strokes: prepared,
+      radStrokes: radStrokes
     };
   }
 
@@ -780,7 +791,7 @@
       pinyin: firstStarter.pinyin,
       meaning: firstStarter.meaning,
       mode: "boxes",
-      showGuide: true,
+      showGuide: typeof options.initialGuide === "boolean" ? options.initialGuide : true,
       charIdx: 0,
       passedChars: new Set(),
       charScores: Object.create(null),
@@ -911,6 +922,11 @@
     if (!isCompact) {
       headerRow.appendChild(seg);
     }
+
+    // 1b. Compact 1-line Radical Breakdown & Memory Hook (auto-hidden when Guide is OFF)
+    var intelHookEl = document.createElement("div");
+    intelHookEl.className = "intel-hook cv-intel-hook hidden";
+    intelHookEl.setAttribute("aria-live", "polite");
 
     // 2. Quick-pick Horizontal Chip Bar with progressive "+ Custom" toggle chip
     var chipRow = document.createElement("div");
@@ -1126,6 +1142,7 @@
     }
 
     card.appendChild(headerRow);
+    card.appendChild(intelHookEl);
     if (!isCompact) {
       card.appendChild(chipRow);
       card.appendChild(customForm);
@@ -1286,6 +1303,147 @@
       }
     }
 
+    function formatCanvasIntelParts(entry) {
+      if (!entry || typeof entry !== "object") return "";
+      var rawParts = entry.parts || entry.components || entry.breakdown || entry.radicals || entry.composition || entry.decomp || entry.p || "";
+      if (Array.isArray(rawParts)) {
+        return rawParts
+          .map(function (item) {
+            if (typeof item === "string") return item.trim();
+            if (item && typeof item === "object") {
+              var sym = item.char || item.r || item.rad || item.radical || item.h || "";
+              var mean = item.meaning || item.m || item.gloss || item.name || "";
+              return (sym + (mean ? " " + mean : "")).trim();
+            }
+            return "";
+          })
+          .filter(Boolean)
+          .join(" + ");
+      }
+      if (typeof rawParts === "string" && rawParts.trim()) {
+        return rawParts.trim();
+      }
+      var rad = entry.radical || entry.rad || entry.r || "";
+      var radMean = entry.radicalMeaning || entry.radMeaning || entry.radMean || entry.rm || (entry.hook ? entry.m : "") || "";
+      if (rad) {
+        return (rad + (radMean ? " " + radMean : "")).trim();
+      }
+      return "";
+    }
+
+    function formatCanvasIntelHook(entry, ch) {
+      if (!entry) return "";
+      if (typeof entry === "string") return entry.trim();
+      if (typeof entry !== "object") return "";
+      var raw = entry.hook || entry.mnemonic || entry.story || entry.memory || entry.tip || entry.hint || entry.etymology || entry.m || "";
+      if (typeof raw === "string" && raw.trim()) return raw.trim();
+      if (typeof entry.h === "string" && entry.h !== ch && /[a-zA-Z]/.test(entry.h)) {
+        return entry.h.trim();
+      }
+      return "";
+    }
+
+    function updateIntelHook() {
+      if (!intelHookEl) return;
+      if (!state.showGuide || typeof window.getHanziIntel !== "function") {
+        intelHookEl.classList.add("hidden");
+        intelHookEl.innerHTML = "";
+        return;
+      }
+      var chars = splitChars(state.hanzi);
+      var focused = useSingleFocus() && chars.length > 1;
+      var targetStr = focused ? chars[Math.min(state.charIdx, chars.length - 1)] : state.hanzi;
+      var cjkChars = Array.from(String(targetStr || "")).filter(function (ch) { return /[\u4e00-\u9fff]/.test(ch); });
+      var uniqueChars = [];
+      for (var i = 0; i < cjkChars.length; i++) {
+        if (uniqueChars.indexOf(cjkChars[i]) === -1) uniqueChars.push(cjkChars[i]);
+      }
+      if (uniqueChars.length === 0) {
+        intelHookEl.classList.add("hidden");
+        intelHookEl.innerHTML = "";
+        return;
+      }
+
+      var limit = focused ? 1 : (isCompact ? 2 : 3);
+      var items = [];
+      var direct = null;
+      try {
+        direct = window.getHanziIntel(targetStr);
+      } catch (_) {
+        direct = null;
+      }
+
+      if (Array.isArray(direct) && direct.length > 0) {
+        var seenArr = new Set();
+        for (var a = 0; a < direct.length && items.length < limit; a++) {
+          var da = direct[a];
+          if (!da) continue;
+          var ca = (typeof da === "object" && (da.char || da.ch || (da.h && da.h.length === 1 && /[\u4e00-\u9fff]/.test(da.h) ? da.h : ""))) || uniqueChars[a] || "";
+          if (ca && seenArr.has(ca)) continue;
+          if (ca) seenArr.add(ca);
+          items.push({ ch: ca, data: da });
+        }
+      } else if (direct && typeof direct === "object" && Array.isArray(direct.chars) && direct.chars.length > 0) {
+        var seenObj = new Set();
+        for (var b = 0; b < direct.chars.length && items.length < limit; b++) {
+          var db = direct.chars[b];
+          if (!db) continue;
+          var cb = (typeof db === "object" && (db.char || db.ch || (db.h && db.h.length === 1 && /[\u4e00-\u9fff]/.test(db.h) ? db.h : ""))) || uniqueChars[b] || "";
+          if (cb && seenObj.has(cb)) continue;
+          if (cb) seenObj.add(cb);
+          items.push({ ch: cb, data: db });
+        }
+      } else if (uniqueChars.length === 1) {
+        if (direct) items.push({ ch: uniqueChars[0], data: direct });
+      } else {
+        var isWordEntry = !!(direct && typeof direct === "object" && (direct.word === targetStr || direct.char === targetStr));
+        if (isWordEntry) {
+          items.push({ ch: targetStr, data: direct });
+        } else {
+          for (var c = 0; c < uniqueChars.length && items.length < limit; c++) {
+            var ch = uniqueChars[c];
+            var entry = null;
+            try {
+              entry = window.getHanziIntel(ch);
+            } catch (_) {
+              entry = null;
+            }
+            if (Array.isArray(entry)) entry = entry[0] || null;
+            if (entry) items.push({ ch: ch, data: entry });
+          }
+          if (items.length === 0 && direct) {
+            items.push({ ch: uniqueChars[0], data: direct });
+          }
+        }
+      }
+
+      var lines = [];
+      for (var li = 0; li < items.length; li++) {
+        var it = items[li];
+        var parts = formatCanvasIntelParts(it.data);
+        var hook = formatCanvasIntelHook(it.data, it.ch);
+        if (!parts && !hook) continue;
+        var line = it.ch ? ("<strong>" + escapeHtml(it.ch) + "</strong> ") : "";
+        if (parts && hook) {
+          line += escapeHtml(parts) + " · <em>" + escapeHtml(hook) + "</em>";
+        } else if (parts) {
+          line += escapeHtml(parts);
+        } else {
+          line += "<em>" + escapeHtml(hook) + "</em>";
+        }
+        lines.push(line);
+      }
+
+      if (lines.length === 0) {
+        intelHookEl.classList.add("hidden");
+        intelHookEl.innerHTML = "";
+        return;
+      }
+
+      intelHookEl.innerHTML = "<div>" + lines.join("<br>") + "</div>";
+      intelHookEl.classList.remove("hidden");
+    }
+
     function updateWordDisplay(shouldScrollChip) {
       var colored = state.pinyin ? safeApi.colorize(state.hanzi, state.pinyin) : null;
 
@@ -1317,6 +1475,7 @@
 
       sepEl.style.display = state.pinyin && state.meaning ? "" : "none";
       syncRecallMask();
+      updateIntelHook();
       updateActiveChip(shouldScrollChip);
     }
 
@@ -1404,7 +1563,8 @@
       var guideKey = (pad.width | 0) + "x" + (pad.height | 0) + "@" + dpr + "|" + (isDark ? 1 : 0) + "|" + (state.showGuide ? 1 : 0) + "|" + (pad.wide ? 1 : 0) + "|" + (pad.chars ? pad.chars.join("") : "");
       if (pad.strokeDataList) {
         for (var k = 0; k < pad.strokeDataList.length; k++) {
-          guideKey += ":" + (pad.strokeDataList[k] ? pad.strokeDataList[k].count : 0);
+          var sdKey = pad.strokeDataList[k];
+          guideKey += ":" + (sdKey ? sdKey.count + "r" + (sdKey.radStrokes ? sdKey.radStrokes.length : 0) : 0);
         }
       }
       if (pad._bgCanvas && pad._bgKey === guideKey) return pad._bgCanvas;
@@ -1423,14 +1583,22 @@
 
       if (state.showGuide) {
         var guideColor = isDark ? "rgba(238, 242, 250, 0.16)" : "rgba(15, 23, 42, 0.13)";
+        var radGuideColor = isDark ? "rgba(245, 185, 66, 0.24)" : "rgba(180, 110, 10, 0.22)";
         var boxes = getPadBoxes(pad);
         bctx.save();
         for (var bi = 0; bi < boxes.length; bi++) {
           var box = boxes[bi];
           var sData = pad.strokeDataList && pad.strokeDataList[bi];
           if (sData && sData.strokes && sData.strokes.length > 0) {
+            var radList =
+              Array.isArray(sData.radStrokes) &&
+              sData.radStrokes.length > 0 &&
+              sData.radStrokes.length < sData.strokes.length
+                ? sData.radStrokes
+                : null;
             for (var si = 0; si < sData.strokes.length; si++) {
-              drawFilledStroke(bctx, sData.strokes[si], box, guideColor);
+              var isRad = !!(radList && radList.indexOf(si) !== -1);
+              drawFilledStroke(bctx, sData.strokes[si], box, isRad ? radGuideColor : guideColor);
             }
           } else {
             bctx.fillStyle = guideColor;
@@ -1813,6 +1981,7 @@
       var singleFocus = useSingleFocus();
       lastSingleFocus = singleFocus;
       renderCharStepper();
+      updateIntelHook();
 
       var displayChars = singleFocus ? [chars[Math.min(state.charIdx, chars.length - 1)]] : chars;
       canvasWrap.classList.toggle("single-char", !isWide && (singleFocus || displayChars.length === 1));
@@ -2394,6 +2563,7 @@
       state.showGuide = !state.showGuide;
       updateGuideBtn();
       syncRecallMask();
+      updateIntelHook();
       for (var p = 0; p < state.pads.length; p++) {
         updateStrokeLabel(state.pads[p]);
       }
@@ -2773,10 +2943,13 @@
             try {
               options.onChecked({
                 avg: avg,
+                score: avg,
                 passed: true,
                 allDone: false,
                 excellent: avg >= 78,
-                hanzi: state.hanzi
+                hankoEarned: false,
+                hanzi: state.hanzi,
+                strokeCount: totalUser
               });
             } catch (_) {}
           }
@@ -2819,7 +2992,9 @@
         allHaveOfficial = allOffValid;
       }
 
+      var hankoEarned = false;
       if (avg >= 78) {
+        hankoEarned = true;
         safeApi.hanko.mark(state.hanzi);
         syncStarterChipSeals();
         safeApi.haptic("celebrate");
@@ -2895,10 +3070,13 @@
         try {
           options.onChecked({
             avg: avg,
+            score: avg,
             passed: avg >= 60,
             allDone: wordCompleted,
             excellent: avg >= 78,
-            hanzi: state.hanzi
+            hankoEarned: hankoEarned,
+            hanzi: state.hanzi,
+            strokeCount: totalUser
           });
         } catch (_) {}
       }
@@ -2948,6 +3126,7 @@
       setLevel: setLevel,
       redraw: function () {
         syncStarterChipSeals();
+        updateIntelHook();
         if (state.pendingAutoIdx >= 0 && useSingleFocus()) {
           var nextIdx = state.pendingAutoIdx;
           state.pendingAutoIdx = -1;

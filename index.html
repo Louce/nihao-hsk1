@@ -68,8 +68,9 @@
 
       <nav class="tabs" id="mainTabs" role="tablist">
         <div class="nav-pill" id="navPill"></div>
-        <button class="tab-btn active" data-tab="tones">Tones</button>
+        <button class="tab-btn active" data-tab="run">Run</button>
         <button class="tab-btn" data-tab="hsk" id="deskHskTab">HSK 1</button>
+        <button class="tab-btn" data-tab="tones">Tones</button>
         <button class="tab-btn" data-tab="canvas">Canvas</button>
       </nav>
 
@@ -87,8 +88,8 @@
     </header>
 
     <main>
-      <!-- Contemporary Abstract Chinese Ink-Wash (Guohua) Hero Banner -->
-      <div class="coach-hero tones-magic-hero" id="coachHero" role="button" tabindex="0" aria-label="Open study guide and progress details">
+      <!-- Contemporary Abstract Chinese Ink-Wash (Guohua) Hero Banner (shown on Tones tab only) -->
+      <div class="coach-hero tones-magic-hero" id="coachHero" role="button" tabindex="0" aria-label="Open study guide and progress details" style="display:none">
         <img src="assets/art/tones-hero.webp" alt="Abstract Chinese ink-wash painting of the four Mandarin tones" class="tmh-bg" />
         <svg class="tmh-fx" viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
           <defs>
@@ -113,8 +114,9 @@
         </div>
       </div>
 
-      <section id="view-tones" class="view active"></section>
+      <section id="view-run" class="view active"></section>
       <section id="view-hsk" class="view"></section>
+      <section id="view-tones" class="view"></section>
       <section id="view-canvas" class="view"></section>
     </main>
 
@@ -132,15 +134,14 @@
     <!-- Gliding Glassmorphic Pill Bottom Navigation -->
     <nav class="bottom-nav" id="bottomNav" role="tablist" aria-label="Main Navigation">
       <div class="bnav-slider" id="bnavSlider" aria-hidden="true"></div>
-      <button type="button" class="bnav-btn active" data-tab="tones">
+      <button type="button" class="bnav-btn active" data-tab="run">
         <span class="bnav-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
           </svg>
         </span>
-        <span>Tones</span>
+        <span>Run</span>
       </button>
       <button type="button" class="bnav-btn" data-tab="hsk">
         <span class="bnav-pill">
@@ -152,6 +153,16 @@
           <span class="bnav-due-badge hidden" id="bnavDueBadge" aria-label="Due flashcards"></span>
         </span>
         <span id="bnavHskLabel">HSK 1</span>
+      </button>
+      <button type="button" class="bnav-btn" data-tab="tones">
+        <span class="bnav-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </span>
+        <span>Tones</span>
       </button>
       <button type="button" class="bnav-btn" data-tab="canvas">
         <span class="bnav-pill">
@@ -168,9 +179,12 @@
   <script src="assets/offline-manifest.js"></script>
   <script src="hsk2-data.js"></script>
   <script src="hsk3-data.js"></script>
+  <script src="hanzi-intel.js"></script>
+  <script src="stories-data.js"></script>
   <script src="tones.js"></script>
   <script src="hsk.js"></script>
   <script src="canvas.js"></script>
+  <script src="roguelike.js"></script>
   <script>
     (function () {
       "use strict";
@@ -199,7 +213,7 @@
       const hasLocalTtsServer = !isNative && (location.hostname === "localhost" || location.hostname === "127.0.0.1") && location.port === "8789";
 
       let rate = 1.0, voiceMode = "female", zhVoice = null, toastTimer = null;
-      let canvasCtrl = null, hskCtrl = null, tonesCtrl = null;
+      let canvasCtrl = null, hskCtrl = null, tonesCtrl = null, runCtrl = null;
       const rawLv = Number(storage.get("nihao_hsk_level", "1"));
       let currentLevel = rawLv === 3 ? 3 : (rawLv === 2 ? 2 : 1);
 
@@ -250,6 +264,9 @@
         if (navigator.vibrate) {
           try {
             if (mode === "celebrate") navigator.vibrate([14, 45, 18, 50, 28]);
+            else if (mode === "boss_slam") navigator.vibrate([36, 30, 52]);
+            else if (mode === "crit") navigator.vibrate([18, 28, 32]);
+            else if (mode === "parry") navigator.vibrate([10, 22, 14]);
             else if (mode === "ok") navigator.vibrate([14, 40, 20]);
             else if (mode === "err") navigator.vibrate(30);
             else if (mode === "tick") navigator.vibrate(6);
@@ -367,7 +384,12 @@
       window.__nihaoStopAudio = stopAudio;
 
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) stopAudio();
+        if (document.hidden) {
+          stopAudio();
+          if (runCtrl && typeof runCtrl.pauseTimers === "function") {
+            try { runCtrl.pauseTimers(); } catch (_) {}
+          }
+        }
       });
 
       function ensureAudioBus() {
@@ -387,6 +409,55 @@
           masterGain.connect(audioCtx.destination);
         }
         return audioCtx;
+      }
+
+      // Lightweight Guohua pentatonic oscillator chimes (silent if AudioContext suspended; never interferes with speak())
+      function playSfx(kind) {
+        try {
+          const ctx = ensureAudioBus();
+          if (!ctx || ctx.state !== "running") return;
+          const now = ctx.currentTime;
+          const chime = (freq, offset, dur, peak, type, endFreq) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            const t0 = now + offset;
+            osc.type = type || "triangle";
+            osc.frequency.setValueAtTime(freq, t0);
+            if (endFreq && endFreq !== freq) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + dur);
+            }
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(peak, t0 + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.onended = () => {
+              try { osc.disconnect(); } catch (_) {}
+              try { g.disconnect(); } catch (_) {}
+            };
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+          };
+          if (kind === "hit") {
+            chime(523.25, 0, 0.11, 0.065, "triangle", 659.25);
+          } else if (kind === "crit") {
+            chime(587.33, 0, 0.11, 0.07, "triangle", 659.25);
+            chime(880.0, 0.055, 0.17, 0.08, "sine", 987.77);
+          } else if (kind === "parry") {
+            chime(783.99, 0, 0.10, 0.07, "sine");
+            chime(1046.5, 0.04, 0.16, 0.075, "triangle");
+          } else if (kind === "hurt") {
+            chime(196.0, 0, 0.16, 0.075, "triangle", 123.47);
+          } else if (kind === "win") {
+            chime(523.25, 0, 0.13, 0.06, "sine");
+            chime(659.25, 0.08, 0.15, 0.07, "sine");
+            chime(783.99, 0.16, 0.24, 0.08, "triangle");
+          } else if (kind === "node") {
+            chime(440.0, 0, 0.09, 0.06, "sine", 523.25);
+          } else {
+            chime(493.88, 0, 0.08, 0.06, "sine");
+          }
+        } catch (_) {}
       }
 
       function computeClipGain(buffer) {
@@ -1442,16 +1513,18 @@
         document.body.classList.add("native-app");
       }
 
-      const TAB_ORDER = ["tones", "hsk", "canvas"];
-      const tabScroll = { tones: 0, hsk: 0, canvas: 0 };
-      const pendingLevelSync = { tones: false, hsk: false, canvas: false };
+      const TAB_ORDER = ["run", "hsk", "tones", "canvas"];
+      const tabScroll = { run: 0, hsk: 0, tones: 0, canvas: 0 };
+      const pendingLevelSync = { run: false, hsk: false, tones: false, canvas: false };
       let idleSyncHandle = null;
-      let activeTabId = "tones";
+      let activeTabId = "run";
 
       function flushPendingTabSync(id) {
         if (!pendingLevelSync[id]) return;
         pendingLevelSync[id] = false;
-        if (id === "hsk" && hskCtrl && typeof hskCtrl.setLevel === "function") {
+        if (id === "run" && runCtrl && typeof runCtrl.setLevel === "function") {
+          runCtrl.setLevel(currentLevel);
+        } else if (id === "hsk" && hskCtrl && typeof hskCtrl.setLevel === "function") {
           hskCtrl.setLevel(currentLevel, true);
         } else if (id === "canvas") {
           if (canvasCtrl && typeof canvasCtrl.setLevel === "function") canvasCtrl.setLevel(currentLevel);
@@ -1475,17 +1548,21 @@
               break;
             }
           }
-          if (pendingLevelSync.tones || pendingLevelSync.hsk || pendingLevelSync.canvas) {
+          if (TAB_ORDER.some((t) => pendingLevelSync[t])) {
             scheduleIdleLevelSync();
           }
         }, 360);
       }
 
       function switchTab(id) {
-        if (!id) return;
-        const changed = id !== activeTabId;
+        if (!id || TAB_ORDER.indexOf(id) === -1) return;
+        const prevTabId = activeTabId;
+        const changed = id !== prevTabId;
         if (changed) {
-          tabScroll[activeTabId] = window.scrollY || document.documentElement.scrollTop || 0;
+          tabScroll[prevTabId] = window.scrollY || document.documentElement.scrollTop || 0;
+          if (prevTabId === "run" && runCtrl && typeof runCtrl.pauseTimers === "function") {
+            try { runCtrl.pauseTimers(); } catch (_) {}
+          }
           if (hskCtrl && typeof hskCtrl.cancelPendingPopup === "function") hskCtrl.cancelPendingPopup();
           stopAudio();
         }
@@ -1504,6 +1581,7 @@
         window.scrollTo(0, targetY);
         if (id === "canvas" && canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
         if (id === "hsk" && hskCtrl && typeof hskCtrl.refresh === "function") hskCtrl.refresh();
+        if (id === "run" && runCtrl && typeof runCtrl.refresh === "function") runCtrl.refresh();
       }
       document.querySelectorAll("#mainTabs .tab-btn, #bottomNav .bnav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
       window.addEventListener("resize", movePill);
@@ -1516,14 +1594,17 @@
           closeSheet();
           return true;
         }
-        if (activeTabId !== "tones") {
-          switchTab("tones");
+        if (activeTabId !== "run") {
+          switchTab("run");
+          return true;
+        }
+        if (runCtrl && typeof runCtrl.handleBack === "function" && runCtrl.handleBack()) {
           return true;
         }
         return false;
       };
 
-      // Ergonomic one-handed horizontal swipe between tabs (blocks when sheet open, pinch, canvas, chips, wheel, or 3D cards)
+      // Ergonomic one-handed horizontal swipe between tabs (blocks when sheet open, pinch, canvas, chips, wheel, combat/map, or 3D cards)
       let swipeX = null, swipeY = null, swipeSkip = false;
       document.addEventListener("touchstart", (e) => {
         if (!e.touches || e.touches.length !== 1) {
@@ -1537,7 +1618,7 @@
           return;
         }
         const t = e.target;
-        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .cv-char-pills, .fc-stage, .tw-inline-wrap, .tw-inline-bay, input, select, textarea"));
+        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .cv-char-pills, .fc-stage, .tw-inline-wrap, .tw-inline-bay, .run-stage, .run-map, .forge-tray, .story-box, .relic-grid, input, select, textarea"));
         if (swipeSkip) return;
         const x0 = e.touches[0].clientX;
         if (x0 < 24 || x0 > window.innerWidth - 24) {
@@ -2129,6 +2210,7 @@
           masteredStat = hskCtrl.getProgressForLevel(currentLevel);
         }
         // Only update the currently visible tab synchronously; defer hidden tabs to keep switching instant
+        pendingLevelSync.run = true;
         pendingLevelSync.hsk = !fromHsk;
         pendingLevelSync.canvas = true;
         pendingLevelSync.tones = true;
@@ -2232,6 +2314,7 @@
       const api = {
         speak,
         stopAudio,
+        playSfx,
         showToast,
         burstConfetti,
         colorize,
@@ -2247,6 +2330,14 @@
         getLevel: () => currentLevel,
         setLevel: (lv) => { applyLevelChrome(lv, { fromHsk: true }); },
         onProgress: updateProgress,
+        openTab: (id) => switchTab(id),
+        refreshBadges: () => {
+          if (hskCtrl && typeof hskCtrl.getProgressForLevel === "function") {
+            masteredStat = hskCtrl.getProgressForLevel(currentLevel);
+          }
+          refreshCoachBanner(activeTabId);
+          syncXpUi(false);
+        },
         openTones: () => switchTab("tones"),
         openDueCards: () => {
           switchTab("hsk");
@@ -2269,13 +2360,17 @@
       if (window.initTonesModule) tonesCtrl = window.initTonesModule(document.getElementById("view-tones"), api);
       if (window.initCanvasModule) canvasCtrl = window.initCanvasModule(document.getElementById("view-canvas"), api, { level: currentLevel });
       if (window.initHskModule) hskCtrl = window.initHskModule(document.getElementById("view-hsk"), api);
+      runCtrl = typeof window.initRoguelikeModule === "function"
+        ? window.initRoguelikeModule(document.getElementById("view-run"), api)
+        : null;
       if (tonesCtrl && typeof tonesCtrl.setLevel === "function") tonesCtrl.setLevel(currentLevel);
       if (canvasCtrl && typeof canvasCtrl.setLevel === "function") canvasCtrl.setLevel(currentLevel);
+      pendingLevelSync.run = false;
       pendingLevelSync.tones = false;
       pendingLevelSync.hsk = false;
       pendingLevelSync.canvas = false;
       if (idleSyncHandle !== null) { clearTimeout(idleSyncHandle); idleSyncHandle = null; }
-      refreshCoachBanner("tones");
+      refreshCoachBanner(activeTabId);
       requestAnimationFrame(movePill);
 
       // PWA Service Worker + 1-click Full Offline Precacher (Disabled inside Native Capacitor APK)

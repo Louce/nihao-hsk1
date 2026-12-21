@@ -1017,6 +1017,129 @@
       return '<div class="grammar-tip">' + ico("sparkle") + '<div><strong>Grammar:</strong> ' + esc(tip) + '</div></div>';
     }
 
+    function formatIntelParts(entry) {
+      if (!entry || typeof entry !== "object") return "";
+      const rawParts = entry.parts || entry.components || entry.breakdown || entry.radicals || entry.composition || entry.decomp || entry.p || "";
+      if (Array.isArray(rawParts)) {
+        return rawParts
+          .map(function (item) {
+            if (typeof item === "string") return item.trim();
+            if (item && typeof item === "object") {
+              const sym = item.char || item.r || item.rad || item.radical || item.h || "";
+              const mean = item.meaning || item.m || item.gloss || item.name || "";
+              return (sym + (mean ? " " + mean : "")).trim();
+            }
+            return "";
+          })
+          .filter(Boolean)
+          .join(" + ");
+      }
+      if (typeof rawParts === "string" && rawParts.trim()) {
+        return rawParts.trim();
+      }
+      const rad = entry.radical || entry.rad || entry.r || "";
+      const radMean = entry.radicalMeaning || entry.radMeaning || entry.radMean || entry.rm || (entry.hook ? entry.m : "") || "";
+      if (rad) {
+        return (rad + (radMean ? " " + radMean : "")).trim();
+      }
+      return "";
+    }
+
+    function formatIntelHook(entry, ch) {
+      if (!entry) return "";
+      if (typeof entry === "string") return entry.trim();
+      if (typeof entry !== "object") return "";
+      const raw = entry.hook || entry.mnemonic || entry.story || entry.memory || entry.tip || entry.hint || entry.etymology || entry.m || "";
+      if (typeof raw === "string" && raw.trim()) return raw.trim();
+      if (typeof entry.h === "string" && entry.h !== ch && /[a-zA-Z]/.test(entry.h)) {
+        return entry.h.trim();
+      }
+      return "";
+    }
+
+    function getIntelHtml(hanzi) {
+      if (typeof window.getHanziIntel !== "function" || !hanzi) return "";
+      const rawStr = String(hanzi);
+      const cjkChars = Array.from(rawStr).filter(function (ch) { return /[\u4e00-\u9fff]/.test(ch); });
+      const uniqueChars = [];
+      for (let i = 0; i < cjkChars.length; i++) {
+        if (uniqueChars.indexOf(cjkChars[i]) === -1) uniqueChars.push(cjkChars[i]);
+      }
+      if (!uniqueChars.length) return "";
+
+      const limit = 3;
+      const items = [];
+      let direct = null;
+      try {
+        direct = window.getHanziIntel(rawStr);
+      } catch (_) {
+        direct = null;
+      }
+
+      if (Array.isArray(direct) && direct.length > 0) {
+        const seen = new Set();
+        for (let i = 0; i < direct.length && items.length < limit; i++) {
+          const d = direct[i];
+          if (!d) continue;
+          const ch = (typeof d === "object" && (d.char || d.ch || (d.h && d.h.length === 1 && /[\u4e00-\u9fff]/.test(d.h) ? d.h : ""))) || uniqueChars[i] || "";
+          if (ch && seen.has(ch)) continue;
+          if (ch) seen.add(ch);
+          items.push({ ch: ch, data: d });
+        }
+      } else if (direct && typeof direct === "object" && Array.isArray(direct.chars) && direct.chars.length > 0) {
+        const seen = new Set();
+        for (let i = 0; i < direct.chars.length && items.length < limit; i++) {
+          const d = direct.chars[i];
+          if (!d) continue;
+          const ch = (typeof d === "object" && (d.char || d.ch || (d.h && d.h.length === 1 && /[\u4e00-\u9fff]/.test(d.h) ? d.h : ""))) || uniqueChars[i] || "";
+          if (ch && seen.has(ch)) continue;
+          if (ch) seen.add(ch);
+          items.push({ ch: ch, data: d });
+        }
+      } else if (uniqueChars.length === 1) {
+        if (direct) items.push({ ch: uniqueChars[0], data: direct });
+      } else {
+        const isWordEntry = !!(direct && typeof direct === "object" && (direct.word === rawStr || direct.char === rawStr));
+        if (isWordEntry) {
+          items.push({ ch: rawStr, data: direct });
+        } else {
+          for (let i = 0; i < uniqueChars.length && items.length < limit; i++) {
+            const ch = uniqueChars[i];
+            let entry = null;
+            try {
+              entry = window.getHanziIntel(ch);
+            } catch (_) {
+              entry = null;
+            }
+            if (Array.isArray(entry)) entry = entry[0] || null;
+            if (entry) items.push({ ch: ch, data: entry });
+          }
+          if (!items.length && direct) {
+            items.push({ ch: uniqueChars[0], data: direct });
+          }
+        }
+      }
+
+      const lines = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const parts = formatIntelParts(it.data);
+        const hook = formatIntelHook(it.data, it.ch);
+        if (!parts && !hook) continue;
+        let line = it.ch ? ("<strong>" + esc(it.ch) + "</strong> ") : "";
+        if (parts && hook) {
+          line += esc(parts) + " · <em>" + esc(hook) + "</em>";
+        } else if (parts) {
+          line += esc(parts);
+        } else {
+          line += "<em>" + esc(hook) + "</em>";
+        }
+        lines.push(line);
+      }
+      if (!lines.length) return "";
+      return '<div class="intel-hook"><div>' + lines.join("<br>") + '</div></div>';
+    }
+
     function ico(name) {
       return apiIcons[name] || FALLBACK_ICONS[name] || "";
     }
@@ -1598,8 +1721,9 @@
     }
 
     function notifyProgress() {
-      const list = getActiveWords();
-      onProgress(countMasteredForLevel(state.level), list.length);
+      const activeLv = typeof safeApi.getLevel === "function" ? normalizeLevel(safeApi.getLevel()) : state.level;
+      const list = getActiveWords(activeLv);
+      onProgress(countMasteredForLevel(activeLv), list.length);
     }
 
     function getFilteredWords() {
@@ -1689,6 +1813,7 @@
       saveMastered(state.mastered);
       notifyProgress();
       updateHeaderCounter();
+      if (typeof safeApi.refreshBadges === "function") safeApi.refreshBadges();
     }
 
     function rateCard(w, rating) {
@@ -1755,6 +1880,7 @@
       const questUnlocked = trackDailyQuest("srs");
       notifyProgress();
       updateHeaderCounter();
+      if (typeof safeApi.refreshBadges === "function") safeApi.refreshBadges();
 
       let label;
       if (rating === "again") {
@@ -1773,11 +1899,15 @@
       showToast(w.h + " · " + label + (questUnlocked ? " · SRS Quest Done!" : ""));
     }
 
-    function lapseWordFromQuiz(hanzi) {
+    function lapseWordFromQuiz(hanzi, allowAnyValid) {
       if (!hanzi) return false;
-      const cumulativeWords = getCumulativeWordsUpTo(state.level);
-      const inRange = cumulativeWords.some(function (w) { return w.h === hanzi; });
-      if (!inRange) return false;
+      if (allowAnyValid) {
+        if (!VALID_WORDS.has(hanzi)) return false;
+      } else {
+        const cumulativeWords = getCumulativeWordsUpTo(state.level);
+        const inRange = cumulativeWords.some(function (w) { return w.h === hanzi; });
+        if (!inRange) return false;
+      }
       const now = Date.now();
       const prev = state.srs[hanzi];
       const prevEase = prev && typeof prev.ease === "number" ? Math.min(3.0, Math.max(1.3, prev.ease)) : 2.5;
@@ -1791,6 +1921,7 @@
       saveMastered(state.mastered);
       notifyProgress();
       updateHeaderCounter();
+      if (typeof safeApi.refreshBadges === "function") safeApi.refreshBadges();
       return true;
     }
 
@@ -1806,7 +1937,6 @@
             '<button type="button" role="tab" aria-selected="true" data-tab="words" class="active">Words</button>' +
             '<button type="button" role="tab" aria-selected="false" data-tab="cards">3D Cards</button>' +
             '<button type="button" role="tab" aria-selected="false" data-tab="exam">Quiz</button>' +
-            '<button type="button" role="tab" aria-selected="false" data-tab="roadmap">Path</button>' +
           '</div>' +
         '</div>' +
         '<div id="hsk-panel-words"></div>' +
@@ -2013,6 +2143,7 @@
         '</div>' +
         getSandhiTip(ex.h, ex.p) +
         getGrammarTip(word) +
+        getIntelHtml(word.h) +
         '<div class="small muted" style="margin-top:10px">' + esc(srsStatus) + '</div>' +
         '<div class="gap" style="margin-top:14px;flex-wrap:nowrap">' +
           '<button type="button" class="btn btn-soft" id="wdWrite" style="flex:1">' + ico("pen") + '<span>Write</span></button>' +
@@ -2234,6 +2365,7 @@
               '</div>' +
               getSandhiTip(ex.h, ex.p) +
               getGrammarTip(w) +
+              getIntelHtml(w.h) +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -3272,6 +3404,9 @@
     });
 
     function switchTab(tab) {
+      if (tab !== "words" && tab !== "cards" && tab !== "exam") {
+        tab = "words";
+      }
       clearWritePopupTimer();
       stopAudio();
       state.tab = tab;
@@ -3283,7 +3418,7 @@
       panelWords.style.display = tab === "words" ? "block" : "none";
       panelCards.style.display = tab === "cards" ? "block" : "none";
       panelExam.style.display = tab === "exam" ? "block" : "none";
-      panelRoadmap.style.display = tab === "roadmap" ? "block" : "none";
+      if (panelRoadmap) panelRoadmap.style.display = "none";
 
       if (tab === "words") {
         if (wordsDirty) {
@@ -3301,8 +3436,6 @@
         if (!state.exam.finished && !state.exam.answers[state.exam.index] && q && q.section === "Listening") {
           speak(q.audio);
         }
-      } else if (tab === "roadmap") {
-        renderRoadmap();
       }
     }
 
@@ -3347,11 +3480,265 @@
       return { done: countMasteredForLevel(target), total: list.length };
     }
 
+    function toBridgeWord(w) {
+      if (!w) return null;
+      const lv = normalizeLevel(w.lv || w.level || 1);
+      return { h: w.h, p: w.p, m: w.m, u: w.u, level: lv, lv: lv };
+    }
+
+    const ALL_BRIDGE_WORDS_MAP = {};
+    for (let i = 0; i < ALL_WORDS.length; i++) {
+      ALL_BRIDGE_WORDS_MAP[ALL_WORDS[i].h] = toBridgeWord(ALL_WORDS[i]);
+    }
+
+    function getExampleBridge(wordOrHanzi) {
+      if (!wordOrHanzi) return { h: "", p: "", m: "" };
+      let w = wordOrHanzi;
+      if (typeof wordOrHanzi === "string") {
+        const key = wordOrHanzi.trim();
+        if (!key) return { h: "", p: "", m: "" };
+        if (ALL_EXAMPLES[key]) {
+          const hit = ALL_EXAMPLES[key];
+          return { h: hit.h || "", p: hit.p || "", m: hit.m || "" };
+        }
+        w = WORD_MAP[key] || { h: key, p: "", m: "", u: "" };
+      }
+      const ex = getExample(w);
+      return ex ? { h: ex.h || "", p: ex.p || "", m: ex.m || "" } : { h: "", p: "", m: "" };
+    }
+
+    function getRunFrontierPool(lv) {
+      const target = normalizeLevel(lv !== undefined ? lv : (typeof safeApi.getLevel === "function" ? safeApi.getLevel() : state.level));
+      const cumulativeDeck = getCumulativeWordsUpTo(target);
+      const exactDeck = getLevelWordsExact(target);
+      const exactSet = new Set(exactDeck.map(function (w) { return w.h; }));
+      const now = Date.now();
+
+      const due = [];
+      const learning = [];
+      const fresh = [];
+      const masteredList = [];
+
+      for (let i = 0; i < cumulativeDeck.length; i++) {
+        const w = cumulativeDeck[i];
+        const rec = state.srs[w.h];
+        const isExact = exactSet.has(w.h);
+        const isMast = state.mastered.has(w.h);
+        if (!rec) {
+          if (isExact) {
+            if (isMast) masteredList.push(toBridgeWord(w));
+            else fresh.push(toBridgeWord(w));
+          }
+        } else if (rec.due <= now) {
+          due.push(toBridgeWord(w));
+        } else if (rec.reps < 2 && !isMast) {
+          learning.push(toBridgeWord(w));
+        } else if (isExact) {
+          masteredList.push(toBridgeWord(w));
+        }
+      }
+
+      due.sort(function (a, b) {
+        const ra = state.srs[a.h];
+        const rb = state.srs[b.h];
+        return (ra ? ra.due : 0) - (rb ? rb.due : 0);
+      });
+      learning.sort(function (a, b) {
+        const ra = state.srs[a.h];
+        const rb = state.srs[b.h];
+        return (ra ? ra.due : 0) - (rb ? rb.due : 0);
+      });
+
+      return {
+        due: due,
+        learning: learning,
+        fresh: fresh,
+        mastered: masteredList
+      };
+    }
+
+    function recordCombatResult(hanzi, outcome) {
+      const key = typeof hanzi === "string" ? hanzi.trim() : (hanzi && hanzi.h ? String(hanzi.h).trim() : "");
+      if (!key || !VALID_WORDS.has(key)) return false;
+
+      if (outcome === "scout") {
+        if (!state.srs[key]) {
+          state.srs[key] = { reps: 0, interval: 0, ease: 2.5, due: Date.now() };
+          saveSrs(state.srs);
+          if (typeof safeApi.refreshBadges === "function") safeApi.refreshBadges();
+        }
+        return true;
+      }
+
+      if (outcome === "miss") {
+        return lapseWordFromQuiz(key, true);
+      }
+
+      if (outcome === "good" || outcome === "easy") {
+        const now = Date.now();
+        const prev = state.srs[key];
+        const next = getNextIntervals(prev, now);
+        let rec;
+
+        if (next.isEarly) {
+          const steadyInterval = Math.max(1, prev.interval || 1);
+          const earlyEase = outcome === "easy" ? Math.min(3.0, +(next.ease + 0.05).toFixed(2)) : next.ease;
+          rec = {
+            due: now + steadyInterval * DAY_MS,
+            interval: steadyInterval,
+            reps: prev.reps,
+            ease: earlyEase
+          };
+          if (rec.reps >= 2 || outcome === "easy") {
+            state.mastered.add(key);
+          }
+        } else if (outcome === "good") {
+          rec = {
+            due: now + next.goodDays * DAY_MS,
+            interval: next.goodDays,
+            reps: (prev ? prev.reps : 0) + 1,
+            ease: next.ease
+          };
+          if (rec.reps >= 2) {
+            state.mastered.add(key);
+          }
+        } else {
+          rec = {
+            due: now + next.easyDays * DAY_MS,
+            interval: next.easyDays,
+            reps: (prev ? prev.reps : 0) + 1,
+            ease: Math.min(3.0, +(next.ease + 0.15).toFixed(2))
+          };
+          state.mastered.add(key);
+        }
+
+        state.srs[key] = rec;
+        if (state.currentCardHanzi === key) {
+          state.currentCardHanzi = null;
+          state.cardFlipped = false;
+        }
+        saveSrs(state.srs);
+        saveMastered(state.mastered);
+        trackDailyQuest("srs");
+        notifyProgress();
+        updateHeaderCounter();
+        if (typeof safeApi.refreshBadges === "function") safeApi.refreshBadges();
+        wordsDirty = true;
+        return true;
+      }
+
+      return false;
+    }
+
+    function openWordSheet(hanzi) {
+      const key = typeof hanzi === "string" ? hanzi.trim() : (hanzi && hanzi.h ? String(hanzi.h).trim() : "");
+      if (!key) return false;
+      const w = WORD_MAP[key];
+      if (!w) return false;
+      openWordDetailSheet(w, null);
+      return true;
+    }
+
+    function startWordsDrill(hanziList) {
+      if (!Array.isArray(hanziList) || hanziList.length === 0) return false;
+      const words = [];
+      const seen = new Set();
+      for (let i = 0; i < hanziList.length; i++) {
+        const raw = hanziList[i];
+        const hz = typeof raw === "string" ? raw.trim() : (raw && raw.h ? String(raw.h).trim() : "");
+        if (!hz || seen.has(hz)) continue;
+        const w = WORD_MAP[hz];
+        if (w) {
+          seen.add(hz);
+          words.push(w);
+        }
+      }
+      if (!words.length) return false;
+
+      // Switch main tab first so any deferred level sync flushes before we seed the drill exam
+      if (typeof safeApi.openTab === "function") safeApi.openTab("hsk");
+
+      const drillQs = [];
+      for (let i = 0; i < words.length; i++) {
+        const section = i % 2 === 0 ? "Listening" : "Reading";
+        drillQs.push(buildSingleDynamicQuestion(section, words[i]));
+      }
+
+      clearWritePopupTimer();
+      stopAudio();
+      state.exam.isDrill = true;
+      state.exam.questions = drillQs;
+      state.exam.index = 0;
+      state.exam.answers = [];
+      state.exam.wrongWords = [];
+      state.exam.streak = 0;
+      state.exam.finished = false;
+      switchTab("exam");
+      showToast("Drilling " + drillQs.length + " word" + (drillQs.length === 1 ? "" : "s") + "!");
+      return true;
+    }
+
+    window.NIHAO_HSK_BRIDGE = {
+      getLevelWords: function (lv) {
+        return getLevelWordsExact(lv).map(toBridgeWord);
+      },
+      getCumulativeWords: function (lv) {
+        return getCumulativeWordsUpTo(lv).map(toBridgeWord);
+      },
+      getAllWordsMap: function () {
+        return ALL_BRIDGE_WORDS_MAP;
+      },
+      getExample: getExampleBridge,
+      getGrammarTip: function (hanzi) {
+        const key = typeof hanzi === "string" ? hanzi.trim() : (hanzi && hanzi.h ? String(hanzi.h).trim() : "");
+        return (key && GRAMMAR_TIPS[key]) ? GRAMMAR_TIPS[key] : "";
+      },
+      getSandhiTip: function (hanzi, pinyin) {
+        const hz = typeof hanzi === "string" ? hanzi : (hanzi && hanzi.h ? hanzi.h : "");
+        const py = pinyin !== undefined && pinyin !== null
+          ? String(pinyin)
+          : (hz && WORD_MAP[hz] ? WORD_MAP[hz].p : "");
+        return getSandhiTip(hz, py);
+      },
+      colorize: function (hanzi, pinyin) {
+        const hz = typeof hanzi === "string" ? hanzi : (hanzi && hanzi.h ? hanzi.h : "");
+        const py = pinyin !== undefined && pinyin !== null
+          ? String(pinyin)
+          : (hz && WORD_MAP[hz] ? WORD_MAP[hz].p : "");
+        const res = colorize(hz, py);
+        const hHtml = res && typeof res.hanziHtml === "string" ? res.hanziHtml : esc(hz);
+        const pHtml = res && typeof res.pinyinHtml === "string" ? res.pinyinHtml : esc(py);
+        return {
+          hanziHtml: hHtml,
+          pinyinHtml: pHtml,
+          tones: res && Array.isArray(res.tones) ? res.tones : [],
+          toString: function () { return hHtml; },
+          valueOf: function () { return hHtml; }
+        };
+      },
+      getSrsRecord: function (hanzi) {
+        const key = typeof hanzi === "string" ? hanzi.trim() : (hanzi && hanzi.h ? String(hanzi.h).trim() : "");
+        const rec = key ? state.srs[key] : null;
+        return rec ? Object.assign({}, rec) : null;
+      },
+      isMastered: function (hanzi) {
+        const key = typeof hanzi === "string" ? hanzi.trim() : (hanzi && hanzi.h ? String(hanzi.h).trim() : "");
+        return !!(key && state.mastered.has(key));
+      },
+      getProgressForLevel: getProgressForLevel,
+      getRunFrontierPool: getRunFrontierPool,
+      recordCombatResult: recordCombatResult,
+      openWordSheet: openWordSheet,
+      startWordsDrill: startWordsDrill
+    };
+
     return {
       setLevel: function (lv, silent) { setActiveLevel(lv, silent !== false, true); },
       openDueCards: openDueCards,
       getDueCountForLevel: getDueCountForLevel,
       getProgressForLevel: getProgressForLevel,
+      startWordsDrill: startWordsDrill,
+      openWordSheet: openWordSheet,
       cancelPendingPopup: clearWritePopupTimer,
       refresh: function () {
         if (state.tab === "words") {
@@ -3359,7 +3746,6 @@
           else renderWordsGrid(false);
         }
         else if (state.tab === "cards") renderCards(false);
-        else if (state.tab === "roadmap") renderRoadmap();
       }
     };
   };

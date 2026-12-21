@@ -1,15 +1,18 @@
-const SHELL_CACHE = "nihao-shell-v17";
+const SHELL_CACHE = "nihao-shell-v18";
 const MEDIA_CACHE = "nihao-media-v1";
 
 const CORE_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
-  "./tones.js",
   "./hsk2-data.js",
   "./hsk3-data.js",
+  "./hanzi-intel.js",
+  "./stories-data.js",
+  "./tones.js",
   "./hsk.js",
   "./canvas.js",
+  "./roguelike.js",
   "./manifest.json",
   "./assets/offline-manifest.js",
   "./assets/precache-list.json"
