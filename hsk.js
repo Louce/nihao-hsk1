@@ -1086,10 +1086,11 @@
           if (ch) seen.add(ch);
           items.push({ ch: ch, data: d });
         }
-      } else if (direct && typeof direct === "object" && Array.isArray(direct.chars) && direct.chars.length > 0) {
+      } else if (direct && typeof direct === "object" && (Array.isArray(direct.items) || Array.isArray(direct.chars))) {
+        const arr = Array.isArray(direct.items) ? direct.items : direct.chars;
         const seen = new Set();
-        for (let i = 0; i < direct.chars.length && items.length < limit; i++) {
-          const d = direct.chars[i];
+        for (let i = 0; i < arr.length && items.length < limit; i++) {
+          const d = arr[i];
           if (!d) continue;
           const ch = (typeof d === "object" && (d.char || d.ch || (d.h && d.h.length === 1 && /[\u4e00-\u9fff]/.test(d.h) ? d.h : ""))) || uniqueChars[i] || "";
           if (ch && seen.has(ch)) continue;

@@ -1383,10 +1383,11 @@
           if (ca) seenArr.add(ca);
           items.push({ ch: ca, data: da });
         }
-      } else if (direct && typeof direct === "object" && Array.isArray(direct.chars) && direct.chars.length > 0) {
+      } else if (direct && typeof direct === "object" && (Array.isArray(direct.items) || Array.isArray(direct.chars))) {
+        var arrObj = Array.isArray(direct.items) ? direct.items : direct.chars;
         var seenObj = new Set();
-        for (var b = 0; b < direct.chars.length && items.length < limit; b++) {
-          var db = direct.chars[b];
+        for (var b = 0; b < arrObj.length && items.length < limit; b++) {
+          var db = arrObj[b];
           if (!db) continue;
           var cb = (typeof db === "object" && (db.char || db.ch || (db.h && db.h.length === 1 && /[\u4e00-\u9fff]/.test(db.h) ? db.h : ""))) || uniqueChars[b] || "";
           if (cb && seenObj.has(cb)) continue;
