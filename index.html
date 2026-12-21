@@ -2137,8 +2137,8 @@
 
       if (offlineBtn) offlineBtn.innerHTML = ICONS.download;
 
-      const SW_CACHE_NAME = "nihao-hsk1-offline-v14";
-      const OFFLINE_CACHE_VER_KEY = "nihao_offline_cached_v14";
+      const SW_CACHE_NAME = "nihao-hsk1-offline-v15";
+      const OFFLINE_CACHE_VER_KEY = "nihao_offline_cached_v15";
       if (!isNative && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
         // Verify real CacheStorage count instead of blindly trusting localStorage
