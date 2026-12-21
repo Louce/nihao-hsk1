@@ -46,10 +46,19 @@
           <h1>Nǐ Hǎo</h1>
           <p id="brandSub">HSK 1 · Jade Foundation</p>
         </div>
-        <div class="hsk-level-bar global-level-bar" id="globalLevelBar" role="group" aria-label="Switch HSK Level">
-          <button type="button" class="hsk-lv-btn active" data-lv="1" aria-pressed="true"><span class="hsk-lv-dot lv1"></span>HSK 1</button>
-          <button type="button" class="hsk-lv-btn" data-lv="2" aria-pressed="false"><span class="hsk-lv-dot lv2"></span>HSK 2</button>
+      </div>
+
+      <div class="radio-dial" id="radioDial">
+        <span class="radio-band" aria-hidden="true">HSK</span>
+        <div class="radio-track" id="radioTrack" role="slider" tabindex="0" aria-label="HSK Level Radio Tuner" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="HSK 1 · Jade Foundation">
+          <div class="radio-ticks" aria-hidden="true"></div>
+          <div class="radio-stations" id="radioStations" aria-hidden="true"></div>
+          <div class="radio-needle" id="radioNeedle" aria-hidden="true">
+            <span class="radio-lens"></span>
+            <span class="radio-pin"></span>
+          </div>
         </div>
+        <div class="radio-readout" id="radioReadout" aria-hidden="true"></div>
       </div>
 
       <nav class="tabs" id="mainTabs" role="tablist">
@@ -496,7 +505,7 @@
         const lvlEl = document.getElementById("coachLvl");
         const barEl = document.getElementById("coachXpFill");
         if (xpFlame && !xpFlame.innerHTML) xpFlame.innerHTML = ICONS.flame;
-        if (xpVal) xpVal.textContent = `${xpState.streakDays}d · ${xpState.xp} XP`;
+        if (xpVal) xpVal.innerHTML = `<span class="xp-streak-txt">${xpState.streakDays}d · </span>${xpState.xp}<span class="xp-unit-txt"> XP</span>`;
         if (lvlEl) lvlEl.textContent = String(lvl);
         if (barEl) barEl.style.width = pct + "%";
         if (pop && xpPill) {
@@ -1151,7 +1160,7 @@
           return;
         }
         const t = e.target;
-        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .fc-stage, input, select"));
+        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .fc-stage, .radio-dial, input, select"));
         if (swipeSkip) return;
         swipeX = e.touches[0].clientX;
         swipeY = e.touches[0].clientY;
@@ -1195,14 +1204,190 @@
           } catch (_) {}
         }
       }
-      const globalLevelBtns = document.querySelectorAll("#globalLevelBar .hsk-lv-btn[data-lv]");
-      function syncGlobalLevelPills() {
-        globalLevelBtns.forEach((btn) => {
-          const active = Number(btn.getAttribute("data-lv")) === currentLevel;
-          btn.classList.toggle("active", active);
-          btn.setAttribute("aria-pressed", active ? "true" : "false");
+      // Universal Analog Radio-Tuner Level Slider (future-proof for HSK 1 through HSK 6)
+      const HSK_LEVELS = [
+        { lv: 1, short: "1", label: "HSK 1", name: "Jade Foundation", color: "#22e59b", lightColor: "#078758", unlocked: true },
+        { lv: 2, short: "2", label: "HSK 2", name: "Imperial Gold", color: "#f5b942", lightColor: "#8f5100", unlocked: true },
+        { lv: 3, short: "3", label: "HSK 3", name: "Crimson Lacquer", color: "#fb7185", lightColor: "#be123c", unlocked: false },
+        { lv: 4, short: "4", label: "HSK 4", name: "Sapphire Porcelain", color: "#38bdf8", lightColor: "#0369a1", unlocked: false },
+        { lv: 5, short: "5", label: "HSK 5", name: "Royal Lotus", color: "#c084fc", lightColor: "#7e22ce", unlocked: false },
+        { lv: 6, short: "6", label: "HSK 6", name: "Celestial Amber", color: "#fb923c", lightColor: "#c2410c", unlocked: false }
+      ];
+      const radioDialEl = document.getElementById("radioDial");
+      const radioTrackEl = document.getElementById("radioTrack");
+      const radioStationsEl = document.getElementById("radioStations");
+      const radioNeedleEl = document.getElementById("radioNeedle");
+      const radioReadoutEl = document.getElementById("radioReadout");
+      const radioStationNodes = [];
+      let radioReadoutTimer = null;
+
+      function stationPct(idx) {
+        return ((idx + 0.5) / HSK_LEVELS.length) * 100;
+      }
+      function getStationAccent(st) {
+        return document.body.classList.contains("dark") ? st.color : st.lightColor;
+      }
+
+      if (radioStationsEl) {
+        radioStationsEl.innerHTML = "";
+        HSK_LEVELS.forEach((st, idx) => {
+          const span = document.createElement("span");
+          span.className = "radio-station" + (st.unlocked ? " is-unlocked" : " is-locked");
+          span.dataset.idx = String(idx);
+          span.innerHTML = `<span class="radio-num">${st.short}</span><span class="radio-major"></span>`;
+          radioStationsEl.appendChild(span);
+          radioStationNodes.push(span);
         });
       }
+
+      function showRadioReadout(st, autoHideMs) {
+        if (!radioReadoutEl || !st) return;
+        if (radioReadoutTimer) { clearTimeout(radioReadoutTimer); radioReadoutTimer = null; }
+        const accent = getStationAccent(st);
+        const statusTxt = st.unlocked ? st.name : "Coming Soon";
+        radioReadoutEl.innerHTML =
+          `<span class="radio-dot" style="background:${accent}"></span>` +
+          `<strong>${st.label}</strong>` +
+          `<span class="radio-sep">·</span>` +
+          `<span class="radio-sub">${statusTxt}</span>`;
+        radioReadoutEl.classList.toggle("is-locked", !st.unlocked);
+        radioReadoutEl.classList.add("show");
+        if (autoHideMs > 0) {
+          radioReadoutTimer = setTimeout(() => {
+            radioReadoutEl.classList.remove("show");
+            radioReadoutTimer = null;
+          }, autoHideMs);
+        }
+      }
+
+      function renderRadioVisual(idx, pctOverride, previewing) {
+        const clampedIdx = Math.max(0, Math.min(HSK_LEVELS.length - 1, idx));
+        const st = HSK_LEVELS[clampedIdx];
+        const accent = getStationAccent(st);
+        const pct = typeof pctOverride === "number" ? pctOverride : stationPct(clampedIdx);
+        if (radioDialEl) radioDialEl.style.setProperty("--dial-accent", accent);
+        if (radioNeedleEl) radioNeedleEl.style.left = pct.toFixed(2) + "%";
+        radioStationNodes.forEach((node, i) => {
+          const isCur = HSK_LEVELS[i].lv === currentLevel;
+          node.classList.toggle("is-active", !previewing && isCur);
+          node.classList.toggle("is-hover", !!previewing && i === clampedIdx);
+        });
+        if (radioTrackEl && !previewing) {
+          radioTrackEl.setAttribute("aria-valuenow", String(currentLevel));
+          radioTrackEl.setAttribute("aria-valuetext", st.label + " · " + st.name);
+        }
+      }
+
+      function syncGlobalLevelPills() {
+        const activeIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
+        renderRadioVisual(activeIdx, null, false);
+      }
+
+      function commitRadioStation(idx) {
+        const st = HSK_LEVELS[Math.max(0, Math.min(HSK_LEVELS.length - 1, idx))];
+        if (!st) return;
+        if (st.unlocked) {
+          if (st.lv !== currentLevel) {
+            closeSheet();
+            applyLevelChrome(st.lv, { announce: true });
+            showRadioReadout(st, 1100);
+          } else {
+            syncGlobalLevelPills();
+            haptic("tick");
+            showRadioReadout(st, 850);
+          }
+        } else {
+          haptic("tap");
+          showRadioReadout(st, 1200);
+          showToast(st.label + " (" + st.name + ") — ready to add next!");
+          syncGlobalLevelPills();
+        }
+      }
+
+      if (radioTrackEl) {
+        let dragPid = null;
+        let lastIdx = -1;
+
+        function posFromClientX(clientX) {
+          const rect = radioTrackEl.getBoundingClientRect();
+          const minPct = stationPct(0);
+          const maxPct = stationPct(HSK_LEVELS.length - 1);
+          const rawPct = rect.width > 0 ? ((clientX - rect.left) / rect.width) * 100 : minPct;
+          const clampedPct = Math.max(minPct, Math.min(maxPct, rawPct));
+          const span = Math.max(1, maxPct - minPct);
+          const norm = (clampedPct - minPct) / span;
+          const idx = Math.max(0, Math.min(HSK_LEVELS.length - 1, Math.round(norm * (HSK_LEVELS.length - 1))));
+          return { pct: clampedPct, idx };
+        }
+
+        radioTrackEl.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          e.preventDefault();
+          dragPid = e.pointerId;
+          try { radioTrackEl.setPointerCapture(e.pointerId); } catch (_) {}
+          if (radioDialEl) radioDialEl.classList.add("is-dragging");
+          const p = posFromClientX(e.clientX);
+          lastIdx = p.idx;
+          haptic("tick");
+          renderRadioVisual(p.idx, p.pct, true);
+          showRadioReadout(HSK_LEVELS[p.idx], 0);
+        });
+
+        radioTrackEl.addEventListener("pointermove", (e) => {
+          if (dragPid !== e.pointerId) return;
+          e.preventDefault();
+          const p = posFromClientX(e.clientX);
+          if (p.idx !== lastIdx) {
+            lastIdx = p.idx;
+            haptic("tick");
+          }
+          renderRadioVisual(p.idx, p.pct, true);
+          showRadioReadout(HSK_LEVELS[p.idx], 0);
+        });
+
+        function finishRadioDrag(e, cancelled) {
+          if (dragPid === null || (e && e.pointerId !== undefined && dragPid !== e.pointerId)) return;
+          const pid = dragPid;
+          dragPid = null;
+          try {
+            if (radioTrackEl.hasPointerCapture && radioTrackEl.hasPointerCapture(pid)) {
+              radioTrackEl.releasePointerCapture(pid);
+            }
+          } catch (_) {}
+          if (radioDialEl) radioDialEl.classList.remove("is-dragging");
+          if (cancelled) {
+            syncGlobalLevelPills();
+            if (radioReadoutEl) radioReadoutEl.classList.remove("show");
+            return;
+          }
+          const finalIdx = e && typeof e.clientX === "number" ? posFromClientX(e.clientX).idx : lastIdx;
+          commitRadioStation(finalIdx);
+        }
+
+        radioTrackEl.addEventListener("pointerup", (e) => finishRadioDrag(e, false));
+        radioTrackEl.addEventListener("pointercancel", (e) => finishRadioDrag(e, true));
+        radioTrackEl.addEventListener("lostpointercapture", () => {
+          if (dragPid !== null) finishRadioDrag(null, true);
+        });
+
+        radioTrackEl.addEventListener("keydown", (e) => {
+          const curIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
+          if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+            e.preventDefault();
+            commitRadioStation(Math.min(HSK_LEVELS.length - 1, curIdx + 1));
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+            e.preventDefault();
+            commitRadioStation(Math.max(0, curIdx - 1));
+          } else if (e.key === "Home") {
+            e.preventDefault();
+            commitRadioStation(0);
+          } else if (e.key === "End") {
+            e.preventDefault();
+            commitRadioStation(HSK_LEVELS.length - 1);
+          }
+        });
+      }
+
       function applyLevelChrome(lv, opts) {
         const isLv2 = lv === 2;
         const fromHsk = !!(opts && opts.fromHsk);
@@ -1241,15 +1426,6 @@
         }
       }
 
-      globalLevelBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const nextLv = Number(btn.getAttribute("data-lv")) === 2 ? 2 : 1;
-          if (nextLv === currentLevel) { haptic("tick"); return; }
-          closeSheet();
-          applyLevelChrome(nextLv, { announce: true });
-        });
-      });
-
       const savedTheme = storage.get("nihao_theme_v3", "1");
       const startDark = savedTheme !== "0";
       document.documentElement.classList.toggle("dark", startDark);
@@ -1266,6 +1442,7 @@
         requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"));
         storage.set("nihao_theme_v3", dark ? "1" : "0");
         syncNativeTheme(dark);
+        syncGlobalLevelPills();
         if (canvasCtrl && typeof canvasCtrl.redraw === "function") canvasCtrl.redraw();
       };
 
