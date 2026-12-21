@@ -331,51 +331,6 @@ body.dark.level-hsk2 .path-node.done {
   color: #ffffff !important;
 }
 
-/* Prestigious HSK Level Switcher Pill */
-.hsk-level-bar {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--soft);
-  border: 1px solid var(--border-hi);
-  gap: 3px;
-}
-.hsk-lv-btn {
-  border: none;
-  background: transparent;
-  color: var(--muted);
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: all 0.24s var(--spring);
-}
-.hsk-lv-btn:active { transform: scale(0.94); }
-.hsk-lv-btn.active[data-lv="1"] {
-  background: linear-gradient(135deg, #0ea66e, #22e59b);
-  color: #051811;
-  box-shadow: 0 3px 12px rgba(34, 229, 155, 0.32);
-}
-.hsk-lv-btn.active[data-lv="2"] {
-  background: linear-gradient(135deg, #d97706, #f5b942);
-  color: #1c1002;
-  box-shadow: 0 3px 12px rgba(245, 185, 66, 0.38);
-}
-.hsk-lv-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.hsk-lv-dot.lv1 { background: #22e59b; }
-.hsk-lv-dot.lv2 { background: #f5b942; }
-.hsk-lv-btn.active .hsk-lv-dot { background: currentColor; opacity: 0.72; }
 /* Universal Inline 3D Front-Facing Knurled Barrel Thumbwheel (Directly Integrated in Main Header) */
 .tw-inline-wrap {
   --tuner-accent: var(--primary);
@@ -400,8 +355,12 @@ body.dark.level-hsk2 .path-node.done {
     inset 0 1px 0 rgba(255, 238, 198, 0.24);
 }
 body:not(.dark) .tw-inline-housing {
-  background: linear-gradient(180deg, #342d28 0%, #1c1714 100%);
-  box-shadow: 0 3px 12px rgba(45, 30, 12, 0.22);
+  background: linear-gradient(180deg, #dde4f0 0%, #c8d2e3 100%);
+  border: 1.5px solid color-mix(in srgb, var(--tuner-accent) 55%, #94a3b8);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+body:not(.dark) .tw-inline-bay {
+  background: #e9eef7;
 }
 .tw-mini-notch {
   position: absolute;
@@ -521,6 +480,7 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: clip;
   transition: background 0.42s var(--ease), color 0.3s var(--ease);
 }
@@ -904,7 +864,7 @@ body.dark .btn-good:hover { color: #061318; }
   border: 1px solid var(--border-hi);
   background: var(--solid);
   color: var(--text-strong);
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 600;
   outline: none;
   transition: border-color 0.22s, background 0.22s, box-shadow 0.22s;
@@ -1419,7 +1379,7 @@ body.dark .ear-banner-ico { background: rgba(0, 0, 0, 0.24); }
 }
 .cv-custom-form { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .cv-custom-form.hidden { display: none !important; }
-.cv-custom-input { flex: 1 1 auto; min-width: 0; padding: 9px 13px; border-radius: 14px; font-size: 14px; }
+.cv-custom-input { flex: 1 1 auto; min-width: 0; padding: 9px 13px; border-radius: 14px; font-size: 16px; }
 .cv-go-btn { flex: 0 0 auto; padding: 9px 16px; border-radius: 14px; font-weight: 800; letter-spacing: 0.02em; }
 
 .cv-controls {
@@ -1723,6 +1683,7 @@ body.dark.level-hsk2 .toast {
 @keyframes panSlow { from { transform: scale(1.03) translateX(0); } to { transform: scale(1.09) translateX(-10px); } }
 
 /* Floating Pill Bottom Nav (hidden on desktop) */
+.dock-scrim { display: none; }
 .bottom-nav { display: none; }
 body.native-app #offlineBtn, body.native-app #voiceBtn { display: none; }
 
@@ -1939,12 +1900,25 @@ body.dark .hanko-mini {
   contain: layout style paint;
 }
 .word-zen-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
-.word-zen-mean { margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.word-zen-mean {
+  margin-top: 3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+}
 .zen-dot {
+  position: relative;
   width: 26px; height: 26px; border-radius: 50%; padding: 0;
   border: 1.5px solid var(--border-hi); background: transparent; color: transparent;
   display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
   transition: all 0.22s var(--spring);
+}
+.zen-dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
 }
 .zen-dot svg { width: 13px; height: 13px; stroke-width: 2.6; }
 .zen-dot.on { background: var(--primary); border-color: var(--primary); color: #ffffff; }
@@ -2145,9 +2119,40 @@ body.dark .zen-dot.on { color: #061318; }
 
   .top-right { gap: 5px; flex-shrink: 0; }
   .xp-pill { padding: 5px 8px; font-size: 11.5px; }
-  .xp-streak-txt, .xp-unit-txt { display: none; }
+  .xp-unit-txt, .xp-mob-hide { display: none; }
   #speedBtn { padding: 5px 8px; font-size: 11.5px; border-radius: 999px; }
-  .topbar .btn-icon { width: 32px; height: 32px; border-radius: 999px; }
+  .topbar .btn-icon { width: 34px; height: 34px; border-radius: 999px; }
+  .tones-magic-hero { padding: 11px 14px; margin-bottom: 11px; }
+  .tones-magic-hero .tmh-body { gap: 4px; }
+  .dock-scrim {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(88px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, var(--bg) 42%, color-mix(in srgb, var(--bg) 82%, transparent) 74%, transparent 100%);
+    pointer-events: none;
+    z-index: 85;
+  }
+  .bnav-due-badge {
+    position: absolute;
+    top: -3px;
+    right: 6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 16px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
+  .bnav-due-badge.hidden { display: none; }
 }
 
 @media (max-width: 390px) {
@@ -2184,19 +2189,6 @@ body.dark .zen-dot.on { color: #061318; }
   }
 
   /* Evolved Floating Glassmorphic Bottom Pill Dock with Gliding Spring Slider */
-  /* Floor scrim behind floating bottom dock so scrolled text never peeks beneath */
-  .bottom-nav::before {
-    content: "";
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(92px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(to top, var(--bg) 36%, color-mix(in srgb, var(--bg) 82%, transparent) 72%, transparent 100%);
-    pointer-events: none;
-    z-index: -1;
-  }
-
   .bottom-nav {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -2247,6 +2239,7 @@ body.dark .zen-dot.on { color: #061318; }
     transition: color 0.25s var(--ease), transform 0.25s var(--spring);
   }
   .bnav-pill {
+    position: relative;
     width: 48px;
     height: 26px;
     border-radius: 999px;

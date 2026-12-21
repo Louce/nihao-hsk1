@@ -27,7 +27,7 @@
     { hanzi: "快乐", pinyin: "kuàilè", meaning: "Happy / joyful" },
     { hanzi: "手机", pinyin: "shǒujī", meaning: "Mobile phone" },
     { hanzi: "休息", pinyin: "xiūxi", meaning: "To rest" },
-    { hanzi: "知道", pinyin: "zhīdào", meaning: "To know" },
+    { hanzi: "知道", pinyin: "zhīdao", meaning: "To know" },
     { hanzi: "准备", pinyin: "zhǔnbèi", meaning: "To prepare" }
   ];
 
@@ -1292,6 +1292,33 @@
       var cols = getThemeColors(isDark);
       var inkColor = cols.ink;
       var inkWidth = getInkWidth(pad);
+
+      // Next-stroke start-dot cue on guided single-char pads (instant Skritter-style hint without clutter)
+      if (state.showGuide && !pad.wide && !pad.animItems && !pad.activeStroke && pad.strokeDataList && pad.strokeDataList[0]) {
+        var sd0 = pad.strokeDataList[0];
+        var nextIdx = pad.strokes.length;
+        if (sd0.strokes && nextIdx < sd0.strokes.length) {
+          var nextMedian = sd0.strokes[nextIdx].median;
+          if (nextMedian && nextMedian.length > 0) {
+            var box0 = getPadBoxes(pad)[0];
+            if (box0) {
+              var sp = mapStrokePt(nextMedian[0], box0);
+              ctx.save();
+              ctx.globalAlpha = 0.24;
+              ctx.fillStyle = cols.glow;
+              ctx.beginPath();
+              ctx.arc(sp.x, sp.y, 11, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = 0.88;
+              ctx.beginPath();
+              ctx.arc(sp.x, sp.y, 5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+      }
+
       ctx.save();
       ctx.strokeStyle = inkColor;
       ctx.fillStyle = inkColor;
@@ -1695,6 +1722,7 @@
 
       var usedU = new Array(userList.length);
       var usedO = new Array(officialList.length);
+      var matchedPairs = [];
       var dotSum = 0;
       var dotCount = 0;
       var reversedCount = 0;
@@ -1704,6 +1732,7 @@
         if (usedU[pr.u] || usedO[pr.o]) continue;
         usedU[pr.u] = true;
         usedO[pr.o] = true;
+        matchedPairs.push(pr);
 
         var mu = userList[pr.u];
         var mo = officialList[pr.o];
@@ -1717,8 +1746,24 @@
         }
       }
 
+      // Check stroke-order inversions (penalize heavily out-of-order tracing)
+      var orderPenalty = 0;
+      if (officialCount >= 3 && matchedPairs.length >= 3) {
+        matchedPairs.sort(function (a, b) { return a.u - b.u; });
+        var inversions = 0;
+        var totalPairs = (matchedPairs.length * (matchedPairs.length - 1)) / 2;
+        for (var a = 0; a < matchedPairs.length; a++) {
+          for (var b = a + 1; b < matchedPairs.length; b++) {
+            if (matchedPairs[a].o > matchedPairs[b].o) inversions++;
+          }
+        }
+        if (totalPairs > 0 && (inversions / totalPairs) > 0.30) {
+          orderPenalty = -8;
+        }
+      }
+
       var avgDot = dotCount > 0 ? dotSum / dotCount : 0.7;
-      var dirAdjust = 0;
+      var dirAdjust = orderPenalty;
       if (dotCount > 0) {
         if (avgDot >= 0.72 && reversedCount === 0) {
           dirAdjust = 4;

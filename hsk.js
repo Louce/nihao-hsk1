@@ -5,6 +5,8 @@
   const SRS_KEY = "nihao_hsk1_srs";
   const AUTO_AUDIO_KEY = "nihao_hsk1_auto_audio";
   const WRITE_POPUP_KEY = "nihao_hsk1_write_popup";
+  const BLIND_FRONT_KEY = "nihao_hsk1_blind_front";
+  const DAILY_NEW_CAP = 15;
   const DAY_MS = 86400000;
   const MIN_MS = 60000;
 
@@ -632,7 +634,7 @@
     { id: "tones", label: "5 min · Repeat 4 Tones & Pairs out loud" },
     { id: "srs", label: "10 min · Clear Due 3D SRS Cards" },
     { id: "quiz", label: "5 min · Answer 10 Quiz questions" },
-    { id: "gf", label: "Daily · Say 1–2 Mandarin phrases to your girlfriend" }
+    { id: "gf", label: "Daily · Say 1–2 Mandarin phrases out loud in conversation" }
   ];
 
   function esc(str) {
@@ -843,7 +845,7 @@
 
     function loadAutoAudio() {
       const raw = store.get(AUTO_AUDIO_KEY);
-      return raw !== "0" && raw !== 0 && raw !== false;
+      return raw === "1" || raw === 1 || raw === true;
     }
 
     function saveAutoAudio(val) {
@@ -852,11 +854,20 @@
 
     function loadWritePopup() {
       const raw = store.get(WRITE_POPUP_KEY);
-      return raw !== "0" && raw !== 0 && raw !== false;
+      return raw === "1" || raw === 1 || raw === true;
     }
 
     function saveWritePopup(val) {
       store.set(WRITE_POPUP_KEY, val ? "1" : "0");
+    }
+
+    function loadBlindFront() {
+      const raw = store.get(BLIND_FRONT_KEY);
+      return raw === "1" || raw === 1 || raw === true;
+    }
+
+    function saveBlindFront(val) {
+      store.set(BLIND_FRONT_KEY, val ? "1" : "0");
     }
 
     function getSandhiTip(hanzi, pinyin) {
@@ -1256,7 +1267,7 @@
           section: "Reading",
           sentence: blankedH,
           blankPinyin: blankedP,
-          pinyin: "Meaning: " + ex.m,
+          pinyin: blankedP || "",
           prompt: "Fill in the missing " + lvName + " word:",
           options: choices,
           answer: choices.indexOf(correctStr),
@@ -1312,10 +1323,9 @@
         const pk = readQs[i].key || readQs[i].audio || readQs[i].sentence;
         if (pk) seenKeys.add(pk);
       }
-      // Guarantee Tone coverage tailored to level: Single + Pairs in HSK 1, HSK 2 Tone Pairs in HSK 2
-      const lv = state ? state.level : 1;
-      const wantSingle = lv === 1 ? (mode === "full40" ? 4 : 2) : 0;
-      const wantPairs = lv === 1 ? (mode === "full40" ? 6 : 3) : (mode === "full40" ? 8 : 4);
+      // Keep HSK exams focused on real Listening + Reading (light Tone Pair touch only)
+      const wantSingle = 0;
+      const wantPairs = mode === "full40" ? 4 : 2;
       let addedSingle = 0, addedPairs = 0, g = 0;
       while (addedSingle < wantSingle && listenQs.length < half && g++ < 80) {
         const tq = buildToneSingleQuestion();
@@ -1353,6 +1363,10 @@
       habits: loadHabits(),
       autoAudio: loadAutoAudio(),
       writePopup: loadWritePopup(),
+      blindFront: loadBlindFront(),
+      newCapBonus: 0,
+      newSeenDay: todayKey(),
+      newSeenToday: 0,
       cardIndex: 0,
       currentCardHanzi: null,
       cardFlipped: false,
@@ -1397,15 +1411,22 @@
     }
 
     function getCardQueue() {
-      const filtered = getFilteredWords();
+      // Decoupled from Words search/unit filters so SRS review queue is always reliable
+      const deck = getActiveWords();
       const now = Date.now();
+      const today = todayKey();
+      if (state.newSeenDay !== today) {
+        state.newSeenDay = today;
+        state.newSeenToday = 0;
+        state.newCapBonus = 0;
+      }
       const due = [];
       const learning = [];
       const unseen = [];
       const scheduled = [];
 
-      for (let i = 0; i < filtered.length; i++) {
-        const w = filtered[i];
+      for (let i = 0; i < deck.length; i++) {
+        const w = deck[i];
         const rec = state.srs[w.h];
         if (!rec) {
           unseen.push(w);
@@ -1418,21 +1439,22 @@
         }
       }
 
-      due.sort(function (a, b) {
-        return state.srs[a.h].due - state.srs[b.h].due;
-      });
-      learning.sort(function (a, b) {
-        return state.srs[a.h].due - state.srs[b.h].due;
-      });
-      scheduled.sort(function (a, b) {
-        return state.srs[a.h].due - state.srs[b.h].due;
-      });
+      due.sort(function (a, b) { return state.srs[a.h].due - state.srs[b.h].due; });
+      learning.sort(function (a, b) { return state.srs[a.h].due - state.srs[b.h].due; });
+      scheduled.sort(function (a, b) { return state.srs[a.h].due - state.srs[b.h].due; });
+
+      const remainingNew = Math.max(0, (DAILY_NEW_CAP + state.newCapBonus) - state.newSeenToday);
+      const cappedUnseen = unseen.slice(0, remainingNew);
+      const sessionList = due.concat(learning, cappedUnseen);
 
       return {
-        list: due.concat(unseen, learning, scheduled),
+        list: sessionList,
         dueCount: due.length,
         learningCount: learning.length,
-        activeCount: due.length + unseen.length
+        newLeftCount: cappedUnseen.length,
+        totalUnseen: unseen.length,
+        scheduledCount: scheduled.length,
+        activeCount: sessionList.length
       };
     }
 
@@ -1462,6 +1484,11 @@
     function rateCard(w, rating) {
       const now = Date.now();
       const prev = state.srs[w.h];
+      if (!prev) {
+        const today = todayKey();
+        if (state.newSeenDay !== today) { state.newSeenDay = today; state.newSeenToday = 0; }
+        state.newSeenToday += 1;
+      }
       const next = getNextIntervals(prev, now);
       let rec;
 
@@ -1893,7 +1920,13 @@
       if (list.length === 0) {
         state.currentCardHanzi = null;
         panelCards.innerHTML =
-          '<div class="banner">No words match your current filter. Adjust the filter in Words to study 3D cards.</div>';
+          '<div class="tile" style="text-align:center;padding:28px 20px">' +
+            '<div style="font-size:28px;font-weight:900;margin-bottom:6px">Done for Today!</div>' +
+            '<p class="small muted" style="margin:0 0 16px">All due HSK ' + state.level + ' reviews and today\'s ' + (DAILY_NEW_CAP + state.newCapBonus) + ' new cards are complete.</p>' +
+            (queue.totalUnseen > 0
+              ? '<button type="button" class="btn btn-primary" data-card="more-new">Study 10 More New Words</button>'
+              : '<button type="button" class="btn btn-soft" data-card="go-quiz">Practice Quiz Instead</button>') +
+          '</div>';
         return;
       }
 
@@ -1908,7 +1941,6 @@
 
       const w = list[state.cardIndex];
       state.currentCardHanzi = w.h;
-      const done = state.mastered.has(w.h);
       const c = colorize(w.h, w.p);
       const ex = getExample(w);
       const exColor = colorize(ex.h, ex.p);
@@ -1917,18 +1949,23 @@
       panelCards.innerHTML =
         '<div class="row">' +
           '<div class="gap">' +
-            '<span class="small muted">Card ' + (state.cardIndex + 1) + ' of ' + list.length + (state.unit !== "all" ? " (" + esc(state.unit) + ")" : "") + '</span>' +
+            '<span class="small muted">' + (state.cardIndex + 1) + ' / ' + list.length + '</span>' +
             '<span class="tag' + (queue.dueCount > 0 ? " accent" : "") + '">Due: ' + queue.dueCount + '</span>' +
-            (queue.learningCount > 0 ? '<span class="tag gold">Retry 1m: ' + queue.learningCount + '</span>' : '') +
+            (queue.newLeftCount > 0 ? '<span class="tag">New: ' + queue.newLeftCount + '</span>' : '') +
+            (queue.learningCount > 0 ? '<span class="tag gold">Retry: ' + queue.learningCount + '</span>' : '') +
           '</div>' +
-          '<button type="button" class="btn btn-pill" data-card="auto-audio" aria-pressed="' + (state.autoAudio ? "true" : "false") + '" style="display:inline-flex;align-items:center;gap:6px' +
-            (state.autoAudio ? "" : ';background:var(--soft);color:var(--muted)') + '">' + ico("speaker") + '<span>Auto-Audio</span></button>' +
+          '<div class="gap">' +
+            '<button type="button" class="btn btn-pill" data-card="blind-front" aria-pressed="' + (state.blindFront ? "true" : "false") + '" style="' +
+              (state.blindFront ? "" : 'background:var(--soft);color:var(--muted)') + '">Blind</button>' +
+            '<button type="button" class="btn btn-pill" data-card="auto-audio" aria-pressed="' + (state.autoAudio ? "true" : "false") + '" style="display:inline-flex;align-items:center;gap:5px' +
+              (state.autoAudio ? "" : ';background:var(--soft);color:var(--muted)') + '">' + ico("speaker") + '<span>Auto</span></button>' +
+          '</div>' +
         '</div>' +
         '<div class="fc-stage">' +
           '<div class="fc-inner' + (state.cardFlipped ? " flipped" : "") + '" id="hsk-fc-inner" tabindex="0" role="button" aria-label="Flip flashcard">' +
             '<div class="fc-face">' +
               '<span class="tag">' + esc(w.u) + '</span>' +
-              '<div class="hanzi-xl" style="margin:8px 0 4px">' + c.hanziHtml + '</div>' +
+              '<div class="hanzi-xl" style="margin:8px 0 4px">' + (state.blindFront ? esc(w.h) : c.hanziHtml) + '</div>' +
               '<div class="small muted">Tap to flip · Swipe for next</div>' +
             '</div>' +
             '<div class="fc-face fc-back" style="padding:18px 22px">' +
@@ -1952,7 +1989,6 @@
           '<button type="button" class="btn btn-soft" data-card="prev" style="display:inline-flex;align-items:center;gap:6px">' + ico("arrowLeft") + '<span>Prev</span></button>' +
           '<button type="button" class="btn btn-icon btn-soft" data-card="speak" title="Listen" aria-label="Listen">' + ico("speaker") + '</button>' +
           '<button type="button" class="btn btn-icon btn-soft" data-card="write" title="Write character" aria-label="Write character">' + ico("pen") + '</button>' +
-          '<button type="button" class="btn btn-icon ' + (done ? "btn-primary" : "btn-soft") + '" data-card="toggle" title="' + (done ? "Mastered" : "Mark mastered") + '" aria-label="Mark mastered" aria-pressed="' + (done ? "true" : "false") + '">' + ico("check") + '</button>' +
           '<button type="button" class="btn btn-soft" data-card="next" style="display:inline-flex;align-items:center;gap:6px"><span>Next</span>' + ico("arrowRight") + '</button>' +
         '</div>';
 
@@ -2113,6 +2149,28 @@
       if (!btn) return;
       const act = btn.getAttribute("data-card");
 
+      if (act === "blind-front") {
+        haptic("tap");
+        state.blindFront = !state.blindFront;
+        saveBlindFront(state.blindFront);
+        showToast(state.blindFront ? "Blind Hanzi ON (no tone colors on front)" : "Tone Colors ON");
+        renderCards(false);
+        return;
+      }
+      if (act === "more-new") {
+        haptic("ok");
+        state.newCapBonus += 10;
+        state.cardIndex = 0;
+        state.currentCardHanzi = null;
+        state.cardFlipped = false;
+        renderCards(false);
+        return;
+      }
+      if (act === "go-quiz") {
+        haptic("tap");
+        switchTab("exam");
+        return;
+      }
       if (act === "auto-audio") {
         haptic("tap");
         state.autoAudio = !state.autoAudio;
@@ -2656,7 +2714,7 @@
                   '<div style="flex:1;min-width:160px">' +
                     '<span class="tag">Act 1 · Weeks 1–3</span>' +
                     '<h3 style="margin-top:6px">Sound &amp; First 60 HSK 1 Words</h3>' +
-                    '<div class="small muted">Lock in 4 Tones, all ' + lv1PairsCount + ' HSK 1 Tone Pairs, and say 5 daily phrases to your girlfriend.</div>' +
+                    '<div class="small muted">Lock in 4 Tones, all ' + lv1PairsCount + ' HSK 1 Tone Pairs, and say 5 daily phrases out loud.</div>' +
                   '</div>' +
                   '<button type="button" class="btn btn-primary" data-jump="tones" style="display:inline-flex;align-items:center;gap:6px"><span>Open Tones</span>' + ico("arrowRight") + '</button>' +
                 '</div>' +
@@ -2711,7 +2769,7 @@
               '<div style="flex:1;min-width:0">' +
                 '<span class="tag gold">Act 4 · Months 7–12</span>' +
                 '<h3 style="margin-top:6px">Smooth Fluency (HSK 4+ · 1,200+ Words)</h3>' +
-                '<div class="small muted">Watch shows with Chinese subtitles and chat naturally with your girlfriend, friends, and locals without translating.</div>' +
+                '<div class="small muted">Watch shows with Chinese subtitles and chat naturally with friends and locals without translating.</div>' +
               '</div>' +
             '</div>' +
           '</div>' +

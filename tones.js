@@ -218,7 +218,7 @@
     return FALLBACK_ICONS[name] || "";
   }
 
-  function tonePathD(tone, x0, x1) {
+  function tonePathD(tone, x0, x1, halfThird) {
     var w = x1 - x0;
     var p = function (r) {
       return (x0 + w * r).toFixed(1);
@@ -226,6 +226,10 @@
     if (tone === 1) return "M " + x0 + " 15 L " + x1 + " 15";
     if (tone === 2) return "M " + x0 + " 36 Q " + p(0.52) + " 32 " + x1 + " 15";
     if (tone === 3) {
+      if (halfThird) {
+        // Authentic Half-3rd (21) contour before tones 1, 2, 4, or neutral
+        return "M " + x0 + " 37 C " + p(0.32) + " 46 " + p(0.66) + " 51 " + x1 + " 49";
+      }
       return (
         "M " + x0 + " 38 C " + p(0.24) + " 48 " + p(0.43) + " 54 " + p(0.6) + " 48 " +
         "C " + p(0.76) + " 42 " + p(0.88) + " 30 " + x1 + " 22"
@@ -323,6 +327,23 @@
       yiGhost.setAttribute("opacity", "0.38");
       svg.appendChild(yiGhost);
       appendTonePath(svg, t1, 12, 54, "orb-1");
+    } else if (t1 === 3 && t2 !== 3) {
+      // Half-3rd (21) contour before tones 1, 2, 4, or neutral
+      var hPath = document.createElementNS(SVG_NS, "path");
+      hPath.setAttribute("class", "tone-path t3");
+      hPath.setAttribute("d", tonePathD(3, 12, 54, true));
+      hPath.setAttribute("fill", "none");
+      hPath.setAttribute("stroke", TONE_META[3].stroke);
+      hPath.setAttribute("stroke-width", "3.4");
+      hPath.setAttribute("stroke-linecap", "round");
+      svg.appendChild(hPath);
+      var hOrb = document.createElementNS(SVG_NS, "circle");
+      hOrb.setAttribute("class", "tone-orb t3 orb-1");
+      hOrb.setAttribute("cx", "12");
+      hOrb.setAttribute("cy", "37");
+      hOrb.setAttribute("r", "3.8");
+      hOrb.setAttribute("fill", TONE_META[3].stroke);
+      svg.appendChild(hOrb);
     } else {
       appendTonePath(svg, t1, 12, 54, "orb-1");
     }
@@ -1050,7 +1071,32 @@
 
     var singlePool = buildSingleQuizPool();
     var earMode = "single";
-    var missCounts = Object.create(null);
+    var TONE_MISS_KEY = "nihao_tone_misses_v1";
+    var missCounts = (function () {
+      var m = Object.create(null);
+      try {
+        var raw = (api && api.storage && typeof api.storage.get === "function")
+          ? api.storage.get(TONE_MISS_KEY, "")
+          : localStorage.getItem(TONE_MISS_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            Object.keys(parsed).forEach(function (k) {
+              var n = Number(parsed[k]);
+              if (n > 0 && n <= 20) m[k] = n;
+            });
+          }
+        }
+      } catch (_) {}
+      return m;
+    })();
+    function saveMissCounts() {
+      try {
+        var s = JSON.stringify(missCounts);
+        if (api && api.storage && typeof api.storage.set === "function") api.storage.set(TONE_MISS_KEY, s);
+        else localStorage.setItem(TONE_MISS_KEY, s);
+      } catch (_) {}
+    }
     var currentPrompt = null;
     var hasListened = false;
     var awaitingNext = false;
@@ -1267,6 +1313,8 @@
         streakCount += 1;
         if (missCounts[weightKey] > 0) {
           missCounts[weightKey] -= 1;
+          if (missCounts[weightKey] <= 0) delete missCounts[weightKey];
+          saveMissCounts();
         }
         safeApi.haptic("ok");
 
@@ -1296,7 +1344,8 @@
       } else {
         streakCount = 0;
         chestJustHit = false;
-        missCounts[weightKey] = (missCounts[weightKey] || 0) + 1;
+        missCounts[weightKey] = Math.min(10, (missCounts[weightKey] || 0) + 1);
+        saveMissCounts();
         safeApi.haptic("err");
         updateProgressBar(0, false);
 

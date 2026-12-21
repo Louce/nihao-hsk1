@@ -1,4 +1,4 @@
-const CACHE_NAME = "nihao-hsk1-offline-v13";
+const CACHE_NAME = "nihao-hsk1-offline-v14";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -37,11 +37,29 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Cache-first for offline speed; falls back to network and stores dynamically
+// Network-First for HTML/JS/CSS/manifest so updates arrive immediately; Cache-First for MP3/stroke/image assets
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  const isShell = event.request.mode === "navigate" ||
+    /\.(html|js|css|json)$/i.test(url.pathname) && !url.pathname.includes("/assets/strokes/");
+
+  if (isShell) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || (event.request.mode === "navigate" ? caches.match("./index.html") : Response.error())))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
@@ -54,12 +72,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => {
-          if (event.request.mode === "navigate") {
-            return caches.match("./index.html").then((res) => res || Response.error());
-          }
-          return Response.error();
-        });
+        .catch(() => Response.error());
     })
   );
 });

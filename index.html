@@ -6,6 +6,9 @@
   <meta name="theme-color" id="metaThemeColor" content="#090B10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nǐ Hǎo" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <title>Nǐ Hǎo — HSK 1 &amp; 2</title>
   <script>
     (function () {
@@ -120,6 +123,9 @@
       </div>
     </div>
 
+    <!-- Floor scrim sibling (never trapped by bottom-nav backdrop-filter/contain) -->
+    <div class="dock-scrim" aria-hidden="true"></div>
+
     <!-- Gliding Glassmorphic Pill Bottom Navigation -->
     <nav class="bottom-nav" id="bottomNav" role="tablist" aria-label="Main Navigation">
       <div class="bnav-slider" id="bnavSlider" aria-hidden="true"></div>
@@ -140,6 +146,7 @@
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             <path d="M9 7h7M9 11h5"></path>
           </svg>
+          <span class="bnav-due-badge hidden" id="bnavDueBadge" aria-label="Due flashcards"></span>
         </span>
         <span id="bnavHskLabel">HSK 1</span>
       </button>
@@ -191,12 +198,18 @@
       let canvasCtrl = null, hskCtrl = null, tonesCtrl = null;
       let currentLevel = storage.get("nihao_hsk_level", "1") === "2" ? 2 : 1;
 
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (navigator.storage && typeof navigator.storage.persist === "function") {
+        navigator.storage.persist().catch(() => {});
+      }
       // Studio-Level Normalized, Pitch-True Audio Engine State
       let audioCtx = null, masterComp = null, masterGain = null;
       let activeSource = null, activeSourceGain = null;
       let activeAudio = null, activeMediaNode = null, activeMediaGain = null, activeBlobUrl = null;
+      let sharedHtmlAudio = null;
       let fallbackTimer = null, hasAudioFocus = false, speakGen = 0;
-      const BUF_CACHE_MAX = 160;
+      const BUF_CACHE_MAX = 28;
       const bufCache = new Map();
 
       // Shared Crisp Monochrome SVG Icon Set (Zero system emojis)
@@ -519,10 +532,13 @@
         const xpFlame = document.getElementById("xpFlame");
         const lvlEl = document.getElementById("coachLvl");
         const barEl = document.getElementById("coachXpFill");
-        if (xpFlame && !xpFlame.innerHTML) xpFlame.innerHTML = ICONS.flame;
+        if (xpFlame) xpFlame.innerHTML = xpState.streakDays > 0 ? ICONS.flame : ICONS.sparkle;
         if (xpVal) {
-          const streakHtml = xpState.streakDays > 0 ? `<span class="xp-streak-txt">${xpState.streakDays}d · </span>` : "";
-          xpVal.innerHTML = `${streakHtml}${xpState.xp}<span class="xp-unit-txt"> XP</span>`;
+          if (xpState.streakDays > 0) {
+            xpVal.innerHTML = `${xpState.streakDays}d<span class="xp-mob-hide"> · ${xpState.xp} XP</span>`;
+          } else {
+            xpVal.innerHTML = `${xpState.xp}<span class="xp-unit-txt"> XP</span>`;
+          }
         }
         if (lvlEl) lvlEl.textContent = String(lvl);
         if (barEl) barEl.style.width = pct + "%";
@@ -755,9 +771,43 @@
           dueBtn.classList.toggle("hidden", due <= 0);
           if (due > 0) dueBtn.textContent = `Review ${due} Due ›`;
         }
+        const dueBadge = document.getElementById("bnavDueBadge");
+        if (dueBadge) {
+          dueBadge.classList.toggle("hidden", due <= 0);
+          if (due > 0) dueBadge.textContent = due > 99 ? "99+" : String(due);
+        }
         if (guidePill) {
           guidePill.classList.toggle("hidden", due > 0);
         }
+      }
+
+      const BACKUP_PREFIX = "nihao_";
+      function exportBackupJson() {
+        const data = {};
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.indexOf(BACKUP_PREFIX) === 0) {
+              data[k] = localStorage.getItem(k);
+            }
+          }
+        } catch (_) {}
+        return JSON.stringify({ app: "nihao", exportedAt: new Date().toISOString(), data }, null, 2);
+      }
+
+      function importBackupJson(rawText) {
+        const parsed = JSON.parse(rawText);
+        const data = parsed && typeof parsed === "object" ? (parsed.data || parsed) : null;
+        if (!data || typeof data !== "object") throw new Error("Invalid backup file");
+        let count = 0;
+        Object.keys(data).forEach((k) => {
+          if (k.indexOf(BACKUP_PREFIX) === 0 && typeof data[k] === "string") {
+            storage.set(k, data[k]);
+            count++;
+          }
+        });
+        if (count === 0) throw new Error("No Nǐ Hǎo progress found");
+        return count;
       }
 
       function openCoachGuideSheet() {
@@ -788,12 +838,59 @@
           </div>
           <div class="sheet-section">
             <div class="sheet-label">Natural Tone Flow (Sandhi)</div>
-            <p class="small muted" style="margin:0">In real Mandarin speech, <strong>3rd + 3rd</strong> shifts to <strong>2nd + 3rd</strong> (你好 → ní hǎo), <strong>一</strong> becomes <strong>yí</strong> before 4th tone &amp; <strong>yì</strong> before others, and <strong>不</strong> becomes <strong>bú</strong> before 4th tone.</p>
+            <p class="small muted" style="margin:0">In real Mandarin speech, <strong>3rd + 3rd</strong> shifts to <strong>2nd + 3rd</strong> (你好 → ní hǎo), <strong>3rd + other</strong> uses a low <strong>Half-3rd (21)</strong>, <strong>一</strong> becomes <strong>yí</strong> before 4th tone &amp; <strong>yì</strong> before others, and <strong>不</strong> becomes <strong>bú</strong> before 4th tone.</p>
+          </div>
+          <div class="sheet-section">
+            <div class="sheet-label">Progress Backup</div>
+            <div class="gap" style="margin-top:6px">
+              <button type="button" class="btn btn-soft" id="sheetExportBtn" style="flex:1">Export Backup</button>
+              <button type="button" class="btn btn-soft" id="sheetImportBtn" style="flex:1">Import Backup</button>
+              <input type="file" id="sheetImportFile" accept="application/json,.json" style="display:none" />
+            </div>
           </div>
           <button type="button" class="btn btn-primary btn-duo-cta" id="sheetCloseBtn" style="margin-top:12px">Let's Learn!</button>`,
           (el) => {
             const cb = el.querySelector("#sheetCloseBtn");
             if (cb) cb.onclick = () => { haptic("tick"); closeSheet(); };
+            const expBtn = el.querySelector("#sheetExportBtn");
+            if (expBtn) expBtn.onclick = () => {
+              haptic("tap");
+              try {
+                const json = exportBackupJson();
+                const blob = new Blob([json], { type: "application/json" });
+                const dlUrl = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = dlUrl;
+                a.download = "nihao-progress-" + todayStamp() + ".json";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => { try { URL.revokeObjectURL(dlUrl); } catch (_) {} }, 1500);
+                showToast("Progress backup exported!");
+              } catch (_) {
+                showToast("Could not export backup.");
+              }
+            };
+            const impBtn = el.querySelector("#sheetImportBtn");
+            const impFile = el.querySelector("#sheetImportFile");
+            if (impBtn && impFile) {
+              impBtn.onclick = () => { haptic("tap"); impFile.click(); };
+              impFile.onchange = () => {
+                const f = impFile.files && impFile.files[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  try {
+                    const n = importBackupJson(String(reader.result || ""));
+                    showToast("Restored " + n + " progress entries — reloading...");
+                    setTimeout(() => location.reload(), 650);
+                  } catch (err) {
+                    showToast("Invalid backup JSON.");
+                  }
+                };
+                reader.readAsText(f);
+              };
+            }
           }
         );
       }
@@ -875,16 +972,73 @@
         const usePitchTrueSlow = useBundled && rate < 0.95;
         setSpeakingUi(true);
 
+        // iOS Safari: play directly via reusable <audio playsinline> to survive ringer mute, lock-screen "interrupted" state & pitch-true 0.8x
+        function playDirectHtmlAudio(audioUrl, playRate) {
+          return new Promise((resolve, reject) => {
+            try {
+              if (!sharedHtmlAudio) {
+                sharedHtmlAudio = new Audio();
+                sharedHtmlAudio.setAttribute("playsinline", "");
+                sharedHtmlAudio.playsInline = true;
+              }
+              const a = sharedHtmlAudio;
+              a.onended = null;
+              a.onerror = null;
+              try { a.pause(); } catch (_) {}
+              a.src = audioUrl;
+              a.preservesPitch = true;
+              a.webkitPreservesPitch = true;
+              a.playbackRate = playRate;
+              activeAudio = a;
+              a.onended = () => {
+                if (activeAudio === a && myGen === speakGen) {
+                  activeAudio = null;
+                  setSpeakingUi(false);
+                  releaseFocus();
+                }
+              };
+              a.onerror = () => {
+                if (activeAudio === a) activeAudio = null;
+                reject(new Error("HTMLAudio error"));
+              };
+              requestFocus();
+              const p = a.play();
+              if (p && typeof p.then === "function") {
+                p.then(() => {
+                  if (myGen !== speakGen) { try { a.pause(); } catch (_) {} return; }
+                  a.preservesPitch = true;
+                  a.webkitPreservesPitch = true;
+                  a.playbackRate = playRate;
+                  resolve();
+                }).catch(reject);
+              } else {
+                resolve();
+              }
+            } catch (err) {
+              reject(err);
+            }
+          });
+        }
+
+        if (isIOS && useBundled) {
+          try {
+            await playDirectHtmlAudio(url, usePitchTrueSlow ? rate : 1.0);
+            return;
+          } catch (_) {
+            if (myGen !== speakGen) return;
+          }
+        }
+
         try {
           const ctx = ensureAudioBus();
           if (ctx) {
-            if (ctx.state === "suspended") {
+            if (ctx.state !== "running") {
               await Promise.race([
                 ctx.resume().catch(() => {}),
                 new Promise((resolve) => setTimeout(resolve, 1000))
               ]);
               if (myGen !== speakGen) return;
-              if (ctx.state === "suspended") throw new Error("AudioContext suspended");
+              if (ctx.state !== "running") throw new Error("AudioContext " + ctx.state);
             }
             if (myGen !== speakGen) return;
 
@@ -975,7 +1129,13 @@
                   if (activeBlobUrl === blobUrl) activeBlobUrl = null;
                 }
                 if (myGen !== speakGen) return;
-                // Fall back to BufferSource honoring requested speed (0.8x slow or 1.0x normal)
+                // Pitch-true direct HTMLAudio fallback before BufferSource so Mandarin tones never pitch-shift at 0.8x
+                try {
+                  await playDirectHtmlAudio(url, rate);
+                  return;
+                } catch (_) {
+                  if (myGen !== speakGen) return;
+                }
               }
             }
 
@@ -1237,7 +1397,13 @@
         const t = e.target;
         swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .fc-stage, .tw-inline-wrap, .tw-inline-bay, input, select"));
         if (swipeSkip) return;
-        swipeX = e.touches[0].clientX;
+        const x0 = e.touches[0].clientX;
+        if (x0 < 24 || x0 > window.innerWidth - 24) {
+          swipeSkip = true;
+          swipeX = null;
+          return;
+        }
+        swipeX = x0;
         swipeY = e.touches[0].clientY;
       }, { passive: true });
       document.addEventListener("touchcancel", () => {
@@ -1356,12 +1522,14 @@
         }
       }
 
-      // Zero-Allocation 60fps Front-Facing 3D Cylindrical Knurled Barrel Renderer (520x104 Retina Canvas)
+      // Zero-Allocation 60fps Front-Facing 3D Cylindrical Knurled Barrel Renderer (Dark Bronze & Light Brushed Silver)
       let barrelCache = null;
+      let barrelCacheDark = null;
       let lastBarrelAccent = "";
       let lastBarrelAriaLv = -1;
-      function getBarrelCache(ctx) {
-        if (barrelCache) return barrelCache;
+      function getBarrelCache(ctx, isDark) {
+        if (barrelCache && barrelCacheDark === isDark) return barrelCache;
+        barrelCacheDark = isDark;
         const W = 520, H = 104, cx = W * 0.5, R = W * 0.475, padY = 4, bulgeY = 6;
         const clipPath = typeof Path2D === "function" ? new Path2D() : null;
         if (clipPath) {
@@ -1381,32 +1549,50 @@
           clipPath.closePath();
         }
         const cylBase = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
-        cylBase.addColorStop(0.00, "#0b0907");
-        cylBase.addColorStop(0.16, "#271f17");
-        cylBase.addColorStop(0.50, "#66523c");
-        cylBase.addColorStop(0.84, "#271f17");
-        cylBase.addColorStop(1.00, "#0b0907");
+        if (isDark) {
+          cylBase.addColorStop(0.00, "#0b0907");
+          cylBase.addColorStop(0.16, "#271f17");
+          cylBase.addColorStop(0.50, "#66523c");
+          cylBase.addColorStop(0.84, "#271f17");
+          cylBase.addColorStop(1.00, "#0b0907");
+        } else {
+          cylBase.addColorStop(0.00, "#64748b");
+          cylBase.addColorStop(0.16, "#94a3b8");
+          cylBase.addColorStop(0.50, "#e2e8f0");
+          cylBase.addColorStop(0.84, "#94a3b8");
+          cylBase.addColorStop(1.00, "#64748b");
+        }
 
         const ridgeSheen = ctx.createLinearGradient(0, padY, 0, H - padY);
-        ridgeSheen.addColorStop(0.00, "rgba(0, 0, 0, 0.48)");
-        ridgeSheen.addColorStop(0.24, "rgba(255, 246, 224, 0.22)");
-        ridgeSheen.addColorStop(0.74, "rgba(255, 242, 214, 0.10)");
-        ridgeSheen.addColorStop(1.00, "rgba(0, 0, 0, 0.58)");
+        ridgeSheen.addColorStop(0.00, isDark ? "rgba(0, 0, 0, 0.48)" : "rgba(15, 23, 42, 0.28)");
+        ridgeSheen.addColorStop(0.24, isDark ? "rgba(255, 246, 224, 0.22)" : "rgba(255, 255, 255, 0.45)");
+        ridgeSheen.addColorStop(0.74, isDark ? "rgba(255, 242, 214, 0.10)" : "rgba(255, 255, 255, 0.18)");
+        ridgeSheen.addColorStop(1.00, isDark ? "rgba(0, 0, 0, 0.58)" : "rgba(15, 23, 42, 0.34)");
 
         const sideShadow = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
-        sideShadow.addColorStop(0.00, "rgba(4, 3, 7, 0.96)");
-        sideShadow.addColorStop(0.18, "rgba(4, 3, 7, 0.52)");
-        sideShadow.addColorStop(0.36, "rgba(4, 3, 7, 0.06)");
-        sideShadow.addColorStop(0.50, "rgba(255, 248, 226, 0.10)");
-        sideShadow.addColorStop(0.64, "rgba(4, 3, 7, 0.06)");
-        sideShadow.addColorStop(0.82, "rgba(4, 3, 7, 0.52)");
-        sideShadow.addColorStop(1.00, "rgba(4, 3, 7, 0.96)");
+        if (isDark) {
+          sideShadow.addColorStop(0.00, "rgba(4, 3, 7, 0.96)");
+          sideShadow.addColorStop(0.18, "rgba(4, 3, 7, 0.52)");
+          sideShadow.addColorStop(0.36, "rgba(4, 3, 7, 0.06)");
+          sideShadow.addColorStop(0.50, "rgba(255, 248, 226, 0.10)");
+          sideShadow.addColorStop(0.64, "rgba(4, 3, 7, 0.06)");
+          sideShadow.addColorStop(0.82, "rgba(4, 3, 7, 0.52)");
+          sideShadow.addColorStop(1.00, "rgba(4, 3, 7, 0.96)");
+        } else {
+          sideShadow.addColorStop(0.00, "rgba(15, 23, 42, 0.58)");
+          sideShadow.addColorStop(0.18, "rgba(15, 23, 42, 0.24)");
+          sideShadow.addColorStop(0.38, "rgba(15, 23, 42, 0.03)");
+          sideShadow.addColorStop(0.50, "rgba(255, 255, 255, 0.22)");
+          sideShadow.addColorStop(0.62, "rgba(15, 23, 42, 0.03)");
+          sideShadow.addColorStop(0.82, "rgba(15, 23, 42, 0.24)");
+          sideShadow.addColorStop(1.00, "rgba(15, 23, 42, 0.58)");
+        }
 
         const vertShadow = ctx.createLinearGradient(0, 0, 0, H);
-        vertShadow.addColorStop(0.00, "rgba(0, 0, 0, 0.62)");
+        vertShadow.addColorStop(0.00, isDark ? "rgba(0, 0, 0, 0.62)" : "rgba(15, 23, 42, 0.26)");
         vertShadow.addColorStop(0.16, "rgba(0, 0, 0, 0)");
         vertShadow.addColorStop(0.84, "rgba(0, 0, 0, 0)");
-        vertShadow.addColorStop(1.00, "rgba(0, 0, 0, 0.70)");
+        vertShadow.addColorStop(1.00, isDark ? "rgba(0, 0, 0, 0.70)" : "rgba(15, 23, 42, 0.30)");
 
         barrelCache = { W, H, cx, R, padY, bulgeY, clipPath, cylBase, ridgeSheen, sideShadow, vertShadow };
         return barrelCache;
@@ -1414,11 +1600,12 @@
 
       function drawInlineBarrel(degVal) {
         if (!inlineCtx) return;
+        const isDark = document.body.classList.contains("dark");
         const ctx = inlineCtx;
-        const bc = getBarrelCache(ctx);
+        const bc = getBarrelCache(ctx, isDark);
         const { W, H, cx, R, padY, bulgeY } = bc;
 
-        ctx.fillStyle = "#07060b";
+        ctx.fillStyle = isDark ? "#07060b" : "#cbd5e1";
         ctx.fillRect(0, 0, W, H);
 
         const activeIdx = inlineIdxFromDeg(degVal);
@@ -1457,11 +1644,9 @@
           ctx.clip();
         }
 
-        // 1. Cached brushed antique-bronze cylindrical drum core
         ctx.fillStyle = bc.cylBase;
         ctx.fillRect(0, 0, W, H);
 
-        // 2. Zero-allocation 3D knurled ridges with sin(theta) foreshortening
         const toothDeg = 4.6;
         const phase = ((degVal % toothDeg) + toothDeg) % toothDeg;
         const deg2rad = Math.PI / 180;
@@ -1475,32 +1660,37 @@
           const yTop = padY + (1 - cosM) * bulgeY;
           const yH = H - padY * 2 - (1 - cosM) * bulgeY * 2;
           const spanW = xR - xL;
-
           const spec = Math.pow(cosM, 1.3);
-          const rCol = (48 + spec * 158) | 0;
-          const gCol = (40 + spec * 134) | 0;
-          const bCol = (30 + spec * 98) | 0;
 
-          ctx.fillStyle = `rgb(${(rCol * 0.2) | 0},${(gCol * 0.18) | 0},${(bCol * 0.16) | 0})`;
-          ctx.fillRect(xL, yTop, spanW > 1 ? spanW : 1, yH);
-
-          ctx.fillStyle = `rgb(${Math.min(255, (rCol * 1.14) | 0)},${Math.min(244, (gCol * 1.10) | 0)},${Math.min(218, (bCol * 1.04) | 0)})`;
-          ctx.fillRect(xL + spanW * 0.22, yTop, Math.max(1.2, spanW * 0.56), yH);
+          if (isDark) {
+            const rCol = (48 + spec * 158) | 0;
+            const gCol = (40 + spec * 134) | 0;
+            const bCol = (30 + spec * 98) | 0;
+            ctx.fillStyle = `rgb(${(rCol * 0.2) | 0},${(gCol * 0.18) | 0},${(bCol * 0.16) | 0})`;
+            ctx.fillRect(xL, yTop, spanW > 1 ? spanW : 1, yH);
+            ctx.fillStyle = `rgb(${Math.min(255, (rCol * 1.14) | 0)},${Math.min(244, (gCol * 1.10) | 0)},${Math.min(218, (bCol * 1.04) | 0)})`;
+            ctx.fillRect(xL + spanW * 0.22, yTop, Math.max(1.2, spanW * 0.56), yH);
+          } else {
+            const lum = (118 + spec * 116) | 0;
+            ctx.fillStyle = `rgb(${(lum * 0.62) | 0},${(lum * 0.66) | 0},${(lum * 0.72) | 0})`;
+            ctx.fillRect(xL, yTop, spanW > 1 ? spanW : 1, yH);
+            ctx.fillStyle = `rgb(${Math.min(252, lum + 14)},${Math.min(254, lum + 16)},${Math.min(255, lum + 20)})`;
+            ctx.fillRect(xL + spanW * 0.22, yTop, Math.max(1.2, spanW * 0.56), yH);
+          }
         }
-        // Single cached vertical metallic sheen across all ridges (replaces 37 per-frame gradients!)
         ctx.fillStyle = bc.ridgeSheen;
         ctx.fillRect(0, 0, W, H);
 
-        // 3. Recessed dark center channel band
+        // 3. Recessed center channel band
         const bandH = 52;
         const bandY = (H - bandH) * 0.5;
-        ctx.fillStyle = "rgba(11, 9, 18, 0.92)";
+        ctx.fillStyle = isDark ? "rgba(11, 9, 18, 0.92)" : "rgba(255, 255, 255, 0.94)";
         ctx.fillRect(0, bandY, W, bandH);
-        ctx.fillStyle = "rgba(228, 188, 118, 0.62)";
+        ctx.fillStyle = isDark ? "rgba(228, 188, 118, 0.62)" : "rgba(100, 116, 139, 0.42)";
         ctx.fillRect(0, bandY, W, 1.8);
         ctx.fillRect(0, bandY + bandH - 1.8, W, 1.8);
 
-        // 4. 3D-wrapped HSK 1-6 engraved labels (no slow software shadowBlur)
+        // 4. 3D-wrapped HSK 1-6 engraved labels
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.font = "900 28px Nunito, system-ui, sans-serif";
@@ -1517,21 +1707,27 @@
           ctx.translate(sx, H * 0.5);
           ctx.scale(Math.max(0.2, cosS), 0.9 + cosS * 0.12);
           if (isAct) {
-            ctx.globalAlpha = 0.34;
-            ctx.lineWidth = 5;
-            ctx.strokeStyle = getStationAccent(st);
-            ctx.strokeText(st.label, 0, 1);
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = "#ffffff";
+            if (isDark) {
+              ctx.globalAlpha = 0.34;
+              ctx.lineWidth = 5;
+              ctx.strokeStyle = getStationAccent(st);
+              ctx.strokeText(st.label, 0, 1);
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = "#ffffff";
+            } else {
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = getStationAccent(st);
+            }
           } else {
-            ctx.globalAlpha = Math.max(0.22, (st.unlocked ? 0.8 : 0.44) * Math.pow(cosS, 1.15));
-            ctx.fillStyle = st.unlocked ? "#f0e6d2" : "#9c92ad";
+            ctx.globalAlpha = Math.max(0.24, (st.unlocked ? 0.82 : 0.42) * Math.pow(cosS, 1.15));
+            ctx.fillStyle = isDark
+              ? (st.unlocked ? "#f0e6d2" : "#9c92ad")
+              : (st.unlocked ? "#1e293b" : "#64748b");
           }
           ctx.fillText(st.label, 0, 1);
           ctx.restore();
         }
 
-        // 5. Cached cylindrical side curvature vignette + top/bottom inset slot shadows
         ctx.fillStyle = bc.sideShadow;
         ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = bc.vertShadow;
@@ -1574,10 +1770,10 @@
 
       function commitInlineStation(idx) {
         cancelInlineBounce();
+        if (inlineReadout) inlineReadout.classList.remove("show");
         const st = HSK_LEVELS[Math.max(0, Math.min(HSK_LEVELS.length - 1, idx))];
         if (!st) return;
         if (st.unlocked) {
-          showInlineReadout(st, 950);
           if (st.lv !== currentLevel) {
             closeSheet();
             applyLevelChrome(st.lv, { announce: false });
@@ -1587,12 +1783,11 @@
           }
         } else {
           haptic("tap");
-          showInlineReadout(st, 950);
+          showToast(st.label + " · Coming soon");
           inlineBounceTimer = setTimeout(() => {
             inlineBounceTimer = null;
             if (!inlineDragging && inlineAnimRaf === null) {
               const curIdx = Math.max(0, HSK_LEVELS.findIndex((s) => s.lv === currentLevel));
-              if (inlineReadout) inlineReadout.classList.remove("show");
               animateInlineToIdx(curIdx, false);
             }
           }, 420);
@@ -1630,7 +1825,6 @@
           totalDragPx = 0;
           try { inlineBayEl.setPointerCapture(e.pointerId); } catch (_) {}
           inlineBayEl.classList.add("is-spinning");
-          showInlineReadout(HSK_LEVELS[inlineTunedIdx], 0);
         });
 
         inlineBayEl.addEventListener("pointermove", (e) => {
@@ -1655,7 +1849,6 @@
             inlineLastTooth = tooth;
             haptic("tap");
             pulseInlineReticle();
-            showInlineReadout(HSK_LEVELS[nextIdx], 0);
           } else if (tooth !== inlineLastTooth) {
             inlineLastTooth = tooth;
             haptic("tick");
@@ -1691,7 +1884,6 @@
                 animateInlineToIdx(inlineTunedIdx - 1, true);
               } else {
                 pulseInlineReticle();
-                showInlineReadout(HSK_LEVELS[0], 900);
               }
               return;
             }
@@ -1701,7 +1893,6 @@
                 animateInlineToIdx(inlineTunedIdx + 1, true);
               } else {
                 pulseInlineReticle();
-                showInlineReadout(HSK_LEVELS[HSK_LEVELS.length - 1], 900);
               }
               return;
             }
@@ -1729,7 +1920,6 @@
                 inlineTunedIdx = idx;
                 haptic("tick");
                 pulseInlineReticle();
-                showInlineReadout(HSK_LEVELS[idx], 0);
               }
               drawInlineBarrel(inlineWheelDeg);
               if (Math.abs(v) > 0.036 && inlineWheelDeg > WHEEL_MIN_DEG - 3 && inlineWheelDeg < WHEEL_MAX_DEG + 3) {
@@ -1820,6 +2010,7 @@
 
       const voiceBtn = document.getElementById("voiceBtn");
       if (voiceBtn) {
+        if (!hasLocalTtsServer) voiceBtn.style.display = "none";
         voiceBtn.onclick = () => {
           haptic("tap");
           if (!hasLocalTtsServer) {
@@ -1946,9 +2137,21 @@
 
       if (offlineBtn) offlineBtn.innerHTML = ICONS.download;
 
-      const OFFLINE_CACHE_VER_KEY = "nihao_offline_cached_v9";
+      const SW_CACHE_NAME = "nihao-hsk1-offline-v14";
+      const OFFLINE_CACHE_VER_KEY = "nihao_offline_cached_v14";
       if (!isNative && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
+        // Verify real CacheStorage count instead of blindly trusting localStorage
+        if (window.caches && typeof caches.open === "function") {
+          caches.open(SW_CACHE_NAME).then((c) => c.keys()).then((keys) => {
+            if (keys.length >= 600) {
+              applyOfflineCachedState(keys.length);
+              storage.set(OFFLINE_CACHE_VER_KEY, "1");
+            } else {
+              storage.set(OFFLINE_CACHE_VER_KEY, "0");
+            }
+          }).catch(() => {});
+        }
         navigator.serviceWorker.addEventListener("message", (ev) => {
           const d = ev.data || {};
           if (d.type === "PRECACHE_PROGRESS") {
@@ -1988,7 +2191,7 @@
         });
       }
 
-      if (storage.get(OFFLINE_CACHE_VER_KEY, "") === "1") {
+      if (isNative) {
         applyOfflineCachedState();
       }
 
