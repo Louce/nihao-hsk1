@@ -4,6 +4,7 @@
   var RUN_STORAGE_KEY = "nihao_run_v1";
   var META_STORAGE_KEY = "nihao_run_meta_v1";
   var TONE_MISS_KEY = "nihao_tone_misses_v1";
+  var FLOW_MODE_KEY = "nihao_run_flow_v1";
 
   var TOTAL_FLOORS = 10;
   var BASE_MAX_HP = 5;
@@ -153,10 +154,10 @@
 
   var ASCENSIONS = [
     { level: 0, code: "A0", name: "Standard", desc: "Balanced rivals, full tone colors, 2.5s parry window.", bossHpMult: 1.0, enemyHpMult: 1.0, parryMs: 2500, shardMult: 1.0 },
-    { level: 1, code: "A1", name: "Mixed Threats", desc: "+15% Boss HP, tighter 2.1s parry window, +15% Coins.", bossHpMult: 1.15, enemyHpMult: 1.05, parryMs: 2100, shardMult: 1.15 },
-    { level: 2, code: "A2", name: "No Tones", desc: "Tone colors stripped on front prompts. +25% Coins.", bossHpMult: 1.15, enemyHpMult: 1.1, parryMs: 2100, shardMult: 1.25 },
-    { level: 3, code: "A3", name: "Memory Writing", desc: "Boss Writing Test disables stroke guides. +40% Coins.", bossHpMult: 1.2, enemyHpMult: 1.15, parryMs: 2000, shardMult: 1.4 },
-    { level: 4, code: "A4", name: "Fast Ear & Tough Rivals", desc: "+25% Boss HP, 1.9s parry window, tougher rivals. +60% Coins.", bossHpMult: 1.25, enemyHpMult: 1.22, parryMs: 1900, shardMult: 1.6 },
+    { level: 1, code: "A1", name: "Mixed Threats", desc: "+15% Boss HP, tighter 2.1s parry window, +15% XP.", bossHpMult: 1.15, enemyHpMult: 1.05, parryMs: 2100, shardMult: 1.15 },
+    { level: 2, code: "A2", name: "No Tones", desc: "Tone colors stripped on front prompts. +25% XP.", bossHpMult: 1.15, enemyHpMult: 1.1, parryMs: 2100, shardMult: 1.25 },
+    { level: 3, code: "A3", name: "Memory Writing", desc: "Boss Writing Test disables stroke guides. +40% XP.", bossHpMult: 1.2, enemyHpMult: 1.15, parryMs: 2000, shardMult: 1.4 },
+    { level: 4, code: "A4", name: "Fast Ear & Tough Rivals", desc: "+25% Boss HP, 1.9s parry window, tougher rivals. +60% XP.", bossHpMult: 1.25, enemyHpMult: 1.22, parryMs: 1900, shardMult: 1.6 },
     { level: 5, code: "A5", name: "Certification Exam", desc: "Requires 80% SM-2 mastery. No tones, no Pinyin hints, no 红绳 Red Cord. Earns Certification Seal.", bossHpMult: 1.3, enemyHpMult: 1.28, parryMs: 1850, shardMult: 2.0 }
   ];
 
@@ -185,9 +186,40 @@
   ];
 
   var META_UPGRADES = [
-    { id: "maxHp", name: "+1 Max Heart", desc: "Start every run with an extra 心 Heart.", costs: [40, 80], max: 2, icon: "heart" },
-    { id: "relicSlots", name: "+1 Item Slot", desc: "Carry an extra Item per run (up to 6).", costs: [35, 70, 110], max: 3, icon: "gem" },
-    { id: "rerolls", name: "+1 Draft Reroll", desc: "Reroll Item drafts one additional time per run.", costs: [45, 90], max: 2, icon: "refresh" }
+    {
+      id: "maxHp",
+      name: "+1 Max Heart",
+      desc: "Start every run with an extra 心 Heart.",
+      milestones: [
+        { words: 15, clears: 1, label: "15 mastered words or 1 clear" },
+        { words: 60, clears: 3, label: "60 mastered words or 3 clears" }
+      ],
+      max: 2,
+      icon: "heart"
+    },
+    {
+      id: "relicSlots",
+      name: "+1 Item Slot",
+      desc: "Carry an extra Item per run (up to 6).",
+      milestones: [
+        { words: 10, clears: 1, label: "10 mastered words or 1 clear" },
+        { words: 35, clears: 2, label: "35 mastered words or 2 clears" },
+        { words: 80, clears: 4, label: "80 mastered words or 4 clears" }
+      ],
+      max: 3,
+      icon: "gem"
+    },
+    {
+      id: "rerolls",
+      name: "+1 Draft Reroll",
+      desc: "Reroll Item drafts one additional time per run.",
+      milestones: [
+        { seals: 5, words: 25, label: "5 优 seals or 25 mastered words" },
+        { seals: 15, words: 70, label: "15 优 seals or 70 mastered words" }
+      ],
+      max: 2,
+      icon: "refresh"
+    }
   ];
 
   var RELICS = {
@@ -214,8 +246,8 @@
     sandhi_compass: {
       id: "sandhi_compass",
       name: "罗盘 Compass",
-      desc: "Flags 3+3 / 一 / 不 tone sandhi shifts and awards +4 Coins on sandhi parry.",
-      awakeDesc: "Flags sandhi shifts, +4 Coins, breaks 1 Armor & deals +8 DMG on sandhi parry.",
+      desc: "Flags 3+3 / 一 / 不 tone sandhi shifts and grants +1 护盾 Shield on sandhi parry.",
+      awakeDesc: "Flags sandhi shifts, +1 护盾 Shield, breaks 1 Armor & deals +8 DMG on sandhi parry.",
       rarity: "rare",
       tag: "ear",
       icon: "compass"
@@ -319,8 +351,8 @@
     bamboo_slip: {
       id: "bamboo_slip",
       name: "竹简 Bamboo Book",
-      desc: "First-try Sentence Builder breaks all Armor, grants +1 护盾 Shield & drops +6 Coins.",
-      awakeDesc: "First-try Sentence Builder breaks all Armor, grants +1 护盾 Shield, +12 Coins & applies Exposed.",
+      desc: "First-try Sentence Builder breaks all Armor, grants +1 护盾 Shield & +2 Run DMG.",
+      awakeDesc: "First-try Sentence Builder breaks all Armor, grants +1 护盾 Shield, +4 Run DMG & applies Exposed.",
       rarity: "common",
       tag: "syntax",
       icon: "scroll"
@@ -337,8 +369,8 @@
     scribes_abacus: {
       id: "scribes_abacus",
       name: "算盘 Abacus",
-      desc: "+1 Bonus DMG per 12 Run Coins currently held (cap +18).",
-      awakeDesc: "+1 Bonus DMG per 8 Run Coins currently held (cap +24).",
+      desc: "+1 Bonus DMG per 2 correct answers this run (cap +18).",
+      awakeDesc: "+1 Bonus DMG per correct answer this run (cap +24).",
       rarity: "rare",
       tag: "syntax",
       icon: "abacus"
@@ -393,8 +425,8 @@
     clean_room: {
       id: "clean_room",
       name: "茶壶 Teapot",
-      desc: "Clearing any combat room with 0 misses awards +12 Coins.",
-      awakeDesc: "0-miss combat rooms award +20 Coins & start the next combat room with +1 护盾 Shield.",
+      desc: "Clearing any combat room with 0 misses heals +1 Heart (or +1 护盾 Shield if full).",
+      awakeDesc: "0-miss combat rooms heal +1 Heart & start the next combat room with +1 护盾 Shield.",
       rarity: "common",
       tag: "memory",
       icon: "trophy"
@@ -402,8 +434,8 @@
     echo_mirror: {
       id: "echo_mirror",
       name: "铜镜 Mirror",
-      desc: "Echo words return 1 turn sooner, deal +65% Echo Crit & drop +4 Coins on solve.",
-      awakeDesc: "Echo words return 1 turn sooner, deal +90% Echo Crit & drop +4 Coins on solve.",
+      desc: "Missed words return 1 turn sooner, deal +65% Review Crit & grant +1 Combo on solve.",
+      awakeDesc: "Missed words return 1 turn sooner, deal +90% Review Crit & grant +1 护盾 Shield on solve.",
       rarity: "rare",
       tag: "memory",
       icon: "mirror"
@@ -411,8 +443,8 @@
     phoenix_scroll: {
       id: "phoenix_scroll",
       name: "锦囊 Silk Pouch",
-      desc: "1-tap Go Blind gamble on Cloze/Meaning (+55% DMG · +8 Coins; +1 miss risk if already blind).",
-      awakeDesc: "1-tap Go Blind gamble on Cloze/Meaning (+75% DMG · +12 Coins; +1 miss risk if already blind).",
+      desc: "1-tap Go Blind gamble on Cloze/Meaning (+55% DMG · +1 Combo; +1 miss risk if already blind).",
+      awakeDesc: "1-tap Go Blind gamble on Cloze/Meaning (+75% DMG · +1 护盾 Shield; +1 miss risk if already blind).",
       rarity: "mythic",
       tag: "memory",
       icon: "flame"
@@ -455,7 +487,7 @@
       name: "记忆 Memory",
       icon: "sparkle",
       req: 2,
-      desc: "Every Echo or Due SM-2 hit drops +4 Coins & chips 1 Enemy Armor."
+      desc: "Every Review Echo or Due SM-2 hit deals +5 Bonus DMG & chips 1 Enemy Armor."
     }
   };
 
@@ -474,14 +506,14 @@
     },
     {
       id: "gold_abacus",
-      name: "丰收日 · Rich Coins",
-      desc: "Start with 60 Coins + 算盘 Abacus equipped!",
+      name: "学霸日 · Scholar Boost",
+      desc: "Start with 算盘 Abacus + 1 bonus Rare Item & +1 护盾 Shield!",
       icon: "abacus"
     },
     {
       id: "blind_mastery",
       name: "盲考日 · No Pinyin",
-      desc: "No Pinyin active from Floor 1; 2x Coins!",
+      desc: "No Pinyin active from Floor 1; +35% DMG & +1 护盾 Shield on clears!",
       icon: "eyeOff"
     },
     {
@@ -499,7 +531,7 @@
     {
       id: "boss_gauntlet",
       name: "高手日 · Master Trial",
-      desc: "F5, F7 & F9 are guaranteed Masters; +50% Coins & guaranteed Rare/Mythic drafts!",
+      desc: "F5, F7 & F9 are guaranteed Masters; guaranteed Rare/Mythic drafts & +1 护盾 Shield on clears!",
       icon: "crown"
     }
   ];
@@ -578,7 +610,7 @@
       id: "blind_hanzi",
       name: "无拼音 · No-Pinyin Vow",
       cost: "Tone colors stripped on all combat prompts.",
-      reward: "2x Coins for the rest of this run.",
+      reward: "+30% DMG on all strikes for the rest of this run.",
       icon: "eyeOff"
     },
     {
@@ -599,7 +631,7 @@
       id: "lapse_bounty",
       name: "错题 · Review-Bounty Vow",
       cost: "Prioritizes your overdue & missed SM-2 words.",
-      reward: "+3 Coins per weak SM-2 word answered.",
+      reward: "+6 Bonus DMG on weak words & heal +1 Heart every 4 weak hits.",
       icon: "flame"
     }
   ];
@@ -771,7 +803,7 @@
       ],
       question: "What two qualities does Dean Lin praise about the hall?",
       choices: [
-        { label: "Quiet and well-stocked with books", h: "安静，而且书很全", correct: true, outcome: "Dean Lin nods approvingly and hands you a pouch of coins.", reward: { hp: 1, shards: 18 } },
+        { label: "Quiet and well-stocked with books", h: "安静，而且书很全", correct: true, outcome: "Dean Lin nods approvingly and shares his reading notes.", reward: { hp: 1 } },
         { label: "Lively and close to the station", h: "热闹，离车站近", correct: false, outcome: "Not quite — Dean Lin highlighted 安静 (quiet) and 书很全 (complete books).", reward: { hp: 0, shards: 7 } },
         { label: "Cheap and open all night", h: "便宜，通宵开放", correct: false, outcome: "Look closely at 不但安静，而且书很全.", reward: { hp: 0, shards: 7 } }
       ]
@@ -1773,15 +1805,16 @@
     var bossInfo = (REALM_META[lv] && REALM_META[lv].boss) || REALM_META[1].boss;
     if (type === "skirmish") return { title: "对话 Practice", sub: "Warmup · Item", icon: "sword" };
     if (type === "combat") return { title: "挑战 Challenge", sub: "Practice · Item", icon: "sword" };
+    if (type === "blitz") return { title: "配对 Match", sub: "6-Pair Speed Blitz · Item", icon: "bolt" };
     if (type === "story") return { title: "故事 Story", sub: "Real Dialogue", icon: "chat" };
-    if (type === "elite_forge") return { title: "造句 Sentence", sub: "Hard · High Coins", icon: "scroll" };
+    if (type === "elite_forge") return { title: "造句 Sentence", sub: "Hard · Rare Item", icon: "scroll" };
     if (type === "ambush") return { title: "听声 Listen", sub: "Tone Check · Item", icon: "ear" };
-    if (type === "treasure") return { title: "宝箱 Treasure", sub: "Rare Item or Coins", icon: "chest" };
+    if (type === "treasure") return { title: "宝箱 Treasure", sub: "Rare Item or Rest", icon: "chest" };
     if (type === "mystery") return { title: "奇遇 Event", sub: "Surprise Encounter", icon: "question" };
     if (type === "pact") return { title: "立约 Vow", sub: "Risk & Reward", icon: "pact" };
     if (type === "shrine") return { title: "茶馆 Teahouse", sub: "Rest, Study or Upgrade", icon: "shrine" };
-    if (type === "shop") return { title: "商店 Shop", sub: "Spend Coins (钱)", icon: "shop" };
-    if (type === "elite") return { title: "高手 Master", sub: "Hard · +32 Coins", icon: "flame" };
+    if (type === "shop") return { title: "书阁 Study", sub: "Free Study Pick", icon: "shop" };
+    if (type === "elite") return { title: "高手 Master", sub: "Hard · Rare Item", icon: "flame" };
     if (type === "boss") return { title: bossInfo.name, sub: "Level Boss", icon: "crown" };
     return { title: "房间 Room", sub: "", icon: "sparkle" };
   }
@@ -1813,7 +1846,7 @@
     var dailyMutId = opts && opts.dailyMutatorId ? opts.dailyMutatorId : null;
     var isBossGauntlet = dailyMutId === "boss_gauntlet";
 
-    var f2Types = shuffle(["combat", "story"], rng);
+    var f2Types = shuffle(["blitz", "story"], rng);
     var f3Types = isBossGauntlet
       ? shuffle(["elite_forge", "elite", "treasure"], rng)
       : shuffle(["elite_forge", "ambush", "treasure"], rng);
@@ -1821,7 +1854,7 @@
     var f5Types = isBossGauntlet
       ? shuffle(["elite", "elite_forge", "elite"], rng)
       : shuffle(["elite", "elite_forge", "mystery"], rng);
-    var f6Types = shuffle(["combat", "story", "treasure"], rng);
+    var f6Types = shuffle(["blitz", "story", "treasure"], rng);
     var f7Types = isBossGauntlet
       ? shuffle(["elite", "elite_forge", "elite"], rng)
       : shuffle(["ambush", "elite", "pact"], rng);
@@ -1836,19 +1869,7 @@
     });
 
     function nodeLabel(type) {
-      if (type === "skirmish") return { title: "对话 Practice", sub: "Warmup · Item", icon: "sword" };
-      if (type === "combat") return { title: "挑战 Challenge", sub: "Practice · Item", icon: "sword" };
-      if (type === "story") return { title: "故事 Story", sub: "Real Dialogue", icon: "chat" };
-      if (type === "elite_forge") return { title: "造句 Sentence", sub: "Hard · High Coins", icon: "scroll" };
-      if (type === "ambush") return { title: "听声 Listen", sub: "Tone Check · Item", icon: "ear" };
-      if (type === "treasure") return { title: "宝箱 Treasure", sub: "Rare Item or Coins", icon: "chest" };
-      if (type === "mystery") return { title: "奇遇 Event", sub: "Surprise Encounter", icon: "question" };
-      if (type === "pact") return { title: "立约 Vow", sub: "Risk & Reward", icon: "pact" };
-      if (type === "shrine") return { title: "茶馆 Teahouse", sub: "Rest, Study or Upgrade", icon: "shrine" };
-      if (type === "shop") return { title: "商店 Shop", sub: "Spend Coins (钱)", icon: "shop" };
-      if (type === "elite") return { title: "高手 Master", sub: "Hard · +32 Coins", icon: "flame" };
-      if (type === "boss") return { title: bossInfo.name, sub: "Level Boss", icon: "crown" };
-      return { title: "房间 Room", sub: "", icon: "sparkle" };
+      return getCanonicalNodeLabel(type, lv);
     }
 
     function makeNode(id, floor, col, x, y, type, next) {
@@ -1932,11 +1953,12 @@
 
     function eLabel(type) {
       if (type === "combat") return { title: "挑战 Challenge", sub: "Endless Practice · Item", icon: "sword" };
-      if (type === "elite") return { title: "高手 Master", sub: "Hard · +32 Coins", icon: "flame" };
-      if (type === "elite_forge") return { title: "造句 Sentence", sub: "Hard · High Coins", icon: "scroll" };
+      if (type === "blitz") return { title: "配对 Match", sub: "6-Pair Speed Blitz · Item", icon: "bolt" };
+      if (type === "elite") return { title: "高手 Master", sub: "Hard · Rare Item", icon: "flame" };
+      if (type === "elite_forge") return { title: "造句 Sentence", sub: "Hard · Rare Item", icon: "scroll" };
       if (type === "ambush") return { title: "听声 Listen", sub: "Tone Check · Item", icon: "ear" };
       if (type === "shrine") return { title: "茶馆 Teahouse", sub: "Rest, Study or Upgrade", icon: "shrine" };
-      if (type === "shop") return { title: "商店 Shop", sub: "Spend Coins (钱)", icon: "shop" };
+      if (type === "shop") return { title: "书阁 Study", sub: "Free Study Pick", icon: "shop" };
       if (type === "story") return { title: "故事 Story", sub: "Real Dialogue", icon: "chat" };
       return { title: bossInfo.name, sub: "Endless Boss · Cycle " + cyc, icon: "crown" };
     }
@@ -2025,6 +2047,8 @@
     var canvasScore = typeof params.canvasScore === "number" ? params.canvasScore : null;
     var shield = Math.max(0, Number(params.shield) || 0);
     var shards = Math.max(0, Number(params.shards) || 0);
+    var hasCorrectCount = typeof params.correctCount === "number";
+    var correctCount = hasCorrectCount ? Math.max(0, Math.floor(params.correctCount)) : 0;
     var riposteCharge = Math.max(0, Number(params.riposteCharge) || 0);
     var blindGamble = !!params.blindGamble;
     var firstTryForge = !!params.firstTryForge;
@@ -2233,11 +2257,25 @@
       }
       if (dailyMutatorId === "glass_duel") {
         mult += 0.40;
-        tags.push("GLASS DUEL +40%");
+        tags.push("HIGH STAKES +40%");
       }
-      if (hasSyn("memory") && (isEcho || isDue) && enemyArmor > 0) {
-        armorChipped = true;
+      if (dailyMutatorId === "blind_mastery") {
+        mult += 0.35;
+        tags.push("NO PINYIN +35%");
+      }
+      if (hasPact("blind_hanzi")) {
+        mult += 0.30;
+        tags.push("VOW +30%");
+      }
+      if (hasSyn("memory") && (isEcho || isDue)) {
+        flatBonus += 5;
+        if (enemyArmor > 0) armorChipped = true;
         markSynProc("memory");
+        tags.push("MEMORY +5");
+      }
+      if (hasPact("lapse_bounty") && (isEcho || isDue)) {
+        flatBonus += 6;
+        tags.push("REVIEW +6");
       }
     }
 
@@ -2262,9 +2300,11 @@
       tags.push("SHIELD BASH +" + bashDmg);
     }
     if (!isGraze && hasRelic("scribes_abacus")) {
-      var abStep = isAwake("scribes_abacus") ? 8 : 12;
       var abCap = isAwake("scribes_abacus") ? 24 : 18;
-      var abBonus = Math.min(abCap, Math.floor(shards / abStep));
+      var abRaw = hasCorrectCount
+        ? (isAwake("scribes_abacus") ? correctCount : Math.floor(correctCount / 2))
+        : Math.floor(shards / (isAwake("scribes_abacus") ? 8 : 12));
+      var abBonus = Math.min(abCap, abRaw);
       if (abBonus > 0) {
         flatBonus += abBonus;
         markRelicProc("scribes_abacus");
@@ -2707,7 +2747,82 @@
       return calcHankoPower(count);
     }
 
-    function enqueueEchoWord(run, hanzi, stage, turnDelayOrSource, maybeSource) {
+    function getUnitsForLevel(lv) {
+      var targetLv = normalizeLevel(lv);
+      var b = getBridge();
+      if (b && typeof b.getUnitsForLevel === "function") {
+        try {
+          var list = b.getUnitsForLevel(targetLv);
+          if (Array.isArray(list) && list.length) return list;
+        } catch (_) {}
+      }
+      var words = getLevelWords(targetLv);
+      var counts = Object.create(null);
+      var order = [];
+      for (var i = 0; i < words.length; i++) {
+        var u = words[i] && words[i].u;
+        if (!u) continue;
+        if (!counts[u]) {
+          counts[u] = 0;
+          order.push(u);
+        }
+        counts[u] += 1;
+      }
+      return order.map(function (name) { return { name: name, count: counts[name] }; });
+    }
+
+    function isFastFlowEnabled() {
+      return safeApi.storageGet(FLOW_MODE_KEY, "1") !== "0";
+    }
+
+    function setFastFlowEnabled(on) {
+      safeApi.storageSet(FLOW_MODE_KEY, on ? "1" : "0");
+    }
+
+    function getTotalMasteredCount() {
+      var sum = 0;
+      [1, 2, 3].forEach(function (lv) {
+        var st = getProgressForLevel(lv);
+        if (st && typeof st.done === "number") sum += st.done;
+      });
+      return sum;
+    }
+
+    function getTotalClears() {
+      var sum = 0;
+      ["1", "2", "3"].forEach(function (k) {
+        if (meta.realms[k] && typeof meta.realms[k].clears === "number") sum += meta.realms[k].clears;
+      });
+      return sum;
+    }
+
+    function getUpgradeMilestoneStatus(up, tierIdx) {
+      if (!up || !Array.isArray(up.milestones) || tierIdx >= up.milestones.length) {
+        return { unlocked: false, label: "", progressText: "" };
+      }
+      var m = up.milestones[tierIdx];
+      var wordsDone = getTotalMasteredCount();
+      var clearsDone = getTotalClears();
+      var sealsDone = 0;
+      if (safeApi.hanko && typeof safeApi.hanko.count === "function") {
+        try { sealsDone = Number(safeApi.hanko.count()) || 0; } catch (_) {}
+      }
+      var ok = false;
+      if (typeof m.words === "number" && wordsDone >= m.words) ok = true;
+      if (typeof m.clears === "number" && clearsDone >= m.clears) ok = true;
+      if (typeof m.seals === "number" && sealsDone >= m.seals) ok = true;
+      var prog = "";
+      if (typeof m.seals === "number") {
+        prog = sealsDone + "/" + m.seals + " 优 · " + wordsDone + "/" + m.words + " words";
+      } else if (typeof m.clears === "number") {
+        prog = wordsDone + "/" + m.words + " words · " + clearsDone + "/" + m.clears + " clears";
+      } else if (typeof m.words === "number") {
+        prog = wordsDone + "/" + m.words + " words";
+      }
+      return { unlocked: ok, label: m.label || "", progressText: prog };
+    }
+
+    function enqueueEchoWord(run, hanzi, stage, turnDelayOrSource, maybeSource, missedKind) {
       if (!run || !hanzi) return;
       if (!Array.isArray(run.echoQueue)) run.echoQueue = [];
       var st = Math.max(1, Math.min(3, Number(stage) || 1));
@@ -2731,6 +2846,7 @@
         if (run.echoQueue[i].hanzi === hanzi) {
           if (source === "miss") {
             run.echoQueue[i].stage = Math.max(1, Math.min(run.echoQueue[i].stage || 1, st));
+            if (missedKind) run.echoQueue[i].missedKind = missedKind;
           } else {
             run.echoQueue[i].stage = Math.max(run.echoQueue[i].stage || 1, st);
           }
@@ -2744,8 +2860,20 @@
         hanzi: hanzi,
         stage: st,
         dueAtTurn: dueAt,
-        source: source
+        source: source,
+        missedKind: missedKind || null
       });
+    }
+
+    function peekDueEchoEntry(run) {
+      if (!run || !Array.isArray(run.echoQueue) || !run.echoQueue.length) return null;
+      var nowTurn = run.totalTurns || 0;
+      var wordMap = getAllWordsMap();
+      for (var i = 0; i < run.echoQueue.length; i++) {
+        var e = run.echoQueue[i];
+        if (e && e.hanzi && wordMap[e.hanzi] && nowTurn >= (e.dueAtTurn || 0)) return e;
+      }
+      return null;
     }
 
     function popDueEchoWord(run, opts) {
@@ -2770,7 +2898,12 @@
           if (!ex || extractCjkArray(ex.h).length < 4) continue;
         }
         run.echoQueue.splice(i, 1);
-        return { word: w, stage: entry.stage || 1, source: entry.source || "scout" };
+        return {
+          word: w,
+          stage: entry.stage || 1,
+          source: entry.source || "scout",
+          missedKind: entry.missedKind || null
+        };
       }
       return null;
     }
@@ -2912,6 +3045,7 @@
     var lobbyUi = {
       selectedStyle: "listener",
       selectedAscByLevel: { 1: 0, 2: 0, 3: 0 },
+      selectedUnit: "all",
       shrineOpen: false,
       dailyMode: false
     };
@@ -2994,8 +3128,12 @@
       }
       if (run.treasure === undefined) run.treasure = null;
       if (run.mystery === undefined) run.mystery = null;
+      if (run.blitz === undefined) run.blitz = null;
+      if (typeof run.focusUnit !== "string" || !run.focusUnit) run.focusUnit = "all";
+      if (typeof run.bountyDueHits !== "number") run.bountyDueHits = 0;
       if (run.phase === "treasure" && !run.treasure) run.phase = "map";
       if (run.phase === "mystery" && !run.mystery) run.phase = "map";
+      if (run.phase === "blitz" && !run.blitz) run.phase = "map";
       if (run.dailyMutatorId === undefined) run.dailyMutatorId = null;
       run.isDaily = !!run.isDaily;
       if (run.dailyDate === undefined) run.dailyDate = null;
@@ -3234,7 +3372,7 @@
           id: pact.id,
           name: "加难 · Hard Mode Vow",
           cost: "No Pinyin + Tough Rivals (+20% Enemy HP).",
-          reward: "2x Coins for the rest of this run.",
+          reward: "+30% DMG on all strikes for the rest of this run.",
           icon: pact.icon
         };
       }
@@ -3340,7 +3478,8 @@
         : ((Date.now() ^ ((meta.totalRuns + 1) * 2654435761) ^ (targetLv * 9973)) >>> 0);
       var relicCap = getRelicCapForMeta();
       var startRelics = [styleObj.starterRelic];
-      var startShards = 0;
+      var startShield = hankoPower.startShield;
+      var focusUnit = (opts && typeof opts.focusUnit === "string" && opts.focusUnit) ? opts.focusUnit : "all";
 
       // Apply Daily Seeded Mutator starting modifications
       if (dailyMutId === "twin_relics") {
@@ -3356,10 +3495,16 @@
       } else if (dailyMutId === "glass_duel") {
         maxHp = Math.max(2, maxHp - 1);
       } else if (dailyMutId === "gold_abacus") {
-        startShards = 60;
+        startShield = Math.min(MAX_SHIELD, startShield + 1);
         if (startRelics.indexOf("scribes_abacus") === -1) {
           startRelics.push("scribes_abacus");
         }
+        var schRng = createRng((seed ^ 0x7a11c3) >>> 0);
+        var schPool = DRAFTABLE_RELIC_IDS.filter(function (id) {
+          return RELICS[id] && RELICS[id].rarity === "rare" && startRelics.indexOf(id) === -1;
+        });
+        var schPick = shuffle(schPool, schRng)[0];
+        if (schPick) startRelics.push(schPick);
       }
       if (startRelics.length > relicCap) relicCap = startRelics.length;
 
@@ -3368,6 +3513,7 @@
         level: targetLv,
         ascension: asc,
         style: styleObj.id,
+        focusUnit: focusUnit,
         seed: seed,
         isDaily: isDaily,
         dailyDate: dailyInfo ? dailyInfo.date : null,
@@ -3377,10 +3523,11 @@
         shardsAlreadyBanked: 0,
         pendingCleanShield: false,
         srsDueHits: 0,
+        bountyDueHits: 0,
         hp: maxHp,
         maxHp: maxHp,
-        shield: hankoPower.startShield,
-        shards: startShards,
+        shield: startShield,
+        shards: 0,
         totalShardsEarned: 0,
         bonusDmg: hankoPower.bonusDmg,
         hankoPowerAtStart: hankoPower,
@@ -3412,8 +3559,9 @@
         prevClearedNodeId: null,
         visitedNodeIds: [],
         floor: 0,
-        phase: "map", // "map" | "combat" | "relic_draft" | "story" | "pact" | "shrine" | "shop" | "treasure" | "mystery" | "victory" | "defeat"
+        phase: "map", // "map" | "combat" | "blitz" | "relic_draft" | "story" | "pact" | "shrine" | "shop" | "treasure" | "mystery" | "victory" | "defeat"
         combat: null,
+        blitz: null,
         draft: null,
         story: null,
         pactRoom: null,
@@ -3444,6 +3592,7 @@
         updateEndlessRecord(run, node.floor);
       }
       run.combat = null;
+      run.blitz = null;
       run.story = null;
       run.pactRoom = null;
       run.shrine = null;
@@ -3461,29 +3610,15 @@
       if (!run) return;
       if (fatalWord && fatalWord.h) recordMissedWord(run, fatalWord);
 
-      var earnedTotal = Math.max(0, Number(run.totalShardsEarned) || 0);
-      var banked = 0;
-      if (run.victoryBanked) {
-        var extraEarned = Math.max(0, earnedTotal - (run.shardsAlreadyBanked || 0));
-        banked = Math.floor(extraEarned * 0.5);
-        run.shardsAlreadyBanked = (run.shardsAlreadyBanked || 0) + extraEarned;
-      } else {
-        banked = Math.floor(earnedTotal * 0.5);
-      }
-      if (banked > 0) {
-        meta.shards += banked;
-        saveMeta();
-      }
-
       run.hp = 0;
       run.phase = "defeat";
       run.combat = null;
+      run.blitz = null;
       run.summary = {
-        bankedShards: banked,
-        totalShardsEarned: earnedTotal,
         wasEndless: run.endlessCycle > 0,
         victoryPreserved: !!run.victoryBanked,
         floorReached: Math.max(1, run.floor || 1),
+        wordsReviewed: run.stats.correct || 0,
         accuracy: run.stats.attempts > 0 ? Math.round((run.stats.correct / run.stats.attempts) * 100) : 0
       };
       // Clear active slot only when user exits Defeat screen or retries so refresh keeps the Defeat Codex visible!
@@ -3503,30 +3638,25 @@
         run.prevClearedNodeId = bossNode.id;
       }
 
-      var cleanBonus = 0;
       if (run.combat && run.combat.missesInRoom === 0 && hasRelic(run, "clean_room")) {
-        cleanBonus = addRunShards(run, isAwakened(run, "clean_room") ? 20 : 12);
+        if (run.hp < run.maxHp) run.hp = Math.min(run.maxHp, run.hp + 1);
+        else run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
         if (isAwakened(run, "clean_room")) run.pendingCleanShield = true;
       }
 
       var isEndlessBoss = run.endlessCycle > 0;
-      var clearBonus = addRunShards(run, isEndlessBoss ? (35 + run.endlessCycle * 10) : (30 + run.ascension * 10));
-      var earnedTotal = Math.max(0, Number(run.totalShardsEarned) || 0);
+      var ascCfg = getAscConfig(run.ascension);
+      var xpMult = ascCfg.shardMult || 1.0;
       var realmKey = String(run.level);
       var r = meta.realms[realmKey] || { clears: 0, bestAsc: -1, a5Cleared: false, bestEndless: 0 };
 
-      var newlyBanked = 0;
       var unlockedNewAsc = false;
       var earnedCert = false;
       var dailyBonus = null;
       var xpGain = 0;
 
       if (!run.victoryBanked) {
-        newlyBanked = earnedTotal;
-        meta.shards += newlyBanked;
-        run.shardsAlreadyBanked = earnedTotal;
         run.victoryBanked = true;
-
         r.clears += 1;
         unlockedNewAsc = run.ascension > r.bestAsc;
         if (run.ascension > r.bestAsc) r.bestAsc = run.ascension;
@@ -3535,22 +3665,17 @@
           earnedCert = true;
         }
 
-        xpGain = 35 + run.ascension * 10;
+        xpGain = Math.round((35 + run.ascension * 10) * xpMult);
         if (run.isDaily) {
           var dKey = run.dailyDate || getLocalDateKey();
           if (meta.dailyClearedDay !== dKey) {
             meta.dailyClearedDay = dKey;
-            meta.shards += 40;
-            newlyBanked += 40;
             xpGain += 35;
-            dailyBonus = { shards: 40, xp: 35, date: dKey };
+            dailyBonus = { xp: 35, date: dKey };
           }
         }
       } else {
-        newlyBanked = Math.max(0, earnedTotal - (run.shardsAlreadyBanked || 0));
-        meta.shards += newlyBanked;
-        run.shardsAlreadyBanked = earnedTotal;
-        xpGain = 25 + run.endlessCycle * 5;
+        xpGain = Math.round((25 + run.endlessCycle * 5) * xpMult);
       }
 
       var runTotalFloors = getRunTotalFloors(run);
@@ -3574,15 +3699,13 @@
 
       run.phase = "victory";
       run.combat = null;
+      run.blitz = null;
       run.summary = {
-        bankedShards: newlyBanked,
-        totalBankedRunShards: run.shardsAlreadyBanked,
-        clearBonus: clearBonus,
-        cleanBonus: cleanBonus,
         dailyBonus: dailyBonus,
         isEndlessVictory: isEndlessBoss,
         floorReached: Math.max(runTotalFloors, run.floor || runTotalFloors),
         solvedSentence: (extraInfo && extraInfo.solvedSentence) || null,
+        wordsReviewed: run.stats.correct || 0,
         xpGain: xpGain,
         unlockedNewAsc: unlockedNewAsc,
         earnedCert: earnedCert,
@@ -3600,12 +3723,13 @@
       var baseTotal = getRunTotalFloors(run);
       run.baseTotalFloors = baseTotal;
       run.endlessCycle = (run.endlessCycle || 0) + 1;
-      // Heal +1 Heart cleanly on entering each Endless cycle while preserving Shield, Items, Awakened+, Vows, Coins
+      // Heal +1 Heart cleanly on entering each Endless cycle while preserving Shield, Items, Awakened+, Vows
       run.hp = Math.min(run.maxHp, Math.max(1, run.hp) + 1);
       run.map = generateEndlessMap(run.seed, run.level, run.endlessCycle, baseTotal);
       run.currentNodeId = null;
       run.prevClearedNodeId = null;
       run.combat = null;
+      run.blitz = null;
       run.draft = null;
       run.story = null;
       run.pactRoom = null;
@@ -3744,13 +3868,21 @@
       return pickOne(fb) || "好";
     }
 
+    function filterPoolByFocus(list, focusUnit) {
+      if (!Array.isArray(list) || !list.length) return [];
+      if (!focusUnit || focusUnit === "all" || focusUnit === "__weak__") return list;
+      var matched = list.filter(function (w) { return w && w.u === focusUnit; });
+      return matched.length ? matched : list;
+    }
+
     function selectFrontierWord(run, combat, opts) {
       var lv = run.level;
       var requireSentence = !!(opts && opts.requireSentence);
       var avoidHanzi = combat && combat.lastWordHanzi ? combat.lastWordHanzi : "";
+      var focusUnit = (run && typeof run.focusUnit === "string") ? run.focusUnit : "all";
       var wordMap = getAllWordsMap();
 
-      // Check run-wide Memory Echo queue (persists & escalates across floors!)
+      // Check run-wide Memory Echo / 2-Turn Revenge Echo queue
       var echoHit = popDueEchoWord(run, { avoidHanzi: avoidHanzi, requireSentence: requireSentence });
       if (echoHit && echoHit.word) {
         return {
@@ -3758,6 +3890,8 @@
           bucket: "echo",
           isDue: isWordDue(echoHit.word),
           isEcho: true,
+          isRevenge: echoHit.source === "miss",
+          missedKind: echoHit.missedKind || null,
           echoStage: echoHit.stage || 1
         };
       }
@@ -3772,6 +3906,19 @@
         for (var m = 0; m < run.missedWords.length; m++) {
           var mw = wordMap[run.missedWords[m].h];
           if (mw) dueLearning.push(mw);
+        }
+      }
+
+      // Apply Study Focus (Specific Topic/Unit or Weak/Due Focus)
+      if (focusUnit && focusUnit !== "all" && focusUnit !== "__weak__") {
+        var unitAll = getLevelWords(lv).filter(function (w) { return w && w.u === focusUnit; });
+        if (unitAll.length >= 2) {
+          dueLearning = dueLearning.filter(function (w) { return w && w.u === focusUnit; });
+          fresh = fresh.filter(function (w) { return w && w.u === focusUnit; });
+          mastered = mastered.filter(function (w) { return w && w.u === focusUnit; });
+          if (!dueLearning.length && !fresh.length && !mastered.length) {
+            fresh = unitAll.slice();
+          }
         }
       }
 
@@ -3810,34 +3957,35 @@
         return da - db;
       });
 
-      var dueWeight = hasPact(run, "lapse_bounty") ? 0.78 : 0.62;
-      var freshCap = hasPact(run, "lapse_bounty") ? 0.90 : 0.86;
+      var isWeakFocus = focusUnit === "__weak__";
+      var dueWeight = isWeakFocus ? 0.90 : (hasPact(run, "lapse_bounty") ? 0.78 : 0.62);
+      var freshCap = isWeakFocus ? 0.96 : (hasPact(run, "lapse_bounty") ? 0.90 : 0.86);
       var r = Math.random();
 
       if (r < dueWeight && dueCands.length) {
         var dw = pickOne(dueCands.slice(0, 5));
-        return { word: dw, bucket: "due", isDue: isWordDue(dw), isEcho: false, echoStage: 0 };
+        return { word: dw, bucket: "due", isDue: isWordDue(dw), isEcho: false, isRevenge: false, echoStage: 0 };
       }
       if (r < freshCap && freshCands.length) {
         var fw = freshCands[0];
-        return { word: fw, bucket: "fresh", isDue: isWordDue(fw), isEcho: false, echoStage: 0 };
+        return { word: fw, bucket: "fresh", isDue: isWordDue(fw), isEcho: false, isRevenge: false, echoStage: 0 };
       }
       if (mastCands.length) {
         var mw2 = pickOne(mastCands);
-        return { word: mw2, bucket: "mastered", isDue: isWordDue(mw2), isEcho: false, echoStage: 0 };
+        return { word: mw2, bucket: "mastered", isDue: isWordDue(mw2), isEcho: false, isRevenge: false, echoStage: 0 };
       }
       if (dueCands.length) {
         var dw2 = pickOne(dueCands.slice(0, 5));
-        return { word: dw2, bucket: "due", isDue: isWordDue(dw2), isEcho: false, echoStage: 0 };
+        return { word: dw2, bucket: "due", isDue: isWordDue(dw2), isEcho: false, isRevenge: false, echoStage: 0 };
       }
       if (freshCands.length) {
         var fw2 = freshCands[0];
-        return { word: fw2, bucket: "fresh", isDue: isWordDue(fw2), isEcho: false, echoStage: 0 };
+        return { word: fw2, bucket: "fresh", isDue: isWordDue(fw2), isEcho: false, isRevenge: false, echoStage: 0 };
       }
 
-      var allLv = filterCand(getLevelWords(lv));
+      var allLv = filterCand(filterPoolByFocus(getLevelWords(lv), focusUnit));
       var fbW = pickOne(allLv) || getLevelWords(lv)[0];
-      return { word: fbW, bucket: "fallback", isDue: isWordDue(fbW), isEcho: false, echoStage: 0 };
+      return { word: fbW, bucket: "fallback", isDue: isWordDue(fbW), isEcho: false, isRevenge: false, echoStage: 0 };
     }
 
     function needsTeachBeforeDamage(run, combat, word) {
@@ -3852,13 +4000,17 @@
     function pickPendingScoutWord(run, combat) {
       if (!run || !combat || combat.justScouted) return null;
       if (hasDueEchoReady(run)) return null;
+      var focusUnit = (run && typeof run.focusUnit === "string") ? run.focusUnit : "all";
       var pool = getFrontierPool(run.level);
       if (typeof pool.dailyNewRemaining === "number" && pool.dailyNewRemaining <= 0) return null;
-      var unseenFresh = (pool.fresh || []).filter(function (w) {
+      var freshList = filterPoolByFocus(pool.fresh || [], focusUnit);
+      var unseenFresh = freshList.filter(function (w) {
         return needsTeachBeforeDamage(run, combat, w);
       });
       if (!unseenFresh.length) return null;
-      var dueCount = (pool.due ? pool.due.length : 0) + (pool.learning ? pool.learning.length : 0);
+      var dueList = filterPoolByFocus((pool.due || []).concat(pool.learning || []), focusUnit);
+      var dueCount = dueList.length;
+      if (focusUnit === "__weak__" && dueCount > 0) return null;
       if (dueCount === 0 || Math.random() < 0.28) {
         return unseenFresh[0];
       }
@@ -3990,10 +4142,11 @@
       var enemy = spawnEnemyForNode(run, node, effNodeType);
       run.mystery = null;
       run.treasure = null;
+      run.blitz = null;
       run.phase = "combat";
       run.combat = {
         nodeType: effNodeType,
-        bonusShards: Math.max(0, Number(o.bonusShards) || 0),
+        bonusRareDraft: !!(o.bonusRareDraft),
         enemy: enemy,
         turn: 0,
         combo: 0,
@@ -4044,6 +4197,10 @@
       safeApi.haptic("tap");
       safeApi.playSfx("node");
 
+      if (node.type === "blitz") {
+        openBlitzRoom(run);
+        return;
+      }
       if (node.type === "story") {
         openStoryRoom(run);
         return;
@@ -4246,6 +4403,7 @@
         word: pairWord,
         isDue: isWordDue(pairWord),
         isEcho: !!matchedEcho,
+        isRevenge: !!(matchedEcho && matchedEcho.source === "miss"),
         echoStage: matchedEcho ? (matchedEcho.stage || 1) : 0,
         isSandhi: isSandhi,
         sandhiNote: sandhiNote,
@@ -4314,6 +4472,7 @@
         word: word,
         isDue: !!(pick.isDue || isWordDue(word)),
         isEcho: !!pick.isEcho,
+        isRevenge: !!pick.isRevenge,
         echoStage: pick.echoStage || 0,
         targetClean: targetClean,
         chunks: chunks,
@@ -4353,8 +4512,9 @@
       var lvWords = getLevelWords(run.level);
       var distractors = pickSmartDistractors(word, lvWords, 3);
 
-      // Echo escalation: Stage 1 prefers Meaning, Stage 2 prefers Cloze, Stage 3 forces Blind!
-      var preferMeaning = forceMeaning || (pick.isEcho && pick.echoStage === 1);
+      // Echo escalation & Revenge angle rotation: rotate away from prior missed subkind
+      var preferMeaning = forceMeaning || (pick.isEcho && pick.echoStage === 1 && pick.missedKind !== "meaning");
+      if (pick.isRevenge && pick.missedKind === "meaning") preferMeaning = false;
       var canCloze = !preferMeaning && isStandaloneExample(word, ex);
       var blind = forceBlind || isPromptBlind(run, combat) || (pick.isEcho && pick.echoStage >= 3);
       var hidePinyin = forceBlind || isPromptPinyinHidden(run, combat) || (pick.isEcho && pick.echoStage >= 3);
@@ -4382,6 +4542,7 @@
           word: word,
           isDue: !!(pick.isDue || isWordDue(word)),
           isEcho: !!pick.isEcho,
+          isRevenge: !!pick.isRevenge,
           echoStage: pick.echoStage || 0,
           answerKey: word.h,
           options: optsList,
@@ -4411,6 +4572,7 @@
         example: ex,
         isDue: !!(pick.isDue || isWordDue(word)),
         isEcho: !!pick.isEcho,
+        isRevenge: !!pick.isRevenge,
         echoStage: pick.echoStage || 0,
         answerKey: word.h,
         options: meaningOpts,
@@ -4439,6 +4601,34 @@
         echoStage: 0,
         shownAt: Date.now()
       };
+    }
+
+    function chooseAutoStance(run, combat) {
+      var enemy = combat && combat.enemy;
+      if (!enemy) return "strike";
+      var intent = enemy.nextIntent || { kind: "strike" };
+
+      // 1. Armored enemy or Fortify -> Break (Sentence Builder shatters Armor!)
+      if (enemy.armor > 0 || intent.isFortify) return "break";
+
+      // 2. Heavy blow, Tone Check, or low HP without Shield -> Guard (Tone Parry / Shield)
+      if (intent.isHeavy || intent.kind === "ambush" || (run.hp <= 2 && (run.shield || 0) === 0)) {
+        return "guard";
+      }
+
+      // 3. Rotate angle for Revenge Echoes so missed words come back fresh!
+      var dueEcho = peekDueEchoEntry(run);
+      if (dueEcho && dueEcho.source === "miss" && dueEcho.missedKind) {
+        if (dueEcho.missedKind === "cloze" || dueEcho.missedKind === "meaning") return "break";
+        if (dueEcho.missedKind === "sentence_forge") return "strike";
+        if (dueEcho.missedKind === "tone_parry") return "strike";
+      }
+
+      // 4. Keep variety brisk across turns (Strike -> Guard -> Break; Calligrapher skips auto-Canvas guard every 2nd turn)
+      var cycle = (combat.turn || 0) % 3;
+      if (cycle === 1) return run.style === "calligrapher" ? "break" : "guard";
+      if (cycle === 2) return "break";
+      return "strike";
     }
 
     function prepareCombatTurn(run) {
@@ -4476,9 +4666,16 @@
         return;
       }
 
-      // 3. Normal turn start: render 3-Stance Selector!
-      combat.prompt = null;
+      // 3. Fast Flow Mode (DEFAULT ON): drop straight into the optimal Mandarin question in 0 extra taps!
       combat.justScouted = false;
+      if (isFastFlowEnabled()) {
+        var autoStance = chooseAutoStance(run, combat);
+        buildPromptForStance(run, autoStance);
+        return;
+      }
+
+      // Tactical Mode: present the 3-Stance selector
+      combat.prompt = null;
     }
 
     function chooseGuardParrySubtype(run, combat) {
@@ -4699,6 +4896,7 @@
         bonusDmg: run.bonusDmg || 0,
         shield: run.shield || 0,
         shards: run.shards || 0,
+        correctCount: (run.stats && run.stats.correct) || 0,
         riposteCharge: combat.riposteCharge || 0,
         edictFlow: ov.edictFlow !== undefined ? ov.edictFlow : nextEdictFlow,
         lastStance: combat.lastStance || null,
@@ -4858,9 +5056,12 @@
       var effIsDue = opts.isDue !== undefined ? !!opts.isDue : !!(prompt && prompt.isDue);
       var effIsEcho = opts.isEcho !== undefined ? !!opts.isEcho : !!(prompt && prompt.isEcho);
 
-      if (hasPact(run, "lapse_bounty") && effIsDue) {
-        var lb = addRunShards(run, 3);
-        bonusNotes.push("Bounty +" + lb + " Coins");
+      if (hasPact(run, "lapse_bounty") && (effIsDue || effIsEcho)) {
+        run.bountyDueHits = (run.bountyDueHits || 0) + 1;
+        if (run.bountyDueHits % 4 === 0 && run.hp < run.maxHp) {
+          run.hp = Math.min(run.maxHp, run.hp + 1);
+          bonusNotes.push("错题 Vow Healed +1 Heart!");
+        }
       }
 
       // 书签 Bookmark+: heal +1 Heart every 4 due hits
@@ -4873,33 +5074,40 @@
         }
       }
 
-      // 铜镜 Mirror: +4 Coins on Echo solve
+      // 铜镜 Mirror: +1 Combo on Echo solve (+1 Shield when awakened +)
       if (effIsEcho && hasRelic(run, "echo_mirror")) {
-        var emSh = addRunShards(run, 4);
         addHudRelic("echo_mirror");
-        bonusNotes.push("铜镜 Mirror +" + emSh + " Coins");
+        if (isAwakened(run, "echo_mirror")) {
+          var emShBefore = run.shield;
+          run.shield = Math.min(MAX_SHIELD, run.shield + 1);
+          bonusNotes.push("铜镜 Mirror+" + (run.shield > emShBefore ? " +1 护盾 Shield" : " Echo Crit"));
+        } else {
+          combat.combo += 1;
+          if (combat.combo > run.stats.maxCombo) run.stats.maxCombo = combat.combo;
+          bonusNotes.push("铜镜 Mirror +1 Combo");
+        }
       }
 
-      // 记忆 Memory Synergy (Memory >=2): Echo or Due SM-2 drops +4 Coins & chips 1 Enemy Armor
+      // 记忆 Memory Synergy (Memory >=2): Echo or Due SM-2 deals +5 DMG & chips 1 Enemy Armor
       var prevArmor = enemy.armor || 0;
       if ((effIsEcho || effIsDue) && hasSynergy(run, "memory")) {
-        var drSh = addRunShards(run, 4);
         addHudSyn("memory");
-        bonusNotes.push("记忆 Memory +" + drSh + " Coins" + (prevArmor > 0 ? " & -1 Armor" : ""));
+        bonusNotes.push("记忆 Memory +5 DMG" + (prevArmor > 0 ? " & -1 Armor" : ""));
       }
 
-      // 竹简 Bamboo Book: First-try Sentence Builder breaks ALL Armor, +1 Shield, +6 Coins (+12 & Exposed when +)
+      // 竹简 Bamboo Book: First-try Sentence Builder breaks ALL Armor, +1 Shield & +2 Run DMG (+4 & Exposed when +)
       var applyExposedAfter = false;
       if (opts.firstTryForge && hasRelic(run, "bamboo_slip")) {
         if (enemy.armor > 0) enemy.armor = 0;
         var bsShBefore = run.shield;
         if (run.shield < MAX_SHIELD) run.shield += 1;
-        var bsShards = addRunShards(run, isAwakened(run, "bamboo_slip") ? 12 : 6);
+        var bsDmgAdd = isAwakened(run, "bamboo_slip") ? 4 : 2;
+        run.bonusDmg = (run.bonusDmg || 0) + bsDmgAdd;
         if (isAwakened(run, "bamboo_slip")) applyExposedAfter = true;
         addHudRelic("bamboo_slip");
         bonusNotes.push(
           "竹简 Bamboo Book" + (isAwakened(run, "bamboo_slip") ? "+" : "") +
-          " +" + bsShards + " Coins" +
+          " +" + bsDmgAdd + " Run DMG" +
           (run.shield > bsShBefore ? " · +1 Shield" : "") +
           (isAwakened(run, "bamboo_slip") ? " · Exposed!" : "")
         );
@@ -5070,14 +5278,20 @@
           pendingKill = { isBoss: true, solvedSentence: solvedSentence };
         } else {
           var isHighTier = !!(enemy.isElite || combat.nodeType === "elite" || combat.nodeType === "elite_forge");
-          var baseShardReward = isHighTier ? 32 : (combat.nodeType === "skirmish" ? 16 : 20);
-          var earnedShards = addRunShards(run, baseShardReward);
-          var ambushBonus = combat.bonusShards > 0 ? addRunShards(run, combat.bonusShards) : 0;
-          var cleanBonus = 0;
+          var cleanRewardText = "";
           if (combat.missesInRoom === 0 && hasRelic(run, "clean_room")) {
-            cleanBonus = addRunShards(run, isAwakened(run, "clean_room") ? 20 : 12);
             addHudRelic("clean_room");
+            if (run.hp < run.maxHp) {
+              run.hp = Math.min(run.maxHp, run.hp + 1);
+              cleanRewardText = "茶壶 Teapot +1 Heart";
+            } else {
+              run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+              cleanRewardText = "茶壶 Teapot +1 护盾 Shield";
+            }
             if (isAwakened(run, "clean_room")) run.pendingCleanShield = true;
+          }
+          if (run.dailyMutatorId === "blind_mastery" || run.dailyMutatorId === "boss_gauntlet") {
+            run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
           }
           var xpWin = isHighTier ? 18 : 12;
           safeApi.earnXp(xpWin, "+" + xpWin + " XP", rootEl, "run_room_" + run.id + "_" + run.currentNodeId);
@@ -5085,10 +5299,9 @@
             isBoss: false,
             rewardInfo: {
               defeatedName: enemy.name,
-              shardsEarned: earnedShards,
-              ambushBonus: ambushBonus,
-              cleanBonus: cleanBonus,
-              highTier: isHighTier,
+              cleanRewardText: cleanRewardText,
+              highTier: isHighTier || !!combat.bonusRareDraft,
+              minRarity: combat.bonusRareDraft ? "rare" : null,
               solvedSentence: solvedSentence
             }
           };
@@ -5171,13 +5384,16 @@
       run.totalTurns = (run.totalTurns || 0) + 1;
       combat.missesInRoom += 1;
 
+      var revengeQueuedTurns = 0;
       if (word && word.h) {
         recordCombatResult(word.h, "miss");
         recordMissedWord(run, word);
         var wMap = getAllWordsMap();
         if (wMap[word.h]) {
           var echoNextStage = (prompt && prompt.isEcho) ? Math.max(1, (prompt.echoStage || 1) - 1) : 1;
-          enqueueEchoWord(run, word.h, echoNextStage, 2, "miss");
+          var mKind = prompt ? (prompt.subkind || prompt.kind || null) : null;
+          enqueueEchoWord(run, word.h, echoNextStage, 2, "miss", mKind);
+          revengeQueuedTurns = (hasRelic(run, "echo_mirror") || run.dailyMutatorId === "rapid_ear") ? 1 : 2;
         }
       }
 
@@ -5259,6 +5475,7 @@
         type: "miss",
         shieldAbsorbed: shieldAbsorbed,
         dmgTaken: shieldAbsorbed ? 0 : incomingDmg,
+        revengeInTurns: revengeQueuedTurns,
         customMsg: customMsg || "",
         chosenLabel: opts.chosenLabel || "",
         correctLabel: opts.correctLabel || "",
@@ -5850,6 +6067,72 @@
       }
     }
 
+    // ---------- 配对 Match-Pairs Speed Blitz Room ----------
+    function openBlitzRoom(run) {
+      var node = getNodeById(run, run.currentNodeId);
+      var blitzRng = createRng((((Number(run.seed) || 1337) ^ hashString32((node && node.id) || ("blitz_" + (run.floor || 1)))) >>> 0));
+      var focusUnit = (run && typeof run.focusUnit === "string") ? run.focusUnit : "all";
+      var pool = getFrontierPool(run.level);
+      var wordMap = getAllWordsMap();
+      var rawCands = [];
+
+      // Prioritize run-missed words + due/learning + focus unit
+      if (Array.isArray(run.missedWords)) {
+        run.missedWords.forEach(function (mw) {
+          if (mw && mw.h && wordMap[mw.h]) rawCands.push(wordMap[mw.h]);
+        });
+      }
+      var dueLearn = filterPoolByFocus((pool.due || []).concat(pool.learning || []), focusUnit);
+      var freshList = filterPoolByFocus(pool.fresh || [], focusUnit);
+      var mastList = filterPoolByFocus(pool.mastered || [], focusUnit);
+      rawCands = rawCands.concat(dueLearn, freshList, mastList, filterPoolByFocus(getLevelWords(run.level), focusUnit), getLevelWords(run.level));
+
+      var chosen = [];
+      var seenH = Object.create(null);
+      for (var i = 0; i < rawCands.length && chosen.length < 6; i++) {
+        var w = rawCands[i];
+        if (!w || !w.h || !w.m || seenH[w.h]) continue;
+        var collides = false;
+        for (var j = 0; j < chosen.length; j++) {
+          if (areSynonyms(chosen[j].h, w.h) || meaningsCollide(chosen[j].m, w.m)) {
+            collides = true;
+            break;
+          }
+        }
+        if (collides) continue;
+        seenH[w.h] = true;
+        chosen.push({ h: w.h, p: w.p || "", m: w.m });
+      }
+
+      if (chosen.length < 2) {
+        finishNodeAndReturnToMap(run);
+        return;
+      }
+
+      run.combat = null;
+      run.story = null;
+      run.shop = null;
+      run.treasure = null;
+      run.mystery = null;
+      run.phase = "blitz";
+      run.blitz = {
+        pairs: chosen,
+        zhOrder: shuffle(chosen.map(function (c) { return c.h; }), blitzRng),
+        enOrder: shuffle(chosen.map(function (c) { return c.h; }), blitzRng),
+        matchedKeys: [],
+        selectedZh: null,
+        selectedEn: null,
+        wrongPair: null,
+        combo: 0,
+        maxCombo: 0,
+        misses: 0,
+        done: false,
+        rewardNote: ""
+      };
+      saveRuns();
+      render();
+    }
+
     // ---------- Story / Dialogue Room ----------
     function openStoryRoom(run, specificStoryId, isArchiveReplay) {
       var stories = getStoriesBank();
@@ -5974,23 +6257,24 @@
       var note = "";
       if (pactId === "blind_hanzi") {
         note = isBlindAlreadyDefault(run)
-          ? "加难 · Hard Mode Vow accepted — No Pinyin & +20% Rival HP for 2x Coins!"
-          : "无拼音 · No-Pinyin Vow accepted — all Coins doubled (2x) for this run.";
+          ? "加难 · Hard Mode Vow accepted — No Pinyin & +20% Rival HP for +30% Strike DMG!"
+          : "无拼音 · No-Pinyin Vow accepted — +30% DMG on all strikes for this run!";
       } else if (pactId === "fast_ear") {
         var bonusChoices = rollRelicChoices(run, []);
         if (bonusChoices.length && run.relics.length < run.relicCap) {
           equipRelic(run, bonusChoices[0]);
           note = "快耳 · Quick-Ear Vow accepted — 0.78x Parry window & gained Item: " + RELICS[bonusChoices[0]].name + "!";
         } else {
-          var sGain = addRunShards(run, 24);
-          note = "快耳 · Quick-Ear Vow accepted — Item slots full, gained +" + sGain + " Coins!";
+          run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+          run.bonusDmg = (run.bonusDmg || 0) + 3;
+          note = "快耳 · Quick-Ear Vow accepted — Item slots full, gained +1 护盾 Shield & +3 Run DMG!";
         }
       } else if (pactId === "no_guide") {
         run.maxHp += 1;
         run.hp = Math.min(run.maxHp, run.hp + 1);
         note = "默写 · Memory-Write Vow accepted — +1 Max Heart (healed +1) & +75% Canvas DMG!";
       } else if (pactId === "lapse_bounty") {
-        note = "错题 · Review-Bounty Vow accepted — +3 Coins for every due/weak word answered!";
+        note = "错题 · Review-Bounty Vow accepted — +6 Bonus DMG on weak words & heal +1 Heart every 4 weak hits!";
       }
       run.pactRoom.resolved = true;
       run.pactRoom.resultNote = note;
@@ -6107,38 +6391,30 @@
       safeApi.speak(target.h);
     }
 
-    // ---------- 商店 Shop Room ----------
+    // ---------- 书阁 Study Hall (Free 1-Pick Room — Zero Currency) ----------
     function openShopRoom(run) {
       var shopNode = getNodeById(run, run.currentNodeId);
       var shopRng = createRng((((Number(run.seed) || 1337) ^ hashString32((shopNode && shopNode.id) || ("shop_" + (run.floor || 1)))) >>> 0));
       var relicIds = rollRelicChoices(run, [], { rng: shopRng }).slice(0, 2);
       var items = [];
-      function relicShopPrice(rid, baseIdx) {
-        var r = RELICS[rid];
-        if (!r) return 28;
-        if (r.rarity === "mythic") return 38;
-        if (r.rarity === "rare") return 32;
-        return baseIdx === 0 ? 24 : 28;
-      }
       if (relicIds[0]) {
         var r0 = RELICS[relicIds[0]];
-        items.push({ id: "relic_0", kind: "relic", relicId: relicIds[0], rarity: r0.rarity, tag: r0.tag, name: r0.name, desc: r0.desc, cost: relicShopPrice(relicIds[0], 0), bought: false, icon: r0.icon });
+        items.push({ id: "relic_0", kind: "relic", relicId: relicIds[0], rarity: r0.rarity, tag: r0.tag, name: r0.name, desc: r0.desc, bought: false, icon: r0.icon });
       }
       if (relicIds[1]) {
         var r1 = RELICS[relicIds[1]];
-        items.push({ id: "relic_1", kind: "relic", relicId: relicIds[1], rarity: r1.rarity, tag: r1.tag, name: r1.name, desc: r1.desc, cost: relicShopPrice(relicIds[1], 1), bought: false, icon: r1.icon });
+        items.push({ id: "relic_1", kind: "relic", relicId: relicIds[1], rarity: r1.rarity, tag: r1.tag, name: r1.name, desc: r1.desc, bought: false, icon: r1.icon });
       }
-      items.push({ id: "mystery_chest", kind: "mystery_chest", name: "礼盒 Mystery Box", desc: "Guaranteed Rare or Mythic unowned Item!", cost: 22, bought: false, rolledRelicId: null, icon: "gem" });
+      items.push({ id: "mystery_chest", kind: "mystery_chest", name: "礼盒 Mystery Box", desc: "Free guaranteed Rare or Mythic unowned Item!", bought: false, rolledRelicId: null, icon: "gem" });
       var hasUnawakened = (run.relics || []).some(function (id) { return RELICS[id] && !isAwakened(run, id); });
       if (hasUnawakened) {
-        items.push({ id: "awaken_service", kind: "awaken_service", name: "升级 Upgrade Item (+)", desc: "Upgrade any equipped Item immediately to its + form.", cost: 26, bought: false, icon: "sparkle" });
+        items.push({ id: "awaken_service", kind: "awaken_service", name: "升级 Upgrade Item (+)", desc: "Upgrade any equipped Item immediately to its + form.", bought: false, icon: "sparkle" });
       }
-      items.push({ id: "shield", kind: "shield", name: "护盾 Shield (+1)", desc: "Absorb the next damage hit cleanly (up to " + MAX_SHIELD + ").", cost: 14, bought: false, icon: "shield" });
-      items.push({ id: "heal", kind: "heal", name: "热茶 Warm Tea (+2 Hearts)", desc: "Restore up to 2 心 Hearts.", cost: 16, bought: false, icon: "heart" });
-      items.push({ id: "reroll", kind: "reroll", name: "重抽 Draft Reroll (+1)", desc: "Gain +1 Item Draft Reroll.", cost: 12, bought: false, icon: "refresh" });
+      items.push({ id: "heal", kind: "heal", name: "热茶 Warm Tea (+2 Hearts & +1 Shield)", desc: "Restore up to 2 心 Hearts and gain +1 护盾 Shield.", bought: false, icon: "heart" });
+      items.push({ id: "reroll", kind: "reroll", name: "笔墨 Focus Boost (+3 Run DMG & +1 Reroll)", desc: "Gain +3 permanent Run DMG & +1 Draft Reroll.", bought: false, icon: "refresh" });
 
       run.phase = "shop";
-      run.shop = { items: items, swapCandidate: null, awakenOpen: false };
+      run.shop = { items: items, resolved: false, resultNote: "", swapCandidate: null, awakenOpen: false };
       saveRuns();
       render();
     }
@@ -6808,6 +7084,11 @@
         ? ('∞ F' + Math.max(endlessMinFloor, run.floor || endlessMinFloor) + ' · A' + run.ascension)
         : ('F' + Math.max(1, run.floor || 1) + '/' + runTotalFloors + ' · A' + run.ascension);
       var dailyMutObj = run.dailyMutatorId ? DAILY_MUTATORS.find(function (m) { return m.id === run.dailyMutatorId; }) : null;
+      var focusBadgeHtml = "";
+      if (run.focusUnit && run.focusUnit !== "all") {
+        var fLabel = run.focusUnit === "__weak__" ? "Weak / Due" : run.focusUnit;
+        focusBadgeHtml = '<span class="run-hud-stat is-focus" title="Active Study Focus">焦点 ' + esc(fLabel) + '</span>';
+      }
 
       return (
         '<div class="run-hud">' +
@@ -6816,8 +7097,8 @@
             (run.endlessCycle > 0
               ? '<span class="endless-badge">' + ico("infinity") + '<span>' + esc(floorLabel) + '</span></span>'
               : '<span class="run-hud-stat">' + esc(floorLabel) + '</span>') +
+            focusBadgeHtml +
             (dailyMutObj ? '<span class="daily-badge" title="' + esc(dailyMutObj.desc) + '">' + ico("calendar") + '<span>' + esc(dailyMutObj.name) + '</span></span>' : '') +
-            '<span class="run-hud-stat shards" title="钱 Coins">' + ico("gem") + '<span>钱 ' + run.shards + '</span></span>' +
           '</div>' +
           '<div class="run-hud-right">' +
             '<div class="run-hud-relics">' +
@@ -6982,20 +7263,37 @@
       var upgradesHtml = META_UPGRADES.map(function (up) {
         var curLv = meta.upgrades[up.id] || 0;
         var maxed = curLv >= up.max;
-        var nextCost = maxed ? 0 : up.costs[curLv];
-        var canBuy = !maxed && meta.shards >= nextCost;
+        var ms = maxed ? { unlocked: false, label: "", progressText: "" } : getUpgradeMilestoneStatus(up, curLv);
         return (
           '<div class="shrine-card">' +
             '<div class="shrine-info">' +
               '<div class="shrine-name">' + esc(up.name) + ' <span class="tag" style="margin-left:4px">' + curLv + '/' + up.max + '</span></div>' +
-              '<div class="shrine-desc">' + esc(up.desc) + '</div>' +
+              '<div class="shrine-desc">' + esc(up.desc) + (!maxed && ms.label ? (' · Goal: ' + esc(ms.label)) : '') + '</div>' +
             '</div>' +
             (maxed
               ? '<span class="tag gold">Maxed</span>'
-              : '<button type="button" class="btn ' + (canBuy ? 'btn-primary' : 'btn-soft') + '" data-action="buy-upgrade" data-upgrade="' + esc(up.id) + '"' + (canBuy ? '' : ' disabled') + '>' + ico("gem") + '<span>' + nextCost + '</span></button>') +
+              : (ms.unlocked
+                ? '<button type="button" class="btn btn-primary" data-action="buy-upgrade" data-upgrade="' + esc(up.id) + '">' + ico("check") + '<span>Unlock</span></button>'
+                : '<span class="tag" title="' + esc(ms.label) + '">' + esc(ms.progressText || "Locked") + '</span>')) +
           '</div>'
         );
       }).join("");
+
+      var levelUnits = getUnitsForLevel(currentLevel);
+      var selUnit = lobbyUi.selectedUnit || "all";
+      if (selUnit !== "all" && selUnit !== "__weak__" && !levelUnits.some(function (u) { return u.name === selUnit; })) {
+        selUnit = "all";
+        lobbyUi.selectedUnit = "all";
+      }
+      var focusChipsHtml =
+        '<button type="button" class="focus-chip' + (selUnit === "all" ? ' active' : '') + '" data-action="pick-focus" data-unit="all" aria-pressed="' + (selUnit === "all" ? 'true' : 'false') + '">All HSK ' + currentLevel + '</button>' +
+        '<button type="button" class="focus-chip' + (selUnit === "__weak__" ? ' active' : '') + '" data-action="pick-focus" data-unit="__weak__" aria-pressed="' + (selUnit === "__weak__" ? 'true' : 'false') + '">Weak / Due' + (dueCount > 0 ? (' (' + dueCount + ')') : '') + '</button>' +
+        levelUnits.map(function (u) {
+          var isU = selUnit === u.name;
+          return '<button type="button" class="focus-chip' + (isU ? ' active' : '') + '" data-action="pick-focus" data-unit="' + esc(u.name) + '" aria-pressed="' + (isU ? 'true' : 'false') + '">' + esc(u.name) + ' (' + u.count + ')</button>';
+        }).join("");
+      var flowOn = isFastFlowEnabled();
+      var startFocusTag = selUnit === "all" ? "" : (" · " + (selUnit === "__weak__" ? "Weak" : selUnit));
 
       var stories = getStoriesBank();
       var doneCount = stories.filter(function (s) { return meta.storiesDone.indexOf(s.id) !== -1; }).length;
@@ -7034,7 +7332,9 @@
                 '<h2 style="margin:5px 0 2px;font-size:19px">' + esc(realm.name) + '</h2>' +
                 '<div class="small muted">' + esc(realm.subtitle) + '</div>' +
               '</div>' +
-              '<span class="run-hud-stat shards" title="钱 Coins">' + ico("gem") + '<span>钱 ' + meta.shards + '</span></span>' +
+              '<button type="button" class="flow-toggle-pill' + (flowOn ? ' is-on' : '') + '" data-action="toggle-flow-mode" aria-pressed="' + (flowOn ? 'true' : 'false') + '" title="Fast Flow auto-picks stance for instant 1-tap turns">' +
+                ico("bolt") + '<span>' + (flowOn ? 'Fast Flow' : 'Tactical') + '</span>' +
+              '</button>' +
             '</div>' +
             '<div class="bounty-strip" style="margin-top:8px">' +
               '<span class="bounty-pill ' + (dueCount > 0 ? 'is-due' : 'is-ready') + '">' + ico("flame") + '<span>' + (dueCount > 0 ? (dueCount + ' Due SRS') : 'SRS Ready') + '</span></span>' +
@@ -7053,6 +7353,14 @@
 
             '<div style="margin-top:10px">' +
               '<div class="row" style="margin-bottom:5px">' +
+                '<strong style="font-size:13px">Study Focus</strong>' +
+                '<span class="small muted">' + esc(selUnit === "all" ? ("All HSK " + currentLevel) : (selUnit === "__weak__" ? "Due & Weak Words" : selUnit)) + '</span>' +
+              '</div>' +
+              '<div class="focus-chip-row" role="group" aria-label="Study topic focus">' + focusChipsHtml + '</div>' +
+            '</div>' +
+
+            '<div style="margin-top:10px">' +
+              '<div class="row" style="margin-bottom:5px">' +
                 '<strong style="font-size:13px">Difficulty</strong>' +
                 '<span class="small muted">' + esc(ascCfg.code + " · " + ascCfg.name) + '</span>' +
               '</div>' +
@@ -7066,7 +7374,7 @@
                 '<div style="min-width:0;flex:1">' +
                   '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">' +
                     '<span>Daily · ' + esc(dailyMut.name) + '</span>' +
-                    (dailyClearedToday ? '<span class="daily-cleared-tag">Cleared</span>' : '<span class="daily-badge">+40 Coins</span>') +
+                    (dailyClearedToday ? '<span class="daily-cleared-tag">Cleared</span>' : '<span class="daily-badge">+35 XP</span>') +
                   '</div>' +
                   '<div class="small muted" style="font-size:11px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(dailyMut.desc) + '</div>' +
                 '</div>' +
@@ -7077,7 +7385,7 @@
             '<div style="margin-top:10px;display:flex;flex-direction:column;gap:7px">' +
               '<button type="button" class="btn btn-primary" style="width:100%;padding:11px 12px" data-action="start-run">' +
                 ico(lobbyUi.dailyMode ? "calendar" : "sword") +
-                '<span>' + (lobbyUi.dailyMode ? ('Daily Trial (' + esc(ascCfg.code) + ')') : ('Start Run (' + esc(ascCfg.code) + ')')) + '</span>' +
+                '<span>' + (lobbyUi.dailyMode ? ('Daily Trial (' + esc(ascCfg.code) + ')') : ('Start Run (' + esc(ascCfg.code) + esc(startFocusTag) + ')')) + '</span>' +
               '</button>' +
               '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">' +
                 '<button type="button" class="btn btn-soft" style="width:100%;padding:10px 8px;font-size:12.5px" data-action="open-relic-codex">' +
@@ -7094,7 +7402,7 @@
 
           '<section class="run-panel">' +
             '<div class="row">' +
-              '<span class="row" style="gap:8px;justify-content:flex-start">' + ico("shrine") + '<strong>茶馆升级 · Study Upgrades</strong></span>' +
+              '<span class="row" style="gap:8px;justify-content:flex-start">' + ico("shrine") + '<strong>茶馆升级 · Study Milestones</strong></span>' +
               '<button type="button" class="btn btn-soft" data-action="toggle-shrine" aria-expanded="' + (lobbyUi.shrineOpen ? 'true' : 'false') + '">' +
                 (lobbyUi.shrineOpen ? 'Hide' : 'Open') +
               '</button>' +
@@ -7163,6 +7471,7 @@
 
       function nodeTypeClass(type) {
         if (type === "skirmish" || type === "combat") return "combat";
+        if (type === "blitz") return "blitz";
         if (type === "ambush") return "ambush";
         if (type === "elite" || type === "elite_forge") return "elite";
         if (type === "story") return "story";
@@ -7178,6 +7487,7 @@
       function nodeCalligraphyChar(type) {
         if (type === "skirmish") return "练";
         if (type === "combat") return "战";
+        if (type === "blitz") return "配";
         if (type === "story") return "话";
         if (type === "elite_forge") return "句";
         if (type === "ambush") return "听";
@@ -7185,7 +7495,7 @@
         if (type === "mystery") return "遇";
         if (type === "pact") return "约";
         if (type === "shrine") return "茶";
-        if (type === "shop") return "店";
+        if (type === "shop") return "阁";
         if (type === "elite") return "高";
         return "道";
       }
@@ -7612,11 +7922,30 @@
         bodyHtml = renderClozePrompt(run, combat, prompt);
       }
 
+      var flowOnCombat = isFastFlowEnabled();
+      var showQuickStanceBar = !combat.feedback && !enemy.sealActive && (!prompt || (prompt.kind !== "scout" && prompt.kind !== "boss_seal"));
+      var flowToolbarHtml = showQuickStanceBar
+        ? '<div class="combat-flow-bar">' +
+            '<button type="button" class="flow-toggle-pill' + (flowOnCombat ? ' is-on' : '') + '" data-action="toggle-flow-mode" aria-pressed="' + (flowOnCombat ? 'true' : 'false') + '">' +
+              ico("bolt") + '<span>' + (flowOnCombat ? 'Fast Flow' : 'Tactical') + '</span>' +
+            '</button>' +
+            (flowOnCombat && prompt
+              ? '<div class="combat-stance-mini" role="group" aria-label="Switch turn stance">' +
+                  STANCES.map(function (st) {
+                    var activeS = combat.selectedStance === st.id;
+                    return '<button type="button" class="stance-mini-btn' + (activeS ? ' active' : '') + '" data-action="pick-stance" data-stance="' + esc(st.id) + '" title="' + esc(st.name + " · " + st.modality) + '" aria-pressed="' + (activeS ? 'true' : 'false') + '">' + esc(st.hanzi) + ' ' + esc(st.name) + '</button>';
+                  }).join("") +
+                '</div>'
+              : '') +
+          '</div>'
+        : '';
+
       return (
         renderHud(run) +
         '<section class="arena-card">' +
           floatHtml +
           stageHtml +
+          flowToolbarHtml +
 
           (canVoluntaryFinisher
             ? '<button type="button" class="btn btn-primary" style="width:100%" data-action="brush-finisher">' +
@@ -7715,13 +8044,13 @@
           '<div class="row" style="margin-bottom:6px;gap:6px;flex-wrap:wrap">' +
             '<div class="gap">' +
               '<span class="tag">' + esc(prompt.title) + '</span>' +
-              (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '') +
+              (prompt.isRevenge ? '<span class="echo-badge is-revenge">↻ Review</span>' : (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '')) +
             '</div>' +
             '<span class="small muted" data-parry-status>' + esc(statusText) + '</span>' +
           '</div>' +
           '<div class="run-timer-bar" style="margin-bottom:10px"><div class="run-timer-fill" style="width:100%"></div></div>' +
           (prompt.isSandhi && hasRelic(run, "sandhi_compass") && prompt.sandhiNote
-            ? renderIntelHook("罗盘 Compass" + (isAwakened(run, "sandhi_compass") ? "+" : ""), prompt.sandhiNote + " (+4 Coins" + (isAwakened(run, "sandhi_compass") ? ", -1 Armor & +8 DMG" : "") + " on parry)")
+            ? renderIntelHook("罗盘 Compass" + (isAwakened(run, "sandhi_compass") ? "+" : ""), prompt.sandhiNote + " (+1 护盾 Shield" + (isAwakened(run, "sandhi_compass") ? ", -1 Armor & +8 DMG" : "") + " on parry)")
             : '') +
           (hasRelic(run, "cicada_pitchfork")
             ? '<div class="intel-hook" style="margin-bottom:6px">' + ico("pitchfork") + ' <span>玉蝉 Jade Cicada' + (isAwakened(run, "cicada_pitchfork") ? '+' : '') + ': Answer in &lt;' + (isAwakened(run, "cicada_pitchfork") ? '1.85s' : '1.5s') + ' for Double Strike (+' + (isAwakened(run, "cicada_pitchfork") ? '65%' : '50%') + ') &amp; +1 护盾 Shield!</span></div>'
@@ -7769,7 +8098,7 @@
           '<div class="row">' +
             '<div class="gap">' +
               '<span class="tag gold">' + esc(prompt.title) + '</span>' +
-              (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '') +
+              (prompt.isRevenge ? '<span class="echo-badge is-revenge">↻ Review</span>' : (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '')) +
             '</div>' +
             (combat.enemy.armor > 0 ? '<span class="small muted">Shatters Armor (+10 DMG)</span>' : '') +
           '</div>' +
@@ -7833,22 +8162,22 @@
       }).join("");
 
       var phDmgPct = isAwakened(run, "phoenix_scroll") ? 75 : 55;
-      var phShardAmt = isAwakened(run, "phoenix_scroll") ? 12 : 8;
+      var phBonusTxt = isAwakened(run, "phoenix_scroll") ? "+1 Shield" : "+1 Combo";
 
       return (
         '<div>' +
           '<div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap">' +
             '<div class="gap">' +
               '<span class="tag">' + esc(prompt.title) + (stripTones ? ' · Blind' : '') + '</span>' +
-              (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '') +
+              (prompt.isRevenge ? '<span class="echo-badge is-revenge">↻ Review</span>' : (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '')) +
             '</div>' +
             '<div class="gap">' +
               (hasPhoenix
                 ? '<button type="button" class="blind-gamble-btn' + (blindGambleOn ? ' active' : '') + '" data-action="toggle-blind-gamble" aria-pressed="' + (blindGambleOn ? 'true' : 'false') + '">' +
                     ico("flame") +
                     '<span>' + (alreadyBlindPrompt
-                      ? (blindGambleOn ? ('Blind Risk ON (+' + phDmgPct + '% · +1 Miss DMG)') : ('Go Blind (+' + phDmgPct + '% · +' + phShardAmt + ' Coins · +1 Risk)'))
-                      : (blindGambleOn ? ('Blind ON (+' + phDmgPct + '% · +' + phShardAmt + ' Coins)') : ('Go Blind (+' + phDmgPct + '% · +' + phShardAmt + ' Coins)'))) + '</span>' +
+                      ? (blindGambleOn ? ('Blind Risk ON (+' + phDmgPct + '% · +1 Miss DMG)') : ('Go Blind (+' + phDmgPct + '% · ' + phBonusTxt + ' · +1 Risk)'))
+                      : (blindGambleOn ? ('Blind ON (+' + phDmgPct + '% · ' + phBonusTxt + ')') : ('Go Blind (+' + phDmgPct + '% · ' + phBonusTxt + ')'))) + '</span>' +
                   '</button>'
                 : '') +
               (canLantern
@@ -7971,8 +8300,49 @@
         studyBody += '<div class="fb-tone-svg" style="margin-top:6px">' + fb.toneSvgHtml + '</div>';
       }
 
-      var studyCardHtml = studyBody
-        ? '<div class="fb-study-card">' + studyBody + '</div>'
+      var compactFastHit = !!(isHit && isFastFlowEnabled() && !fb.isRevive);
+      var studyCardHtml = "";
+      if (compactFastHit) {
+        var quickLine = col
+          ? '<div class="fb-word-head">' +
+              '<span class="hanzi" style="font-size:22px">' + col.hanziHtml + '</span> ' +
+              (w.p ? '<span class="pinyin">' + col.pinyinHtml + '</span>' : '') +
+              (w.m ? ' <span class="small muted">— ' + esc(w.m) + '</span>' : '') +
+            '</div>'
+          : (fb.answerSummary ? '<div class="small" style="font-weight:700">' + esc(fb.answerSummary) + '</div>' : '');
+        var detailInner = "";
+        if (toneGuideHtml) detailInner += toneGuideHtml;
+        if (exObj && exObj.h) {
+          detailInner +=
+            '<div class="fb-example-box">' +
+              '<div class="row" style="gap:6px;align-items:flex-start">' +
+                '<div style="flex:1;min-width:0">' +
+                  '<div class="hanzi" style="font-size:15px;font-weight:800">' + (exCol ? exCol.hanziHtml : esc(exObj.h)) + '</div>' +
+                  (exObj.p ? '<div class="small" style="margin-top:1px">' + (exCol ? exCol.pinyinHtml : esc(exObj.p)) + '</div>' : '') +
+                  (exObj.m ? '<div class="small muted">' + esc(exObj.m) + '</div>' : '') +
+                '</div>' +
+                '<button type="button" class="btn btn-soft btn-icon" style="width:28px;height:28px;border-radius:9px" data-action="speak-text" data-text="' + esc(exObj.h) + '" aria-label="Play sentence">' + ico("speaker") + '</button>' +
+              '</div>' +
+              glossHtml +
+            '</div>';
+        }
+        if (fb.intel && fb.intel.summary) detailInner += renderIntelHook("Radical Memory Hook", fb.intel.summary);
+        if (gTipText) detailInner += renderIntelHook("Grammar Note", gTipText);
+        if (fb.sandhiTip) detailInner += '<div class="fb-sandhi-note small" style="margin-top:6px">' + fb.sandhiTip + '</div>';
+        studyCardHtml =
+          '<div class="fb-study-card is-compact-hit">' +
+            quickLine +
+            (fb.toneSvgHtml ? '<div class="fb-tone-svg" style="margin-top:4px">' + fb.toneSvgHtml + '</div>' : '') +
+            (detailInner
+              ? '<details class="fb-details"><summary>Breakdown &amp; Example</summary><div class="fb-details-body">' + detailInner + '</div></details>'
+              : '') +
+          '</div>';
+      } else if (studyBody) {
+        studyCardHtml = '<div class="fb-study-card">' + studyBody + '</div>';
+      }
+
+      var revengeNoteHtml = (!isHit && fb.revengeInTurns > 0)
+        ? '<div class="fb-revenge-pill">↻ Returns in ' + fb.revengeInTurns + ' turn' + (fb.revengeInTurns === 1 ? '' : 's') + ' from a new angle</div>'
         : '';
 
       return (
@@ -7990,6 +8360,7 @@
             '</div>' +
           '</div>' +
           (fb.phaseBanner ? '<div class="phase-banner">' + ico("crown") + '<span>' + esc(fb.phaseBanner) + '</span></div>' : '') +
+          revengeNoteHtml +
           procRowHtml +
           (fb.customMsg ? '<div class="small" style="margin-bottom:4px">' + esc(fb.customMsg) + '</div>' : '') +
           pickCompareHtml +
@@ -7999,6 +8370,100 @@
             '<span>' + esc(nextBtnLabel) + '</span>' + ico("arrowRight") +
           '</button>' +
         '</div>'
+      );
+    }
+
+    function renderBlitzView(run) {
+      var bl = run.blitz;
+      if (!bl) return renderMapView(run);
+      var pairMap = Object.create(null);
+      (bl.pairs || []).forEach(function (p) { pairMap[p.h] = p; });
+      var matchedSet = Object.create(null);
+      (bl.matchedKeys || []).forEach(function (k) { matchedSet[k] = true; });
+      var total = (bl.pairs || []).length;
+      var matchedCount = (bl.matchedKeys || []).length;
+
+      if (bl.done) {
+        var replayHtml = (bl.pairs || []).map(function (p) {
+          var col = colorizePair(p.h, p.p || "", false);
+          return (
+            '<div class="blitz-replay-row">' +
+              '<div class="blitz-replay-info" data-action="open-word" data-word="' + esc(p.h) + '">' +
+                '<strong class="hanzi" style="font-size:19px">' + col.hanziHtml + '</strong> ' +
+                '<span class="small">' + col.pinyinHtml + '</span>' +
+                '<span class="small muted"> — ' + esc(p.m) + '</span>' +
+              '</div>' +
+              '<button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;border-radius:9px" data-action="speak-text" data-text="' + esc(p.h) + '" aria-label="Play audio">' + ico("speaker") + '</button>' +
+            '</div>'
+          );
+        }).join("");
+
+        return (
+          renderHud(run) +
+          '<section class="run-panel blitz-stage">' +
+            '<div class="row" style="margin-bottom:6px">' +
+              '<span class="tag gold">配对 · Match Blitz Cleared!</span>' +
+              '<span class="combo-pill" data-heat="' + (bl.maxCombo >= 5 ? 3 : (bl.maxCombo >= 3 ? 2 : 1)) + '">' + ico("flame") + '<span>' + bl.maxCombo + '× Best</span></span>' +
+            '</div>' +
+            '<h3 style="margin:4px 0 4px">' + total + '/' + total + ' Pairs Matched' + (bl.misses === 0 ? ' · Flawless!' : (' · ' + bl.misses + ' miss' + (bl.misses === 1 ? '' : 'es'))) + '</h3>' +
+            (bl.rewardNote ? '<div class="banner ok" style="margin:8px 0">' + esc(bl.rewardNote) + '</div>' : '') +
+            '<div class="small muted" style="margin:8px 0 6px">Tap any word to hear audio or inspect radicals:</div>' +
+            '<div class="blitz-replay-list">' + replayHtml + '</div>' +
+            '<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" data-action="blitz-finish">' +
+              '<span>Claim Item Reward</span>' + ico("arrowRight") +
+            '</button>' +
+          '</section>'
+        );
+      }
+
+      var zhColHtml = (bl.zhOrder || []).map(function (h) {
+        var p = pairMap[h];
+        if (!p) return "";
+        var isMatched = !!matchedSet[h];
+        var isSel = bl.selectedZh === h;
+        var isWrong = !!(bl.wrongPair && bl.wrongPair.zh === h);
+        var col = colorizePair(p.h, p.p || "", run.level >= 3 || run.ascension >= 2);
+        var cls = "blitz-tile is-zh" + (isMatched ? " is-matched" : "") + (isSel ? " is-selected" : "") + (isWrong ? " is-wrong" : "");
+        return (
+          '<button type="button" class="' + cls + '" data-action="blitz-pick-zh" data-key="' + esc(h) + '"' + (isMatched ? ' disabled' : '') + ' aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+            '<span class="blitz-zh-text hanzi">' + col.hanziHtml + '</span>' +
+            (isMatched && p.p ? '<span class="blitz-matched-py">' + esc(p.p) + '</span>' : '<span class="blitz-audio-dot" aria-hidden="true">' + ico("speaker") + '</span>') +
+          '</button>'
+        );
+      }).join("");
+
+      var enColHtml = (bl.enOrder || []).map(function (h) {
+        var p = pairMap[h];
+        if (!p) return "";
+        var isMatched = !!matchedSet[h];
+        var isSel = bl.selectedEn === h;
+        var isWrong = !!(bl.wrongPair && bl.wrongPair.en === h);
+        var cls = "blitz-tile is-en" + (isMatched ? " is-matched" : "") + (isSel ? " is-selected" : "") + (isWrong ? " is-wrong" : "");
+        return (
+          '<button type="button" class="' + cls + '" data-action="blitz-pick-en" data-key="' + esc(h) + '"' + (isMatched ? ' disabled' : '') + ' aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+            '<span class="blitz-en-text">' + esc(p.m) + '</span>' +
+          '</button>'
+        );
+      }).join("");
+
+      var heat = bl.combo >= 5 ? 3 : (bl.combo >= 3 ? 2 : (bl.combo >= 1 ? 1 : 0));
+
+      return (
+        renderHud(run) +
+        '<section class="run-panel blitz-stage">' +
+          '<div class="row" style="margin-bottom:4px;gap:8px">' +
+            '<div class="gap">' +
+              '<span class="tag gold">配对 · Match Blitz</span>' +
+              '<span class="small muted">' + matchedCount + '/' + total + '</span>' +
+            '</div>' +
+            '<span class="combo-pill" data-heat="' + heat + '">' + ico("flame") + '<span>' + bl.combo + '×</span></span>' +
+          '</div>' +
+          '<div class="small muted" style="margin-bottom:10px">Tap a Chinese word to hear it, then match its meaning. &le;1 miss grants +1 护盾 Shield!</div>' +
+          '<div class="blitz-grid">' +
+            '<div class="blitz-col" aria-label="Chinese words">' + zhColHtml + '</div>' +
+            '<div class="blitz-col" aria-label="English meanings">' + enColHtml + '</div>' +
+          '</div>' +
+        '</section>'
       );
     }
 
@@ -8057,14 +8522,14 @@
           '</div>';
       }
 
-      var draftBadge = info.isTreasure ? "宝箱 · Treasure Chest" : "Room Cleared";
+      var draftBadge = info.isTreasure ? "宝箱 · Treasure Chest" : (info.isBlitz ? "配对 · Match Blitz" : "Room Cleared");
       var draftHeading = info.isTreasure ? "Treasure Chest Opened" : ((info.defeatedName || "Victory") + " Cleared");
       var draftSub = info.isTreasure
         ? ("Guaranteed Rare / Mythic Item Draft" + (slotsFull ? " (Swap required)" : ""))
-        : ("+" + (info.shardsEarned || 0) + " Coins" +
-            (info.ambushBonus ? " (+" + info.ambushBonus + " Bonus Coins!)" : "") +
-            (info.cleanBonus ? " (+" + info.cleanBonus + " 茶壶 Teapot!)" : "") +
-            " · Pick 1 Item" + (slotsFull ? " (Swap required)" : ""));
+        : ((info.cleanRewardText ? (info.cleanRewardText + " · ") : "") +
+            (info.minRarity === "rare" ? "Bonus Rare / Mythic Draft · " : "") +
+            "Pick 1 Item" + (slotsFull ? " (Swap required)" : ""));
+      var skipLabel = run.hp < run.maxHp ? "Skip (+1 Heart)" : (run.shield < MAX_SHIELD ? "Skip (+1 Shield)" : "Skip (+2 DMG)");
 
       return (
         renderHud(run) +
@@ -8078,7 +8543,7 @@
             '<button type="button" class="btn btn-soft" data-action="draft-reroll"' + (run.rerollsLeft > 0 ? '' : ' disabled') + '>' +
               ico("refresh") + '<span>Reroll (' + run.rerollsLeft + ')</span>' +
             '</button>' +
-            '<button type="button" class="btn btn-soft" data-action="draft-skip">Skip (+8 Coins)</button>' +
+            '<button type="button" class="btn btn-soft" data-action="draft-skip">' + esc(skipLabel) + '</button>' +
           '</div>' +
         '</section>'
       );
@@ -8115,7 +8580,7 @@
           '<div class="story-choices">' +
             '<div class="row" style="gap:6px;flex-wrap:wrap">' +
               '<h4 style="margin:6px 0 2px">' + esc(st.question || "How do you respond?") + '</h4>' +
-              (!stState.usedEnglish ? '<span class="tag gold">Pure Reading: +8 Coins, +1 护盾 Shield</span>' : '') +
+              (!stState.usedEnglish ? '<span class="tag gold">Pure Reading: +1 护盾 Shield &amp; +2 Run DMG</span>' : '') +
             '</div>' +
             (st.choices || []).map(function (ch, idx) {
               return (
@@ -8378,7 +8843,7 @@
             '</button>' +
             '<button type="button" class="relic-card" data-action="shrine-sharpen">' +
               '<div class="relic-card-title">' + ico("sparkle") + '<span>复习 Review 3 Due Words</span></div>' +
-              '<div class="relic-card-desc">Practice 3 weak words to earn +25 Coins &amp; +3 Run DMG.</div>' +
+              '<div class="relic-card-desc">Practice 3 weak words to earn +4 Run DMG &amp; +1 护盾 Shield.</div>' +
             '</button>' +
             (hasUnawakenedShrine
               ? '<button type="button" class="relic-card rarity-mythic" data-action="shrine-awaken-open">' +
@@ -8393,9 +8858,20 @@
 
     function renderShopView(run) {
       var shop = run.shop;
+      if (shop.resolved) {
+        return (
+          renderHud(run) +
+          '<section class="run-panel">' +
+            '<span class="tag gold">书阁 · Study Hall</span>' +
+            '<h3 style="margin:6px 0">Study Pick Claimed</h3>' +
+            '<div class="banner ok" style="margin:10px 0">' + esc(shop.resultNote || "Reward claimed!") + '</div>' +
+            '<button type="button" class="btn btn-primary" style="width:100%" data-action="room-leave">Continue Map ' + ico("arrowRight") + '</button>' +
+          '</section>'
+        );
+      }
+
       var slotsFull = run.relics.length >= run.relicCap;
       var itemsHtml = (shop.items || []).map(function (it) {
-        var canAfford = !it.bought && run.shards >= it.cost;
         var swapHint = (it.kind === "relic" || it.kind === "mystery_chest") && slotsFull && !it.bought ? ' · Tap to swap an Item' : '';
         var badges = "";
         if (it.kind === "relic" && it.relicId && RELICS[it.relicId]) {
@@ -8414,9 +8890,7 @@
               '<div class="shrine-name">' + esc(it.name) + badges + '</div>' +
               '<div class="shrine-desc">' + esc(it.desc) + swapHint + '</div>' +
             '</div>' +
-            (it.bought
-              ? '<span class="tag">Sold</span>'
-              : '<button type="button" class="btn ' + (canAfford ? 'btn-primary' : 'btn-soft') + '" data-action="shop-buy" data-item="' + esc(it.id) + '"' + (canAfford ? '' : ' disabled') + '>' + ico("gem") + '<span>' + it.cost + '</span></button>') +
+            '<button type="button" class="btn btn-primary" data-action="shop-buy" data-item="' + esc(it.id) + '">' + ico("check") + '<span>Pick</span></button>' +
           '</div>'
         );
       }).join("");
@@ -8431,7 +8905,7 @@
         swapHtml =
           '<div class="banner" style="margin-top:12px">' +
             '<strong>Item Slots Full (' + run.relics.length + '/' + run.relicCap + ')</strong>' +
-            '<div class="small muted" style="margin:4px 0 8px">Choose an Item to replace with <strong>' + esc(inc.name) + '</strong> (' + shop.swapCandidate.cost + ' Coins):</div>' +
+            '<div class="small muted" style="margin:4px 0 8px">Choose an Item to replace with <strong>' + esc(inc.name) + '</strong>:</div>' +
             '<div class="gap" style="flex-wrap:wrap">' +
               existingBtns +
               '<button type="button" class="btn btn-soft" data-action="shop-swap-cancel">Cancel</button>' +
@@ -8454,7 +8928,7 @@
         awakenShopHtml =
           '<div class="banner" style="margin-top:12px">' +
             '<div class="row" style="margin-bottom:8px">' +
-              '<strong>Choose an Item to Upgrade (26 Coins)</strong>' +
+              '<strong>Choose an Item to Upgrade (+)</strong>' +
               '<button type="button" class="btn btn-soft" data-action="shop-awaken-cancel">Cancel</button>' +
             '</div>' +
             '<div style="display:flex;flex-direction:column;gap:8px">' + awBtns + '</div>' +
@@ -8469,20 +8943,15 @@
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
             renderLivingSvgFx("room") +
             '<div class="boss-hero-content">' +
-              '<div class="row">' +
-                '<div>' +
-                  '<span class="tag gold">商店 · Shop</span>' +
-                  '<h3 style="margin:4px 0 0;color:#fff">Spend Run Coins (钱)</h3>' +
-                '</div>' +
-                '<span class="run-hud-stat shards">' + ico("gem") + '<span>钱 ' + run.shards + ' Coins</span></span>' +
-              '</div>' +
+              '<span class="tag gold">书阁 · Study Hall</span>' +
+              '<h3 style="margin:4px 0 0;color:#fff">Pick 1 Free Study Blessing</h3>' +
             '</div>' +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">Spend freely — 100% of total Coins earned this run still bank on victory (50% on defeat)!</div>' +
+          '<div class="small muted" style="margin-bottom:12px">Choose one item, upgrade, or recovery boost for your journey.</div>' +
           '<div class="shrine-grid">' + itemsHtml + '</div>' +
           swapHtml +
           awakenShopHtml +
-          '<button type="button" class="btn btn-primary" style="width:100%;margin-top:14px" data-action="room-leave">Leave Shop ' + ico("arrowRight") + '</button>' +
+          '<button type="button" class="btn btn-soft" style="width:100%;margin-top:14px" data-action="room-leave">Skip &amp; Continue ' + ico("arrowRight") + '</button>' +
         '</section>'
       );
     }
@@ -8512,15 +8981,15 @@
               '<h3 style="margin:4px 0 1px;color:#fff">Choose Your Treasure</h3>' +
             '</div>' +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">Open the chest for a guaranteed Rare/Mythic Item draft, or take a safe Coin &amp; 护盾 Shield stash.</div>' +
+          '<div class="small muted" style="margin-bottom:12px">Open the chest for a guaranteed Rare/Mythic Item draft, or take a full Recovery &amp; Shield supply.</div>' +
           '<div class="relic-grid">' +
             '<button type="button" class="relic-card rarity-mythic" data-action="treasure-open-relic">' +
               '<div class="relic-card-title">' + ico("chest") + '<span>Draft Rare / Mythic Item</span></div>' +
               '<div class="relic-card-desc">Choose 1 of 3 guaranteed Rare or Mythic Items!</div>' +
             '</button>' +
             '<button type="button" class="relic-card rarity-rare" data-action="treasure-take-shards">' +
-              '<div class="relic-card-title">' + ico("gem") + '<span>Claim Coin &amp; Shield Stash</span></div>' +
-              '<div class="relic-card-desc">Gain +28 Coins &amp; +1 护盾 Shield immediately.</div>' +
+              '<div class="relic-card-title">' + ico("heart") + '<span>Claim Rest &amp; Shield Stash</span></div>' +
+              '<div class="relic-card-desc">Restore +2 心 Hearts &amp; gain +2 护盾 Shield immediately.</div>' +
             '</button>' +
           '</div>' +
         '</section>'
@@ -8602,7 +9071,7 @@
                 '<h3 style="margin:4px 0 1px;color:#fff">字谜 · Character Riddle</h3>' +
               '</div>' +
             '</div>' +
-            '<div class="small muted" style="margin-bottom:10px">Solve 1 HSK ' + run.level + ' riddle to upgrade a random <strong>Item (+)</strong> (or +35 Coins if all are upgraded)!</div>' +
+            '<div class="small muted" style="margin-bottom:10px">Solve 1 HSK ' + run.level + ' riddle to upgrade a random <strong>Item (+)</strong> (or +1 Max Heart &amp; +1 Shield if all are upgraded)!</div>' +
             '<div class="run-prompt-box" style="margin-bottom:10px">' +
               (rd.subkind === "cloze"
                 ? '<div class="hanzi" style="font-size:22px;line-height:1.4">' + esc(rd.sentence) + '</div>' +
@@ -8647,8 +9116,8 @@
                 '<div class="relic-card-desc">Restore +2 心 Hearts &amp; gain +1 护盾 Shield.</div>' +
               '</button>' +
               '<button type="button" class="relic-card rarity-rare" data-action="mystery-spring-bottle">' +
-                '<div class="relic-card-title">' + ico("gem") + '<span>帮忙 Help at the Stall</span></div>' +
-                '<div class="relic-card-desc">Earn +20 Coins for later shops.</div>' +
+                '<div class="relic-card-title">' + ico("scroll") + '<span>记笔记 Study Notes</span></div>' +
+                '<div class="relic-card-desc">Gain +4 permanent Run DMG &amp; +1 Draft Reroll.</div>' +
               '</button>' +
             '</div>' +
           '</section>'
@@ -8656,7 +9125,7 @@
       }
 
       if (ev === "collector") {
-        var canTrade = run.shards >= 15 && !!my.collectorRelicId && !!RELICS[my.collectorRelicId];
+        var canTrade = !!my.collectorRelicId && !!RELICS[my.collectorRelicId];
         var swapCollectorHtml = "";
         if (my.swapCandidate && RELICS[my.swapCandidate]) {
           var colInc = RELICS[my.swapCandidate];
@@ -8667,7 +9136,7 @@
           swapCollectorHtml =
             '<div class="banner" style="margin-top:12px">' +
               '<strong>Item Slots Full (' + run.relics.length + '/' + run.relicCap + ')</strong>' +
-              '<div class="small muted" style="margin:4px 0 8px">Choose an Item to replace with <strong>' + esc(colInc.name) + '</strong> (15 Coins):</div>' +
+              '<div class="small muted" style="margin:4px 0 8px">Choose an Item to replace with <strong>' + esc(colInc.name) + '</strong>:</div>' +
               '<div class="gap" style="flex-wrap:wrap">' +
                 colExisting +
                 '<button type="button" class="btn btn-soft" data-action="mystery-collector-swap-cancel">Cancel</button>' +
@@ -8683,18 +9152,18 @@
               renderLivingSvgFx("room") +
               '<div class="boss-hero-content">' +
                 '<span class="tag gold">奇遇 · Surprise Event</span>' +
-                '<h3 style="margin:4px 0 1px;color:#fff">书商 · Bookshop Merchant</h3>' +
+                '<h3 style="margin:4px 0 1px;color:#fff">书友 · Bookshop Scholar</h3>' +
               '</div>' +
             '</div>' +
-            '<div class="small muted" style="margin-bottom:12px">A local bookshop owner offers a wrapped Rare/Mythic Item at a discount, or a friendly gift.</div>' +
+            '<div class="small muted" style="margin-bottom:12px">A fellow Mandarin scholar offers you a wrapped Rare/Mythic Item, or a steady study blessing.</div>' +
             '<div class="relic-grid">' +
               '<button type="button" class="relic-card rarity-mythic" data-action="mystery-collector-trade"' + (canTrade ? '' : ' disabled') + '>' +
-                '<div class="relic-card-title">' + ico("gem") + '<span>Trade 15 Coins</span></div>' +
-                '<div class="relic-card-desc">' + (canTrade ? 'Receive a guaranteed Rare or Mythic Item immediately!' : (run.shards < 15 ? 'Requires 15 Coins (you have ' + run.shards + ').' : 'All Rare & Mythic Items owned.')) + '</div>' +
+                '<div class="relic-card-title">' + ico("gem") + '<span>Accept Wrapped Book</span></div>' +
+                '<div class="relic-card-desc">' + (canTrade ? 'Receive a guaranteed Rare or Mythic Item immediately!' : 'All Rare & Mythic Items already owned.') + '</div>' +
               '</button>' +
               '<button type="button" class="relic-card" data-action="mystery-collector-gift">' +
-                '<div class="relic-card-title">' + ico("sparkle") + '<span>Accept Free Gift</span></div>' +
-                '<div class="relic-card-desc">Receive +14 Coins with no strings attached.</div>' +
+                '<div class="relic-card-title">' + ico("sparkle") + '<span>Accept Scholar Gift</span></div>' +
+                '<div class="relic-card-desc">Receive +1 护盾 Shield &amp; +1 Draft Reroll.</div>' +
               '</button>' +
             '</div>' +
             swapCollectorHtml +
@@ -8715,15 +9184,15 @@
               '<h3 style="margin:4px 0 1px;color:#fff">小考 · Pop Tone Quiz!</h3>' +
             '</div>' +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">A lively street crowd invites you to a surprise listening challenge! Accept for big Coins, or walk past quietly.</div>' +
+          '<div class="small muted" style="margin-bottom:12px">A lively street crowd invites you to a surprise listening challenge! Accept for a Rare/Mythic draft, or walk past quietly.</div>' +
           '<div class="relic-grid">' +
             '<button type="button" class="relic-card rarity-mythic" data-action="mystery-ambush-fight">' +
               '<div class="relic-card-title">' + ico("sword") + '<span>Accept Challenge!</span></div>' +
-              '<div class="relic-card-desc">Take the listening challenge for +24 bonus Coins &amp; an Item Draft!</div>' +
+              '<div class="relic-card-desc">Take the listening challenge for a guaranteed Rare / Mythic Item Draft!</div>' +
             '</button>' +
             '<button type="button" class="relic-card" data-action="mystery-ambush-slip">' +
               '<div class="relic-card-title">' + ico("shield") + '<span>Slip Past</span></div>' +
-              '<div class="relic-card-desc">' + (run.shield > 0 ? 'Spend 1 护盾 Shield to evade cleanly &amp; pocket +8 Coins.' : 'Slip past quietly without loot (+0 Coins).') + '</div>' +
+              '<div class="relic-card-desc">' + (run.shield > 0 ? 'Spend 1 护盾 Shield to slip past safely &amp; gain +1 Draft Reroll.' : 'Slip past quietly without reward.') + '</div>' +
             '</button>' +
           '</div>' +
         '</section>'
@@ -8754,7 +9223,7 @@
     }
 
     function renderDefeatView(run) {
-      var sum = run.summary || { bankedShards: 0, floorReached: run.floor || 1, accuracy: 0 };
+      var sum = run.summary || { floorReached: run.floor || 1, accuracy: 0, wordsReviewed: run.stats.correct || 0 };
       var hasMissed = run.missedWords && run.missedWords.length > 0;
       var wasEndless = !!sum.wasEndless || run.endlessCycle > 0;
       var runTotalFloors = getRunTotalFloors(run);
@@ -8762,8 +9231,8 @@
         ? ('Endless Ended · Floor ' + sum.floorReached)
         : ('Run Ended · Floor ' + sum.floorReached + '/' + runTotalFloors);
       var preserveMsg = sum.victoryPreserved
-        ? ('Your original Level Victory, Difficulty unlock, XP, SM-2 progress, and +' + sum.bankedShards + ' bonus Endless Coins are safely preserved!')
-        : ('Your XP, SM-2 progress, 优 Seals, and ' + sum.bankedShards + ' banked Coins are safely preserved.');
+        ? 'Your original Level Victory, Difficulty unlock, XP, SM-2 progress, and 优 Seals are all safely preserved!'
+        : 'Your XP, SM-2 progress, and 优 Seals are all safely preserved.';
       return (
         '<section class="run-panel">' +
           '<span class="tag' + (wasEndless ? ' gold' : '') + '">' + esc(floorBadge) + '</span>' +
@@ -8772,7 +9241,7 @@
           '<div class="gap" style="margin:12px 0;flex-wrap:wrap">' +
             '<span class="run-hud-stat">Accuracy: ' + sum.accuracy + '%</span>' +
             '<span class="run-hud-stat">Best Combo: ' + run.stats.maxCombo + '</span>' +
-            '<span class="run-hud-stat shards">+' + sum.bankedShards + ' Coins Banked</span>' +
+            '<span class="run-hud-stat">Words Practiced: ' + (sum.wordsReviewed || run.stats.correct || 0) + '</span>' +
           '</div>' +
           '<h3 style="margin:12px 0 8px">Words To Practice</h3>' +
           renderMissedCodexList(run.missedWords) +
@@ -8788,7 +9257,7 @@
     }
 
     function renderVictoryView(run) {
-      var sum = run.summary || { bankedShards: 0, clearBonus: 0, xpGain: 35, accuracy: 100 };
+      var sum = run.summary || { xpGain: 35, accuracy: 100, wordsReviewed: run.stats.correct || 0 };
       var nextAsc = run.ascension + 1;
       var nextLock = nextAsc <= 5 ? getAscensionLockState(run.level, nextAsc) : { unlocked: false };
       var hasMissed = run.missedWords && run.missedWords.length > 0;
@@ -8802,11 +9271,11 @@
           '<img class="lobby-boss-bg" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
           '<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">' +
             '<span class="tag gold">' + ico("trophy") + (sum.isEndlessVictory ? (' Endless Floor ' + sum.floorReached + ' Cleared') : (' Level Cleared · A' + run.ascension)) + '</span>' +
-            (sum.dailyBonus ? '<span class="tag gold">' + ico("calendar") + ' Daily Clear (+40 Coins · +35 XP)</span>' : '') +
+            (sum.dailyBonus ? '<span class="tag gold">' + ico("calendar") + ' Daily Clear (+35 Bonus XP)</span>' : '') +
             (sum.earnedCert ? '<span class="tag gold">' + ico("seal") + ' Certification Seal Stamped!</span>' : '') +
           '</div>' +
           '<h2 style="margin:8px 0 4px">' + esc(sum.isEndlessVictory ? ("Endless Cycle " + run.endlessCycle + " Cleared!") : (realm.boss.name + " Passed!")) + '</h2>' +
-          '<div class="small muted">+' + sum.xpGain + ' XP · +' + sum.bankedShards + ' Coins banked (includes +' + sum.clearBonus + ' Boss Bonus)</div>' +
+          '<div class="small muted">+' + sum.xpGain + ' XP · ' + (sum.wordsReviewed || run.stats.correct || 0) + ' Mandarin prompts mastered</div>' +
           '<div class="gap" style="margin:12px 0;flex-wrap:wrap">' +
             '<span class="run-hud-stat">Accuracy: ' + sum.accuracy + '%</span>' +
             '<span class="run-hud-stat">Best Combo: ' + run.stats.maxCombo + '</span>' +
@@ -8841,6 +9310,8 @@
         html = renderMapView(run);
       } else if (run.phase === "combat") {
         html = renderCombatView(run);
+      } else if (run.phase === "blitz") {
+        html = renderBlitzView(run);
       } else if (run.phase === "relic_draft") {
         html = renderRelicDraftView(run);
       } else if (run.phase === "story") {
@@ -8966,6 +9437,37 @@
         return;
       }
 
+      if (action === "pick-focus") {
+        lobbyUi.selectedUnit = btn.getAttribute("data-unit") || "all";
+        safeApi.haptic("tap");
+        render();
+        return;
+      }
+
+      if (action === "toggle-flow-mode") {
+        var nextFlow = !isFastFlowEnabled();
+        setFastFlowEnabled(nextFlow);
+        safeApi.haptic("tap");
+        safeApi.showToast(nextFlow ? "Fast Flow ON — auto-picks optimal stance" : "Tactical Mode — manual stance choice");
+        if (run && run.phase === "combat" && run.combat && !run.combat.feedback) {
+          if (nextFlow && !run.combat.prompt) {
+            var autoSt = chooseAutoStance(run, run.combat);
+            buildPromptForStance(run, autoSt);
+            saveRuns();
+            render();
+            autoPlayPromptAudio(run);
+            return;
+          } else if (!nextFlow && run.combat.prompt && run.combat.prompt.kind !== "scout" && run.combat.prompt.kind !== "boss_seal") {
+            pauseTimers();
+            run.combat.prompt = null;
+            run.combat.selectedStance = null;
+            saveRuns();
+          }
+        }
+        render();
+        return;
+      }
+
       if (action === "pick-asc") {
         var asc = Number(btn.getAttribute("data-asc")) || 0;
         var lock = getAscensionLockState(currentLevel, asc);
@@ -8989,7 +9491,12 @@
 
       if (action === "start-run") {
         var selAsc = lobbyUi.selectedAscByLevel[currentLevel] || 0;
-        startNewRun(currentLevel, lobbyUi.selectedStyle, selAsc, lobbyUi.dailyMode ? { isDaily: true, dailyDate: getLocalDateKey() } : null);
+        var runOpts = { focusUnit: lobbyUi.selectedUnit || "all" };
+        if (lobbyUi.dailyMode) {
+          runOpts.isDaily = true;
+          runOpts.dailyDate = getLocalDateKey();
+        }
+        startNewRun(currentLevel, lobbyUi.selectedStyle, selAsc, runOpts);
         return;
       }
 
@@ -9012,16 +9519,15 @@
         if (!up) return;
         var curLv = meta.upgrades[upId] || 0;
         if (curLv >= up.max) return;
-        var cost = up.costs[curLv];
-        if (meta.shards < cost) {
-          safeApi.showToast("Need " + cost + " Coins");
+        var ms = getUpgradeMilestoneStatus(up, curLv);
+        if (!ms.unlocked) {
+          safeApi.showToast("Milestone: " + ms.label);
           return;
         }
-        meta.shards -= cost;
         meta.upgrades[upId] = curLv + 1;
         saveMeta();
         safeApi.haptic("ok");
-        safeApi.showToast("Upgraded: " + up.name + " (" + meta.upgrades[upId] + "/" + up.max + ")");
+        safeApi.showToast("Unlocked: " + up.name + " (" + meta.upgrades[upId] + "/" + up.max + ")");
         render();
         return;
       }
@@ -9069,14 +9575,11 @@
 
       if (action === "abandon-confirm") {
         safeApi.haptic("tap");
-        var earnedSoFar = Math.max(0, Number(run.totalShardsEarned) || 0);
-        var unbankedEarned = run.victoryBanked ? Math.max(0, earnedSoFar - (run.shardsAlreadyBanked || 0)) : earnedSoFar;
-        var halfBank = Math.floor(unbankedEarned * 0.5);
         var confirmHtml =
           '<div style="padding:4px 2px">' +
             '<span class="tag">Abandon Run</span>' +
             '<h3 style="margin:8px 0 4px">Leave ' + esc(REALM_META[run.level].name) + '?</h3>' +
-            '<div class="small muted" style="margin-bottom:14px">Your XP, SM-2 records, and permanent Coins are always safe. Half of total Coins earned this run (+' + halfBank + ') will be banked.</div>' +
+            '<div class="small muted" style="margin-bottom:14px">Your XP, SM-2 review progress, 优 Seals, and Study Milestones are always safe.</div>' +
             '<div class="row" style="gap:8px">' +
               '<button type="button" class="btn btn-soft" style="flex:1" id="runCancelAbandon">Keep Playing</button>' +
               '<button type="button" class="btn btn-primary" style="flex:1" id="runDoAbandon">Abandon Run</button>' +
@@ -9093,13 +9596,9 @@
               safeApi.closeSheet();
               pauseTimers();
               inspectedMapNodeId = null;
-              if (halfBank > 0) {
-                meta.shards += halfBank;
-                saveMeta();
-              }
               setRun(null, currentLevel);
               safeApi.refreshBadges();
-              safeApi.showToast("Run abandoned" + (halfBank > 0 ? " (+" + halfBank + " Coins banked)" : ""));
+              safeApi.showToast("Run abandoned");
               render();
             });
           },
@@ -9136,8 +9635,9 @@
       }
 
       // ---- Combat Actions ----
-      if (action === "pick-stance" && run.combat && !run.combat.feedback && !run.combat.prompt) {
+      if (action === "pick-stance" && run.combat && !run.combat.feedback && (!run.combat.prompt || (run.combat.prompt.kind !== "scout" && run.combat.prompt.kind !== "boss_seal"))) {
         var chosenStance = btn.getAttribute("data-stance") || "strike";
+        pauseTimers();
         safeApi.haptic("tap");
         safeApi.playSfx("stance");
         var builtPrompt = buildPromptForStance(run, chosenStance);
@@ -9230,15 +9730,16 @@
           }
           var extraParts = [];
           var parryExtraRelics = [];
+          var compassShield = 0;
           if (p.isSandhi && hasRelic(run, "sandhi_compass")) {
-            var sc = addRunShards(run, 4);
+            compassShield = 1;
             parryExtraRelics.push("sandhi_compass");
-            extraParts.push("罗盘 Compass" + (isAwakened(run, "sandhi_compass") ? "+" : "") + " +" + sc + " Coins");
+            extraParts.push("罗盘 Compass" + (isAwakened(run, "sandhi_compass") ? "+" : "") + " +1 护盾 Shield");
           }
           var isHeavyIntent = !!(run.combat.enemy.nextIntent && run.combat.enemy.nextIntent.isHeavy);
-          var guardShield = 0;
+          var guardShield = compassShield;
           if (p.stance === "guard") {
-            guardShield = isHeavyIntent ? 2 : 1;
+            guardShield += isHeavyIntent ? 2 : 1;
             if (isHeavyIntent) extraParts.push("Countered Heavy!");
           }
           var calc = calcCombatDamage(buildCombatCalcParams(run, {
@@ -9366,15 +9867,24 @@
             blindGamble: usedBlindGamble
           }));
           var extraClozeNote = "";
+          var phExtraCombo = 0;
+          var phExtraShield = 0;
           if (usedBlindGamble) {
-            var phShards = addRunShards(run, isAwakened(run, "phoenix_scroll") ? 12 : 8);
-            extraClozeNote = "锦囊 Blind Gamble +" + phShards + " Coins!";
+            if (isAwakened(run, "phoenix_scroll")) {
+              phExtraShield = 1;
+              extraClozeNote = "锦囊 Blind Gamble +1 护盾 Shield!";
+            } else {
+              phExtraCombo = 1;
+              extraClozeNote = "锦囊 Blind Gamble +1 Combo!";
+            }
           }
           // Scaffold-aware SM-2: pinyin_lantern -> "hard"; unassisted Hanzi recall -> "good"; voluntary blind gamble -> "easy"
           var clozeOutcome = usedLantern ? "hard" : (usedBlindGamble ? "easy" : "good");
           applyCombatHit(run, cCalc, cp.word, extraClozeNote, clozeOutcome, {
             moveType: "cloze",
             stance: cp.stance,
+            extraCombo: phExtraCombo,
+            shieldGain: phExtraShield,
             extraProccedRelics: usedBlindGamble ? ["phoenix_scroll"] : [],
             isDue: cp.isDue,
             isEcho: cp.isEcho
@@ -9422,6 +9932,92 @@
         return;
       }
 
+      // ---- Match-Pairs Speed Blitz Actions ----
+      if ((action === "blitz-pick-zh" || action === "blitz-pick-en") && run.phase === "blitz" && run.blitz && !run.blitz.done) {
+        var bl = run.blitz;
+        var bKey = btn.getAttribute("data-key");
+        if (!bKey || (bl.matchedKeys || []).indexOf(bKey) !== -1) return;
+        bl.wrongPair = null;
+        if (action === "blitz-pick-zh") {
+          bl.selectedZh = (bl.selectedZh === bKey) ? null : bKey;
+          if (bl.selectedZh) {
+            safeApi.haptic("tap");
+            safeApi.speak(bKey);
+          }
+        } else {
+          bl.selectedEn = (bl.selectedEn === bKey) ? null : bKey;
+          if (bl.selectedEn) safeApi.haptic("tap");
+        }
+
+        if (bl.selectedZh && bl.selectedEn) {
+          var zKey = bl.selectedZh;
+          var eKey = bl.selectedEn;
+          var matchedObj = (bl.pairs || []).find(function (p) { return p.h === zKey; });
+          run.stats.attempts += 1;
+          if (zKey === eKey) {
+            bl.matchedKeys.push(zKey);
+            bl.combo = (bl.combo || 0) + 1;
+            if (bl.combo > (bl.maxCombo || 0)) bl.maxCombo = bl.combo;
+            if (bl.combo > run.stats.maxCombo) run.stats.maxCombo = bl.combo;
+            run.stats.correct += 1;
+            run.totalTurns = (run.totalTurns || 0) + 1;
+            recordCombatResult(zKey, "good");
+            bl.selectedZh = null;
+            bl.selectedEn = null;
+            safeApi.haptic("ok");
+            safeApi.playSfx("hit");
+            if (bl.matchedKeys.length >= (bl.pairs || []).length) {
+              bl.done = true;
+              var blNoteParts = ["+12 XP"];
+              if ((bl.misses || 0) <= 1) {
+                if ((run.shield || 0) < MAX_SHIELD) {
+                  run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+                  lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: 1, shieldBroken: false };
+                  blNoteParts.push("+1 护盾 Shield (Clean Blitz!)");
+                } else {
+                  run.bonusDmg = (run.bonusDmg || 0) + 2;
+                  blNoteParts.push("+2 Run DMG (Shield Full!)");
+                }
+              }
+              bl.rewardNote = blNoteParts.join(" · ");
+              safeApi.earnXp(12, "+12 XP · Match Blitz", rootEl, "blitz_" + run.id + "_" + run.currentNodeId);
+              safeApi.haptic("celebrate");
+              safeApi.playSfx("win");
+            }
+          } else {
+            bl.misses = (bl.misses || 0) + 1;
+            bl.combo = 0;
+            bl.wrongPair = { zh: zKey, en: eKey };
+            bl.selectedZh = null;
+            bl.selectedEn = null;
+            recordCombatResult(zKey, "miss");
+            if (matchedObj) {
+              recordMissedWord(run, matchedObj);
+              enqueueEchoWord(run, zKey, 1, 2, "miss", "meaning");
+            }
+            safeApi.haptic("err");
+            safeApi.playSfx("err");
+          }
+        }
+        saveRuns();
+        render();
+        return;
+      }
+
+      if (action === "blitz-finish" && run.phase === "blitz" && run.blitz && run.blitz.done) {
+        var cleanBlitz = (run.blitz.misses || 0) <= 1;
+        run.blitz = null;
+        safeApi.haptic("relic");
+        safeApi.playSfx("relic");
+        openRelicDraft(run, {
+          isBlitz: true,
+          defeatedName: "配对 Match Blitz",
+          cleanRewardText: cleanBlitz ? "Clean Blitz Bonus" : "",
+          highTier: false
+        });
+        return;
+      }
+
       // ---- Relic Draft Actions ----
       if (action === "draft-pick" && run.draft) {
         var pickId = btn.getAttribute("data-relic");
@@ -9455,9 +10051,20 @@
       }
 
       if (action === "draft-skip" && run.draft) {
-        var skipGain = addRunShards(run, 8);
+        var skipMsg = "Skipped draft";
+        if (run.hp < run.maxHp) {
+          run.hp = Math.min(run.maxHp, run.hp + 1);
+          skipMsg = "Skipped draft (+1 Heart)";
+        } else if ((run.shield || 0) < MAX_SHIELD) {
+          run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+          lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: 1, shieldBroken: false };
+          skipMsg = "Skipped draft (+1 护盾 Shield)";
+        } else {
+          run.bonusDmg = (run.bonusDmg || 0) + 2;
+          skipMsg = "Skipped draft (+2 Run DMG)";
+        }
         safeApi.haptic("tap");
-        safeApi.showToast("Skipped draft (+" + skipGain + " Coins)");
+        safeApi.showToast(skipMsg);
         finishNodeAndReturnToMap(run);
         return;
       }
@@ -9497,25 +10104,21 @@
         if (rew.hp) {
           if (rew.hp > 0) {
             run.hp = Math.min(run.maxHp, run.hp + rew.hp);
-            notes.push("+" + rew.hp + " HP");
+            notes.push("+" + rew.hp + " Heart");
           } else {
             run.hp = Math.max(1, run.hp + rew.hp);
-            notes.push(rew.hp + " HP");
+            notes.push(rew.hp + " Heart");
           }
-        }
-        if (rew.shards) {
-          var sg = addRunShards(run, rew.shards);
-          notes.push("+" + sg + " Coins");
         }
         if (choice.correct && !run.story.usedEnglish) {
           run.story.pureReadingBonus = true;
-          var prShards = addRunShards(run, 8);
+          run.bonusDmg = (run.bonusDmg || 0) + 2;
           var prevSh = run.shield;
           run.shield = Math.min(MAX_SHIELD, run.shield + 1);
           if (run.shield > prevSh) {
             lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: run.shield - prevSh, shieldBroken: false };
           }
-          notes.push("Pure Reading Bonus (+" + prShards + " Coins" + (run.shield > prevSh ? ", +1 护盾 Shield" : "") + ")");
+          notes.push("Pure Reading Bonus (+2 Run DMG" + (run.shield > prevSh ? ", +1 护盾 Shield" : "") + ")");
         }
         var sXp = choice.correct ? 12 : 5;
         safeApi.earnXp(sXp, "+" + sXp + " XP", btn, "story_" + stData.id + "_" + run.id);
@@ -9616,8 +10219,8 @@
           safeApi.playSfx("awaken");
           safeApi.showToast("Item Upgraded: " + (awRelic ? awRelic.name : awRid) + "+!");
         } else {
-          var consShards = addRunShards(run, 8);
-          run.shrine.resultNote = "Upgrade check missed (" + (awWord ? (awWord.h + " = " + awWord.m) : "") + ") — gathered +" + consShards + " Coins instead.";
+          run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+          run.shrine.resultNote = "Upgrade check missed (" + (awWord ? (awWord.h + " = " + awWord.m) : "") + ") — gained +1 护盾 Shield instead.";
           safeApi.haptic("err");
           safeApi.playSfx("err");
         }
@@ -9648,8 +10251,8 @@
               safeApi.playSfx("awaken");
               safeApi.showToast("Item Upgraded: " + (awRelic2 ? awRelic2.name : awRid2) + "+!");
             } else {
-              var cons2 = addRunShards(run, 8);
-              run.shrine.resultNote = "Trace scored " + res.score + "% (needed 60%+) — gathered +" + cons2 + " Coins instead.";
+              run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+              run.shrine.resultNote = "Trace scored " + res.score + "% (needed 60%+) — gained +1 护盾 Shield instead.";
               safeApi.haptic("err");
               safeApi.playSfx("err");
             }
@@ -9715,10 +10318,11 @@
         if (run.shrine.idx >= run.shrine.words.length) {
           run.shrine.mode = "done";
           var allRight = run.shrine.hits === run.shrine.words.length;
-          var sg2 = addRunShards(run, allRight ? 25 : 10);
-          var dmgBoost = allRight ? 3 : 1;
+          var dmgBoost = allRight ? 4 : 2;
           run.bonusDmg += dmgBoost;
-          run.shrine.resultNote = "Reviewed " + run.shrine.hits + "/" + run.shrine.words.length + " words — earned +" + sg2 + " Coins & +" + dmgBoost + " Run DMG!";
+          var shBeforeSr = run.shield || 0;
+          if (allRight) run.shield = Math.min(MAX_SHIELD, shBeforeSr + 1);
+          run.shrine.resultNote = "Reviewed " + run.shrine.hits + "/" + run.shrine.words.length + " words — earned +" + dmgBoost + " Run DMG" + (run.shield > shBeforeSr ? " & +1 护盾 Shield!" : "!");
           safeApi.haptic("celebrate");
         } else {
           prepareShrineQuestion(run);
@@ -9728,11 +10332,11 @@
         return;
       }
 
-      // ---- Shop Actions ----
-      if (action === "shop-buy" && run.shop) {
+      // ---- Study Hall (Free 1-Pick) Actions ----
+      if (action === "shop-buy" && run.shop && !run.shop.resolved) {
         var itemId = btn.getAttribute("data-item");
         var item = run.shop.items.find(function (x) { return x.id === itemId; });
-        if (!item || item.bought || run.shards < item.cost) return;
+        if (!item || item.bought) return;
         if (item.kind === "awaken_service") {
           var unawList = (run.relics || []).filter(function (id) { return RELICS[id] && !isAwakened(run, id); });
           if (!unawList.length) {
@@ -9760,67 +10364,78 @@
             return;
           }
           if (run.relics.length >= run.relicCap) {
-            run.shop.swapCandidate = { itemId: item.id, relicId: rolledId, cost: item.cost };
+            run.shop.swapCandidate = { itemId: item.id, relicId: rolledId };
             run.shop.awakenOpen = false;
             safeApi.haptic("tap");
             saveRuns();
             render();
             return;
           }
-          run.shards -= item.cost;
           item.bought = true;
+          run.shop.resolved = true;
           run.shop.swapCandidate = null;
           equipRelic(run, rolledId);
           var rObj = RELICS[rolledId];
+          run.shop.resultNote = "礼盒 Mystery Box granted " + rObj.name + " (" + (rObj.rarity === "mythic" ? "Mythic" : "Rare") + ")!";
           safeApi.haptic("celebrate");
           safeApi.playSfx("relic");
-          safeApi.showToast("礼盒 Mystery Box: " + rObj.name + " (" + (rObj.rarity === "mythic" ? "Mythic" : "Rare") + ")!");
           saveRuns();
           render();
           return;
         }
         if (item.kind === "relic" && run.relics.length >= run.relicCap) {
-          run.shop.swapCandidate = { itemId: item.id, relicId: item.relicId, cost: item.cost };
+          run.shop.swapCandidate = { itemId: item.id, relicId: item.relicId };
           run.shop.awakenOpen = false;
           safeApi.haptic("tap");
           saveRuns();
           render();
           return;
         }
-        run.shards -= item.cost;
         item.bought = true;
+        run.shop.resolved = true;
         run.shop.swapCandidate = null;
         run.shop.awakenOpen = false;
-        if (item.kind === "relic") equipRelic(run, item.relicId);
-        else if (item.kind === "shield") {
-          var prevShopSh = run.shield;
-          run.shield = Math.min(MAX_SHIELD, run.shield + 1);
-          if (run.shield > prevShopSh) {
-            lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: run.shield - prevShopSh, shieldBroken: false };
+        if (item.kind === "relic") {
+          equipRelic(run, item.relicId);
+          run.shop.resultNote = "Equipped " + (RELICS[item.relicId] ? RELICS[item.relicId].name : item.name) + "!";
+        } else if (item.kind === "heal") {
+          var hpBShop = run.hp;
+          run.hp = Math.min(run.maxHp, run.hp + 2);
+          var shBShop = run.shield || 0;
+          run.shield = Math.min(MAX_SHIELD, shBShop + 1);
+          if (run.shield > shBShop) {
+            lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: run.shield - shBShop, shieldBroken: false };
           }
-          safeApi.haptic("shield"); safeApi.playSfx("shield"); safeApi.showToast("+1 护盾 Shield");
+          run.shop.resultNote = "Restored +" + (run.hp - hpBShop) + " Hearts" + (run.shield > shBShop ? " & +1 护盾 Shield!" : "!");
+          safeApi.haptic("ok");
+          safeApi.playSfx("heal");
+        } else if (item.kind === "reroll") {
+          run.bonusDmg = (run.bonusDmg || 0) + 3;
+          run.rerollsLeft += 1;
+          run.shop.resultNote = "Gained +3 Run DMG & +1 Draft Reroll!";
+          safeApi.haptic("ok");
+          safeApi.playSfx("relic");
         }
-        else if (item.kind === "heal") { run.hp = Math.min(run.maxHp, run.hp + 2); safeApi.haptic("ok"); safeApi.playSfx("heal"); safeApi.showToast("Restored +2 心 Hearts"); }
-        else if (item.kind === "reroll") { run.rerollsLeft += 1; safeApi.haptic("ok"); safeApi.playSfx("buy"); safeApi.showToast("+1 Draft Reroll"); }
         saveRuns();
         render();
         return;
       }
 
-      if (action === "shop-swap" && run.shop && run.shop.swapCandidate) {
+      if (action === "shop-swap" && run.shop && run.shop.swapCandidate && !run.shop.resolved) {
         var swIdx = Number(btn.getAttribute("data-idx"));
         var cand = run.shop.swapCandidate;
         var swItem = run.shop.items.find(function (x) { return x.id === cand.itemId; });
         var targetRelicId = cand.relicId || (swItem && (swItem.rolledRelicId || swItem.relicId));
-        if (!swItem || swItem.bought || run.shards < swItem.cost || !targetRelicId) {
+        if (!swItem || swItem.bought || !targetRelicId) {
           run.shop.swapCandidate = null;
           saveRuns();
           render();
           return;
         }
-        run.shards -= swItem.cost;
         swItem.bought = true;
+        run.shop.resolved = true;
         equipRelic(run, targetRelicId, swIdx);
+        run.shop.resultNote = "Equipped " + (RELICS[targetRelicId] ? RELICS[targetRelicId].name : targetRelicId) + "!";
         run.shop.swapCandidate = null;
         saveRuns();
         render();
@@ -9835,22 +10450,22 @@
         return;
       }
 
-      if (action === "shop-awaken-pick" && run.shop && run.shop.awakenOpen) {
+      if (action === "shop-awaken-pick" && run.shop && run.shop.awakenOpen && !run.shop.resolved) {
         var awItem = run.shop.items.find(function (x) { return x.kind === "awaken_service"; });
         var pickAwRid = btn.getAttribute("data-relic");
-        if (!awItem || awItem.bought || run.shards < awItem.cost || !pickAwRid || !RELICS[pickAwRid] || isAwakened(run, pickAwRid)) {
+        if (!awItem || awItem.bought || !pickAwRid || !RELICS[pickAwRid] || isAwakened(run, pickAwRid)) {
           run.shop.awakenOpen = false;
           saveRuns();
           render();
           return;
         }
-        run.shards -= awItem.cost;
         awItem.bought = true;
+        run.shop.resolved = true;
         run.shop.awakenOpen = false;
         awakenRelic(run, pickAwRid);
+        run.shop.resultNote = "Upgraded " + RELICS[pickAwRid].name + "+! " + (RELICS[pickAwRid].awakeDesc || "");
         safeApi.haptic("awaken");
         safeApi.playSfx("awaken");
-        safeApi.haptic("celebrate");
         safeApi.showToast("Upgraded " + RELICS[pickAwRid].name + "+!");
         saveRuns();
         render();
@@ -9881,17 +10496,18 @@
       }
 
       if (action === "treasure-take-shards" && run.treasure && !run.treasure.resolved) {
-        var trGain = addRunShards(run, 28);
+        var trPrevHp = run.hp;
+        run.hp = Math.min(run.maxHp, run.hp + 2);
         var trPrevSh = run.shield;
-        run.shield = Math.min(MAX_SHIELD, run.shield + 1);
+        run.shield = Math.min(MAX_SHIELD, run.shield + 2);
         if (run.shield > trPrevSh) {
           lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: run.shield - trPrevSh, shieldBroken: false };
         }
         run.treasure.resolved = true;
         run.treasure.mode = "done";
-        run.treasure.resultNote = "Claimed +" + trGain + " Coins" + (run.shield > trPrevSh ? " & +1 护盾 Shield!" : " (Shield full)!");
+        run.treasure.resultNote = "Restored +" + (run.hp - trPrevHp) + " Hearts & +" + (run.shield - trPrevSh) + " 护盾 Shield!";
         safeApi.haptic("relic");
-        safeApi.playSfx("relic");
+        safeApi.playSfx("heal");
         saveRuns();
         render();
         return;
@@ -9916,9 +10532,10 @@
       }
 
       if (action === "mystery-spring-bottle" && run.mystery && !run.mystery.resolved) {
-        var spShards = addRunShards(run, 20);
+        run.bonusDmg = (run.bonusDmg || 0) + 4;
+        run.rerollsLeft = (run.rerollsLeft || 0) + 1;
         run.mystery.resolved = true;
-        run.mystery.resultNote = "Helped out at the tea stall and earned +" + spShards + " Coins!";
+        run.mystery.resultNote = "Jotted down sharp study notes: +4 Run DMG & +1 Draft Reroll!";
         safeApi.haptic("relic");
         safeApi.playSfx("relic");
         saveRuns();
@@ -9944,7 +10561,10 @@
         }
         if (rw && rw.h) {
           recordCombatResult(rw.h, rOk ? "good" : "miss");
-          if (!rOk) recordMissedWord(run, rw);
+          if (!rOk) {
+            recordMissedWord(run, rw);
+            enqueueEchoWord(run, rw.h, 1, 2, "miss", rd.subkind || "meaning");
+          }
         }
         run.mystery.resolved = true;
         if (rOk) {
@@ -9959,14 +10579,16 @@
             safeApi.playSfx("awaken");
             safeApi.showToast("Item Upgraded: " + (awObj ? awObj.name : pickAw) + "+!");
           } else {
-            var rdGain = addRunShards(run, 35);
-            run.mystery.resultNote = "All equipped Items already upgraded — rewarded +" + rdGain + " Coins!";
+            run.maxHp += 1;
+            run.hp = Math.min(run.maxHp, run.hp + 1);
+            run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+            run.mystery.resultNote = "All equipped Items already upgraded — rewarded +1 Max Heart & +1 护盾 Shield!";
             safeApi.haptic("celebrate");
             safeApi.playSfx("relic");
           }
         } else {
-          var rdCons = addRunShards(run, 8);
-          run.mystery.resultNote = "Consolation +" + rdCons + " Coins — study the word-by-word breakdown below!";
+          run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+          run.mystery.resultNote = "+1 护盾 Shield consolation — study the breakdown below (queued for Review Echo)!";
           safeApi.haptic("err");
           safeApi.playSfx("err");
         }
@@ -9978,7 +10600,7 @@
 
       if (action === "mystery-collector-trade" && run.mystery && !run.mystery.resolved) {
         var colRelId = run.mystery.collectorRelicId;
-        if (!colRelId || !RELICS[colRelId] || run.shards < 15) return;
+        if (!colRelId || !RELICS[colRelId]) return;
         if (run.relics.length >= run.relicCap) {
           run.mystery.swapCandidate = colRelId;
           safeApi.haptic("tap");
@@ -9986,12 +10608,11 @@
           render();
           return;
         }
-        run.shards -= 15;
         equipRelic(run, colRelId);
         var crObj = RELICS[colRelId];
         run.mystery.resolved = true;
         run.mystery.swapCandidate = null;
-        run.mystery.resultNote = "Traded 15 Coins for " + crObj.name + " (" + (crObj.rarity === "mythic" ? "Mythic" : "Rare") + ")!";
+        run.mystery.resultNote = "Received " + crObj.name + " (" + (crObj.rarity === "mythic" ? "Mythic" : "Rare") + ") from the bookshop scholar!";
         lastHudFeedback = { proccedRelics: [colRelId], proccedSynergies: [], hpLost: 0, shieldGained: 0, shieldBroken: false };
         saveRuns();
         render();
@@ -10001,18 +10622,17 @@
       if (action === "mystery-collector-swap" && run.mystery && run.mystery.swapCandidate) {
         var colSwIdx = Number(btn.getAttribute("data-idx"));
         var colTarget = run.mystery.swapCandidate;
-        if (!colTarget || !RELICS[colTarget] || run.shards < 15) {
+        if (!colTarget || !RELICS[colTarget]) {
           run.mystery.swapCandidate = null;
           saveRuns();
           render();
           return;
         }
-        run.shards -= 15;
         equipRelic(run, colTarget, colSwIdx);
         var crObj2 = RELICS[colTarget];
         run.mystery.resolved = true;
         run.mystery.swapCandidate = null;
-        run.mystery.resultNote = "Traded 15 Coins for " + crObj2.name + " (" + (crObj2.rarity === "mythic" ? "Mythic" : "Rare") + ")!";
+        run.mystery.resultNote = "Received " + crObj2.name + " (" + (crObj2.rarity === "mythic" ? "Mythic" : "Rare") + ") from the bookshop scholar!";
         lastHudFeedback = { proccedRelics: [colTarget], proccedSynergies: [], hpLost: 0, shieldGained: 0, shieldBroken: false };
         saveRuns();
         render();
@@ -10028,10 +10648,15 @@
       }
 
       if (action === "mystery-collector-gift" && run.mystery && !run.mystery.resolved) {
-        var giftGain = addRunShards(run, 14);
+        var shColB = run.shield || 0;
+        run.shield = Math.min(MAX_SHIELD, shColB + 1);
+        run.rerollsLeft = (run.rerollsLeft || 0) + 1;
+        if (run.shield > shColB) {
+          lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: 1, shieldBroken: false };
+        }
         run.mystery.resolved = true;
         run.mystery.swapCandidate = null;
-        run.mystery.resultNote = "The bookshop merchant smiled and gifted you +" + giftGain + " Coins!";
+        run.mystery.resultNote = "The scholar gifted you +1 护盾 Shield & +1 Draft Reroll!";
         safeApi.haptic("ok");
         safeApi.playSfx("relic");
         saveRuns();
@@ -10044,23 +10669,22 @@
         if (!ambNode) return;
         safeApi.haptic("tap");
         safeApi.playSfx("node");
-        startCombatForNode(run, ambNode, { enemyTypeOverride: "ambush", bonusShards: 24 });
+        startCombatForNode(run, ambNode, { enemyTypeOverride: "ambush", bonusRareDraft: true });
         return;
       }
 
       if (action === "mystery-ambush-slip" && run.mystery && !run.mystery.resolved) {
         var spentShield = false;
-        var slipGain = 0;
         if (run.shield > 0) {
           run.shield -= 1;
           spentShield = true;
-          slipGain = addRunShards(run, 8);
+          run.rerollsLeft = (run.rerollsLeft || 0) + 1;
           lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: 0, shieldBroken: true };
         }
         run.mystery.resolved = true;
         run.mystery.resultNote = spentShield
-          ? ("Used 1 护盾 Shield to slip past safely & pocketed +" + slipGain + " Coins!")
-          : "Slipped past quietly without loot.";
+          ? "Used 1 护盾 Shield to slip past safely & gained +1 Draft Reroll!"
+          : "Slipped past quietly without reward.";
         safeApi.haptic(spentShield ? "shield" : "tap");
         safeApi.playSfx(spentShield ? "shield" : "tap");
         saveRuns();
@@ -10095,7 +10719,11 @@
       if (action === "retry-run") {
         var retryStyle = run.style || lobbyUi.selectedStyle;
         var retryAsc = run.ascension || 0;
-        var retryOpts = run.isDaily ? { isDaily: true, dailyDate: run.dailyDate || getLocalDateKey() } : null;
+        var retryOpts = { focusUnit: run.focusUnit || "all" };
+        if (run.isDaily) {
+          retryOpts.isDaily = true;
+          retryOpts.dailyDate = run.dailyDate || getLocalDateKey();
+        }
         startNewRun(currentLevel, retryStyle, retryAsc, retryOpts);
         return;
       }
@@ -10132,6 +10760,7 @@
       run.currentNodeId = prevNode ? prevNode.id : null;
       run.floor = prevNode ? prevNode.floor : 0;
       run.story = null;
+      run.blitz = null;
       run.shrine = null;
       run.shop = null;
       run.pactRoom = null;
@@ -10193,6 +10822,17 @@
         return true;
       }
 
+      if (run.phase === "blitz") {
+        if (run.blitz && !run.blitz.done && (!run.blitz.matchedKeys || run.blitz.matchedKeys.length === 0) && !(run.blitz.misses > 0)) {
+          stepBackToMapFromRoom(run);
+        } else if (run.blitz && run.blitz.done) {
+          finishNodeAndReturnToMap(run);
+        } else {
+          safeApi.showToast("Finish matching all pairs to claim your reward.");
+        }
+        return true;
+      }
+
       if (run.phase === "shop") {
         if (run.shop && (run.shop.swapCandidate || run.shop.awakenOpen)) {
           run.shop.swapCandidate = null;
@@ -10201,8 +10841,8 @@
           render();
           return true;
         }
-        var anyBought = !!(run.shop && Array.isArray(run.shop.items) && run.shop.items.some(function (i) { return i.bought; }));
-        if (!anyBought) {
+        var anyPicked = !!(run.shop && (run.shop.resolved || (Array.isArray(run.shop.items) && run.shop.items.some(function (i) { return i.bought; }))));
+        if (!anyPicked) {
           stepBackToMapFromRoom(run);
         } else {
           finishNodeAndReturnToMap(run);
@@ -10299,7 +10939,27 @@
         }
         saveRuns();
         currentLevel = nextLv;
+        lobbyUi.selectedUnit = "all";
         render();
+      },
+      startFocusedRun: function (lv, unit) {
+        var targetLv = normalizeLevel(lv != null ? lv : currentLevel);
+        var mappedUnit = (!unit || unit === "all") ? "all" : (unit === "unlearned" ? "__weak__" : String(unit));
+        pauseTimers();
+        inspectedMapNodeId = null;
+        currentLevel = targetLv;
+        lobbyUi.selectedUnit = mappedUnit;
+        var existing = getRun(targetLv);
+        if (existing && existing.phase !== "victory" && existing.phase !== "defeat") {
+          existing.focusUnit = mappedUnit;
+          saveRuns();
+          render();
+          var focusLbl = mappedUnit === "all" ? ("All HSK " + targetLv) : (mappedUnit === "__weak__" ? "Weak / Due" : mappedUnit);
+          safeApi.showToast("Run focus → " + focusLbl);
+          return;
+        }
+        var selAsc = lobbyUi.selectedAscByLevel[targetLv] || 0;
+        startNewRun(targetLv, lobbyUi.selectedStyle, selAsc, { focusUnit: mappedUnit });
       },
       refresh: function () {
         render();

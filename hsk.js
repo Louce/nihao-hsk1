@@ -2262,6 +2262,12 @@
           '</button>';
       }
 
+      function getRunTopicLabel() {
+        if (state.unit === "all") return "Practice HSK " + state.level + " in Run";
+        if (state.unit === "unlearned") return "Practice Unlearned in Run";
+        return "Practice " + state.unit + " in Run";
+      }
+
       panelWords.innerHTML =
         '<div class="search-wrap">' +
           ico("search") +
@@ -2269,6 +2275,11 @@
         '</div>' +
         '<div class="chip-row" id="hsk-unit-chips" role="group" aria-label="Filter by unit">' +
           chipsHtml +
+        '</div>' +
+        '<div class="hsk-run-bridge-bar">' +
+          '<button type="button" class="btn btn-soft hsk-run-topic-btn" id="hsk-run-topic-btn" data-act="run-topic">' +
+            ico("play") + '<span>' + esc(getRunTopicLabel()) + '</span>' +
+          '</button>' +
         '</div>' +
         '<div id="hsk-word-grid"></div>' +
         '<p class="footnote">' +
@@ -2426,6 +2437,17 @@
     }
 
     panelWords.addEventListener("click", function (e) {
+      const runTopicBtn = e.target.closest('button[data-act="run-topic"]');
+      if (runTopicBtn) {
+        haptic("tap");
+        if (api && typeof api.openRunWithFocus === "function") {
+          api.openRunWithFocus(state.unit);
+        } else if (typeof safeApi.openTab === "function") {
+          safeApi.openTab("run");
+        }
+        return;
+      }
+
       const chip = e.target.closest("button[data-unit]");
       if (chip) {
         const nextUnit = chip.getAttribute("data-unit");
@@ -2435,6 +2457,12 @@
         state.currentCardHanzi = null;
         state.cardFlipped = false;
         syncUnitChips();
+        const rtBtn = panelWords.querySelector("#hsk-run-topic-btn span");
+        if (rtBtn) {
+          rtBtn.textContent = nextUnit === "all"
+            ? ("Practice HSK " + state.level + " in Run")
+            : (nextUnit === "unlearned" ? "Practice Unlearned in Run" : ("Practice " + nextUnit + " in Run"));
+        }
         try {
           chip.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
         } catch (_) {}
@@ -4002,6 +4030,21 @@
     window.NIHAO_HSK_BRIDGE = {
       getLevelWords: function (lv) {
         return getLevelWordsExact(lv).map(toBridgeWord);
+      },
+      getUnitsForLevel: function (lv) {
+        const words = getLevelWordsExact(lv);
+        const counts = Object.create(null);
+        const order = [];
+        for (let i = 0; i < words.length; i++) {
+          const u = words[i] && words[i].u;
+          if (!u) continue;
+          if (!counts[u]) {
+            counts[u] = 0;
+            order.push(u);
+          }
+          counts[u] += 1;
+        }
+        return order.map(function (name) { return { name: name, count: counts[name] }; });
       },
       getCumulativeWords: function (lv) {
         return getCumulativeWordsUpTo(lv).map(toBridgeWord);

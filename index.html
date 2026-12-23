@@ -1223,11 +1223,6 @@
         let runMeta = null;
         try { runMeta = JSON.parse(storage.get("nihao_run_meta_v1", "null")); } catch (_) {}
         const realmStat = (runMeta && runMeta.realms && runMeta.realms[String(currentLevel)]) || null;
-        const runShards = runSummary && typeof runSummary.metaShards === "number"
-          ? runSummary.metaShards
-          : (runSummary && typeof runSummary.shards === "number"
-            ? runSummary.shards
-            : (runMeta && typeof runMeta.shards === "number" ? runMeta.shards : 0));
         const runClears = runSummary && typeof runSummary.clears === "number"
           ? runSummary.clears
           : (realmStat && typeof realmStat.clears === "number" ? realmStat.clears : 0);
@@ -1276,8 +1271,6 @@
           <div class="sheet-section">
             <div class="sheet-label">Run Progress · ${hskTag}${activeFloorTag}</div>
             <div class="small" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:700;margin-top:4px">
-              <span>${runShards} 钱 Coins</span>
-              <span class="muted">·</span>
               <span>${runClears} Clear${runClears === 1 ? "" : "s"}</span>
               <span class="muted">·</span>
               <span>Best ${bestAscLabel}</span>
@@ -2950,6 +2943,13 @@
         setLevel: (lv, opts) => { applyLevelChrome(lv, opts && typeof opts === "object" ? opts : {}); },
         onProgress: updateProgress,
         openTab: (id) => switchTab(id),
+        openRunWithFocus: (unit) => {
+          closeSheet();
+          switchTab("run");
+          if (runCtrl && typeof runCtrl.startFocusedRun === "function") {
+            runCtrl.startFocusedRun(currentLevel, unit);
+          }
+        },
         refreshBadges: () => {
           if (hskCtrl && typeof hskCtrl.getProgressForLevel === "function") {
             masteredStat = hskCtrl.getProgressForLevel(currentLevel);
