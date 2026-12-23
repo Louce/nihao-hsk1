@@ -2282,6 +2282,18 @@
       }
     })();
 
+    // Backfill discoveredRelics from any already-equipped relics in saved runs
+    ["1", "2", "3"].forEach(function (k) {
+      var sr = runsStore.byLevel[k];
+      if (sr && Array.isArray(sr.relics)) {
+        sr.relics.forEach(function (rid) {
+          if (RELICS[rid] && meta.discoveredRelics.indexOf(rid) === -1) {
+            meta.discoveredRelics.push(rid);
+          }
+        });
+      }
+    });
+
     var lobbyUi = {
       selectedStyle: "listener",
       selectedAscByLevel: { 1: 0, 2: 0, 3: 0 },
@@ -6028,25 +6040,27 @@
                     '<span>Daily · ' + esc(dailyMut.name) + '</span>' +
                     (dailyClearedToday ? '<span class="daily-cleared-tag">Cleared</span>' : '<span class="daily-badge">+40 Shards</span>') +
                   '</div>' +
-                  '<div class="small muted" style="font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(dailyMut.desc) + '</div>' +
+                  '<div class="small muted" style="font-size:11px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(dailyMut.desc) + '</div>' +
                 '</div>' +
               '</div>' +
               '<span class="daily-badge">' + (lobbyUi.dailyMode ? 'ON' : 'OFF') + '</span>' +
             '</button>' +
 
-            '<div class="row" style="margin-top:11px;gap:7px;flex-wrap:wrap">' +
-              '<button type="button" class="btn btn-primary" style="flex:1;min-width:148px;padding:11px 12px" data-action="start-run">' +
+            '<div style="margin-top:10px;display:flex;flex-direction:column;gap:7px">' +
+              '<button type="button" class="btn btn-primary" style="width:100%;padding:11px 12px" data-action="start-run">' +
                 ico(lobbyUi.dailyMode ? "calendar" : "sword") +
                 '<span>' + (lobbyUi.dailyMode ? ('Daily Trial (' + esc(ascCfg.code) + ')') : ('Start Run (' + esc(ascCfg.code) + ')')) + '</span>' +
               '</button>' +
-              '<button type="button" class="btn btn-soft" style="padding:11px 10px;font-size:12.5px" data-action="open-relic-codex">' +
-                ico("gem") +
-                '<span>Relics (' + discRelicCount + '/' + totalRelicCount + ')</span>' +
-              '</button>' +
-              '<button type="button" class="btn btn-soft" style="padding:11px 10px;font-size:12.5px" data-action="open-archive">' +
-                ico("scroll") +
-                '<span>Stories (' + doneCount + '/' + stories.length + ')</span>' +
-              '</button>' +
+              '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">' +
+                '<button type="button" class="btn btn-soft" style="width:100%;padding:10px 8px;font-size:12.5px" data-action="open-relic-codex">' +
+                  ico("gem") +
+                  '<span>Relics (' + discRelicCount + '/' + totalRelicCount + ')</span>' +
+                '</button>' +
+                '<button type="button" class="btn btn-soft" style="width:100%;padding:10px 8px;font-size:12.5px" data-action="open-archive">' +
+                  ico("scroll") +
+                  '<span>Stories (' + doneCount + '/' + stories.length + ')</span>' +
+                '</button>' +
+              '</div>' +
             '</div>' +
           '</section>' +
 
