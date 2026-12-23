@@ -7193,10 +7193,11 @@ body:not(.dark) .fb-revenge-pill {
   user-select: none;
   padding: 2px 0;
 }
-.fb-details summary::-webkit-details-marker { display: none; }
+.fb-details summary::-webkit-details-marker,
+.fb-details summary::marker { display: none; content: ""; }
 .fb-details summary::after {
   content: "▾";
-  font-size: 12px;
+  font-size: 13px;
   transition: transform 0.18s var(--ease);
 }
 .fb-details[open] summary::after {
@@ -7231,8 +7232,9 @@ body:not(.dark) .fb-revenge-pill {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 58px;
-  padding: 10px 10px;
+  height: 68px;
+  min-height: 68px;
+  padding: 8px 10px;
   border-radius: 14px;
   border: 1.5px solid var(--border-hi);
   background: var(--card);
