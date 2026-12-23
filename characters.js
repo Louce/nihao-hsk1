@@ -908,6 +908,7 @@
   };
 
   var MESH_VS = [
+    "precision mediump float;",
     "attribute vec2 aPos;",
     "attribute vec2 aUv;",
     "uniform float uTime;",
