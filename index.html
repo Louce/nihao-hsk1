@@ -226,7 +226,7 @@
         navigator.storage.persist().catch(() => {});
       }
       // Studio-Level Normalized, Pitch-True Audio Engine State
-      let audioCtx = null, masterComp = null, masterGain = null;
+      let audioCtx = null, masterComp = null, masterGain = null, masterAnalyser = null, analyserBuf = null;
       let activeSource = null, activeSourceGain = null;
       let activeAudio = null, activeMediaNode = null, activeMediaGain = null, activeBlobUrl = null;
       let sharedHtmlAudio = null;
@@ -427,11 +427,33 @@
           masterComp.release.value = 0.12;
           masterGain = audioCtx.createGain();
           masterGain.gain.value = 1.18;
+          masterAnalyser = audioCtx.createAnalyser();
+          masterAnalyser.fftSize = 256;
+          masterAnalyser.smoothingTimeConstant = 0.62;
+          analyserBuf = new Uint8Array(masterAnalyser.fftSize);
           masterComp.connect(masterGain);
-          masterGain.connect(audioCtx.destination);
+          masterGain.connect(masterAnalyser);
+          masterAnalyser.connect(audioCtx.destination);
         }
         return audioCtx;
       }
+
+      // Live Web Audio RMS amplitude (0..1) for real syllable-accurate character lip-sync
+      window.__nihaoAudioLevel = function () {
+        if (!masterAnalyser || !analyserBuf || !document.body.classList.contains("is-audio-speaking")) return 0;
+        try {
+          masterAnalyser.getByteTimeDomainData(analyserBuf);
+          let sumSq = 0;
+          for (let i = 0; i < analyserBuf.length; i++) {
+            const v = (analyserBuf[i] - 128) / 128;
+            sumSq += v * v;
+          }
+          const rms = Math.sqrt(sumSq / analyserBuf.length);
+          return Math.min(1, rms * 3.8);
+        } catch (_) {
+          return 0;
+        }
+      };
 
       // Global Tactile Ink Touch Ripple (Pure visual confirmation on tap, zero sound required)
       // Uses an inner .ink-ripple-clip overlay so target.style.overflow is NEVER mutated
@@ -2186,6 +2208,7 @@
         if (id === "hsk" && hskCtrl && typeof hskCtrl.refresh === "function") hskCtrl.refresh();
         if (id === "tones" && tonesCtrl && typeof tonesCtrl.refresh === "function") tonesCtrl.refresh();
         if (id === "run" && runCtrl && typeof runCtrl.refresh === "function") runCtrl.refresh();
+        if (window.NIHAO_CHARS && typeof window.NIHAO_CHARS.syncLiveStage === "function") window.NIHAO_CHARS.syncLiveStage();
       }
       document.querySelectorAll("#mainTabs .tab-btn, #bottomNav .bnav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
       window.addEventListener("resize", movePill);
@@ -2988,10 +3011,6 @@
       };
 
       if (window.NIHAO_CHARS) {
-        const coachSlot = document.getElementById("coachCharSlot");
-        if (coachSlot) {
-          coachSlot.innerHTML = window.NIHAO_CHARS.render("guide", { size: "sm", context: "tones", mood: "idle" });
-        }
         window.NIHAO_CHARS.bindGlobalInteractions(api);
       }
       if (window.initTonesModule) tonesCtrl = window.initTonesModule(document.getElementById("view-tones"), api);

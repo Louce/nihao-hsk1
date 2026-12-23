@@ -928,6 +928,10 @@
       var curRate = (api && typeof api.getRate === "function") ? api.getRate() : 1.0;
       var rateScale = 1 / Math.max(0.6, Number(curRate) || 1.0);
       animateToneOrbs(cardEl, api);
+      var toneAttr = cardEl.getAttribute("data-tone");
+      if (toneAttr !== null && window.NIHAO_CHARS && typeof window.NIHAO_CHARS.performTone === "function") {
+        window.NIHAO_CHARS.performTone(Number(toneAttr));
+      }
 
       var timer = setTimeout(function () {
         cardEl.classList.remove("playing");

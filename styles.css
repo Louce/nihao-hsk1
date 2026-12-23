@@ -7544,89 +7544,159 @@ body:not(.dark) .fb-revenge-pill {
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));
 }
 
-/* Stage & Hero Framing for Living SVG Characters */
-.run-lobby-hero.has-live-char {
-  overflow: visible;
-  min-height: 152px;
-  justify-content: center;
+/* =========================================================================
+   Option A: Full-Clarity Painted Anime Live2D WebGL Mesh Stage + Touch Rig
+   ========================================================================= */
+.run-lobby-hero.lobby-clean-hero.has-live2d-mesh {
+  min-height: 162px;
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
 }
-.run-lobby-hero.has-live-char .lobby-boss-bg {
-  left: 0;
-  width: 100%;
-  opacity: 0.22;
-  filter: blur(1px) saturate(0.85);
-  border-radius: inherit;
-  -webkit-mask-image: linear-gradient(120deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.72) 100%);
-  mask-image: linear-gradient(120deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.72) 100%);
-}
-.run-lobby-hero.has-live-char::after {
-  border-radius: inherit;
-  background: linear-gradient(96deg, rgba(10, 14, 22, 0.90) 0%, rgba(10, 14, 22, 0.56) 52%, rgba(10, 14, 22, 0.20) 100%);
-}
-.run-lobby-hero.has-live-char .lobby-hero-copy {
-  max-width: calc(100% - 134px);
-}
-.run-lobby-hero.has-live-char > .nihao-char.lobby-hero-char {
+.run-lobby-hero.has-live2d-mesh > .live2d-mesh-canvas.is-lobby-mesh {
   position: absolute;
-  right: 4px;
-  bottom: 0;
-  width: 142px;
-  height: 142px;
-  z-index: 4;
+  right: 0;
+  top: 0;
+  width: 74%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 32%, #000 100%);
+  transition: opacity 0.28s ease;
+}
+.run-lobby-hero.has-live2d-mesh > .live2d-mesh-canvas.is-lobby-mesh.is-webgl-ready {
+  opacity: 0.96;
+}
+.run-lobby-hero.has-live2d-mesh.has-webgl-mesh > .lobby-boss-bg {
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
-.enemy-stage.has-live-char {
-  overflow: visible;
-  min-height: 168px;
-}
-.enemy-stage.is-boss.has-live-char {
+.enemy-stage.is-illustrated.has-live2d-mesh {
   min-height: 186px;
+  overflow: hidden;
 }
-.enemy-stage.has-live-char .boss-hero-img.is-stage-bg {
-  opacity: 0.24;
-  filter: blur(1.2px) saturate(0.82);
-  border-radius: inherit;
+.enemy-stage.is-boss.has-live2d-mesh {
+  min-height: 204px;
 }
-.enemy-stage.has-live-char .boss-hero-scrim {
-  border-radius: inherit;
-  background:
-    linear-gradient(to bottom, rgba(8, 12, 18, 0.44) 0%, transparent 32%),
-    linear-gradient(to top, rgba(8, 12, 18, 0.90) 0%, rgba(8, 12, 18, 0.52) 34%, transparent 66%);
-}
-.nihao-char.combat-stage-char {
+.enemy-stage.has-live2d-mesh > .live2d-mesh-canvas.is-stage-mesh {
   position: absolute;
-  left: 16px;
-  bottom: 24px;
-  transform: none;
-  width: 132px;
-  height: 132px;
-  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.26s ease;
 }
-.enemy-stage.is-boss .nihao-char.combat-stage-char {
-  width: 144px;
-  height: 144px;
-  left: 14px;
-  bottom: 24px;
+.enemy-stage.has-live2d-mesh > .live2d-mesh-canvas.is-stage-mesh.is-webgl-ready {
+  opacity: 1;
+}
+.enemy-stage.has-live2d-mesh.has-webgl-mesh > .boss-hero-img {
+  opacity: 0;
+  transition: opacity 0.22s ease;
 }
 
-/* Tones Coach Hero Living Companion Slot */
-.coach-hero {
-  position: relative;
+/* Interactive Painted Heroine Touch & Headpat Zone */
+.run-lobby-hero.has-live2d-mesh > .live2d-touch-zone,
+.enemy-stage.has-live2d-mesh > .live2d-touch-zone {
+  position: absolute;
+  z-index: 4;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.live2d-touch-zone.is-ctx-lobby {
+  right: 0;
+  top: 0;
+  width: 58%;
+  height: 100%;
+}
+.live2d-touch-zone.is-ctx-combat {
+  inset: 0;
+}
+.live2d-fx-svg {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 148px;
+  height: 148px;
+  pointer-events: none;
+  overflow: visible;
+}
+.live2d-touch-zone.is-ctx-combat .live2d-fx-svg {
+  left: 50%;
+  right: auto;
+  top: 4px;
+  transform: translateX(-50%);
+  width: 168px;
+  height: 168px;
+}
+.live2d-touch-zone.is-poked .char-fx-sparkles {
+  opacity: 1;
+  animation: charSparklePop 0.85s ease-out infinite;
+}
+.live2d-touch-zone.is-headpat .char-fx-hearts {
+  opacity: 1;
+}
+.live2d-touch-zone.is-headpat .pat-heart-1 {
+  animation: charHeartFloat 1.25s ease-out infinite;
+}
+.live2d-touch-zone.is-headpat .pat-heart-2 {
+  animation: charHeartFloat 1.25s ease-out 0.24s infinite;
+}
+.live2d-touch-zone.is-headpat .pat-heart-3 {
+  animation: charHeartFloat 1.15s ease-out 0.46s infinite;
+}
+
+/* Clean Unclipped Speech Bubbles Over Painted Live2D Heroines */
+.live2d-touch-zone.is-ctx-lobby .char-bubble {
+  top: 12px;
+  right: 12px;
+  left: auto;
+  transform: translateY(-6px) scale(0.84);
+}
+.live2d-touch-zone.is-ctx-lobby .char-bubble.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.live2d-touch-zone.is-ctx-lobby .char-bubble::after {
+  left: auto;
+  right: 26px;
+  bottom: -5px;
+  top: auto;
+  transform: rotate(45deg);
+}
+.live2d-touch-zone.is-ctx-combat .char-bubble {
+  top: 10px;
+  left: 12px;
+  right: auto;
+  transform: translateY(-6px) scale(0.84);
+}
+.live2d-touch-zone.is-ctx-combat .char-bubble.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.live2d-touch-zone.is-ctx-combat .char-bubble::after {
+  left: 24px;
+  right: auto;
+  bottom: -5px;
+  top: auto;
+  transform: rotate(45deg);
+}
+
+.coach-hero .tmh-body {
+  padding-right: 0;
 }
 .coach-char-slot {
-  position: absolute;
-  right: 8px;
-  bottom: 2px;
-  z-index: 4;
-  display: flex;
-  align-items: flex-end;
-  pointer-events: auto;
-}
-.coach-hero .tmh-body {
-  padding-right: 84px;
-}
-.blitz-guide-char {
-  margin: -4px -2px -4px 0;
+  display: none;
 }
 
 /* Speech Bubble (Bilingual Mandarin Popover on Interactive Tap) */
@@ -7652,40 +7722,34 @@ body:not(.dark) .fb-revenge-pill {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
   transition: opacity 0.22s var(--ease), transform 0.28s var(--spring);
 }
-.nihao-char.lobby-hero-char .char-bubble,
-.coach-char-slot .char-bubble,
+.nihao-char.lobby-hero-char .char-bubble {
+  top: 14px;
+  right: calc(100% - 10px);
+  left: auto;
+  transform: translate(8px, 0) scale(0.82);
+}
+.nihao-char.lobby-hero-char .char-bubble.is-open {
+  transform: translate(0, 0) scale(1);
+}
+.nihao-char.lobby-hero-char .char-bubble::after {
+  left: auto;
+  right: -5px;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%) rotate(-45deg);
+}
 .blitz-guide-char .char-bubble {
   left: auto;
   right: 4px;
   transform: translate(0, -82%) scale(0.76);
 }
-.char-bubble::after {
-  content: "";
-  position: absolute;
-  bottom: -5px;
-  left: 50%;
-  width: 9px;
-  height: 9px;
-  background: rgba(14, 19, 30, 0.95);
-  border-right: 1px solid color-mix(in srgb, var(--primary) 54%, rgba(255, 255, 255, 0.22));
-  border-bottom: 1px solid color-mix(in srgb, var(--primary) 54%, rgba(255, 255, 255, 0.22));
-  transform: translateX(-50%) rotate(45deg);
-}
-.nihao-char.lobby-hero-char .char-bubble::after,
-.coach-char-slot .char-bubble::after,
-.blitz-guide-char .char-bubble::after {
-  left: auto;
-  right: 24px;
-  transform: rotate(45deg);
-}
-.char-bubble.is-open {
-  opacity: 1;
-  transform: translate(-50%, -98%) scale(1);
-}
-.nihao-char.lobby-hero-char .char-bubble.is-open,
-.coach-char-slot .char-bubble.is-open,
 .blitz-guide-char .char-bubble.is-open {
   transform: translate(0, -98%) scale(1);
+}
+.blitz-guide-char .char-bubble::after {
+  left: auto;
+  right: 20px;
+  transform: rotate(45deg);
 }
 .nihao-char.combat-stage-char .char-bubble {
   top: 48px;
@@ -7719,14 +7783,30 @@ body:not(.dark) .fb-revenge-pill {
   top: 50%;
   transform: translateY(-50%) rotate(-45deg);
 }
+.char-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: rgba(14, 19, 30, 0.95);
+  border-right: 1px solid color-mix(in srgb, var(--primary) 54%, rgba(255, 255, 255, 0.22));
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 54%, rgba(255, 255, 255, 0.22));
+  transform: translateX(-50%) rotate(45deg);
+}
+.char-bubble.is-open {
+  opacity: 1;
+  transform: translate(-50%, -98%) scale(1);
+}
 .char-bubble .hanzi { font-size: 13.5px; font-weight: 800; color: #ffffff; }
 .char-bubble .cb-py { font-size: 11px; font-weight: 700; color: var(--primary); }
 .char-bubble .cb-en { font-size: 11px; color: rgba(226, 236, 250, 0.86); }
 
-/* Continuous Organic Living Idle Animations (Zero Static!) */
+/* 60fps Damped Spring-Physics 2.5D Live2D Layer Transforms (Zero Robotic Loops!) */
 .char-actor {
   transform-origin: 110px 202px;
-  animation: charIdleBob 3.4s ease-in-out infinite;
+  transform: translate3d(0, var(--act-y, 0px), 0) scale(var(--act-sx, 1), var(--act-sy, 1));
   will-change: transform;
 }
 .char-shadow {
@@ -7737,33 +7817,39 @@ body:not(.dark) .fb-revenge-pill {
   transform-origin: 110px 116px;
   animation: charAuraPulse 4.4s ease-in-out infinite;
 }
+.char-layer-back {
+  transform-origin: 110px 104px;
+  transform: translate3d(var(--bg-x, 0px), var(--bg-y, 0px), 0) rotate(calc(var(--hair-lag, 0deg) * 0.35));
+}
 .char-body {
   transform-origin: 110px 196px;
   animation: charBreathe 3.4s ease-in-out infinite;
 }
 .char-head {
   transform-origin: 110px 134px;
-  animation: charHeadFloat 4.2s ease-in-out infinite;
+  transform: translate3d(var(--hx, 0px), var(--hy, 0px), 0) rotate(var(--hr, 0deg));
 }
-.char-hair-back {
-  transform-origin: 110px 84px;
-  animation: charHairBackSway 4.6s ease-in-out infinite;
+.char-face-features {
+  transform: translate3d(var(--face-x, 0px), var(--face-y, 0px), 0);
+}
+.char-hair-front {
+  transform: translate3d(var(--bang-x, 0px), var(--bang-y, 0px), 0);
 }
 .char-ribbon-l, .char-sidelock-l {
   transform-origin: 68px 84px;
-  animation: charSwayL 3.9s ease-in-out infinite;
+  transform: rotate(var(--hair-lag, 0deg));
 }
 .char-ribbon-r, .char-sidelock-r {
   transform-origin: 152px 84px;
-  animation: charSwayR 4.1s ease-in-out infinite;
+  transform: rotate(calc(var(--hair-lag, 0deg) * -0.92));
 }
 .char-ear-l {
   transform-origin: 76px 56px;
-  animation: charEarTwitchL 5.2s ease-in-out infinite;
+  transform: rotate(calc(var(--hair-lag, 0deg) * 0.7));
 }
 .char-ear-r {
   transform-origin: 144px 56px;
-  animation: charEarTwitchR 5.8s ease-in-out infinite;
+  transform: rotate(calc(var(--hair-lag, 0deg) * -0.7));
 }
 .char-arm-l {
   transform-origin: 76px 152px;
@@ -7773,21 +7859,25 @@ body:not(.dark) .fb-revenge-pill {
   transform-origin: 144px 152px;
   animation: charArmIdleR 3.4s ease-in-out infinite;
 }
+.char-prop-spring {
+  transform-origin: 158px 164px;
+  transform: rotate(var(--prop-lag, 0deg));
+}
 .char-prop-fan {
   transform-origin: 158px 164px;
-  animation: charFanWave 2.7s ease-in-out infinite;
+  animation: charFanWave 2.9s ease-in-out infinite;
 }
 .char-prop-float {
   transform-origin: 166px 154px;
-  animation: charPropFloat 2.8s ease-in-out infinite;
+  animation: charPropFloat 3.0s ease-in-out infinite;
 }
 .char-prop-swing {
   transform-origin: 170px 124px;
-  animation: charPropSwing 3.1s ease-in-out infinite;
+  animation: charPropSwing 3.2s ease-in-out infinite;
 }
 .char-prop-brush {
   transform-origin: 160px 162px;
-  animation: charBrushDraw 2.5s ease-in-out infinite;
+  animation: charBrushDraw 2.6s ease-in-out infinite;
 }
 .char-steam {
   animation: charSteamRise 2.4s ease-out infinite;
@@ -7796,18 +7886,17 @@ body:not(.dark) .fb-revenge-pill {
   animation-delay: -1.1s;
 }
 
-/* Auto-Blinking Eyes + Real-Time Pointer Eye Tracking */
+/* Randomized Natural Blinking + Live Pointer Eye Tracking */
 .char-eye-l {
   transform-origin: 91px 100px;
-  animation: charBlink 4.1s ease-in-out infinite;
+  transform: scaleY(var(--blink-sy, 1));
 }
 .char-eye-r {
   transform-origin: 129px 100px;
-  animation: charBlink 4.1s ease-in-out infinite;
+  transform: scaleY(var(--blink-sy, 1));
 }
 .char-pupil {
   transform: translate(var(--px, 0px), var(--py, 0px));
-  transition: transform 0.14s ease-out;
 }
 
 /* Expression Layer Visibility State Machine */
@@ -7815,6 +7904,7 @@ body:not(.dark) .fb-revenge-pill {
 .mouth-state,
 .char-fx-notes,
 .char-fx-sparkles,
+.char-fx-hearts,
 .char-fx-sweat,
 .char-fx-dizzy {
   opacity: 0;
@@ -7825,7 +7915,7 @@ body:not(.dark) .fb-revenge-pill {
   opacity: 1;
 }
 
-/* Live Audio Lip-Sync (ANY audio play across the entire app makes visible characters speak!) */
+/* Real-Time Web Audio Syllable Lip-Sync (RMS amplitude -> live mouth height & width!) */
 body.is-audio-speaking .nihao-char:not(.mood-ko):not(.mood-hurt) .mouth-idle,
 .nihao-char.is-talking .mouth-idle {
   opacity: 0;
@@ -7837,15 +7927,36 @@ body.is-audio-speaking .nihao-char:not(.mood-ko):not(.mood-hurt) .mouth-talk,
 body.is-audio-speaking .nihao-char:not(.mood-ko):not(.mood-hurt) .char-lipsync,
 .nihao-char.is-talking .char-lipsync {
   transform-origin: 110px 120px;
-  animation: charLipSync 0.24s ease-in-out infinite alternate;
+  transform: scale(var(--mouth-wide, 0.95), var(--mouth-open, 0.35));
 }
 body.is-audio-speaking .nihao-char:not(.mood-ko):not(.mood-hurt) .char-fx-notes,
 .nihao-char.is-talking .char-fx-notes {
   opacity: 1;
   animation: charNotesFloat 1.2s ease-in-out infinite;
 }
-body.is-audio-speaking .nihao-char:not(.mood-ko):not(.mood-hurt) .char-head {
-  animation: charTalkNod 0.52s ease-in-out infinite;
+
+/* Drag-to-Headpat Bliss State (Closed happy eyes, rosy blush, rising pink & gold hearts!) */
+.nihao-char.is-headpat .eyes-normal { opacity: 0; }
+.nihao-char.is-headpat .eyes-happy { opacity: 1; }
+.nihao-char.is-headpat .mouth-idle { opacity: 0; }
+.nihao-char.is-headpat .mouth-cheer { opacity: 1; }
+.nihao-char.is-headpat .char-blush { opacity: 0.86; }
+.nihao-char.is-headpat .char-fx-hearts {
+  opacity: 1;
+}
+.nihao-char.is-headpat .pat-heart-1 {
+  animation: charHeartFloat 1.25s ease-out infinite;
+}
+.nihao-char.is-headpat .pat-heart-2 {
+  animation: charHeartFloat 1.25s ease-out 0.25s infinite;
+}
+.nihao-char.is-headpat .pat-heart-3 {
+  animation: charHeartFloat 1.15s ease-out 0.48s infinite;
+}
+@keyframes charHeartFloat {
+  0% { transform: translateY(10px) scale(0.6); opacity: 0; }
+  25% { opacity: 1; transform: translateY(0) scale(1.08); }
+  100% { transform: translateY(-24px) scale(0.85); opacity: 0; }
 }
 
 /* Interactive Poke Squash-and-Stretch + Wink/Cheer Reactions */
