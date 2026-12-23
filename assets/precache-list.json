@@ -25,6 +25,9 @@
   "./assets/art/enemy-sandhi-specter.webp",
   "./assets/art/enemy-syntax-weaver.webp",
   "./assets/art/enemy-tone-mimic.webp",
+  "./assets/art/map-hsk1.webp",
+  "./assets/art/map-hsk2.webp",
+  "./assets/art/map-hsk3.webp",
   "./assets/art/mascot-cheer.webp",
   "./assets/art/mascot.webp",
   "./assets/art/path-hero.webp",
@@ -2137,8 +2140,5 @@
   "./assets/strokes/9ebb.json",
   "./assets/strokes/9ec4.json",
   "./assets/strokes/9ed1.json",
-  "./assets/strokes/9f3b.json",
-  "./assets/art/map-hsk1.webp",
-  "./assets/art/map-hsk2.webp",
-  "./assets/art/map-hsk3.webp"
+  "./assets/strokes/9f3b.json"
 ]

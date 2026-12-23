@@ -80,7 +80,7 @@
           <span class="xp-flame" id="xpFlame"></span>
           <span id="xpVal">1d · 0 XP</span>
         </button>
-        <button id="voiceBtn" class="btn btn-soft" title="Switch Neural Mandarin voice (Xiaoxiao / Yunxi)">Xiaoxiao</button>
+        <button id="voiceBtn" class="btn btn-soft" title="Switch Neural Mandarin voice (Xiaoyi / Yunxi)">Xiaoyi</button>
         <button id="speedBtn" class="btn btn-soft" title="Playback speed (1.0× normal / 0.8× slow pitch-true)">1.0×</button>
         <button id="offlineBtn" class="btn btn-soft btn-icon" title="Save all audio &amp; strokes offline" aria-label="Save offline"></button>
         <button id="themeBtn" class="btn btn-soft btn-icon" title="Toggle light / dark theme" aria-label="Toggle theme"></button>
@@ -2895,12 +2895,12 @@
         voiceBtn.onclick = () => {
           haptic("tap");
           if (!hasLocalTtsServer) {
-            showToast("Voice: Xiaoxiao");
+            showToast("Voice: Xiaoyi");
             return;
           }
           voiceMode = voiceMode === "female" ? "male" : "female";
-          voiceBtn.textContent = voiceMode === "female" ? "Xiaoxiao" : "Yunxi";
-          showToast(voiceMode === "female" ? "Voice: Xiaoxiao" : "Voice: Yunxi");
+          voiceBtn.textContent = voiceMode === "female" ? "Xiaoyi" : "Yunxi";
+          showToast(voiceMode === "female" ? "Voice: Xiaoyi" : "Voice: Yunxi");
         };
       }
 
@@ -3046,8 +3046,8 @@
 
       if (offlineBtn) offlineBtn.innerHTML = ICONS.download;
 
-      const MEDIA_CACHE_NAME = "nihao-media-v1";
-      const OFFLINE_CACHE_VER_KEY = "nihao_offline_cached_v17";
+      const MEDIA_CACHE_NAME = "nihao-media-v2";
+      const OFFLINE_CACHE_VER_KEY = "nihao_offline_cached_v18";
       const MIN_MEDIA_FILES = 1750;
       if (!isNative && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
