@@ -7391,6 +7391,13 @@
       );
     }
 
+    function renderAnimatedChar(charId, opts) {
+      if (window.NIHAO_CHARS && typeof window.NIHAO_CHARS.render === "function") {
+        try { return window.NIHAO_CHARS.render(charId, opts); } catch (_) {}
+      }
+      return "";
+    }
+
     function renderLobby() {
       var realm = REALM_META[currentLevel];
       var rStat = meta.realms[String(currentLevel)] || { clears: 0, bestAsc: -1, a5Cleared: false };
@@ -7456,15 +7463,19 @@
           ? ('Start Run' + (selectedAsc > 0 ? (' (' + ascCfg.code + ')') : ''))
           : ('Start ' + (selUnit === "__weak__" ? 'Weak Review' : selUnit) + ' Run'));
 
+      var heroCharId = (realm && realm.boss && realm.boss.id) ? realm.boss.id : "crane";
+      var lobbyCharHtml = renderAnimatedChar(heroCharId, { size: "lg", context: "lobby", mood: "idle", className: "lobby-hero-char" });
+
       return (
         '<div class="run-lobby">' +
-          '<section class="run-lobby-hero lobby-clean-hero">' +
+          '<section class="run-lobby-hero lobby-clean-hero has-live-char">' +
             '<img class="lobby-boss-bg" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
             '<div class="lobby-hero-copy">' +
               '<h2 class="lobby-hero-title">' + esc(realm.name) + '</h2>' +
               '<div class="lobby-hero-sub">' + esc(realm.subtitle) + '</div>' +
               '<div class="lobby-meta-line">' + esc(metaParts.join(" · ")) + '</div>' +
             '</div>' +
+            lobbyCharHtml +
           '</section>' +
 
           '<section class="run-lobby-card lobby-launch-card">' +
@@ -7896,6 +7907,17 @@
         : '';
 
       var enemyArt = enemy.art || (ENEMY_ARCHETYPES[enemy.id] && ENEMY_ARCHETYPES[enemy.id].art) || null;
+      var enemyMood = "idle";
+      if (isKoStage) enemyMood = "ko";
+      else if (combat.feedback && combat.feedback.type === "hit") enemyMood = "hurt";
+      else if (combat.feedback && combat.feedback.type === "miss") enemyMood = "taunt";
+      var enemyCharHtml = renderAnimatedChar(enemy.id, {
+        size: enemy.isBoss ? "lg" : "md",
+        context: "combat",
+        mood: enemyMood,
+        intentHeavy: !!intent.isHeavy,
+        className: "combat-stage-char"
+      });
       var stageHtml = "";
       if (enemy.isBoss) {
         var phasePips = "";
@@ -7905,9 +7927,10 @@
           phasePips += '<span class="' + pCls + '">P' + pp + '</span>';
         }
         stageHtml =
-          '<div class="enemy-stage is-boss is-illustrated' + (isKoStage ? ' is-ko-stage' : '') + '">' +
-            (enemyArt ? '<img class="boss-hero-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' : '') +
+          '<div class="enemy-stage is-boss is-illustrated has-live-char' + (isKoStage ? ' is-ko-stage' : '') + '">' +
+            (enemyArt ? '<img class="boss-hero-img is-stage-bg" src="' + esc(enemyArt) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' : '') +
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
+            enemyCharHtml +
             impactFlashHtml +
             renderLivingSvgFx("boss", impactVariant) +
             '<div class="stage-top-bar">' +
@@ -7930,11 +7953,12 @@
               (armorPipsHtml ? '<div class="row small muted">' + armorPipsHtml + '</div>' : '') +
             '</div>' +
           '</div>';
-      } else if (enemyArt) {
+      } else if (enemyArt || enemyCharHtml) {
         stageHtml =
-          '<div class="enemy-stage is-illustrated' + (enemy.isElite ? ' is-elite' : '') + (isKoStage ? ' is-ko-stage' : '') + '">' +
-            '<img class="boss-hero-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' +
+          '<div class="enemy-stage is-illustrated has-live-char' + (enemy.isElite ? ' is-elite' : '') + (isKoStage ? ' is-ko-stage' : '') + '">' +
+            (enemyArt ? '<img class="boss-hero-img is-stage-bg" src="' + esc(enemyArt) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' : '') +
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
+            enemyCharHtml +
             impactFlashHtml +
             renderLivingSvgFx("enemy", impactVariant) +
             '<div class="stage-top-bar" style="justify-content:flex-end">' +
@@ -8465,14 +8489,20 @@
           );
         }).join("");
 
+        var blitzWinChar = renderAnimatedChar("guide", { size: "sm", context: "blitz", mood: "cheer", className: "blitz-guide-char" });
         return (
           renderHud(run) +
           '<section class="run-panel blitz-stage">' +
-            '<div class="row" style="margin-bottom:6px">' +
-              '<span class="tag gold">配对 · Match Blitz Cleared!</span>' +
-              '<span class="combo-pill" data-heat="' + (bl.maxCombo >= 5 ? 3 : (bl.maxCombo >= 3 ? 2 : 1)) + '">' + ico("flame") + '<span>' + bl.maxCombo + '× Best</span></span>' +
+            '<div class="row" style="align-items:center;gap:10px;margin-bottom:4px">' +
+              '<div style="flex:1;min-width:0">' +
+                '<div class="gap" style="margin-bottom:4px">' +
+                  '<span class="tag gold">配对 · Match Blitz Cleared!</span>' +
+                  '<span class="combo-pill" data-heat="' + (bl.maxCombo >= 5 ? 3 : (bl.maxCombo >= 3 ? 2 : 1)) + '">' + ico("flame") + '<span>' + bl.maxCombo + '× Best</span></span>' +
+                '</div>' +
+                '<h3 style="margin:2px 0 0">' + total + '/' + total + ' Pairs Matched' + (bl.misses === 0 ? ' · Flawless!' : (' · ' + bl.misses + ' miss' + (bl.misses === 1 ? '' : 'es'))) + '</h3>' +
+              '</div>' +
+              blitzWinChar +
             '</div>' +
-            '<h3 style="margin:4px 0 4px">' + total + '/' + total + ' Pairs Matched' + (bl.misses === 0 ? ' · Flawless!' : (' · ' + bl.misses + ' miss' + (bl.misses === 1 ? '' : 'es'))) + '</h3>' +
             (bl.rewardNote ? '<div class="banner ok" style="margin:8px 0">' + esc(bl.rewardNote) + '</div>' : '') +
             '<div class="small muted" style="margin:8px 0 6px">Tap any word to hear audio or inspect radicals:</div>' +
             '<div class="blitz-replay-list">' + replayHtml + '</div>' +
@@ -8514,18 +8544,23 @@
       }).join("");
 
       var heat = bl.combo >= 5 ? 3 : (bl.combo >= 3 ? 2 : (bl.combo >= 1 ? 1 : 0));
+      var blitzMood = bl.wrongPair ? "hurt" : (bl.combo >= 1 ? "cheer" : "idle");
+      var blitzChar = renderAnimatedChar("guide", { size: "xs", context: "blitz", mood: blitzMood, className: "blitz-guide-char" });
 
       return (
         renderHud(run) +
         '<section class="run-panel blitz-stage">' +
-          '<div class="row" style="margin-bottom:4px;gap:8px">' +
-            '<div class="gap">' +
-              '<span class="tag gold">配对 · Match Blitz</span>' +
-              '<span class="small muted">' + matchedCount + '/' + total + '</span>' +
+          '<div class="row" style="align-items:center;margin-bottom:8px;gap:10px">' +
+            '<div style="flex:1;min-width:0">' +
+              '<div class="row" style="margin-bottom:4px;gap:8px;justify-content:flex-start">' +
+                '<span class="tag gold">配对 · Match Blitz</span>' +
+                '<span class="small muted">' + matchedCount + '/' + total + '</span>' +
+                (bl.combo > 0 ? '<span class="combo-pill" data-heat="' + heat + '">' + ico("flame") + '<span>' + bl.combo + '×</span></span>' : '') +
+              '</div>' +
+              '<div class="small muted">Tap Chinese to hear, then match its meaning. &le;1 miss = +1 Shield.</div>' +
             '</div>' +
-            '<span class="combo-pill" data-heat="' + heat + '">' + ico("flame") + '<span>' + bl.combo + '×</span></span>' +
+            blitzChar +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:10px">Tap a Chinese word to hear it, then match its meaning. &le;1 miss grants +1 护盾 Shield!</div>' +
           '<div class="blitz-grid">' +
             '<div class="blitz-col" aria-label="Chinese words">' + zhColHtml + '</div>' +
             '<div class="blitz-col" aria-label="English meanings">' + enColHtml + '</div>' +
@@ -9333,9 +9368,11 @@
       var nextEndlessFloor = Math.max(runTotalFloors + 1, (sum.floorReached || run.floor || runTotalFloors) + 1);
       var endlessBtnLabel = "Continue Endless (Floor " + nextEndlessFloor + "+)";
 
+      var vicCharHtml = renderAnimatedChar(realm.boss.id || "crane", { size: "lg", context: "lobby", mood: "cheer", className: "lobby-hero-char" });
       return (
-        '<section class="run-lobby-hero">' +
+        '<section class="run-lobby-hero has-live-char">' +
           '<img class="lobby-boss-bg" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
+          vicCharHtml +
           '<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">' +
             '<span class="tag gold">' + ico("trophy") + (sum.isEndlessVictory ? (' Endless Floor ' + sum.floorReached + ' Cleared') : (' Level Cleared · A' + run.ascension)) + '</span>' +
             (sum.dailyBonus ? '<span class="tag gold">' + ico("calendar") + ' Daily Clear (+35 Bonus XP)</span>' : '') +

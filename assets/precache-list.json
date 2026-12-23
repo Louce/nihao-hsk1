@@ -7,6 +7,7 @@
   "./hsk3-data.js",
   "./hanzi-intel.js",
   "./stories-data.js",
+  "./characters.js",
   "./roguelike.js",
   "./hsk.js",
   "./canvas.js",

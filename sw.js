@@ -1,4 +1,4 @@
-const SHELL_CACHE = "nihao-shell-v33";
+const SHELL_CACHE = "nihao-shell-v34";
 const MEDIA_CACHE = "nihao-media-v1";
 
 const CORE_SHELL = [
@@ -9,6 +9,7 @@ const CORE_SHELL = [
   "./hsk3-data.js",
   "./hanzi-intel.js",
   "./stories-data.js",
+  "./characters.js",
   "./tones.js",
   "./hsk.js",
   "./canvas.js",

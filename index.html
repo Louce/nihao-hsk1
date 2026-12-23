@@ -112,6 +112,7 @@
             <span class="tmh-guide-pill" id="coachGuidePill">Guide ›</span>
           </div>
         </div>
+        <div class="coach-char-slot" id="coachCharSlot"></div>
       </div>
 
       <section id="view-run" class="view active"></section>
@@ -182,6 +183,7 @@
   <script src="hsk3-data.js"></script>
   <script src="hanzi-intel.js"></script>
   <script src="stories-data.js"></script>
+  <script src="characters.js"></script>
   <script src="tones.js"></script>
   <script src="hsk.js"></script>
   <script src="canvas.js"></script>
@@ -333,6 +335,7 @@
         const mw = document.getElementById("mascotWrap");
         if (eq) eq.classList.toggle("on", !!on);
         if (mw) mw.classList.toggle("speaking", !!on);
+        document.body.classList.toggle("is-audio-speaking", !!on);
       }
 
       function requestFocus() {
@@ -731,6 +734,9 @@
           seal.classList.remove("cheer");
           void seal.offsetWidth;
           seal.classList.add("cheer");
+        }
+        if (window.NIHAO_CHARS && typeof window.NIHAO_CHARS.pulseMoodAll === "function") {
+          window.NIHAO_CHARS.pulseMoodAll("cheer");
         }
         if (msg && cm) cm.textContent = msg;
         clearTimeout(cheerResetTimer);
@@ -2977,6 +2983,13 @@
         }
       };
 
+      if (window.NIHAO_CHARS) {
+        const coachSlot = document.getElementById("coachCharSlot");
+        if (coachSlot) {
+          coachSlot.innerHTML = window.NIHAO_CHARS.render("guide", { size: "sm", context: "tones", mood: "idle" });
+        }
+        window.NIHAO_CHARS.bindGlobalInteractions(api);
+      }
       if (window.initTonesModule) tonesCtrl = window.initTonesModule(document.getElementById("view-tones"), api);
       if (window.initCanvasModule) canvasCtrl = window.initCanvasModule(document.getElementById("view-canvas"), api, { level: currentLevel });
       if (window.initHskModule) hskCtrl = window.initHskModule(document.getElementById("view-hsk"), api);
