@@ -109,93 +109,93 @@
   var REALM_META = {
     1: {
       level: 1,
-      name: "HSK 1 · Courtyard",
-      subtitle: "Four Tones, Everyday Words & Short Phrases",
+      name: "HSK 1 · 北京 Běijīng",
+      subtitle: "First Words, Tones & Everyday Life",
       boss: {
         id: "crane",
-        name: "Four-Tones Crane",
-        hanzi: "四声仙鹤",
+        name: "王老师 · Teacher Wang",
+        hanzi: "王老师",
         art: "assets/art/boss-hsk1.webp",
         baseHp: 96,
         armor: 0,
-        subtitle: "Phase 1: Tone Swoops · Phase 2: Cloud Seal"
+        subtitle: "Phase 1: Tone Review · Phase 2: Tone Exam"
       }
     },
     2: {
       level: 2,
-      name: "HSK 2 · Market",
-      subtitle: "Tone Sandhi, Comparisons & Daily Speech",
+      name: "HSK 2 · 上海 Shànghǎi",
+      subtitle: "Travel, Dining & Daily Conversations",
       boss: {
         id: "serpent",
-        name: "Twin-Bridge Serpent",
-        hanzi: "双桥墨蛇",
+        name: "李掌柜 · Shopkeeper Li",
+        hanzi: "李掌柜",
         art: "assets/art/boss-hsk2.webp",
         baseHp: 118,
         armor: 3,
-        subtitle: "Phase 1: Sentence-Forge Armor · Phase 2: Sandhi Gale"
+        subtitle: "Phase 1: Sentence Armor · Phase 2: Fast Order"
       }
     },
     3: {
       level: 3,
-      name: "HSK 3 · Citadel",
+      name: "HSK 3 · 长安 Cháng'ān",
       subtitle: "Pinyin-Free Reading, Grammar & Fluency",
       boss: {
         id: "emperor_seal",
-        name: "Emperor's Broken Seal",
-        hanzi: "断玉皇印",
+        name: "林院长 · Dean Lin",
+        hanzi: "林院长",
         art: "assets/art/boss-hsk3.webp",
         baseHp: 142,
         armor: 3,
-        subtitle: "Phase 1: Pinyin-Free Armor · Phase 2: Inkstorm · Phase 3: Final Mandate"
+        subtitle: "Phase 1: Reading Armor · Phase 2: Blind Test · Phase 3: Final Exam"
       }
     }
   };
 
   var ASCENSIONS = [
-    { level: 0, code: "A0", name: "Standard", desc: "Balanced enemies, full tone scaffolding, 2.5s parry window.", bossHpMult: 1.0, enemyHpMult: 1.0, parryMs: 2500, shardMult: 1.0 },
-    { level: 1, code: "A1", name: "Mixed Threats", desc: "+15% Boss HP, tighter 2.1s parry window, +15% Shards.", bossHpMult: 1.15, enemyHpMult: 1.05, parryMs: 2100, shardMult: 1.15 },
-    { level: 2, code: "A2", name: "Blind Hanzi", desc: "Tone colors stripped on front prompts. +25% Shards.", bossHpMult: 1.15, enemyHpMult: 1.1, parryMs: 2100, shardMult: 1.25 },
-    { level: 3, code: "A3", name: "Unguided Boss Seal", desc: "Boss Canvas Seal disables stroke guides. +40% Shards.", bossHpMult: 1.2, enemyHpMult: 1.15, parryMs: 2000, shardMult: 1.4 },
-    { level: 4, code: "A4", name: "Fast Ear & Tough Foes", desc: "+25% Boss HP, 1.9s parry window, tougher foes. +60% Shards.", bossHpMult: 1.25, enemyHpMult: 1.22, parryMs: 1900, shardMult: 1.6 },
-    { level: 5, code: "A5", name: "Certification Trial", desc: "Requires 80% SM-2 mastery. Blind Hanzi, zero Pinyin hints, no Second Brush. Earns Certification Seal.", bossHpMult: 1.3, enemyHpMult: 1.28, parryMs: 1850, shardMult: 2.0 }
+    { level: 0, code: "A0", name: "Standard", desc: "Balanced rivals, full tone colors, 2.5s parry window.", bossHpMult: 1.0, enemyHpMult: 1.0, parryMs: 2500, shardMult: 1.0 },
+    { level: 1, code: "A1", name: "Mixed Threats", desc: "+15% Boss HP, tighter 2.1s parry window, +15% Coins.", bossHpMult: 1.15, enemyHpMult: 1.05, parryMs: 2100, shardMult: 1.15 },
+    { level: 2, code: "A2", name: "No Tones", desc: "Tone colors stripped on front prompts. +25% Coins.", bossHpMult: 1.15, enemyHpMult: 1.1, parryMs: 2100, shardMult: 1.25 },
+    { level: 3, code: "A3", name: "Memory Writing", desc: "Boss Writing Test disables stroke guides. +40% Coins.", bossHpMult: 1.2, enemyHpMult: 1.15, parryMs: 2000, shardMult: 1.4 },
+    { level: 4, code: "A4", name: "Fast Ear & Tough Rivals", desc: "+25% Boss HP, 1.9s parry window, tougher rivals. +60% Coins.", bossHpMult: 1.25, enemyHpMult: 1.22, parryMs: 1900, shardMult: 1.6 },
+    { level: 5, code: "A5", name: "Certification Exam", desc: "Requires 80% SM-2 mastery. No tones, no Pinyin hints, no 红绳 Red Cord. Earns Certification Seal.", bossHpMult: 1.3, enemyHpMult: 1.28, parryMs: 1850, shardMult: 2.0 }
   ];
 
   var RUN_STYLES = [
     {
       id: "listener",
-      name: "Listener",
-      tagline: "Sharpened ear & swift tone parries",
+      name: "听 Listen",
+      tagline: "Sharpened ear & quick tone parries",
       starterRelic: "tone_echo",
       icon: "ear"
     },
     {
       id: "calligrapher",
-      name: "Calligrapher",
-      tagline: "Brush mastery builds Ink Shield & Finishers",
+      name: "写 Write",
+      tagline: "Character writing builds 护盾 Shield & Finishers",
       starterRelic: "ink_shield",
       icon: "brush"
     },
     {
       id: "reader",
-      name: "Reader",
-      tagline: "Grammar cues & lethal Sentence Forge crits",
+      name: "读 Read",
+      tagline: "Grammar tips & strong Sentence Builder crits",
       starterRelic: "clause_cue",
       icon: "scroll"
     }
   ];
 
   var META_UPGRADES = [
-    { id: "maxHp", name: "+1 Max HP", desc: "Start every run with an extra Cinnabar Seal.", costs: [40, 80], max: 2, icon: "heart" },
-    { id: "relicSlots", name: "+1 Relic Slot", desc: "Carry an extra Relic per run (up to 6).", costs: [35, 70, 110], max: 3, icon: "gem" },
-    { id: "rerolls", name: "+1 Draft Reroll", desc: "Reroll Relic drafts one additional time per run.", costs: [45, 90], max: 2, icon: "refresh" }
+    { id: "maxHp", name: "+1 Max Heart", desc: "Start every run with an extra 心 Heart.", costs: [40, 80], max: 2, icon: "heart" },
+    { id: "relicSlots", name: "+1 Item Slot", desc: "Carry an extra Item per run (up to 6).", costs: [35, 70, 110], max: 3, icon: "gem" },
+    { id: "rerolls", name: "+1 Draft Reroll", desc: "Reroll Item drafts one additional time per run.", costs: [45, 90], max: 2, icon: "refresh" }
   ];
 
   var RELICS = {
-    // ---- Ear (5) ----
+    // ---- Ear / Listening (5) ----
     tone_echo: {
       id: "tone_echo",
-      name: "Tone Echo",
-      desc: "+4 Listening & Parry DMG; shows tone contour on retry.",
+      name: "铜铃 Bell",
+      desc: "+4 Listening & Parry DMG; shows tone curve on retry.",
       awakeDesc: "+8 Listening & Parry DMG; Perfect Parry grants +1 extra Combo.",
       rarity: "common",
       tag: "ear",
@@ -204,7 +204,7 @@
     },
     contour_echo: {
       id: "contour_echo",
-      name: "Contour Echo",
+      name: "古琴 Guqin",
       desc: "First Listening miss per room auto-replays at 0.8x for a free retry.",
       awakeDesc: "Up to 2x/room free 0.8x Listening retries, and retry hits deal 1.25x DMG.",
       rarity: "common",
@@ -213,16 +213,16 @@
     },
     sandhi_compass: {
       id: "sandhi_compass",
-      name: "Sandhi Compass",
-      desc: "Flags 3+3 / 一 / 不 tone sandhi shifts and awards +4 Shards on sandhi parry.",
-      awakeDesc: "Flags sandhi shifts, +4 Shards, shatters 1 Armor & deals +8 DMG on sandhi parry.",
+      name: "罗盘 Compass",
+      desc: "Flags 3+3 / 一 / 不 tone sandhi shifts and awards +4 Coins on sandhi parry.",
+      awakeDesc: "Flags sandhi shifts, +4 Coins, breaks 1 Armor & deals +8 DMG on sandhi parry.",
       rarity: "rare",
       tag: "ear",
       icon: "compass"
     },
     resonance_bell: {
       id: "resonance_bell",
-      name: "Resonance Bell",
+      name: "编钟 Chime",
       desc: "Perfect Parry deals +50% Armor-Piercing Counter DMG and charges +10 DMG for next turn.",
       awakeDesc: "Perfect Parry deals +50% Armor-Piercing Counter DMG and charges +16 DMG for next turn.",
       rarity: "rare",
@@ -231,20 +231,20 @@
     },
     cicada_pitchfork: {
       id: "cicada_pitchfork",
-      name: "Cicada Pitchfork",
-      desc: "Answering any Listening/Parry prompt in <1.5s fires a Double Strike (+50% echo hit) & +1 Shield.",
-      awakeDesc: "Window widens to <1.85s, Double Strike fires for +65% echo hit & restores +1 Shield.",
+      name: "玉蝉 Jade Cicada",
+      desc: "Answering any Listening/Parry prompt in <1.5s fires a Double Strike (+50% echo hit) & +1 护盾 Shield.",
+      awakeDesc: "Window widens to <1.85s, Double Strike fires for +65% echo hit & restores +1 护盾 Shield.",
       rarity: "mythic",
       tag: "ear",
       icon: "pitchfork"
     },
 
-    // ---- Brush (6) ----
+    // ---- Brush / Writing (6) ----
     ink_shield: {
       id: "ink_shield",
-      name: "Ink Shield",
-      desc: ">=78% Canvas strike grants +1 Shield & Brush Finisher unlocks at 2+ combo.",
-      awakeDesc: ">=78% (优) Canvas strike grants +2 Shield & Brush Finisher unlocks at 2+ combo.",
+      name: "毛笔 Brush",
+      desc: ">=78% Canvas strike grants +1 护盾 Shield & Writing Finisher unlocks at 2+ combo.",
+      awakeDesc: ">=78% (优) Canvas strike grants +2 护盾 Shield & Writing Finisher unlocks at 2+ combo.",
       rarity: "common",
       tag: "brush",
       starter: true,
@@ -252,56 +252,56 @@
     },
     first_stroke_ghost: {
       id: "first_stroke_ghost",
-      name: "First-Stroke Ghost",
-      desc: "Stroke-1 cue on unguided seals & adds +8% Finisher stability.",
-      awakeDesc: "Stroke-1 cue on unguided seals, +12% stability & +6 Brush DMG.",
+      name: "宣纸 Paper",
+      desc: "Stroke-1 cue on memory writing & adds +8% Finisher stability.",
+      awakeDesc: "Stroke-1 cue on memory writing, +12% stability & +6 Writing DMG.",
       rarity: "common",
       tag: "brush",
       icon: "brush"
     },
     hanko_bastion: {
       id: "hanko_bastion",
-      name: "Hanko Bastion",
-      desc: "Answering a word with a permanent 优 seal grants +1 Shield.",
-      awakeDesc: "Grants +1 Shield on 优 words; at full Shield, converts overflow into +14 Shield-Slam DMG!",
+      name: "印章 Stamp",
+      desc: "Answering a word with a permanent 优 seal grants +1 护盾 Shield.",
+      awakeDesc: "Grants +1 护盾 Shield on 优 words; at full Shield, converts overflow into +14 Shield-Slam DMG!",
       rarity: "rare",
       tag: "brush",
       icon: "seal"
     },
     second_brush: {
       id: "second_brush",
-      name: "Second Brush",
-      desc: "Once per run (A0-A4), fatal blow triggers a 1-char Canvas trace (>=60% revives at 1 HP).",
-      awakeDesc: "Once per run (A0-A4), fatal Canvas trace (>=60%) revives you at 2 HP + 1 Shield!",
+      name: "红绳 Red Cord",
+      desc: "Once per run (A0-A4), fatal blow triggers a 1-char Canvas trace (>=60% revives at 1 Heart).",
+      awakeDesc: "Once per run (A0-A4), fatal Canvas trace (>=60%) revives you at 2 Hearts + 1 护盾 Shield!",
       rarity: "rare",
       tag: "brush",
       icon: "brush"
     },
     cinnabar_stamp: {
       id: "cinnabar_stamp",
-      name: "Cinnabar Stamp",
-      desc: "Every active Shield pip adds +5 Bonus DMG to all strikes; hitting while shielded preserves Shield.",
-      awakeDesc: "Every active Shield pip adds +8 Bonus DMG to all strikes while preserving Shield.",
+      name: "玉佩 Jade Pendant",
+      desc: "Every active 护盾 Shield adds +5 Bonus DMG to all strikes; hitting while shielded preserves Shield.",
+      awakeDesc: "Every active 护盾 Shield adds +8 Bonus DMG to all strikes while preserving Shield.",
       rarity: "mythic",
       tag: "brush",
       icon: "seal"
     },
     dragon_brush: {
       id: "dragon_brush",
-      name: "Dragon Brush",
-      desc: "Every Brush Finisher or Guard Seal (>=78%) permanently grants +3 Run Base DMG & +1 Shield.",
-      awakeDesc: "Every Brush Finisher or Guard Seal (>=78%) permanently grants +5 Run Base DMG & +1 Shield.",
+      name: "墨条 Inkstick",
+      desc: "Every Writing Finisher or Guard Write (>=78%) permanently grants +3 Run Base DMG & +1 护盾 Shield.",
+      awakeDesc: "Every Writing Finisher or Guard Write (>=78%) permanently grants +5 Run Base DMG & +1 护盾 Shield.",
       rarity: "mythic",
       tag: "brush",
       icon: "brush"
     },
 
-    // ---- Syntax (6) ----
+    // ---- Syntax / Grammar (6) ----
     clause_cue: {
       id: "clause_cue",
-      name: "Clause Cue",
-      desc: "Reveals Grammar Tip on Sentence Forge/Cloze & +65% Sentence Crit at 3+ combo.",
-      awakeDesc: "Reveals Grammar Tip on Forge/Cloze & +65% Sentence Crit starting at 2+ combo.",
+      name: "词典 Dictionary",
+      desc: "Reveals Grammar Tip on Sentence/Cloze & +65% Sentence Crit at 3+ combo.",
+      awakeDesc: "Reveals Grammar Tip on Sentence/Cloze & +65% Sentence Crit starting at 2+ combo.",
       rarity: "common",
       tag: "syntax",
       starter: true,
@@ -309,43 +309,43 @@
     },
     sentence_crit: {
       id: "sentence_crit",
-      name: "Sentence Crit",
-      desc: "+75% DMG against Realm Bosses on Sentence Forge strikes.",
-      awakeDesc: "+75% DMG against both Elites and Realm Bosses on Sentence Forge strikes.",
+      name: "戒尺 Ruler",
+      desc: "+75% DMG against Level Bosses on Sentence Builder strikes.",
+      awakeDesc: "+75% DMG against both Masters and Level Bosses on Sentence Builder strikes.",
       rarity: "rare",
       tag: "syntax",
       icon: "bolt"
     },
     bamboo_slip: {
       id: "bamboo_slip",
-      name: "Bamboo Slip",
-      desc: "First-try Sentence Forge shatters all Enemy Armor, grants +1 Shield & drops +6 Shards.",
-      awakeDesc: "First-try Sentence Forge shatters all Armor, grants +1 Shield, +12 Shards & applies Exposed.",
+      name: "竹简 Bamboo Book",
+      desc: "First-try Sentence Builder breaks all Armor, grants +1 护盾 Shield & drops +6 Coins.",
+      awakeDesc: "First-try Sentence Builder breaks all Armor, grants +1 护盾 Shield, +12 Coins & applies Exposed.",
       rarity: "common",
       tag: "syntax",
       icon: "scroll"
     },
     glass_inkstone: {
       id: "glass_inkstone",
-      name: "Glass Inkstone",
-      desc: "Strike & Break hits deal +45% DMG, but misses shatter 1 extra Shield (if >=2) or +1 HP DMG.",
-      awakeDesc: "Strike & Break hits deal +65% DMG, with the same glass miss risk.",
+      name: "砚台 Inkstone",
+      desc: "Strike & Break hits deal +45% DMG, but misses break 1 extra Shield (if >=2) or +1 Heart DMG.",
+      awakeDesc: "Strike & Break hits deal +65% DMG, with the same miss risk.",
       rarity: "rare",
       tag: "syntax",
       icon: "gem"
     },
     scribes_abacus: {
       id: "scribes_abacus",
-      name: "Scribe's Abacus",
-      desc: "+1 Bonus DMG per 12 Run Shards currently held (cap +18).",
-      awakeDesc: "+1 Bonus DMG per 8 Run Shards currently held (cap +24).",
+      name: "算盘 Abacus",
+      desc: "+1 Bonus DMG per 12 Run Coins currently held (cap +18).",
+      awakeDesc: "+1 Bonus DMG per 8 Run Coins currently held (cap +24).",
       rarity: "rare",
       tag: "syntax",
       icon: "abacus"
     },
     imperial_edict: {
       id: "imperial_edict",
-      name: "Imperial Edict",
+      name: "折扇 Folding Fan",
       desc: "Alternating stances stacks +0.35x DMG per swap (up to +1.05x) & +1 extra Combo.",
       awakeDesc: "Alternating stances stacks +0.45x DMG per swap (up to +1.35x) & +1 extra Combo.",
       rarity: "mythic",
@@ -356,7 +356,7 @@
     // ---- Memory (7) ----
     radical_scout: {
       id: "radical_scout",
-      name: "Radical Scout",
+      name: "放大镜 Lens",
       desc: "Shows Hanzi radical components pre-answer during combat.",
       awakeDesc: "Shows Hanzi radical components pre-answer & deals +6 Insight DMG on radical words.",
       rarity: "common",
@@ -365,7 +365,7 @@
     },
     pinyin_lantern: {
       id: "pinyin_lantern",
-      name: "Pinyin Lantern",
+      name: "灯笼 Lantern",
       desc: "2x per floor, peek at Pinyin on Blind/HSK 3 prompts (muted on A5).",
       awakeDesc: "3x per floor, peek at Pinyin on Blind/HSK 3 prompts (muted on A5).",
       rarity: "common",
@@ -374,45 +374,45 @@
     },
     srs_surge: {
       id: "srs_surge",
-      name: "SRS Surge",
+      name: "书签 Bookmark",
       desc: "+5 bonus DMG whenever striking a due SM-2 review word.",
-      awakeDesc: "+10 bonus DMG on due SM-2 words & heals +1 HP every 4 due hits.",
+      awakeDesc: "+10 bonus DMG on due SM-2 words & heals +1 Heart every 4 due hits.",
       rarity: "common",
       tag: "memory",
       icon: "sparkle"
     },
     combo_drain: {
       id: "combo_drain",
-      name: "Combo Drain",
-      desc: "Every 5-hit combo streak restores +1 HP.",
-      awakeDesc: "Every 4-hit combo streak restores +1 HP.",
+      name: "茶杯 Teacup",
+      desc: "Every 5-hit combo streak restores +1 Heart.",
+      awakeDesc: "Every 4-hit combo streak restores +1 Heart.",
       rarity: "rare",
       tag: "memory",
       icon: "flame"
     },
     clean_room: {
       id: "clean_room",
-      name: "Clean Room",
-      desc: "Clearing any combat room with 0 misses awards +12 Shards.",
-      awakeDesc: "0-miss combat rooms award +20 Shards & start the next combat room with +1 Shield.",
+      name: "茶壶 Teapot",
+      desc: "Clearing any combat room with 0 misses awards +12 Coins.",
+      awakeDesc: "0-miss combat rooms award +20 Coins & start the next combat room with +1 护盾 Shield.",
       rarity: "common",
       tag: "memory",
       icon: "trophy"
     },
     echo_mirror: {
       id: "echo_mirror",
-      name: "Echo Mirror",
-      desc: "Echo words return 1 turn sooner, deal +65% Echo Crit & drop +4 Shards on solve.",
-      awakeDesc: "Echo words return 1 turn sooner, deal +90% Echo Crit & drop +4 Shards on solve.",
+      name: "铜镜 Mirror",
+      desc: "Echo words return 1 turn sooner, deal +65% Echo Crit & drop +4 Coins on solve.",
+      awakeDesc: "Echo words return 1 turn sooner, deal +90% Echo Crit & drop +4 Coins on solve.",
       rarity: "rare",
       tag: "memory",
       icon: "mirror"
     },
     phoenix_scroll: {
       id: "phoenix_scroll",
-      name: "Phoenix Scroll",
-      desc: "Adds 1-tap Go Blind gamble on Cloze/Meaning (+55% DMG · +8 Shards on hit).",
-      awakeDesc: "Adds 1-tap Go Blind gamble on Cloze/Meaning (+75% DMG · +12 Shards on hit).",
+      name: "锦囊 Silk Pouch",
+      desc: "1-tap Go Blind gamble on Cloze/Meaning (+55% DMG · +8 Coins; +1 miss risk if already blind).",
+      awakeDesc: "1-tap Go Blind gamble on Cloze/Meaning (+75% DMG · +12 Coins; +1 miss risk if already blind).",
       rarity: "mythic",
       tag: "memory",
       icon: "flame"
@@ -422,84 +422,84 @@
   var DRAFTABLE_RELIC_IDS = Object.keys(RELICS);
 
   var RELIC_TAG_LABELS = {
-    ear: "Ear",
-    brush: "Brush",
-    syntax: "Syntax",
+    ear: "Listening",
+    brush: "Writing",
+    syntax: "Grammar",
     memory: "Memory"
   };
 
   var SYNERGY_DEFS = {
     ear: {
       tag: "ear",
-      name: "Storm Resonance",
+      name: "听力 Listening",
       icon: "ear",
       req: 2,
-      desc: "Perfect Parries add +2 total Combo & deal +8 Resonance DMG."
+      desc: "Perfect Parries add +2 total Combo & deal +8 Bonus DMG."
     },
     brush: {
       tag: "brush",
-      name: "Iron Calligraphy",
+      name: "书法 Writing",
       icon: "brush",
       req: 2,
-      desc: "Start every combat room with +1 Shield & unlock Brush Finisher 1 Combo sooner (min 2)."
+      desc: "Start every combat room with +1 护盾 Shield & unlock Writing Finisher 1 Combo sooner (min 2)."
     },
     syntax: {
       tag: "syntax",
-      name: "Golden Grammar",
+      name: "语法 Grammar",
       icon: "scroll",
       req: 2,
-      desc: "Sentence Forge strikes apply Exposed (+35% next hit & shatters 1 Armor)."
+      desc: "Sentence Builder strikes apply Exposed (+35% next hit & breaks 1 Armor)."
     },
     memory: {
       tag: "memory",
-      name: "Deep Recall",
+      name: "记忆 Memory",
       icon: "sparkle",
       req: 2,
-      desc: "Every Echo or Due SM-2 hit drops +4 Shards & chips 1 Enemy Armor."
+      desc: "Every Echo or Due SM-2 hit drops +4 Coins & chips 1 Enemy Armor."
     }
   };
 
   var DAILY_MUTATORS = [
     {
       id: "twin_relics",
-      name: "Twin Relics",
-      desc: "Start with 2 random Rare Relics (+1 Relic Slot); enemies +15% HP.",
+      name: "双宝日 · Twin Items",
+      desc: "Start with 2 random Rare Items (+1 Item Slot); rivals +15% HP.",
       icon: "gem"
     },
     {
       id: "glass_duel",
-      name: "Glass Duel",
-      desc: "All hits deal +40% DMG, but you start with -1 Max HP.",
+      name: "险战日 · High Stakes",
+      desc: "All hits deal +40% DMG, but you start with -1 Max Heart.",
       icon: "bolt"
     },
     {
       id: "gold_abacus",
-      name: "Gold Abacus",
-      desc: "Start with 60 Shards + Scribe's Abacus equipped!",
+      name: "丰收日 · Rich Coins",
+      desc: "Start with 60 Coins + 算盘 Abacus equipped!",
       icon: "abacus"
     },
     {
       id: "blind_mastery",
-      name: "Blind Mastery",
-      desc: "Blind Hanzi active from Floor 1; 2x Ink Shards!",
+      name: "盲考日 · No Pinyin",
+      desc: "No Pinyin active from Floor 1; 2x Coins!",
       icon: "eyeOff"
     },
     {
       id: "rapid_ear",
-      name: "Rapid Ear",
+      name: "听力日 · Quick Ear",
       desc: "Fast 0.85x Parry window; Echoes return every turn & +50% Echo DMG!",
       icon: "ear"
     },
     {
       id: "brush_artisan",
-      name: "Brush Artisan",
+      name: "复习日 · Review Rush",
       desc: "Finisher unlocks every 2 combo; +10% Canvas Boss DMG!",
       icon: "brush"
     },
     {
       id: "boss_gauntlet",
-      name: "Boss Gauntlet",
-      desc: "F5, F7 & F9 are guaranteed Elites; +50% Shards & guaranteed Rare/Mythic drafts!",
+      name: "高手日 · Master Trial",
+      desc: "F5, F7 & F9 are guaranteed Masters; +50% Coins & guaranteed Rare/Mythic drafts!",
       icon: "crown"
     }
   ];
@@ -576,30 +576,30 @@
   var PACTS = [
     {
       id: "blind_hanzi",
-      name: "Blind Ink Pact",
+      name: "无拼音 · No-Pinyin Vow",
       cost: "Tone colors stripped on all combat prompts.",
-      reward: "2x Ink Shards for the rest of this run.",
+      reward: "2x Coins for the rest of this run.",
       icon: "eyeOff"
     },
     {
       id: "fast_ear",
-      name: "Swift Ear Pact",
+      name: "快耳 · Quick-Ear Vow",
       cost: "Tighter 0.78x post-audio Parry window.",
-      reward: "Gain +1 random Relic immediately.",
+      reward: "Gain +1 random Item immediately.",
       icon: "ear"
     },
     {
       id: "no_guide",
-      name: "Unguided Brush Pact",
-      cost: "Stroke guides disabled on all Canvas Finishers.",
-      reward: "+75% Canvas DMG & +1 Max HP (+1 Heal).",
+      name: "默写 · Memory-Write Vow",
+      cost: "Stroke guides disabled on all Writing Finishers.",
+      reward: "+75% Canvas DMG & +1 Max Heart (+1 Heal).",
       icon: "brush"
     },
     {
       id: "lapse_bounty",
-      name: "Weak-Word Bounty",
+      name: "错题 · Review-Bounty Vow",
       cost: "Prioritizes your overdue & missed SM-2 words.",
-      reward: "+3 Ink Shards per weak SM-2 word defeated.",
+      reward: "+3 Coins per weak SM-2 word answered.",
       icon: "flame"
     }
   ];
@@ -607,11 +607,11 @@
   var ENEMY_ARCHETYPES = {
     tone_mimic: {
       id: "tone_mimic",
-      name: "Tone Mimic",
-      hanzi: "声影狐女",
+      name: "同学 Classmate",
+      hanzi: "同学",
       art: "assets/art/enemy-tone-mimic.webp",
-      intent: "Tone Parry",
-      intentDetail: "Single-syllable & tone-pair ear test",
+      intent: "Tone Check",
+      intentDetail: "Single-syllable & tone-pair ear check",
       baseHp: 46,
       armor: 0,
       moves: ["tone_single", "tone_pair", "cloze"],
@@ -619,8 +619,8 @@
     },
     sandhi_specter: {
       id: "sandhi_specter",
-      name: "Sandhi Specter",
-      hanzi: "变调灯灵",
+      name: "服务员 Server",
+      hanzi: "服务员",
       art: "assets/art/enemy-sandhi-specter.webp",
       intent: "Sandhi Shift",
       intentDetail: "3+3, 一 & 不 spoken tone shifts",
@@ -631,10 +631,10 @@
     },
     minimal_shade: {
       id: "minimal_shade",
-      name: "Minimal-Pair Shade",
-      hanzi: "辨音双剑",
+      name: "朋友 Friend",
+      hanzi: "朋友",
       art: "assets/art/enemy-minimal-shade.webp",
-      intent: "Sound Ambush",
+      intent: "Sound Check",
       intentDetail: "zh/z/j, ch/c/q, sh/s/x, u/ü contrasts",
       baseHp: 52,
       armor: 0,
@@ -643,10 +643,10 @@
     },
     char_twin: {
       id: "char_twin",
-      name: "Character Twin",
-      hanzi: "双墨仙",
+      name: "医生 Doctor",
+      hanzi: "医生",
       art: "assets/art/enemy-char-twin.webp",
-      intent: "Blind Hanzi",
+      intent: "Blind Reading",
       intentDetail: "Uncolored characters — test pure reading",
       baseHp: 56,
       armor: 0,
@@ -656,11 +656,11 @@
     },
     measure_golem: {
       id: "measure_golem",
-      name: "Measure-Word Sentinel",
-      hanzi: "翠玉守卫",
+      name: "老板 Boss",
+      hanzi: "老板",
       art: "assets/art/enemy-measure-golem.webp",
-      intent: "2 Armor · Forge",
-      intentDetail: "Shatter Armor with Sentence Forge",
+      intent: "2 Armor · Sentence",
+      intentDetail: "Break Armor with Sentence Builder",
       baseHp: 64,
       armor: 2,
       moves: ["sentence_forge", "cloze", "sentence_forge"],
@@ -668,11 +668,11 @@
     },
     syntax_weaver: {
       id: "syntax_weaver",
-      name: "Syntax Weaver",
-      hanzi: "锦书织女",
+      name: "经理 Manager",
+      hanzi: "经理",
       art: "assets/art/enemy-syntax-weaver.webp",
-      intent: "Grammar Forge",
-      intentDetail: "Clause order & structure strikes",
+      intent: "Grammar Check",
+      intentDetail: "Word order & grammar structure",
       baseHp: 68,
       armor: 2,
       moves: ["sentence_forge", "cloze", "sentence_forge"],
@@ -726,17 +726,17 @@
     {
       id: "fallback_hsk1_tea",
       level: 1,
-      title: "Morning Tea in the Courtyard",
-      npc: "Li Laoshi",
-      setting: "Courtyard Tea Table",
+      title: "Morning Tea at School",
+      npc: "王老师 Teacher Wang",
+      setting: "School Teahouse",
       lines: [
-        { speaker: "Li Laoshi", h: "你好！请坐，喝茶吗？", p: "Nǐ hǎo! Qǐng zuò, hē chá ma?", m: "Hello! Please sit, would you like tea?" },
+        { speaker: "王老师", h: "你好！请坐，喝茶吗？", p: "Nǐ hǎo! Qǐng zuò, hē chá ma?", m: "Hello! Please sit, would you like tea?" },
         { speaker: "You", h: "谢谢老师！今天天气很好。", p: "Xièxie lǎoshī! Jīntiān tiānqì hěn hǎo.", m: "Thank you, teacher! The weather is nice today." },
-        { speaker: "Li Laoshi", h: "桌子上还有苹果，请吃一点儿。", p: "Zhuōzi shàng hái yǒu píngguǒ, qǐng chī yìdiǎnr.", m: "There are also apples on the table, please have a little." }
+        { speaker: "王老师", h: "桌子上还有苹果，请吃一点儿。", p: "Zhuōzi shàng hái yǒu píngguǒ, qǐng chī yìdiǎnr.", m: "There are also apples on the table, please have a little." }
       ],
       question: "What else is on the table besides tea?",
       choices: [
-        { label: "Apples", h: "苹果", correct: true, outcome: "Li Laoshi smiles and hands you a fresh apple.", reward: { hp: 1, shards: 12 } },
+        { label: "Apples", h: "苹果", correct: true, outcome: "Teacher Wang smiles and hands you a fresh apple.", reward: { hp: 1, shards: 12 } },
         { label: "Books", h: "书", correct: false, outcome: "She laughs softly — no books yet, just fresh apples!", reward: { hp: 0, shards: 5 } },
         { label: "Cooked rice", h: "米饭", correct: false, outcome: "Lunch is later; right now there are apples on the table.", reward: { hp: 0, shards: 5 } }
       ]
@@ -744,15 +744,15 @@
     {
       id: "fallback_hsk2_market",
       level: 2,
-      title: "Rain at the Market Bridge",
-      npc: "Shopkeeper Wang",
-      setting: "Covered Market Alley",
+      title: "Rain Near the Station",
+      npc: "李掌柜 Shopkeeper Li",
+      setting: "Shanghai Street Cafe",
       lines: [
-        { speaker: "Wang", h: "虽然今天下雨，但是商店里人很多。", p: "Suīrán jīntiān xiàyǔ, dànshì shāngdiàn lǐ rén hěn duō.", m: "Although it is raining today, there are many people in the shop." },
+        { speaker: "李掌柜", h: "虽然今天下雨，但是商店里人很多。", p: "Suīrán jīntiān xiàyǔ, dànshì shāngdiàn lǐ rén hěn duō.", m: "Although it is raining today, there are many people in the shop." },
         { speaker: "You", h: "我想买两杯热咖啡。", p: "Wǒ xiǎng mǎi liǎng bēi rè kāfēi.", m: "I want to buy two cups of hot coffee." },
-        { speaker: "Wang", h: "好的，请稍等五分钟。", p: "Hǎo de, qǐng shāoděng wǔ fēnzhōng.", m: "Sure, please wait five minutes." }
+        { speaker: "李掌柜", h: "好的，请稍等五分钟。", p: "Hǎo de, qǐng shāoděng wǔ fēnzhōng.", m: "Sure, please wait five minutes." }
       ],
-      question: "How long does Shopkeeper Wang ask you to wait?",
+      question: "How long does Shopkeeper Li ask you to wait?",
       choices: [
         { label: "Five minutes", h: "五分钟", correct: true, outcome: "Your hot coffee arrives right on time.", reward: { hp: 1, shards: 14 } },
         { label: "Two hours", h: "两个小时", correct: false, outcome: "Only five minutes (五分钟), not two hours!", reward: { hp: 0, shards: 6 } },
@@ -763,16 +763,16 @@
       id: "fallback_hsk3_citadel",
       level: 3,
       title: "The Quiet Study Hall",
-      npc: "Archivist Chen",
-      setting: "Citadel Library",
+      npc: "林院长 Dean Lin",
+      setting: "Chang'an Academy Library",
       lines: [
-        { speaker: "Chen", h: "这里不但安静，而且书很全。", p: "Zhèlǐ búdàn ānjìng, érqiě shū hěn quán.", m: "This place is not only quiet, but also has a complete collection of books." },
+        { speaker: "林院长", h: "这里不但安静，而且书很全。", p: "Zhèlǐ búdàn ānjìng, érqiě shū hěn quán.", m: "This place is not only quiet, but also has a complete collection of books." },
         { speaker: "You", h: "如果每天在这里认真学习，汉语一定越来越好。", p: "Rúguǒ měitiān zài zhèlǐ rènzhēn xuéxí, Hànyǔ yídìng yuèláiyuè hǎo.", m: "If I study earnestly here every day, my Chinese will surely get better and better." }
       ],
-      question: "What two qualities does Archivist Chen praise about the hall?",
+      question: "What two qualities does Dean Lin praise about the hall?",
       choices: [
-        { label: "Quiet and well-stocked with books", h: "安静，而且书很全", correct: true, outcome: "Chen nods approvingly and shares a bundle of ink shards.", reward: { hp: 1, shards: 18 } },
-        { label: "Lively and close to the station", h: "热闹，离车站近", correct: false, outcome: "Not quite — Chen highlighted 安静 (quiet) and 书很全 (complete books).", reward: { hp: 0, shards: 7 } },
+        { label: "Quiet and well-stocked with books", h: "安静，而且书很全", correct: true, outcome: "Dean Lin nods approvingly and hands you a pouch of coins.", reward: { hp: 1, shards: 18 } },
+        { label: "Lively and close to the station", h: "热闹，离车站近", correct: false, outcome: "Not quite — Dean Lin highlighted 安静 (quiet) and 书很全 (complete books).", reward: { hp: 0, shards: 7 } },
         { label: "Cheap and open all night", h: "便宜，通宵开放", correct: false, outcome: "Look closely at 不但安静，而且书很全.", reward: { hp: 0, shards: 7 } }
       ]
     }
@@ -1076,7 +1076,7 @@
     if (enemy.sealActive) {
       return {
         kind: "special",
-        label: enemy.isFinalMandate ? "Final Mandate" : "Seal Ward",
+        label: enemy.isFinalMandate ? "Final Exam" : "Writing Test",
         dmg: 1,
         isSpecial: true
       };
@@ -1085,21 +1085,21 @@
     if (enemy.isBoss) {
       if (enemy.id === "crane") {
         if (turn % 2 === 1) return { kind: "heavy", label: "Heavy · -2 HP", dmg: 2, isHeavy: true };
-        return { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 };
+        return { kind: "ambush", label: "Tone Check · -1 HP", dmg: 1 };
       }
       if (enemy.id === "serpent") {
         if (turn % 3 === 1) return { kind: "heavy", label: "Heavy · -2 HP", dmg: 2, isHeavy: true };
         if (turn % 3 === 2) return { kind: "fortify", label: "Fortify · +1 Armor", dmg: 1, fortify: 1, isFortify: true };
         return enemy.phase >= 2
-          ? { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 }
+          ? { kind: "ambush", label: "Tone Check · -1 HP", dmg: 1 }
           : { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
       }
-      // HSK 3 Emperor's Broken Seal
+      // HSK 3 Dean Lin
       if (enemy.phase === 2) {
         if (combat.justEnteredPhase2 || turn % 2 === 0) {
-          return { kind: "heavy", label: "Heavy Blind · -2 HP", dmg: 2, isHeavy: true, forceBlind: true };
+          return { kind: "heavy", label: "Blind Test · -2 HP", dmg: 2, isHeavy: true, forceBlind: true };
         }
-        return { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1, forceBlind: true };
+        return { kind: "ambush", label: "Tone Check · -1 HP", dmg: 1, forceBlind: true };
       }
       if (turn % 3 === 1) return { kind: "heavy", label: "Heavy · -2 HP", dmg: 2, isHeavy: true };
       if (turn % 3 === 2) return { kind: "fortify", label: "Fortify · +1 Armor", dmg: 1, fortify: 1, isFortify: true };
@@ -1112,7 +1112,7 @@
         return { kind: "fortify", label: "Fortify · +1 Armor", dmg: 1, fortify: 1, isFortify: true };
       }
       if (enemy.id === "sandhi_specter" || enemy.id === "minimal_shade" || enemy.id === "tone_mimic") {
-        return { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 };
+        return { kind: "ambush", label: "Tone Check · -1 HP", dmg: 1 };
       }
       return { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
     }
@@ -1123,12 +1123,12 @@
     }
 
     if (enemy.id === "tone_mimic" || enemy.id === "sandhi_specter" || enemy.id === "minimal_shade" || combat.nodeType === "ambush") {
-      if (turn % 2 === 0) return { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 };
+      if (turn % 2 === 0) return { kind: "ambush", label: "Tone Check · -1 HP", dmg: 1 };
       return { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
     }
 
     return turn % 2 === 1
-      ? { kind: "ambush", label: "Tone Hex · -1 HP", dmg: 1 }
+      ? { kind: "ambush", label: "Tone Check · -1 HP", dmg: 1 }
       : { kind: "strike", label: "Strike · -1 HP", dmg: 1 };
   }
 
@@ -1319,13 +1319,19 @@
     "杯": { p: "bēi", m: "cup of" },
     "件": { p: "jiàn", m: "(item/shirt)" },
     "条": { p: "tiáo", m: "(long unit)" },
-    "张": { p: "zhāng", m: "(flat unit)" },
-    "只": { p: "zhī", m: "(animal unit)" },
+    "张": { p: "zhāng", m: "(flat unit) / Zhang" },
+    "只": { p: "zhī", m: "for animals" },
     "辆": { p: "liàng", m: "(vehicle unit)" },
     "块": { p: "kuài", m: "yuan / piece" },
     "岁": { p: "suì", m: "years old" },
     "点": { p: "diǎn", m: "o'clock" },
-    "分": { p: "fēn", m: "minute" },
+    "分": { p: "fēn", m: "minute / point" },
+    "饭": { p: "fàn", m: "meal / rice" },
+    "面": { p: "miàn", m: "noodles / side" },
+    "汉": { p: "hàn", m: "Chinese (Han)" },
+    "见": { p: "jiàn", m: "see / meet" },
+    "王": { p: "Wáng", m: "Wang (surname)" },
+    "李": { p: "Lǐ", m: "Li (surname)" },
     "年": { p: "nián", m: "year" },
     "月": { p: "yuè", m: "month" },
     "日": { p: "rì", m: "day" },
@@ -1561,6 +1567,16 @@
     return first;
   }
 
+  function extractIntelShortMeaning(intelEntry) {
+    if (!intelEntry) return "";
+    if (intelEntry.m) return String(intelEntry.m).trim();
+    var hook = String(intelEntry.hook || "").trim();
+    if (!hook) return "";
+    var colonIdx = hook.lastIndexOf(":");
+    if (colonIdx === -1) return "";
+    return hook.slice(colonIdx + 1).trim().replace(/[.。]+$/, "").trim();
+  }
+
   function buildSentenceGlossHtml(sentence, wordMap, highlightHanzi) {
     var text = String(sentence || "").trim();
     if (!text) return "";
@@ -1582,6 +1598,12 @@
       if (hl && hl.length >= 2 && chars.slice(i, i + Array.from(hl).length).join("") === hl) {
         matched = hl;
         matchedEntry = map[hl] || GLOSS_FALLBACK_DICT[hl] || null;
+      }
+
+      // Measure word 只 (zhī) after numeral/demonstrative overrides HSK 3 只 (zhǐ, only)
+      if (!matched && chars[i] === "只" && i > 0 && /[一两三四五六七八九十几这那哪每]/.test(chars[i - 1])) {
+        matched = "只";
+        matchedEntry = { p: "zhī", m: "for animals" };
       }
 
       if (!matched) {
@@ -1607,9 +1629,10 @@
       } else {
         var single = chars[i];
         var intelEntry = (window.NIHAO_HANZI_INTEL && window.NIHAO_HANZI_INTEL[single]) || null;
+        var cleanIntelM = extractIntelShortMeaning(intelEntry);
         tokens.push({
           h: single,
-          entry: intelEntry ? { p: intelEntry.p || "", m: intelEntry.m || intelEntry.hook || "" } : null
+          entry: intelEntry ? { p: intelEntry.p || "", m: cleanIntelM } : null
         });
         i += 1;
       }
@@ -1623,7 +1646,7 @@
       var en = shortGlossMeaning((tk.entry && tk.entry.m) || (fb && fb.m) || "");
       if (!en && fb && fb.m) en = fb.m;
       if (!en && window.NIHAO_HANZI_INTEL && window.NIHAO_HANZI_INTEL[tk.h]) {
-        en = shortGlossMeaning(window.NIHAO_HANZI_INTEL[tk.h].m || "");
+        en = shortGlossMeaning(extractIntelShortMeaning(window.NIHAO_HANZI_INTEL[tk.h]));
       }
       var col = colorizePairPure(tk.h, py);
       var isTarget = !!(hl && (tk.h === hl || (hl.length > 1 && hl.indexOf(tk.h) !== -1 && tokens.every(function (x) { return x.h !== hl; }))));
@@ -1639,7 +1662,41 @@
     return '<div class="gloss-strip" aria-label="Word-by-word breakdown">' + chipsHtml + '</div>';
   }
 
-  function lookupBeginnerGrammarTip(hanzi, exampleH) {
+  var GRAMMAR_TOKEN_COMPOUNDS = [
+    "觉得", "记得", "比较", "经过", "不过", "难过", "通过", "现在", "正在",
+    "刚才", "别人", "别的", "特别", "时候", "开始", "明白", "意思", "大家",
+    "可能", "不会", "一定", "一样", "一般", "一起", "一直", "其实", "其实",
+    "所以", "因为", "虽然", "但是", "不但", "而且", "如果", "除了", "还是",
+    "或者", "一边", "然后", "没有", "越来越", "非常", "经常", "总是", "了解"
+  ];
+
+  function buildGrammarWordMap(explicitWordMap) {
+    var dict = Object.create(null);
+    var src = explicitWordMap;
+    if (!src && window.NIHAO_HSK_BRIDGE && typeof window.NIHAO_HSK_BRIDGE.getAllWordsMap === "function") {
+      try { src = window.NIHAO_HSK_BRIDGE.getAllWordsMap(); } catch (_) {}
+    }
+    var i;
+    if (src && typeof src === "object") {
+      var ks = Object.keys(src);
+      for (i = 0; i < ks.length; i++) {
+        if (ks[i]) dict[ks[i]] = true;
+      }
+    }
+    for (i = 0; i < EXTRA_SEGMENT_WORDS.length; i++) {
+      dict[EXTRA_SEGMENT_WORDS[i]] = true;
+    }
+    for (i = 0; i < GRAMMAR_TOKEN_COMPOUNDS.length; i++) {
+      dict[GRAMMAR_TOKEN_COMPOUNDS[i]] = true;
+    }
+    var tipKeys = Object.keys(BEGINNER_GRAMMAR_TIPS);
+    for (i = 0; i < tipKeys.length; i++) {
+      dict[tipKeys[i]] = true;
+    }
+    return dict;
+  }
+
+  function lookupBeginnerGrammarTip(hanzi, exampleH, isScout, wordMap) {
     var key = String(hanzi || "").trim();
     if (key && Object.prototype.hasOwnProperty.call(BEGINNER_GRAMMAR_TIPS, key)) {
       return BEGINNER_GRAMMAR_TIPS[key];
@@ -1647,20 +1704,27 @@
     var ex = String(exampleH || "").trim();
     if (!ex) return "";
 
-    // Paired & signature HSK 1-3 patterns inside example sentences
-    if (ex.indexOf("因为") !== -1 && ex.indexOf("所以") !== -1) return "因为…所以…: " + BEGINNER_GRAMMAR_TIPS["因为"];
-    if (ex.indexOf("虽然") !== -1 && ex.indexOf("但是") !== -1) return "虽然…但是…: " + BEGINNER_GRAMMAR_TIPS["虽然"];
-    if (ex.indexOf("不但") !== -1 && ex.indexOf("而且") !== -1) return "不但…而且…: " + BEGINNER_GRAMMAR_TIPS["不但"];
-    if (ex.indexOf("如果") !== -1 && ex.indexOf("就") !== -1) return "如果…就…: " + BEGINNER_GRAMMAR_TIPS["如果"];
-    if (ex.indexOf("先") !== -1 && ex.indexOf("然后") !== -1) return "先…然后…: " + BEGINNER_GRAMMAR_TIPS["先"];
-    if (ex.indexOf("一边") !== -1) return "一边…一边…: " + BEGINNER_GRAMMAR_TIPS["一边"];
-    if (ex.indexOf("太") !== -1 && ex.indexOf("了") !== -1) return "太…了: " + BEGINNER_GRAMMAR_TIPS["太"];
-    if (ex.indexOf("越来越") !== -1) return "越来越: " + BEGINNER_GRAMMAR_TIPS["越来越"];
+    var dictMap = buildGrammarWordMap(wordMap);
+    var toks = tokenizeChinese(ex, dictMap);
+    var tokSet = Object.create(null);
+    for (var ti = 0; ti < toks.length; ti++) {
+      if (toks[ti] && toks[ti].text) tokSet[toks[ti].text] = true;
+    }
+
+    // Paired & signature HSK 1-3 patterns inside example sentences (matched on standalone tokens)
+    if (tokSet["因为"] && tokSet["所以"]) return "因为…所以…: " + BEGINNER_GRAMMAR_TIPS["因为"];
+    if (tokSet["虽然"] && tokSet["但是"]) return "虽然…但是…: " + BEGINNER_GRAMMAR_TIPS["虽然"];
+    if (tokSet["不但"] && tokSet["而且"]) return "不但…而且…: " + BEGINNER_GRAMMAR_TIPS["不但"];
+    if (tokSet["如果"] && tokSet["就"]) return "如果…就…: " + BEGINNER_GRAMMAR_TIPS["如果"];
+    if (tokSet["先"] && tokSet["然后"]) return "先…然后…: " + BEGINNER_GRAMMAR_TIPS["先"];
+    if (tokSet["一边"]) return "一边…一边…: " + BEGINNER_GRAMMAR_TIPS["一边"];
+    if (tokSet["太"] && tokSet["了"]) return "太…了: " + BEGINNER_GRAMMAR_TIPS["太"];
+    if (tokSet["越来越"]) return "越来越: " + BEGINNER_GRAMMAR_TIPS["越来越"];
 
     var highPriority = ["把", "被", "比", "除了", "还是", "或者", "过", "着", "得", "才", "就", "因为", "虽然", "不但", "如果"];
     for (var hp = 0; hp < highPriority.length; hp++) {
       var tok = highPriority[hp];
-      if (ex.indexOf(tok) !== -1 && BEGINNER_GRAMMAR_TIPS[tok]) {
+      if (tokSet[tok] && BEGINNER_GRAMMAR_TIPS[tok]) {
         return tok + ": " + BEGINNER_GRAMMAR_TIPS[tok];
       }
     }
@@ -1674,10 +1738,12 @@
       }
     }
 
+    if (isScout) return "";
+
     var corePatterns = ["吗", "呢", "吧", "在", "没有", "有", "会", "能", "要", "想", "了", "的", "是", "很"];
     for (var cp = 0; cp < corePatterns.length; cp++) {
       var ct = corePatterns[cp];
-      if (ex.indexOf(ct) !== -1 && BEGINNER_GRAMMAR_TIPS[ct]) {
+      if (tokSet[ct] && BEGINNER_GRAMMAR_TIPS[ct]) {
         return ct + ": " + BEGINNER_GRAMMAR_TIPS[ct];
       }
     }
@@ -1686,19 +1752,19 @@
 
   var REALM_ACTS = {
     1: [
-      { id: 1, title: "Act I · Outer Gates (F1–F3)", startFloor: 1, endFloor: 3, y: 1 },
-      { id: 2, title: "Act II · Inner Courtyard (F4–F6)", startFloor: 4, endFloor: 6, y: 30.5 },
-      { id: 3, title: "Act III · Throne Approach (F7–F10)", startFloor: 7, endFloor: 10, y: 62 }
+      { id: 1, title: "第一站 · 学校 School (F1–F3)", ribbon: "第一站 学校", startFloor: 1, endFloor: 3, y: 0.8 },
+      { id: 2, title: "第二站 · 街市 Market (F4–F6)", ribbon: "第二站 街市", startFloor: 4, endFloor: 6, y: 29.2 },
+      { id: 3, title: "第三站 · 家宴 Dinner (F7–F10)", ribbon: "第三站 家宴", startFloor: 7, endFloor: 10, y: 59.0 }
     ],
     2: [
-      { id: 1, title: "Act I · Lantern Gates (F1–F3)", startFloor: 1, endFloor: 3, y: 1 },
-      { id: 2, title: "Act II · Market Courtyard (F4–F6)", startFloor: 4, endFloor: 6, y: 30.5 },
-      { id: 3, title: "Act III · Twin-Bridge Approach (F7–F10)", startFloor: 7, endFloor: 10, y: 62 }
+      { id: 1, title: "第一站 · 车站 Station (F1–F3)", ribbon: "第一站 车站", startFloor: 1, endFloor: 3, y: 0.8 },
+      { id: 2, title: "第二站 · 饭馆 Restaurant (F4–F6)", ribbon: "第二站 饭馆", startFloor: 4, endFloor: 6, y: 29.2 },
+      { id: 3, title: "第三站 · 旅行 Travel (F7–F10)", ribbon: "第三站 旅行", startFloor: 7, endFloor: 10, y: 59.0 }
     ],
     3: [
-      { id: 1, title: "Act I · Outer Bastion (F1–F3)", startFloor: 1, endFloor: 3, y: 1 },
-      { id: 2, title: "Act II · Inner Archive (F4–F6)", startFloor: 4, endFloor: 6, y: 30.5 },
-      { id: 3, title: "Act III · Throne Approach (F7–F10)", startFloor: 7, endFloor: 10, y: 62 }
+      { id: 1, title: "第一站 · 书院 Academy (F1–F3)", ribbon: "第一站 书院", startFloor: 1, endFloor: 3, y: 0.8 },
+      { id: 2, title: "第二站 · 文化 Culture (F4–F6)", ribbon: "第二站 文化", startFloor: 4, endFloor: 6, y: 29.2 },
+      { id: 3, title: "第三站 · 大考 Grand Exam (F7–F10)", ribbon: "第三站 大考", startFloor: 7, endFloor: 10, y: 59.0 }
     ]
   };
 
@@ -1748,23 +1814,23 @@
 
     var bossInfo = REALM_META[lv].boss;
     var acts = (REALM_ACTS[lv] || REALM_ACTS[1]).map(function (a) {
-      return { id: a.id, title: a.title, startFloor: a.startFloor, endFloor: a.endFloor, y: a.y };
+      return { id: a.id, title: a.title, ribbon: a.ribbon, startFloor: a.startFloor, endFloor: a.endFloor, y: a.y };
     });
 
     function nodeLabel(type) {
-      if (type === "skirmish") return { title: "Skirmish", sub: "Warmup · Relic", icon: "sword" };
-      if (type === "combat") return { title: "Encounter", sub: "Combat · Relic", icon: "sword" };
-      if (type === "story") return { title: "Dialogue", sub: "Branching Story", icon: "chat" };
-      if (type === "elite_forge") return { title: "Sentence Forge", sub: "Elite · High Shards", icon: "scroll" };
-      if (type === "ambush") return { title: "Tone Ambush", sub: "Ear Parry · Relic", icon: "ear" };
-      if (type === "treasure") return { title: "Treasure Vault", sub: "宝库 · Rare+ Relic or Shards", icon: "chest" };
-      if (type === "mystery") return { title: "Wandering ?", sub: "奇遇 · Random Event", icon: "question" };
-      if (type === "pact") return { title: "Pact Shrine", sub: "Risk & Reward", icon: "pact" };
-      if (type === "shrine") return { title: "Study Shrine", sub: "Heal, Sharpen or Awaken", icon: "shrine" };
-      if (type === "shop") return { title: "Ink Peddler", sub: "Spend Shards", icon: "shop" };
-      if (type === "elite") return { title: "Elite Guard", sub: "Hard · +35 Shards", icon: "flame" };
-      if (type === "boss") return { title: bossInfo.name, sub: "Realm Boss", icon: "crown" };
-      return { title: "Room", sub: "", icon: "sparkle" };
+      if (type === "skirmish") return { title: "对话 Practice", sub: "Warmup · Item", icon: "sword" };
+      if (type === "combat") return { title: "挑战 Challenge", sub: "Practice · Item", icon: "sword" };
+      if (type === "story") return { title: "故事 Story", sub: "Real Dialogue", icon: "chat" };
+      if (type === "elite_forge") return { title: "造句 Sentence", sub: "Hard · High Coins", icon: "scroll" };
+      if (type === "ambush") return { title: "听声 Listen", sub: "Tone Check · Item", icon: "ear" };
+      if (type === "treasure") return { title: "宝箱 Treasure", sub: "Rare Item or Coins", icon: "chest" };
+      if (type === "mystery") return { title: "奇遇 Event", sub: "Surprise Encounter", icon: "question" };
+      if (type === "pact") return { title: "立约 Vow", sub: "Risk & Reward", icon: "pact" };
+      if (type === "shrine") return { title: "茶馆 Teahouse", sub: "Rest, Study or Upgrade", icon: "shrine" };
+      if (type === "shop") return { title: "商店 Shop", sub: "Spend Coins (钱)", icon: "shop" };
+      if (type === "elite") return { title: "高手 Master", sub: "Hard · +32 Coins", icon: "flame" };
+      if (type === "boss") return { title: bossInfo.name, sub: "Level Boss", icon: "crown" };
+      return { title: "房间 Room", sub: "", icon: "sparkle" };
     }
 
     function makeNode(id, floor, col, x, y, type, next) {
@@ -1786,31 +1852,31 @@
 
     var nodes = [
       // Act I (Floors 1-3)
-      makeNode("f1_0", 1, 0, 50, 5, "skirmish", ["f2_0", "f2_1"]),
-      makeNode("f2_0", 2, 0, 28, 15, f2Types[0], ["f3_0", "f3_1"]),
-      makeNode("f2_1", 2, 1, 72, 15, f2Types[1], ["f3_1", "f3_2"]),
-      makeNode("f3_0", 3, 0, 18, 25, f3Types[0], ["f4_0", "f4_1"]),
-      makeNode("f3_1", 3, 1, 50, 25, f3Types[1], ["f4_0", "f4_1", "f4_2"]),
-      makeNode("f3_2", 3, 2, 82, 25, f3Types[2], ["f4_1", "f4_2"]),
+      makeNode("f1_0", 1, 0, 50, 4.5, "skirmish", ["f2_0", "f2_1"]),
+      makeNode("f2_0", 2, 0, 31, 13.2, f2Types[0], ["f3_0", "f3_1"]),
+      makeNode("f2_1", 2, 1, 69, 13.2, f2Types[1], ["f3_1", "f3_2"]),
+      makeNode("f3_0", 3, 0, 20, 21.9, f3Types[0], ["f4_0", "f4_1"]),
+      makeNode("f3_1", 3, 1, 50, 21.9, f3Types[1], ["f4_0", "f4_1", "f4_2"]),
+      makeNode("f3_2", 3, 2, 80, 21.9, f3Types[2], ["f4_1", "f4_2"]),
       // Act II (Floors 4-6)
-      makeNode("f4_0", 4, 0, 18, 36, f4Types[0], ["f5_0", "f5_1"]),
-      makeNode("f4_1", 4, 1, 50, 36, f4Types[1], ["f5_0", "f5_1", "f5_2"]),
-      makeNode("f4_2", 4, 2, 82, 36, f4Types[2], ["f5_1", "f5_2"]),
-      makeNode("f5_0", 5, 0, 18, 47, f5Types[0], ["f6_0", "f6_1"]),
-      makeNode("f5_1", 5, 1, 50, 47, f5Types[1], ["f6_1", "f6_2"]),
-      makeNode("f5_2", 5, 2, 82, 47, f5Types[2], ["f6_1", "f6_2"]),
-      makeNode("f6_0", 6, 0, 18, 57, f6Types[0], ["f7_0", "f7_1"]),
-      makeNode("f6_1", 6, 1, 50, 57, f6Types[1], ["f7_0", "f7_1", "f7_2"]),
-      makeNode("f6_2", 6, 2, 82, 57, f6Types[2], ["f7_1", "f7_2"]),
+      makeNode("f4_0", 4, 0, 20, 33.9, f4Types[0], ["f5_0", "f5_1"]),
+      makeNode("f4_1", 4, 1, 50, 33.9, f4Types[1], ["f5_0", "f5_1", "f5_2"]),
+      makeNode("f4_2", 4, 2, 80, 33.9, f4Types[2], ["f5_1", "f5_2"]),
+      makeNode("f5_0", 5, 0, 20, 42.8, f5Types[0], ["f6_0", "f6_1"]),
+      makeNode("f5_1", 5, 1, 50, 42.8, f5Types[1], ["f6_1", "f6_2"]),
+      makeNode("f5_2", 5, 2, 80, 42.8, f5Types[2], ["f6_1", "f6_2"]),
+      makeNode("f6_0", 6, 0, 20, 51.7, f6Types[0], ["f7_0", "f7_1"]),
+      makeNode("f6_1", 6, 1, 50, 51.7, f6Types[1], ["f7_0", "f7_1", "f7_2"]),
+      makeNode("f6_2", 6, 2, 80, 51.7, f6Types[2], ["f7_1", "f7_2"]),
       // Act III (Floors 7-10)
-      makeNode("f7_0", 7, 0, 18, 67, f7Types[0], ["f8_0"]),
-      makeNode("f7_1", 7, 1, 50, 67, f7Types[1], ["f8_0", "f8_1"]),
-      makeNode("f7_2", 7, 2, 82, 67, f7Types[2], ["f8_1"]),
-      makeNode("f8_0", 8, 0, 29, 77, f8Types[0], ["f9_0", "f9_1"]),
-      makeNode("f8_1", 8, 1, 71, 77, f8Types[1], ["f9_0", "f9_1"]),
-      makeNode("f9_0", 9, 0, 29, 86, f9Types[0], ["f10_0"]),
-      makeNode("f9_1", 9, 1, 71, 86, f9Types[1], ["f10_0"]),
-      makeNode("f10_0", 10, 0, 50, 95, "boss", [])
+      makeNode("f7_0", 7, 0, 20, 63.7, f7Types[0], ["f8_0"]),
+      makeNode("f7_1", 7, 1, 50, 63.7, f7Types[1], ["f8_0", "f8_1"]),
+      makeNode("f7_2", 7, 2, 80, 63.7, f7Types[2], ["f8_1"]),
+      makeNode("f8_0", 8, 0, 31, 72.6, f8Types[0], ["f9_0", "f9_1"]),
+      makeNode("f8_1", 8, 1, 69, 72.6, f8Types[1], ["f9_0", "f9_1"]),
+      makeNode("f9_0", 9, 0, 31, 81.5, f9Types[0], ["f10_0"]),
+      makeNode("f9_1", 9, 1, 69, 81.5, f9Types[1], ["f10_0"]),
+      makeNode("f10_0", 10, 0, 50, 92.0, "boss", [])
     ];
 
     return {
@@ -1832,7 +1898,7 @@
 
   /**
    * Generates a 3-floor Endless Deep Descent loop (Floors 11-13, 14-16 for 10-floor runs; 7-9 for legacy 6-floor saves):
-   * Combat/Elite -> Shrine/Peddler/Story -> Scaled Cycling Realm Boss (+22% HP / cycle).
+   * Combat/Master -> Teahouse/Shop/Story -> Scaled Cycling Level Boss (+22% HP / cycle).
    */
   function generateEndlessMap(seed, level, cycle, baseFloors) {
     var cyc = Math.max(1, Math.floor(Number(cycle) || 1));
@@ -1847,13 +1913,13 @@
     var f2Types = shuffle(["shrine", "shop", "story"], rng);
 
     function eLabel(type) {
-      if (type === "combat") return { title: "Deep Encounter", sub: "Endless Combat · Relic", icon: "sword" };
-      if (type === "elite") return { title: "Deep Elite", sub: "High Shards · Rare+ Draft", icon: "flame" };
-      if (type === "elite_forge") return { title: "Deep Forge", sub: "Elite · High Shards", icon: "scroll" };
-      if (type === "ambush") return { title: "Tone Ambush", sub: "Ear Parry · Relic", icon: "ear" };
-      if (type === "shrine") return { title: "Study Shrine", sub: "Heal, Sharpen or Awaken", icon: "shrine" };
-      if (type === "shop") return { title: "Ink Peddler", sub: "Mystery Chest & Awaken", icon: "shop" };
-      if (type === "story") return { title: "Dialogue", sub: "Branching Story", icon: "chat" };
+      if (type === "combat") return { title: "挑战 Challenge", sub: "Endless Practice · Item", icon: "sword" };
+      if (type === "elite") return { title: "高手 Master", sub: "Hard · +32 Coins", icon: "flame" };
+      if (type === "elite_forge") return { title: "造句 Sentence", sub: "Hard · High Coins", icon: "scroll" };
+      if (type === "ambush") return { title: "听声 Listen", sub: "Tone Check · Item", icon: "ear" };
+      if (type === "shrine") return { title: "茶馆 Teahouse", sub: "Rest, Study or Upgrade", icon: "shrine" };
+      if (type === "shop") return { title: "商店 Shop", sub: "Spend Coins (钱)", icon: "shop" };
+      if (type === "story") return { title: "故事 Story", sub: "Real Dialogue", icon: "chat" };
       return { title: bossInfo.name, sub: "Endless Boss · Cycle " + cyc, icon: "crown" };
     }
 
@@ -1878,12 +1944,12 @@
 
     var p = "e" + cyc + "_";
     var nodes = [
-      mk(p + "a0", startFloor, 0, 29, 18, f1Types[0], [p + "b0", p + "b1"]),
-      mk(p + "a1", startFloor, 1, 71, 18, f1Types[1], [p + "b1", p + "b2"]),
-      mk(p + "b0", startFloor + 1, 0, 18, 52, f2Types[0], [p + "boss"]),
-      mk(p + "b1", startFloor + 1, 1, 50, 52, f2Types[1], [p + "boss"]),
-      mk(p + "b2", startFloor + 1, 2, 82, 52, f2Types[2], [p + "boss"]),
-      mk(p + "boss", startFloor + 2, 0, 50, 84, "boss", [], { bossLevel: bossLevel })
+      mk(p + "a0", startFloor, 0, 31, 15, f1Types[0], [p + "b0", p + "b1"]),
+      mk(p + "a1", startFloor, 1, 69, 15, f1Types[1], [p + "b1", p + "b2"]),
+      mk(p + "b0", startFloor + 1, 0, 20, 45, f2Types[0], [p + "boss"]),
+      mk(p + "b1", startFloor + 1, 1, 50, 45, f2Types[1], [p + "boss"]),
+      mk(p + "b2", startFloor + 1, 2, 80, 45, f2Types[2], [p + "boss"]),
+      mk(p + "boss", startFloor + 2, 0, 50, 78, "boss", [], { bossLevel: bossLevel })
     ];
 
     return {
@@ -2218,7 +2284,7 @@
       tags.push("PIERCE");
     }
 
-    if (moveType === "tone_parry" && hasRelic("cicada_pitchfork") && parryElapsedMs !== null && parryElapsedMs >= 0) {
+    if (moveType === "tone_parry" && !isEchoRetry && hasRelic("cicada_pitchfork") && parryElapsedMs !== null && parryElapsedMs >= 0) {
       var cicadaWin = isAwake("cicada_pitchfork") ? 1850 : 1500;
       if (parryElapsedMs < cicadaWin) {
         var echoRate = isAwake("cicada_pitchfork") ? 0.65 : 0.50;
@@ -2542,7 +2608,7 @@
       return null;
     }
 
-    function getGrammarTip(hanzi, exampleH) {
+    function getGrammarTip(hanzi, exampleH, isScout) {
       var b = getBridge();
       if (b && typeof b.getGrammarTip === "function") {
         try {
@@ -2550,7 +2616,7 @@
           if (bridgeTip) return bridgeTip;
         } catch (_) {}
       }
-      return lookupBeginnerGrammarTip(hanzi, exampleH);
+      return lookupBeginnerGrammarTip(hanzi, exampleH, !!isScout, getAllWordsMap());
     }
 
     function getSandhiTip(hanzi, pinyin) {
@@ -2842,6 +2908,7 @@
     var isArchiveOpen = false;
     var isRelicCodexOpen = false;
     var isConfirmSheetOpen = false;
+    var inspectedMapNodeId = null;
 
     function setSafeTimeout(fn, ms) {
       var id = setTimeout(function () {
@@ -2971,6 +3038,30 @@
           run.combat.enemy.prevHp = run.combat.enemy.hp;
         }
       }
+      if (run.map && !run.map.isEndless && Array.isArray(run.map.nodes) && run.map.nodes.length === 23) {
+        var f10Node = run.map.nodes[22];
+        if (f10Node && f10Node.id === "f10_0" && f10Node.y === 95) {
+          var migratedCoords = {
+            f1_0: [50, 4.5],
+            f2_0: [31, 13.2], f2_1: [69, 13.2],
+            f3_0: [20, 21.9], f3_1: [50, 21.9], f3_2: [80, 21.9],
+            f4_0: [20, 33.9], f4_1: [50, 33.9], f4_2: [80, 33.9],
+            f5_0: [20, 42.8], f5_1: [50, 42.8], f5_2: [80, 42.8],
+            f6_0: [20, 51.7], f6_1: [50, 51.7], f6_2: [80, 51.7],
+            f7_0: [20, 63.7], f7_1: [50, 63.7], f7_2: [80, 63.7],
+            f8_0: [31, 72.6], f8_1: [69, 72.6],
+            f9_0: [31, 81.5], f9_1: [69, 81.5],
+            f10_0: [50, 92.0]
+          };
+          for (var mi = 0; mi < run.map.nodes.length; mi++) {
+            var mn = run.map.nodes[mi];
+            if (mn && migratedCoords[mn.id]) {
+              mn.x = migratedCoords[mn.id][0];
+              mn.y = migratedCoords[mn.id][1];
+            }
+          }
+        }
+      }
       return run;
     }
 
@@ -3095,9 +3186,9 @@
       if (pact.id === "blind_hanzi" && isBlindAlreadyDefault(run)) {
         return {
           id: pact.id,
-          name: "Iron Blind Pact",
-          cost: "No Pinyin + Tough Foes (+20% Enemy HP).",
-          reward: "2x Ink Shards for the rest of this run.",
+          name: "加难 · Hard Mode Vow",
+          cost: "No Pinyin + Tough Rivals (+20% Enemy HP).",
+          reward: "2x Coins for the rest of this run.",
           icon: pact.icon
         };
       }
@@ -3174,6 +3265,7 @@
     // ---------- Start / Complete / Abandon Run ----------
     function startNewRun(lv, styleId, ascLevel, opts) {
       pauseTimers();
+      inspectedMapNodeId = null;
       var targetLv = normalizeLevel(lv);
       var lock = getAscensionLockState(targetLv, ascLevel);
       var asc = lock.unlocked ? ascLevel : 0;
@@ -3243,7 +3335,7 @@
         maxHp: maxHp,
         shield: hankoPower.startShield,
         shards: startShards,
-        totalShardsEarned: startShards,
+        totalShardsEarned: 0,
         bonusDmg: hankoPower.bonusDmg,
         hankoPowerAtStart: hankoPower,
         relics: startRelics,
@@ -3323,7 +3415,7 @@
       if (!run) return;
       if (fatalWord && fatalWord.h) recordMissedWord(run, fatalWord);
 
-      var earnedTotal = Math.max(run.shards || 0, run.totalShardsEarned || 0);
+      var earnedTotal = Math.max(0, Number(run.totalShardsEarned) || 0);
       var banked = 0;
       if (run.victoryBanked) {
         var extraEarned = Math.max(0, earnedTotal - (run.shardsAlreadyBanked || 0));
@@ -3373,7 +3465,7 @@
 
       var isEndlessBoss = run.endlessCycle > 0;
       var clearBonus = addRunShards(run, isEndlessBoss ? (35 + run.endlessCycle * 10) : (30 + run.ascension * 10));
-      var earnedTotal = Math.max(run.shards || 0, run.totalShardsEarned || 0);
+      var earnedTotal = Math.max(0, Number(run.totalShardsEarned) || 0);
       var realmKey = String(run.level);
       var r = meta.realms[realmKey] || { clears: 0, bestAsc: -1, a5Cleared: false, bestEndless: 0 };
 
@@ -3458,10 +3550,11 @@
     function enterEndlessDescent(run) {
       if (!run) return;
       pauseTimers();
+      inspectedMapNodeId = null;
       var baseTotal = getRunTotalFloors(run);
       run.baseTotalFloors = baseTotal;
       run.endlessCycle = (run.endlessCycle || 0) + 1;
-      // Heal +1 HP cleanly on entering each Endless cycle while preserving Shield, Relics, Awakened+, Pacts, Shards
+      // Heal +1 Heart cleanly on entering each Endless cycle while preserving Shield, Items, Awakened+, Vows, Coins
       run.hp = Math.min(run.maxHp, Math.max(1, run.hp) + 1);
       run.map = generateEndlessMap(run.seed, run.level, run.endlessCycle, baseTotal);
       run.currentNodeId = null;
@@ -3476,7 +3569,7 @@
       run.mystery = null;
       run.phase = "map";
       safeApi.haptic("celebrate");
-      safeApi.showToast("Endless Cycle " + run.endlessCycle + " · Healed +1 HP!");
+      safeApi.showToast("Endless Cycle " + run.endlessCycle + " · Healed +1 Heart!");
       saveRuns();
       render();
     }
@@ -3617,7 +3710,7 @@
         return {
           word: echoHit.word,
           bucket: "echo",
-          isDue: true,
+          isDue: isWordDue(echoHit.word),
           isEcho: true,
           echoStage: echoHit.stage || 1
         };
@@ -3677,7 +3770,7 @@
 
       if (r < dueWeight && dueCands.length) {
         var dw = pickOne(dueCands.slice(0, 5));
-        return { word: dw, bucket: "due", isDue: true, isEcho: false, echoStage: 0 };
+        return { word: dw, bucket: "due", isDue: isWordDue(dw), isEcho: false, echoStage: 0 };
       }
       if (r < freshCap && freshCands.length) {
         var fw = freshCands[0];
@@ -3689,7 +3782,7 @@
       }
       if (dueCands.length) {
         var dw2 = pickOne(dueCands.slice(0, 5));
-        return { word: dw2, bucket: "due", isDue: true, isEcho: false, echoStage: 0 };
+        return { word: dw2, bucket: "due", isDue: isWordDue(dw2), isEcho: false, echoStage: 0 };
       }
       if (freshCands.length) {
         var fw2 = freshCands[0];
@@ -3729,8 +3822,9 @@
     function spawnEnemyForNode(run, node, typeOverride) {
       var lv = run.level;
       var ascCfg = getAscConfig(run.ascension);
-      var floorStep = getRunTotalFloors(run) >= 10 ? 0.06 : 0.08;
-      var floorScale = 1 + Math.max(0, node.floor - 1) * floorStep;
+      var totalRunFloors = getRunTotalFloors(run);
+      var floorStep = totalRunFloors >= 10 ? 0.06 : 0.08;
+      var floorScale = 1 + Math.max(0, Math.min(node.floor, totalRunFloors) - 1) * floorStep;
       var effType = typeOverride || node.type;
 
       var toughBlindMult = (hasPact(run, "blind_hanzi") && isBlindAlreadyDefault(run)) ? 1.2 : 1.0;
@@ -3762,7 +3856,7 @@
           sealChar: null,
           isFinalMandate: false,
           mandateDone: false,
-          intent: bossLv === 1 ? "Tone Hex · -1 HP" : "Strike · -1 HP",
+          intent: bossLv === 1 ? "Tone Check · -1 HP" : "Strike · -1 HP",
           nextIntent: null,
           icon: "crown",
           forceBlind: bossLv === 3
@@ -3795,7 +3889,7 @@
 
       return {
         id: tpl.id,
-        name: (isElite ? "Elite " : "") + tpl.name,
+        name: (isElite ? "高手 " : "") + tpl.name,
         hanzi: tpl.hanzi,
         art: tpl.art || null,
         subtitle: tpl.intentDetail,
@@ -3886,6 +3980,7 @@
       var node = getNodeById(run, nodeId);
       if (!node) return;
       pauseTimers();
+      inspectedMapNodeId = null;
       var prevNode = getNodeById(run, run.currentNodeId);
       if (prevNode && prevNode.cleared) {
         run.prevClearedNodeId = prevNode.id;
@@ -4103,7 +4198,7 @@
         options: pairOptions,
         pairInfo: targetPair,
         word: pairWord,
-        isDue: isWordDue(pairWord) || !!matchedEcho,
+        isDue: isWordDue(pairWord),
         isEcho: !!matchedEcho,
         echoStage: matchedEcho ? (matchedEcho.stage || 1) : 0,
         isSandhi: isSandhi,
@@ -4166,7 +4261,7 @@
         kind: "sentence_forge",
         moveType: "sentence_forge",
         stance: stance,
-        title: stance === "break" ? "Break · Sentence Forge" : "Sentence Forge Strike",
+        title: stance === "break" ? "Break · 造句 Sentence Builder" : "造句 Sentence Builder",
         promptText: "Assemble the Mandarin sentence in natural order.",
         meaningCue: ex.m || "",
         example: ex,
@@ -4284,13 +4379,13 @@
       var sealChar = combat.enemy.sealChar || pickSealChar(run);
       combat.enemy.sealChar = sealChar;
       var wMap = getAllWordsMap();
-      var sealWord = wMap[sealChar] || { h: sealChar, p: "", m: "Boss Seal Character" };
+      var sealWord = wMap[sealChar] || { h: sealChar, p: "", m: "Boss Exam Character" };
       return {
         kind: "boss_seal",
         moveType: "brush_finisher",
         stance: null,
-        title: combat.enemy.isFinalMandate ? "Final Mandate Seal" : "Boss Calligraphy Seal",
-        promptText: "Trace 「" + sealChar + "」 cleanly on the Ink Canvas (>=60% to break, >=78% for 2.5x CRIT).",
+        title: combat.enemy.isFinalMandate ? "Final Exam Writing" : "Boss Writing Test",
+        promptText: "Write 「" + sealChar + "」 cleanly on the Canvas (>=60% to pass, >=78% for 2.5x CRIT).",
         sealChar: sealChar,
         word: sealWord,
         isDue: isWordDue(sealWord),
@@ -4375,13 +4470,13 @@
         if (run.style === "calligrapher") {
           var guardChar = pickSealChar(run);
           var wMap = getAllWordsMap();
-          var guardWord = wMap[guardChar] || { h: guardChar, p: "", m: "Calligraphy Guard Seal" };
+          var guardWord = wMap[guardChar] || { h: guardChar, p: "", m: "Writing Guard Character" };
           built = {
             kind: "guard_seal",
             moveType: "brush_finisher",
             stance: "guard",
-            title: "Calligrapher · Ink Shield Seal",
-            promptText: "Trace 「" + guardChar + "」 cleanly (0.65× DMG · +1 Shield, +2 vs Heavy or >=78%!).",
+            title: "写 Write · 护盾 Shield",
+            promptText: "Write 「" + guardChar + "」 cleanly (0.65× DMG · +1 护盾 Shield, +2 vs Heavy or >=78%!).",
             sealChar: guardChar,
             word: guardWord,
             isDue: isWordDue(guardWord),
@@ -4443,8 +4538,29 @@
       var run = getRun(currentLevel);
       if (!run || run.phase !== "combat" || !run.combat || run.combat.feedback) return;
       var p = run.combat.prompt;
-      if (p && p.kind === "tone_parry" && !p.echoRetryActive) {
+      if (!p || p.kind !== "tone_parry" || p.echoRetryActive) return;
+      if (!p.timerStarted) {
         startParryBarDrain(run, p);
+        return;
+      }
+      var limit = getParryLimitMs(run);
+      var elapsed = Math.max(0, Date.now() - (p.shownAt || Date.now()));
+      var remaining = Math.max(0, limit - elapsed);
+      var statusEl = rootEl.querySelector("[data-parry-status]");
+      if (statusEl) {
+        statusEl.textContent = "Parry <" + (limit / 1000).toFixed(1) + "s (+25% DMG)";
+      }
+      var fill = rootEl.querySelector(".run-timer-fill");
+      if (!fill) return;
+      if (remaining <= 0) {
+        fill.classList.remove("is-draining");
+        fill.style.width = "0%";
+      } else {
+        fill.style.setProperty("--parry-ms", remaining + "ms");
+        fill.style.width = Math.round((remaining / Math.max(1, limit)) * 100) + "%";
+        fill.classList.remove("is-draining");
+        void fill.offsetWidth;
+        fill.classList.add("is-draining");
       }
     }
 
@@ -4590,30 +4706,30 @@
         bonusNotes.push("Strike +1 Combo");
       }
 
-      // Imperial Edict stance-dance tracking & combo swap bonus
+      // 折扇 Folding Fan stance-dance tracking & combo swap bonus
       if (effStance) {
         if (hasRelic(run, "imperial_edict") && combat.lastStance && effStance !== combat.lastStance) {
           combat.edictFlow = Math.min(3, (combat.edictFlow || 0) + 1);
           extraCombo += 1;
           addHudRelic("imperial_edict");
-          bonusNotes.push("Imperial Edict Swap ×" + combat.edictFlow + " (+1 Combo)");
+          bonusNotes.push("折扇 Folding Fan ×" + combat.edictFlow + " (+1 Combo)");
         } else if (combat.lastStance === effStance) {
           combat.edictFlow = 0;
         }
         combat.lastStance = effStance;
       }
 
-      // Storm Resonance (Ear >=2) & Tone Echo+ Perfect Parry extra combo
+      // 听力 Listening (Ear >=2) & 铜铃 Bell+ Perfect Parry extra combo
       if (opts.isPerfectParry) {
         if (hasSynergy(run, "ear")) {
           extraCombo += 1;
           addHudSyn("ear");
-          bonusNotes.push("Storm Resonance +1 Combo");
+          bonusNotes.push("听力 Listening +1 Combo");
         }
         if (isAwakened(run, "tone_echo")) {
           extraCombo += 1;
           addHudRelic("tone_echo");
-          bonusNotes.push("Tone Echo+ +1 Combo");
+          bonusNotes.push("铜铃 Bell+ +1 Combo");
         }
       }
 
@@ -4629,22 +4745,22 @@
         recordCombatResult(word.h, outcome || (calc.isCrit ? "easy" : "good"));
       }
 
-      // Consume Riposte charge if used, then charge Riposte on Resonance Bell Perfect Parry
+      // Consume Riposte charge if used, then charge Riposte on 编钟 Chime Perfect Parry
       if (calc.riposteConsumed) {
         combat.riposteCharge = 0;
       }
       if (opts.isPerfectParry && hasRelic(run, "resonance_bell")) {
         combat.riposteCharge = 1;
         addHudRelic("resonance_bell");
-        bonusNotes.push("Riposte Charged (+" + (isAwakened(run, "resonance_bell") ? 16 : 10) + " next turn)");
+        bonusNotes.push("编钟 Chime Charged (+" + (isAwakened(run, "resonance_bell") ? 16 : 10) + " next turn)");
       }
 
-      // Cicada Pitchfork Double Strike echo hit & Shield restore
+      // 玉蝉 Jade Cicada Double Strike echo hit & Shield restore
       if (calc.cicadaTriggered) {
         var cicShBefore = run.shield;
         if (run.shield < MAX_SHIELD) run.shield += 1;
         addHudRelic("cicada_pitchfork");
-        bonusNotes.push("Cicada Double Strike (+" + calc.doubleStrikeDmg + " DMG" + (run.shield > cicShBefore ? ", +1 Shield" : "") + ")");
+        bonusNotes.push("玉蝉 Jade Cicada Double Strike (+" + calc.doubleStrikeDmg + " DMG" + (run.shield > cicShBefore ? ", +1 护盾 Shield" : "") + ")");
       }
 
       // Guard Stance Shield Gain (+1 Shield, +2 on Perfect!)
@@ -4654,7 +4770,7 @@
         run.shield = Math.min(MAX_SHIELD, run.shield + guardShieldGain);
         var actualSh = run.shield - beforeSh;
         if (actualSh > 0) {
-          bonusNotes.push("Guard +" + actualSh + " Shield" + (guardShieldGain >= 2 ? " (Perfect!)" : ""));
+          bonusNotes.push("Guard +" + actualSh + " 护盾 Shield" + (guardShieldGain >= 2 ? " (Perfect!)" : ""));
         } else {
           bonusNotes.push("Shield Full (" + MAX_SHIELD + ")");
         }
@@ -4665,30 +4781,31 @@
       if (crossedFive) {
         if (run.shield < MAX_SHIELD) {
           run.shield += 1;
-          bonusNotes.push("5× Flow +1 Shield");
+          bonusNotes.push("5× Flow +1 护盾 Shield");
         }
       }
 
-      // Combo Drain (5-hit streak, or 4-hit streak when awakened +)
+      // 茶杯 Teacup (5-hit streak, or 4-hit streak when awakened +)
       if (hasRelic(run, "combo_drain")) {
         var drainStep = isAwakened(run, "combo_drain") ? 4 : 5;
         if (Math.floor(combat.combo / drainStep) > Math.floor(prevCombo / drainStep) && run.hp < run.maxHp) {
           run.hp = Math.min(run.maxHp, run.hp + 1);
           addHudRelic("combo_drain");
-          bonusNotes.push("Combo Drain" + (drainStep === 4 ? "+" : "") + " +1 HP");
+          bonusNotes.push("茶杯 Teacup" + (drainStep === 4 ? "+" : "") + " +1 Heart");
         }
       }
 
-      // Hanko Bastion (+1 Shield, or Shield-Slam +14 DMG when awakened + at MAX_SHIELD)
+      // 印章 Stamp (+1 Shield, or Shield-Slam +14 DMG when awakened + at MAX_SHIELD)
       if (hasRelic(run, "hanko_bastion") && word && word.h && !combat.hankoBastionWords[word.h] && checkHankoForWord(word.h)) {
-        combat.hankoBastionWords[word.h] = true;
         if (run.shield < MAX_SHIELD) {
+          combat.hankoBastionWords[word.h] = true;
           run.shield += 1;
           addHudRelic("hanko_bastion");
-          bonusNotes.push("Hanko Bastion +1 Shield");
+          bonusNotes.push("印章 Stamp +1 护盾 Shield");
         } else if (calc.hankoSlamTriggered) {
+          combat.hankoBastionWords[word.h] = true;
           addHudRelic("hanko_bastion");
-          bonusNotes.push("Hanko Bastion+ Shield-Slam (+14 DMG!)");
+          bonusNotes.push("印章 Stamp+ Shield-Slam (+14 DMG!)");
         }
       }
 
@@ -4697,35 +4814,35 @@
 
       if (hasPact(run, "lapse_bounty") && effIsDue) {
         var lb = addRunShards(run, 3);
-        bonusNotes.push("Bounty +" + lb + " Shards");
+        bonusNotes.push("Bounty +" + lb + " Coins");
       }
 
-      // SRS Surge+: heal +1 HP every 4 due hits
+      // 书签 Bookmark+: heal +1 Heart every 4 due hits
       if (effIsDue && isAwakened(run, "srs_surge")) {
         run.srsDueHits = (run.srsDueHits || 0) + 1;
         if (run.srsDueHits % 4 === 0 && run.hp < run.maxHp) {
           run.hp = Math.min(run.maxHp, run.hp + 1);
           addHudRelic("srs_surge");
-          bonusNotes.push("SRS Surge+ Healed +1 HP!");
+          bonusNotes.push("书签 Bookmark+ Healed +1 Heart!");
         }
       }
 
-      // Echo Mirror: +4 Shards on Echo solve
+      // 铜镜 Mirror: +4 Coins on Echo solve
       if (effIsEcho && hasRelic(run, "echo_mirror")) {
         var emSh = addRunShards(run, 4);
         addHudRelic("echo_mirror");
-        bonusNotes.push("Echo Mirror +" + emSh + " Shards");
+        bonusNotes.push("铜镜 Mirror +" + emSh + " Coins");
       }
 
-      // Deep Recall Synergy (Memory >=2): Echo or Due SM-2 drops +4 Shards & chips 1 Enemy Armor
+      // 记忆 Memory Synergy (Memory >=2): Echo or Due SM-2 drops +4 Coins & chips 1 Enemy Armor
       var prevArmor = enemy.armor || 0;
       if ((effIsEcho || effIsDue) && hasSynergy(run, "memory")) {
         var drSh = addRunShards(run, 4);
         addHudSyn("memory");
-        bonusNotes.push("Deep Recall +" + drSh + " Shards" + (prevArmor > 0 ? " & -1 Armor" : ""));
+        bonusNotes.push("记忆 Memory +" + drSh + " Coins" + (prevArmor > 0 ? " & -1 Armor" : ""));
       }
 
-      // Bamboo Slip: First-try Sentence Forge shatters ALL Armor, +1 Shield, +6 Shards (+12 & Exposed when +)
+      // 竹简 Bamboo Book: First-try Sentence Builder breaks ALL Armor, +1 Shield, +6 Coins (+12 & Exposed when +)
       var applyExposedAfter = false;
       if (opts.firstTryForge && hasRelic(run, "bamboo_slip")) {
         if (enemy.armor > 0) enemy.armor = 0;
@@ -4735,8 +4852,8 @@
         if (isAwakened(run, "bamboo_slip")) applyExposedAfter = true;
         addHudRelic("bamboo_slip");
         bonusNotes.push(
-          "Bamboo Slip" + (isAwakened(run, "bamboo_slip") ? "+" : "") +
-          " +" + bsShards + " Shards" +
+          "竹简 Bamboo Book" + (isAwakened(run, "bamboo_slip") ? "+" : "") +
+          " +" + bsShards + " Coins" +
           (run.shield > bsShBefore ? " · +1 Shield" : "") +
           (isAwakened(run, "bamboo_slip") ? " · Exposed!" : "")
         );
@@ -4766,11 +4883,11 @@
         enemy.armor = Math.max(0, enemy.armor - 1);
       }
 
-      // Golden Grammar Synergy (Syntax >=2): Sentence Forge strikes apply Exposed
+      // 语法 Grammar Synergy (Syntax >=2): Sentence Builder strikes apply Exposed
       if (effMoveType === "sentence_forge" && hasSynergy(run, "syntax")) {
         applyExposedAfter = true;
         addHudSyn("syntax");
-        bonusNotes.push("Golden Grammar · Exposed!");
+        bonusNotes.push("语法 Grammar · Exposed!");
       }
 
       if (applyExposedAfter) {
@@ -4784,7 +4901,7 @@
       // Active Intent Counter-Play (Zero HP damage to player on correct answer!)
       var curIntent = enemy.nextIntent || null;
       if (effStance === "guard" && effMoveType === "tone_parry" && curIntent && curIntent.kind === "ambush") {
-        bonusNotes.push("Tone Hex Parried!");
+        bonusNotes.push("Tone Check Parried!");
       }
       if (enemy.hp > 0 && curIntent && curIntent.fortify && curIntent.fortify > 0) {
         if (effStance === "break" || effMoveType === "sentence_forge" || calc.armorBroken) {
@@ -4796,7 +4913,7 @@
         }
       }
 
-      // Hades Boss Phase Gates (50% Crane/Serpent; 60% & 30% Emperor's Seal) + Overkill -> +1 Combo + Single SFX
+      // Boss Phase Gates (50% Teacher Wang / Shopkeeper Li; 60% & 30% Dean Lin) + Overkill -> +1 Combo + Single SFX
       var phaseBanner = "";
       var phaseTriggered = false;
       var overkillAbsorbed = false;
@@ -4809,9 +4926,9 @@
             enemy.phase = 2;
             enemy.sealActive = true;
             enemy.sealChar = pickSealChar(run, word);
-            enemy.intent = "Cloud Seal";
-            enemy.nextIntent = { kind: "special", label: "Cloud Seal", dmg: 1, isSpecial: true };
-            phaseBanner = "Phase 2 · Four-Tones Crane raises a Cloud Seal!";
+            enemy.intent = "Tone Exam";
+            enemy.nextIntent = { kind: "special", label: "Tone Exam", dmg: 1, isSpecial: true };
+            phaseBanner = "Phase 2 · 王老师's Tone Exam — Write the character to pass!";
             phaseTriggered = true;
           }
         } else if (enemy.id === "serpent" && enemy.phase === 1) {
@@ -4824,9 +4941,9 @@
             enemy.maxArmor = Math.max(enemy.maxArmor || 0, enemy.armor);
             enemy.sealActive = true;
             enemy.sealChar = pickSealChar(run, word);
-            enemy.intent = "Sandhi Gale";
-            enemy.nextIntent = { kind: "special", label: "Sandhi Gale", dmg: 1, isSpecial: true };
-            phaseBanner = "Phase 2 · Twin-Bridge Serpent regens +1 Armor & unleashes Sandhi Gale!";
+            enemy.intent = "Fast Order";
+            enemy.nextIntent = { kind: "special", label: "Fast Order", dmg: 1, isSpecial: true };
+            phaseBanner = "Phase 2 · 李掌柜's Fast Order — +1 Armor! Write 「" + enemy.sealChar + "」 to pass!";
             phaseTriggered = true;
           }
         } else if (enemy.id === "emperor_seal") {
@@ -4838,9 +4955,9 @@
             enemy.phase = 2;
             enemy.forceBlind = true;
             combat.justEnteredPhase2 = true;
-            enemy.intent = "Heavy Blind · -2 HP";
-            enemy.nextIntent = { kind: "heavy", label: "Heavy Blind · -2 HP", dmg: 2, isHeavy: true, forceBlind: true };
-            phaseBanner = "Phase 2 · Emperor's Inkstorm — Heavy Blind strikes incoming!";
+            enemy.intent = "Blind Test · -2 HP";
+            enemy.nextIntent = { kind: "heavy", label: "Blind Test · -2 HP", dmg: 2, isHeavy: true, forceBlind: true };
+            phaseBanner = "Phase 2 · 林院长's Blind Test — No Pinyin & Heavy strikes incoming!";
             phaseTriggered = true;
           } else if (enemy.phase === 2 && !enemy.mandateDone && enemy.hp <= gate3P3) {
             if (enemy.hp < gate3P3) overkillAbsorbed = true;
@@ -4849,9 +4966,9 @@
             enemy.sealActive = true;
             enemy.isFinalMandate = true;
             enemy.sealChar = pickSealChar(run, word);
-            enemy.intent = "Final Mandate";
-            enemy.nextIntent = { kind: "special", label: "Final Mandate", dmg: 1, isSpecial: true };
-            phaseBanner = "Phase 3 · Final Mandate! Trace 「" + enemy.sealChar + "」 to shatter the Seal!";
+            enemy.intent = "Final Exam";
+            enemy.nextIntent = { kind: "special", label: "Final Exam", dmg: 1, isSpecial: true };
+            phaseBanner = "Phase 3 · 林院长's Final Exam — Trace 「" + enemy.sealChar + "」!";
             phaseTriggered = true;
           }
         }
@@ -4980,7 +5097,7 @@
       var prompt = combat.prompt;
       var opts = missOpts && typeof missOpts === "object" ? missOpts : {};
 
-      // Contour Echo relic: 1x/room (2x/room when awakened +) Listening miss auto-replays at 0.8x for free retry!
+      // 古琴 Guqin item: 1x/room (2x/room when awakened +) Listening miss auto-replays at 0.8x for free retry!
       var maxContourRetries = isAwakened(run, "contour_echo") ? 2 : 1;
       var usedContour = typeof combat.contourEchoCount === "number" ? combat.contourEchoCount : (combat.contourEchoUsed ? 1 : 0);
       if (prompt && prompt.kind === "tone_parry" && hasRelic(run, "contour_echo") && usedContour < maxContourRetries) {
@@ -4997,7 +5114,7 @@
           shieldBroken: false
         };
         safeApi.haptic("tick");
-        safeApi.showToast("Contour Echo" + (maxContourRetries > 1 ? "+ (" + combat.contourEchoCount + "/2)" : "") + "! Replaying at 0.8x for a free retry.");
+        safeApi.showToast("古琴 Guqin" + (maxContourRetries > 1 ? "+ (" + combat.contourEchoCount + "/2)" : "") + "! Replaying at 0.8x for a free retry.");
         safeApi.speak(prompt.speakText, { rate: 0.8 });
         saveRuns();
         render();
@@ -5035,11 +5152,11 @@
         // 1 Shield absorbs the full hit (even Heavy -2 HP!) and PRESERVES combo!
         run.shield -= 1;
         shieldAbsorbed = true;
-        // Glass Inkstone risk: drains 1 extra Shield ONLY if player still has >=1 Shield left (so Shield always absorbs 1 hit safely!)
+        // 砚台 Inkstone risk: drains 1 extra Shield ONLY if player still has >=1 Shield left (so Shield always absorbs 1 hit safely!)
         if (hasRelic(run, "glass_inkstone") && run.shield >= 1) {
           run.shield -= 1;
           missRelics.push("glass_inkstone");
-          missNotes.push("Glass Inkstone shattered 1 extra Shield!");
+          missNotes.push("砚台 Inkstone broke 1 extra 护盾 Shield!");
         }
         safeApi.haptic("shield");
         safeApi.playSfx("shield");
@@ -5047,14 +5164,19 @@
         if (hasRelic(run, "glass_inkstone")) {
           incomingDmg += 1;
           missRelics.push("glass_inkstone");
-          missNotes.push("Glass Inkstone: +1 extra damage taken!");
+          missNotes.push("砚台 Inkstone: +1 extra damage taken!");
+        }
+        if (opts.blindExtraRisk) {
+          incomingDmg += 1;
+          missRelics.push("phoenix_scroll");
+          missNotes.push("锦囊 Silk Pouch gamble: +1 extra damage taken!");
         }
         var nextHp = Math.max(0, run.hp - incomingDmg);
         combat.combo = 0;
         combat.edictFlow = 0;
         combat.nextFinisherAt = getFinisherStep(run);
 
-        // Atomic Second Brush Revive: NEVER persist hp: 0 in phase "combat" before revive resolves!
+        // Atomic 红绳 Red Cord Revive: NEVER persist hp: 0 in phase "combat" before revive resolves!
         if (nextHp <= 0 && hasRelic(run, "second_brush") && !run.secondBrushUsed && run.ascension < 5) {
           safeApi.haptic("err");
           safeApi.playSfx("hurt");
@@ -5207,7 +5329,7 @@
           '<div class="row" style="margin-bottom:8px;align-items:flex-start;gap:8px">' +
             '<div style="flex:1;min-width:0">' +
               '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
-                '<span class="tag gold">' + esc(opts.badge || "Brush Finisher") + '</span>' +
+                '<span class="tag gold">' + esc(opts.badge || "写字 Writing Finisher") + '</span>' +
                 (noGuide ? '<span class="tag">Recall · No Guide</span>' : '') +
               '</div>' +
               '<div class="row" style="justify-content:flex-start;gap:8px;margin-top:5px">' +
@@ -5218,7 +5340,7 @@
             '</div>' +
             '<button type="button" class="btn btn-soft btn-icon" id="runSheetCloseBtn" aria-label="Close">' + ico("x") + '</button>' +
           '</div>' +
-          (ghostActive ? '<div class="intel-hook" style="margin-bottom:8px">' + ico("brush") + ' <span>First-Stroke Ghost' + (isAwakened(run, "first_stroke_ghost") ? '+' : '') + ' active: opening stroke cue enabled (+' + ghostBonus + '% seal stability).</span></div>' : '') +
+          (ghostActive ? '<div class="intel-hook" style="margin-bottom:8px">' + ico("brush") + ' <span>宣纸 Paper' + (isAwakened(run, "first_stroke_ghost") ? '+' : '') + ' active: opening stroke cue enabled (+' + ghostBonus + '% stability).</span></div>' : '') +
           '<div id="runCompactCanvasHost"></div>' +
           '<div id="runCanvasFooter" style="margin-top:10px"></div>' +
         '</div>';
@@ -5349,9 +5471,9 @@
       var targetChar = pickSealChar(run, fatalWord);
       var awake = isAwakened(run, "second_brush");
       openBrushCanvasSheet(run, {
-        badge: awake ? "SECOND BRUSH+ REVIVE" : "SECOND BRUSH REVIVE",
-        title: "Trace 「" + targetChar + "」 to Survive!",
-        subtitle: awake ? "Score >=60% on the fatal character to revive at 2 HP + 1 Shield!" : "Score >=60% on the fatal character to revive at 1 HP.",
+        badge: awake ? "红绳 RED CORD+ REVIVE" : "红绳 RED CORD REVIVE",
+        title: "Write 「" + targetChar + "」 to Keep Going!",
+        subtitle: awake ? "Score >=60% on the character to revive at 2 Hearts + 1 护盾 Shield!" : "Score >=60% on the character to revive at 1 Heart.",
         targetChar: targetChar,
         requireManualContinue: true,
         onResult: function (res) {
@@ -5361,15 +5483,15 @@
             if (awake) run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
             safeApi.haptic("celebrate");
             safeApi.showToast(awake
-              ? ("Second Brush+! Revived at " + run.hp + " HP + 1 Shield (" + res.score + "%)")
-              : ("Second Brush! Revived at 1 HP (" + res.score + "%)"));
+              ? ("红绳 Red Cord+! Revived at " + run.hp + " Hearts + 1 护盾 Shield (" + res.score + "%)")
+              : ("红绳 Red Cord! Revived at 1 Heart (" + res.score + "%)"));
             if (run.combat) {
               run.combat.feedback = {
                 type: "hit",
                 isRevive: true,
                 damage: 0,
                 tags: ["REVIVED"],
-                bonusNotes: [awake ? ("Second Brush+ revived you at " + run.hp + " HP + 1 Shield!") : "Second Brush saved you at 1 HP!"],
+                bonusNotes: [awake ? ("红绳 Red Cord+ revived you at " + run.hp + " Hearts + 1 护盾 Shield!") : "红绳 Red Cord saved you at 1 Heart!"],
                 word: fatalWord,
                 intel: fatalWord && fatalWord.h ? getIntel(fatalWord.h) : null,
                 answerSummary: "Traced 「" + targetChar + "」 (" + res.score + "%)"
@@ -5396,13 +5518,13 @@
       var word = wMap[targetChar] || combat.prompt.word || { h: targetChar, p: "", m: "" };
 
       openBrushCanvasSheet(run, {
-        badge: "CALLIGRAPHER GUARD SEAL",
-        title: "Guard Seal 「" + targetChar + "」",
+        badge: "写 WRITE · 护盾 SHIELD",
+        title: "Write 「" + targetChar + "」 for Shield",
         subtitle: ">=78% = 0.65× Strike +2 Shield · 60-77% = 0.65× Strike +1 Shield (+2 vs Heavy)",
         targetChar: targetChar,
         onResult: function (res) {
           run.stats.finishers += 1;
-          var extraParts = ["Guard Seal " + res.score + "%"];
+          var extraParts = ["Guard Write " + res.score + "%"];
           var extraShield = 0;
           var guardRelics = [];
           if (res.score >= 78 && hasRelic(run, "dragon_brush")) {
@@ -5410,7 +5532,7 @@
             run.bonusDmg = (run.bonusDmg || 0) + dbGain;
             extraShield += 1;
             guardRelics.push("dragon_brush");
-            extraParts.push("Dragon Brush +" + dbGain + " Run DMG & +1 Shield");
+            extraParts.push("墨条 Inkstick +" + dbGain + " Run DMG & +1 Shield");
           }
           var calc = calcCombatDamage(buildCombatCalcParams(run, {
             moveType: "brush_finisher",
@@ -5428,7 +5550,7 @@
               var inkAdd = isAwakened(run, "ink_shield") ? 2 : 1;
               shieldGain += inkAdd;
               guardRelics.push("ink_shield");
-              extraParts.push("Ink Shield" + (inkAdd > 1 ? "+" : "") + " +" + inkAdd);
+              extraParts.push("毛笔 Brush" + (inkAdd > 1 ? "+" : "") + " +" + inkAdd);
             }
             var sm2Outcome = res.wasGuided ? "hard" : (res.score >= 78 ? "easy" : "good");
             applyCombatHit(run, calc, word, extraParts.join(" · "), sm2Outcome, {
@@ -5437,10 +5559,10 @@
               shieldGain: shieldGain,
               extraProccedRelics: guardRelics,
               isDue: isWordDue(word),
-              answerSummary: "Guard Seal 「" + targetChar + "」 (" + res.score + "%)"
+              answerSummary: "Guard Write 「" + targetChar + "」 (" + res.score + "%)"
             });
           } else {
-            applyCombatMiss(run, word, "Guard Seal " + res.score + "% — needed 60%+ to raise Ink Shield!");
+            applyCombatMiss(run, word, "Guard Write " + res.score + "% — needed 60%+ to raise 护盾 Shield!");
           }
         }
       });
@@ -5458,14 +5580,14 @@
       var finisherStep = getFinisherStep(run);
 
       openBrushCanvasSheet(run, {
-        badge: isBossSeal ? (combat.enemy.isFinalMandate ? "FINAL MANDATE" : "BOSS SEAL WARD") : "BRUSH FINISHER",
+        badge: isBossSeal ? (combat.enemy.isFinalMandate ? "FINAL EXAM" : "BOSS WRITING TEST") : "WRITING FINISHER",
         title: "Write 「" + targetChar + "」",
         subtitle: ">=78% (优) = 2.5x CRIT" + (hasRelic(run, "ink_shield") ? (" +" + (isAwakened(run, "ink_shield") ? "2" : "1") + " Shield") : "") + " · 60-77% = 1.6x",
         targetChar: targetChar,
         requireManualContinue: !!isBossSeal,
         onResult: function (res) {
           run.stats.finishers += 1;
-          var extraParts = ["Brush Score " + res.score + "%"];
+          var extraParts = ["Writing Score " + res.score + "%"];
           var finRelics = [];
           var finShieldGained = 0;
           if (res.score >= 78 && hasRelic(run, "dragon_brush")) {
@@ -5475,7 +5597,7 @@
             run.shield = Math.min(MAX_SHIELD, run.shield + 1);
             finShieldGained += Math.max(0, run.shield - shBeforeDb);
             finRelics.push("dragon_brush");
-            extraParts.push("Dragon Brush +" + dbGain + " Run DMG" + (run.shield > shBeforeDb ? " & +1 Shield" : ""));
+            extraParts.push("墨条 Inkstick +" + dbGain + " Run DMG" + (run.shield > shBeforeDb ? " & +1 Shield" : ""));
           }
           var calc = calcCombatDamage(buildCombatCalcParams(run, {
             moveType: "brush_finisher",
@@ -5493,7 +5615,7 @@
               var actualInk = run.shield - shBeforeInk;
               finShieldGained += Math.max(0, actualInk);
               finRelics.push("ink_shield");
-              if (actualInk > 0) extraParts.push("Ink Shield" + (inkGain > 1 ? "+" : "") + " +" + actualInk);
+              if (actualInk > 0) extraParts.push("毛笔 Brush" + (inkGain > 1 ? "+" : "") + " +" + actualInk);
             }
             if (isBossSeal) {
               combat.enemy.sealActive = false;
@@ -5511,28 +5633,28 @@
               isDue: wordDue,
               extraProccedRelics: finRelics,
               extraShieldGained: finShieldGained,
-              answerSummary: "Brush Seal 「" + targetChar + "」 (" + res.score + "%)"
+              answerSummary: "Written 「" + targetChar + "」 (" + res.score + "%)"
             });
             if (!isBossSeal && run.combat) {
               run.combat.nextFinisherAt = run.combat.combo + getFinisherStep(run);
               saveRuns();
             }
           } else {
-            // <60%: 0.5x graze; if mandatory Boss Seal, seal holds and player takes a hit!
+            // <60%: 0.5x graze; if mandatory Boss Exam, test holds and player takes a hit!
             combat.enemy.prevHp = combat.enemy.hp;
             combat.enemy.hp = Math.max(1, combat.enemy.hp - calc.damage);
             if (isBossSeal) {
-              applyCombatMiss(run, word, "Brush Score " + res.score + "% — grazed for " + calc.damage + " DMG, but the Seal held!");
+              applyCombatMiss(run, word, "Writing Score " + res.score + "% — grazed for " + calc.damage + " DMG, need 60%+ to pass!");
             } else {
               combat.nextFinisherAt = combat.combo + finisherStep;
               combat.feedback = {
                 type: "hit",
                 damage: calc.damage,
                 tags: ["GRAZE"],
-                bonusNotes: ["Brush Score " + res.score + "% — needed 60%+ for full strike (combo preserved)."],
+                bonusNotes: ["Writing Score " + res.score + "% — needed 60%+ for full strike (combo preserved)."],
                 word: word,
                 intel: word && word.h ? getIntel(word.h) : null,
-                answerSummary: "Brush Graze 「" + targetChar + "」 (" + res.score + "%)"
+                answerSummary: "Writing Graze 「" + targetChar + "」 (" + res.score + "%)"
               };
               saveRuns();
               render();
@@ -5543,12 +5665,13 @@
       });
     }
 
-    // ---------- Relic Draft ----------
+    // ---------- Item / Relic Draft ----------
     function rollRelicChoices(run, excludeIds, opts) {
       var o = opts && typeof opts === "object" ? opts : {};
       var count = Math.max(1, Number(o.count) || 3);
       var highTier = !!o.highTier;
       var minRarity = o.minRarity || null;
+      var rng = typeof o.rng === "function" ? o.rng : Math.random;
       var isGauntlet = !!(run && run.dailyMutatorId === "boss_gauntlet");
       if (isGauntlet && !minRarity) minRarity = "rare";
 
@@ -5601,16 +5724,16 @@
         });
         var pickId = null;
         if (totalW > 0 && activeRars.length) {
-          var roll = Math.random() * totalW;
+          var roll = rng() * totalW;
           var acc = 0;
           var chosenRar = activeRars[0];
           for (var a = 0; a < activeRars.length; a++) {
             acc += weights[activeRars[a]];
             if (roll <= acc) { chosenRar = activeRars[a]; break; }
           }
-          pickId = pickOne(buckets[chosenRar]);
+          pickId = pickOne(buckets[chosenRar], rng);
         } else {
-          pickId = pickOne(remaining);
+          pickId = pickOne(remaining, rng);
         }
         if (!pickId) break;
         chosen.push(pickId);
@@ -5677,7 +5800,7 @@
       } else {
         safeApi.haptic("relic");
         safeApi.playSfx("relic");
-        safeApi.showToast("Relic acquired: " + RELICS[relicId].name);
+        safeApi.showToast("Item acquired: " + RELICS[relicId].name);
       }
     }
 
@@ -5780,16 +5903,18 @@
       step(0);
     }
 
-    // ---------- Pact Shrine Room ----------
+    // ---------- 立约 Vow Room ----------
     function openPactRoom(run) {
       var available = PACTS.filter(function (p) { return !hasPact(run, p.id); });
       if (!available.length) {
         openShrineRoom(run);
         return;
       }
+      var pNode = getNodeById(run, run.currentNodeId);
+      var pRng = createRng((((Number(run.seed) || 1337) ^ hashString32((pNode && pNode.id) || ("pact_" + (run.floor || 1)))) >>> 0));
       run.phase = "pact";
       run.pactRoom = {
-        offers: shuffle(available).slice(0, 3),
+        offers: shuffle(available, pRng).slice(0, 3),
         resolved: false,
         resultNote: ""
       };
@@ -5803,23 +5928,23 @@
       var note = "";
       if (pactId === "blind_hanzi") {
         note = isBlindAlreadyDefault(run)
-          ? "Iron Blind Pact sealed — No Pinyin & +20% Enemy HP for 2x Ink Shards!"
-          : "Blind Ink Pact sealed — all Ink Shards doubled (2x) for this run.";
+          ? "加难 · Hard Mode Vow accepted — No Pinyin & +20% Rival HP for 2x Coins!"
+          : "无拼音 · No-Pinyin Vow accepted — all Coins doubled (2x) for this run.";
       } else if (pactId === "fast_ear") {
         var bonusChoices = rollRelicChoices(run, []);
         if (bonusChoices.length && run.relics.length < run.relicCap) {
           equipRelic(run, bonusChoices[0]);
-          note = "Swift Ear Pact sealed — 0.78x Parry window & gained Relic: " + RELICS[bonusChoices[0]].name + "!";
+          note = "快耳 · Quick-Ear Vow accepted — 0.78x Parry window & gained Item: " + RELICS[bonusChoices[0]].name + "!";
         } else {
           var sGain = addRunShards(run, 24);
-          note = "Swift Ear Pact sealed — Relic slots full, gained +" + sGain + " Shards!";
+          note = "快耳 · Quick-Ear Vow accepted — Item slots full, gained +" + sGain + " Coins!";
         }
       } else if (pactId === "no_guide") {
         run.maxHp += 1;
         run.hp = Math.min(run.maxHp, run.hp + 1);
-        note = "Unguided Brush Pact sealed — +1 Max HP (healed +1) & +75% Canvas DMG!";
+        note = "默写 · Memory-Write Vow accepted — +1 Max Heart (healed +1) & +75% Canvas DMG!";
       } else if (pactId === "lapse_bounty") {
-        note = "Weak-Word Bounty sealed — +3 Shards for every due/weak word defeated!";
+        note = "错题 · Review-Bounty Vow accepted — +3 Coins for every due/weak word answered!";
       }
       run.pactRoom.resolved = true;
       run.pactRoom.resultNote = note;
@@ -5936,9 +6061,11 @@
       safeApi.speak(target.h);
     }
 
-    // ---------- Ink Peddler (Shop) Room ----------
+    // ---------- 商店 Shop Room ----------
     function openShopRoom(run) {
-      var relicIds = rollRelicChoices(run, []).slice(0, 2);
+      var shopNode = getNodeById(run, run.currentNodeId);
+      var shopRng = createRng((((Number(run.seed) || 1337) ^ hashString32((shopNode && shopNode.id) || ("shop_" + (run.floor || 1)))) >>> 0));
+      var relicIds = rollRelicChoices(run, [], { rng: shopRng }).slice(0, 2);
       var items = [];
       function relicShopPrice(rid, baseIdx) {
         var r = RELICS[rid];
@@ -5955,14 +6082,14 @@
         var r1 = RELICS[relicIds[1]];
         items.push({ id: "relic_1", kind: "relic", relicId: relicIds[1], rarity: r1.rarity, tag: r1.tag, name: r1.name, desc: r1.desc, cost: relicShopPrice(relicIds[1], 1), bought: false, icon: r1.icon });
       }
-      items.push({ id: "mystery_chest", kind: "mystery_chest", name: "Mystery Relic Chest", desc: "Guaranteed Rare or Mythic unowned Relic!", cost: 22, bought: false, rolledRelicId: null, icon: "gem" });
+      items.push({ id: "mystery_chest", kind: "mystery_chest", name: "礼盒 Mystery Box", desc: "Guaranteed Rare or Mythic unowned Item!", cost: 22, bought: false, rolledRelicId: null, icon: "gem" });
       var hasUnawakened = (run.relics || []).some(function (id) { return RELICS[id] && !isAwakened(run, id); });
       if (hasUnawakened) {
-        items.push({ id: "awaken_service", kind: "awaken_service", name: "Awaken a Relic (+)", desc: "Upgrade any equipped Relic immediately to its Awakened (+) form.", cost: 26, bought: false, icon: "sparkle" });
+        items.push({ id: "awaken_service", kind: "awaken_service", name: "升级 Upgrade Item (+)", desc: "Upgrade any equipped Item immediately to its + form.", cost: 26, bought: false, icon: "sparkle" });
       }
-      items.push({ id: "shield", kind: "shield", name: "Ink Shield (+1)", desc: "Absorb the next damage hit cleanly (up to " + MAX_SHIELD + ").", cost: 14, bought: false, icon: "shield" });
-      items.push({ id: "heal", kind: "heal", name: "Warm Tea (+2 HP)", desc: "Restore up to 2 Cinnabar Seals.", cost: 16, bought: false, icon: "heart" });
-      items.push({ id: "reroll", kind: "reroll", name: "Draft Reroll (+1)", desc: "Gain +1 Relic Draft Reroll.", cost: 12, bought: false, icon: "refresh" });
+      items.push({ id: "shield", kind: "shield", name: "护盾 Shield (+1)", desc: "Absorb the next damage hit cleanly (up to " + MAX_SHIELD + ").", cost: 14, bought: false, icon: "shield" });
+      items.push({ id: "heal", kind: "heal", name: "热茶 Warm Tea (+2 Hearts)", desc: "Restore up to 2 心 Hearts.", cost: 16, bought: false, icon: "heart" });
+      items.push({ id: "reroll", kind: "reroll", name: "重抽 Draft Reroll (+1)", desc: "Gain +1 Item Draft Reroll.", cost: 12, bought: false, icon: "refresh" });
 
       run.phase = "shop";
       run.shop = { items: items, swapCandidate: null, awakenOpen: false };
@@ -5970,9 +6097,11 @@
       render();
     }
 
-    // ---------- Treasure Vault Room (宝库) ----------
+    // ---------- 宝箱 Treasure Room ----------
     function openTreasureRoom(run) {
-      var rolled = rollRelicChoices(run, [], { count: 3, minRarity: "rare" });
+      var trNode = getNodeById(run, run.currentNodeId);
+      var trRng = createRng((((Number(run.seed) || 1337) ^ hashString32((trNode && trNode.id) || ("treasure_" + (run.floor || 1)))) >>> 0));
+      var rolled = rollRelicChoices(run, [], { count: 3, minRarity: "rare", rng: trRng });
       run.phase = "treasure";
       run.treasure = {
         resolved: false,
@@ -5984,10 +6113,11 @@
       render();
     }
 
-    // ---------- Wandering Scroll / Mystery Room (? 奇遇) ----------
+    // ---------- 奇遇 Surprise Event Room ----------
     function openMysteryRoom(run) {
       var node = getNodeById(run, run.currentNodeId);
       var floorNum = (node && node.floor) ? node.floor : Math.max(1, run.floor || 1);
+      var nodeKey = (node && node.id) ? node.id : ("mystery_" + floorNum);
       var mSeed = ((Number(run.seed) || 1337) ^ (floorNum * 7919)) >>> 0;
       var mRng = createRng(mSeed);
       var eventTypes = ["spring", "riddle", "collector", "ambush"];
@@ -6029,7 +6159,8 @@
           passed: null
         };
       } else if (evType === "collector") {
-        var rarePick = rollRelicChoices(run, [], { count: 1, minRarity: "rare" });
+        var colRng = createRng((((Number(run.seed) || 1337) ^ hashString32(nodeKey)) >>> 0));
+        var rarePick = rollRelicChoices(run, [], { count: 1, minRarity: "rare", rng: colRng });
         mysteryState.collectorRelicId = rarePick[0] || null;
       }
 
@@ -6366,9 +6497,9 @@
         var wonCount = allRelics.filter(function (r) { return !!wonSet[r.id]; }).length;
         var filters = [
           { key: "all", label: "All (" + allRelics.length + ")" },
-          { key: "ear", label: "Ear" },
-          { key: "brush", label: "Brush" },
-          { key: "syntax", label: "Syntax" },
+          { key: "ear", label: "Listening" },
+          { key: "brush", label: "Writing" },
+          { key: "syntax", label: "Grammar" },
           { key: "memory", label: "Memory" }
         ];
         var tabsHtml = filters.map(function (f) {
@@ -6440,8 +6571,8 @@
           '<div class="run-codex-sheet">' +
             '<div class="row" style="margin-bottom:10px">' +
               '<div>' +
-                '<span class="tag gold">Relic Codex</span>' +
-                '<h3 style="margin:4px 0 2px">Relics &amp; Tag Synergies</h3>' +
+                '<span class="tag gold">宝物图鉴 · Item Codex</span>' +
+                '<h3 style="margin:4px 0 2px">Items &amp; Study Synergies</h3>' +
                 '<div class="small muted">' + discoveredCount + ' / ' + allRelics.length + ' discovered · ' + wonCount + ' crowned on Victory</div>' +
               '</div>' +
               '<button type="button" class="btn btn-soft btn-icon" data-codex-close aria-label="Close">' + ico("x") + '</button>' +
@@ -6590,13 +6721,13 @@
       for (var i = 0; i < run.maxHp; i++) {
         var alive = i < run.hp;
         var justLost = !alive && hpLostCount > 0 && i >= run.hp && i < run.hp + hpLostCount;
-        pips += '<span class="seal-pip' + (alive ? '' : ' lost') + (justLost ? ' just-lost' : '') + '" aria-hidden="true">' + (alive ? '印' : '·') + '</span>';
+        pips += '<span class="seal-pip' + (alive ? '' : ' lost') + (justLost ? ' just-lost' : '') + '" title="心 Hearts" aria-hidden="true">' + (alive ? '心' : '·') + '</span>';
       }
       if (run.shield > 0) {
         var shieldNewStart = Math.max(0, run.shield - shieldGainedCount);
         for (var s = 0; s < run.shield; s++) {
           var justGained = shieldGainedCount > 0 && s >= shieldNewStart;
-          pips += '<span class="seal-pip shield' + (justGained ? ' just-gained' : '') + '" title="Ink Shield" aria-hidden="true">盾</span>';
+          pips += '<span class="seal-pip shield' + (justGained ? ' just-gained' : '') + '" title="护盾 Shield" aria-hidden="true">盾</span>';
         }
       }
 
@@ -6635,12 +6766,12 @@
       return (
         '<div class="run-hud">' +
           '<div class="run-hud-left">' +
-            '<div class="run-hud-seals" aria-label="HP ' + run.hp + ' of ' + run.maxHp + (run.shield ? ', Shield ' + run.shield : '') + '">' + pips + '</div>' +
+            '<div class="run-hud-seals" aria-label="Hearts ' + run.hp + ' of ' + run.maxHp + (run.shield ? ', Shield ' + run.shield : '') + '">' + pips + '</div>' +
             (run.endlessCycle > 0
               ? '<span class="endless-badge">' + ico("infinity") + '<span>' + esc(floorLabel) + '</span></span>'
               : '<span class="run-hud-stat">' + esc(floorLabel) + '</span>') +
             (dailyMutObj ? '<span class="daily-badge" title="' + esc(dailyMutObj.desc) + '">' + ico("calendar") + '<span>' + esc(dailyMutObj.name) + '</span></span>' : '') +
-            '<span class="run-hud-stat shards" title="Run Ink Shards">' + ico("gem") + '<span>' + run.shards + '</span></span>' +
+            '<span class="run-hud-stat shards" title="钱 Coins">' + ico("gem") + '<span>钱 ' + run.shards + '</span></span>' +
           '</div>' +
           '<div class="run-hud-right">' +
             '<div class="run-hud-relics">' +
@@ -6857,7 +6988,7 @@
                 '<h2 style="margin:5px 0 2px;font-size:19px">' + esc(realm.name) + '</h2>' +
                 '<div class="small muted">' + esc(realm.subtitle) + '</div>' +
               '</div>' +
-              '<span class="run-hud-stat shards">' + ico("gem") + '<span>' + meta.shards + '</span></span>' +
+              '<span class="run-hud-stat shards" title="钱 Coins">' + ico("gem") + '<span>钱 ' + meta.shards + '</span></span>' +
             '</div>' +
             '<div class="bounty-strip" style="margin-top:8px">' +
               '<span class="bounty-pill ' + (dueCount > 0 ? 'is-due' : 'is-ready') + '">' + ico("flame") + '<span>' + (dueCount > 0 ? (dueCount + ' Due SRS') : 'SRS Ready') + '</span></span>' +
@@ -6876,7 +7007,7 @@
 
             '<div style="margin-top:10px">' +
               '<div class="row" style="margin-bottom:5px">' +
-                '<strong style="font-size:13px">Ascension</strong>' +
+                '<strong style="font-size:13px">Difficulty</strong>' +
                 '<span class="small muted">' + esc(ascCfg.code + " · " + ascCfg.name) + '</span>' +
               '</div>' +
               '<div class="asc-row">' + ascPillsHtml + '</div>' +
@@ -6889,7 +7020,7 @@
                 '<div style="min-width:0;flex:1">' +
                   '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">' +
                     '<span>Daily · ' + esc(dailyMut.name) + '</span>' +
-                    (dailyClearedToday ? '<span class="daily-cleared-tag">Cleared</span>' : '<span class="daily-badge">+40 Shards</span>') +
+                    (dailyClearedToday ? '<span class="daily-cleared-tag">Cleared</span>' : '<span class="daily-badge">+40 Coins</span>') +
                   '</div>' +
                   '<div class="small muted" style="font-size:11px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(dailyMut.desc) + '</div>' +
                 '</div>' +
@@ -6905,11 +7036,11 @@
               '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">' +
                 '<button type="button" class="btn btn-soft" style="width:100%;padding:10px 8px;font-size:12.5px" data-action="open-relic-codex">' +
                   ico("gem") +
-                  '<span>Relics (' + discRelicCount + '/' + totalRelicCount + ')</span>' +
+                  '<span>宝物 Items (' + discRelicCount + '/' + totalRelicCount + ')</span>' +
                 '</button>' +
                 '<button type="button" class="btn btn-soft" style="width:100%;padding:10px 8px;font-size:12.5px" data-action="open-archive">' +
                   ico("scroll") +
-                  '<span>Stories (' + doneCount + '/' + stories.length + ')</span>' +
+                  '<span>故事 Stories (' + doneCount + '/' + stories.length + ')</span>' +
                 '</button>' +
               '</div>' +
             '</div>' +
@@ -6917,7 +7048,7 @@
 
           '<section class="run-panel">' +
             '<div class="row">' +
-              '<span class="row" style="gap:8px;justify-content:flex-start">' + ico("shrine") + '<strong>Ink Shrine · Meta Upgrades</strong></span>' +
+              '<span class="row" style="gap:8px;justify-content:flex-start">' + ico("shrine") + '<strong>茶馆升级 · Study Upgrades</strong></span>' +
               '<button type="button" class="btn btn-soft" data-action="toggle-shrine" aria-expanded="' + (lobbyUi.shrineOpen ? 'true' : 'false') + '">' +
                 (lobbyUi.shrineOpen ? 'Hide' : 'Open') +
               '</button>' +
@@ -6946,48 +7077,108 @@
         if (availSet[n.id]) availFloorSet[n.floor] = true;
       });
 
-      var edgesSvg = run.map.edges.map(function (ed) {
+      var inspectedNode = (inspectedMapNodeId && nodeLookup[inspectedMapNodeId]) ? nodeLookup[inspectedMapNodeId] : null;
+      if (!inspectedNode) inspectedMapNodeId = null;
+
+      function clampMapCoord(v) {
+        return Math.max(6, Math.min(94, v));
+      }
+
+      var auraPaths = [];
+      var roadPaths = [];
+      var fxPaths = [];
+      var seedStr = String(run.seed || 1337);
+
+      run.map.edges.forEach(function (ed) {
         var a = nodeLookup[ed.from];
         var b = nodeLookup[ed.to];
-        if (!a || !b) return "";
-        var midY = ((a.y + b.y) * 0.5).toFixed(1);
-        var d = "M " + a.x + " " + a.y + " C " + a.x + " " + midY + ", " + b.x + " " + midY + ", " + b.x + " " + b.y;
-        var isTaken = visitedSet[ed.from] && visitedSet[ed.to];
-        var isOpen = ed.from === run.currentNodeId && availSet[ed.to];
-        var cls = "map-edge" + (isTaken ? " visited" : (isOpen ? " active" : ""));
-        return '<path class="' + cls + '" d="' + d + '" fill="none" vector-effect="non-scaling-stroke"></path>';
-      }).join("");
+        if (!a || !b) return;
+        var h1 = hashString32(seedStr + "|" + ed.from + "|" + ed.to + "|1");
+        var h2 = hashString32(seedStr + "|" + ed.from + "|" + ed.to + "|2");
+        var j1 = ((h1 % 1301) / 100) - 6.5;
+        var j2 = ((h2 % 1301) / 100) - 6.5;
+        var c1x = clampMapCoord(a.x + (b.x - a.x) * 0.25 + j1).toFixed(2);
+        var c1y = clampMapCoord(a.y + (b.y - a.y) * 0.33).toFixed(2);
+        var c2x = clampMapCoord(a.x + (b.x - a.x) * 0.75 + j2).toFixed(2);
+        var c2y = clampMapCoord(a.y + (b.y - a.y) * 0.67).toFixed(2);
+        var d = "M " + a.x + " " + a.y + " C " + c1x + " " + c1y + ", " + c2x + " " + c2y + ", " + b.x + " " + b.y;
+
+        var isTaken = !!(visitedSet[ed.from] && visitedSet[ed.to]);
+        var isOpen = !!(ed.from === run.currentNodeId && availSet[ed.to]);
+        var isPreview = !!(inspectedNode && (ed.from === inspectedNode.id || ed.to === inspectedNode.id));
+        var stateCls = (isTaken ? " is-visited" : (isOpen ? " is-open" : "")) + (isPreview ? " is-preview" : "");
+
+        auraPaths.push('<path class="map-edge-aura' + stateCls + '" d="' + d + '" fill="none" vector-effect="non-scaling-stroke"></path>');
+        roadPaths.push('<path class="map-edge-road' + stateCls + '" d="' + d + '" fill="none" vector-effect="non-scaling-stroke"></path>');
+        if (isOpen || isTaken || isPreview) {
+          fxPaths.push('<path class="map-edge-bead' + stateCls + '" d="' + d + '" fill="none" vector-effect="non-scaling-stroke"></path>');
+        }
+      });
 
       function nodeTypeClass(type) {
-        if (type === "boss") return " boss";
-        if (type === "elite" || type === "elite_forge") return " elite";
-        if (type === "treasure") return " treasure";
-        if (type === "mystery") return " mystery";
-        if (type === "shrine") return " shrine";
-        if (type === "shop") return " shop";
-        if (type === "pact") return " pact";
-        if (type === "story") return " story";
-        return "";
+        if (type === "skirmish" || type === "combat") return "combat";
+        if (type === "ambush") return "ambush";
+        if (type === "elite" || type === "elite_forge") return "elite";
+        if (type === "story") return "story";
+        if (type === "treasure") return "treasure";
+        if (type === "mystery") return "mystery";
+        if (type === "shrine") return "shrine";
+        if (type === "shop") return "shop";
+        if (type === "pact") return "pact";
+        if (type === "boss") return "boss";
+        return "combat";
       }
 
       var nodesHtml = run.map.nodes.map(function (n) {
         var isAvail = !!availSet[n.id];
         var isCur = run.currentNodeId === n.id;
         var isCleared = !!n.cleared;
-        var cls = "map-node" +
-          nodeTypeClass(n.type) +
-          (isCleared ? " visited" : "") +
-          (isAvail ? " available" : "") +
-          (isCur ? " current" : "");
+        var isLocked = !isAvail && !isCleared && !isCur;
+        var isInspected = !!(inspectedNode && inspectedNode.id === n.id);
+        var typeCls = nodeTypeClass(n.type);
+        var stateParts = [];
+        if (isCleared) stateParts.push("visited");
+        if (isAvail) stateParts.push("available");
+        if (isCur) stateParts.push("current");
+        if (isLocked) stateParts.push("locked");
+        if (isInspected) stateParts.push("is-inspected");
+        var stateCls = stateParts.join(" ");
+
+        var innerHtml = "";
+        if (n.type === "boss") {
+          var bossLvForNode = n.bossLevel ? normalizeLevel(n.bossLevel) : run.level;
+          var bossArt = (REALM_META[bossLvForNode] && REALM_META[bossLvForNode].boss && REALM_META[bossLvForNode].boss.art) || ("assets/art/boss-hsk" + bossLvForNode + ".webp");
+          innerHtml =
+            '<span class="map-node-crest is-boss-altar">' +
+              '<span class="map-boss-halo" aria-hidden="true"></span>' +
+              '<img class="map-boss-portrait" src="' + esc(bossArt) + '" alt="" decoding="async" />' +
+              '<span class="map-boss-crown">' + ico("crown") + '<span>终考</span></span>' +
+            '</span>' +
+            (isCleared ? '<span class="map-node-seal" aria-label="Cleared">印</span>' : '') +
+            '<span class="map-node-label is-boss-label">' + esc(n.title) + '</span>';
+        } else {
+          innerHtml =
+            '<span class="map-node-crest">' +
+              '<span class="map-node-glyph">' + ico(n.icon) + '</span>' +
+            '</span>' +
+            (isCleared ? '<span class="map-node-seal" aria-label="Cleared">印</span>' : '') +
+            '<span class="map-node-label">' + esc(n.title) + '</span>';
+        }
+
+        var wrapCls = "map-node-wrap" +
+          (isAvail ? " is-available" : "") +
+          (n.type === "boss" ? " is-boss is-boss-wrap" : "") +
+          (isCur ? " is-current is-current-wrap" : "");
+
         return (
-          '<div style="position:absolute;left:' + n.x + '%;top:' + n.y + '%;transform:translate(-50%,-50%);z-index:2">' +
-            '<button type="button" class="' + cls + '" ' +
+          '<div class="' + wrapCls + '" style="left:' + n.x + '%;top:' + n.y + '%">' +
+            '<button type="button" class="map-node ' + typeCls + (stateCls ? ' ' + stateCls : '') + '" ' +
               'data-action="enter-node" data-node="' + esc(n.id) + '" ' +
               'title="' + esc(n.title + (n.sub ? " · " + n.sub : "")) + '" ' +
-              (isAvail ? '' : 'disabled') + '>' +
-              '<span>' + (isCleared ? ico("check") : ico(n.icon)) + '</span>' +
-              '<span>' + esc(n.title) + '</span>' +
+              (isAvail ? '' : 'aria-disabled="true"') + '>' +
+              innerHtml +
             '</button>' +
+            (isCur ? '<span class="map-player-beacon" aria-label="Current location">' + ico("lantern") + '<span>在这</span></span>' : '') +
           '</div>'
         );
       }).join("");
@@ -6995,9 +7186,10 @@
       var isEndlessMap = !!(run.endlessCycle > 0 || (run.map && run.map.isEndless));
       var runTotalFloors = getRunTotalFloors(run);
       var isTenFloor = !isEndlessMap && runTotalFloors >= 10;
+      var stageCls = isEndlessMap ? "is-map-endless" : (isTenFloor ? "is-map-10" : "is-map-6");
       var mapTitle = isEndlessMap
-        ? ("Endless Cycle " + (run.endlessCycle || 1) + " · Deep Descent")
-        : (REALM_META[run.level].name + " · Map");
+        ? ("无尽模式 · Endless Cycle " + (run.endlessCycle || 1))
+        : (REALM_META[run.level].name + " · 地图");
       var endlessStartFl = (run.map && run.map.startFloor) ? run.map.startFloor : (runTotalFloors + 1);
       var mapFloorBadge = isEndlessMap
         ? ("Floors " + endlessStartFl + "–" + (endlessStartFl + 2))
@@ -7006,59 +7198,88 @@
       var railHtml = Object.keys(floorYMap).map(function (fk) {
         var flNum = Number(fk);
         var isCurFl = !!availFloorSet[flNum];
-        return '<span class="map-rail-floor' + (isCurFl ? ' is-active' : '') + '" style="position:absolute;left:4px;top:' + floorYMap[fk] + '%;transform:translateY(-50%);z-index:1;pointer-events:none">F' + flNum + '</span>';
+        return '<span class="map-rail-floor' + (isCurFl ? ' is-active' : '') + '" style="top:' + floorYMap[fk] + '%">F' + flNum + '</span>';
       }).join("");
 
-      var actsList = (!isEndlessMap && Array.isArray(run.map.acts) && run.map.acts.length)
-        ? run.map.acts
-        : (isTenFloor ? (REALM_ACTS[run.level] || REALM_ACTS[1]) : []);
-
-      var actTopHtml = "";
-      var actInnerHtml = "";
-      if (actsList.length) {
-        actTopHtml = '<div class="map-act-divider is-act-top" style="position:relative;z-index:2;margin:2px 4px 4px"><span>' + esc(actsList[0].title) + '</span></div>';
-        for (var ai = 1; ai < actsList.length; ai++) {
-          var actObj = actsList[ai];
-          var actY = typeof actObj.y === "number" ? actObj.y : (ai === 1 ? 30.5 : 62);
-          actInnerHtml += '<div class="map-act-divider" style="position:absolute;left:8px;right:8px;top:' + actY + '%;transform:translateY(-50%);z-index:1;pointer-events:none"><span>' + esc(actObj.title) + '</span></div>';
+      var actRibbonsHtml = "";
+      if (isTenFloor) {
+        var realmActs = REALM_ACTS[run.level] || REALM_ACTS[1];
+        for (var ai = 0; ai < realmActs.length; ai++) {
+          var actObj = realmActs[ai];
+          var actY = typeof actObj.y === "number" ? actObj.y : (ai === 0 ? 0.8 : (ai === 1 ? 29.2 : 59.0));
+          actRibbonsHtml +=
+            '<div class="map-act-ribbon is-act-' + actObj.id + '" style="top:' + actY + '%" title="' + esc(actObj.title) + '" aria-hidden="true">' +
+              '<span>' + esc(actObj.ribbon || actObj.title) + '</span>' +
+            '</div>';
         }
       }
 
       var legendHtml =
         '<div class="map-legend" aria-label="Room legend">' +
-          '<span class="map-legend-item">' + ico("sword") + '<span>Combat</span></span>' +
-          '<span class="map-legend-item is-elite">' + ico("flame") + '<span>Elite</span></span>' +
-          '<span class="map-legend-item is-treasure">' + ico("chest") + '<span>Vault</span></span>' +
-          '<span class="map-legend-item is-mystery">' + ico("question") + '<span>? Mystery</span></span>' +
-          '<span class="map-legend-item is-shrine">' + ico("shrine") + '<span>Shrine</span></span>' +
-          '<span class="map-legend-item is-shop">' + ico("shop") + '<span>Peddler</span></span>' +
+          '<span class="map-legend-item combat">' + ico("sword") + '<span>对话 Practice</span></span>' +
+          '<span class="map-legend-item elite is-elite">' + ico("flame") + '<span>高手 Master</span></span>' +
+          '<span class="map-legend-item treasure is-treasure">' + ico("chest") + '<span>宝箱 Treasure</span></span>' +
+          '<span class="map-legend-item mystery is-mystery">' + ico("question") + '<span>奇遇 Event</span></span>' +
+          '<span class="map-legend-item shrine is-shrine">' + ico("shrine") + '<span>茶馆 Teahouse</span></span>' +
+          '<span class="map-legend-item shop is-shop">' + ico("shop") + '<span>商店 Shop</span></span>' +
         '</div>';
 
-      var stageHeight = isEndlessMap ? "320px" : (isTenFloor ? "820px" : "460px");
+      var inspectBarHtml = "";
+      if (inspectedNode) {
+        var inspectStatus = "Upcoming room";
+        if (inspectedNode.cleared) {
+          inspectStatus = "Already cleared";
+        } else if (availSet[inspectedNode.id] || availIds.some(function (aid) {
+          var an = nodeLookup[aid];
+          return an && Array.isArray(an.next) && an.next.indexOf(inspectedNode.id) !== -1;
+        })) {
+          inspectStatus = "Reachable next";
+        }
+        inspectBarHtml =
+          '<div class="map-inspect-bar" role="status" aria-live="polite">' +
+            '<div class="map-inspect-info">' +
+              '<div class="map-inspect-title">' +
+                '<span class="map-inspect-glyph">' + ico(inspectedNode.icon) + '</span>' +
+                '<strong>F' + inspectedNode.floor + ' · ' + esc(inspectedNode.title) + '</strong>' +
+                (inspectedNode.sub ? '<span class="map-inspect-sub">— ' + esc(inspectedNode.sub) + '</span>' : '') +
+              '</div>' +
+              '<div class="map-inspect-status">' + esc(inspectStatus) + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-soft btn-icon map-inspect-close" data-action="map-inspect-close" aria-label="Dismiss preview">' + ico("x") + '</button>' +
+          '</div>';
+      }
+
+      var rollerTopHtml = '<div class="map-roller map-roller-top" aria-hidden="true"><i class="map-roller-finial"></i><i class="map-roller-rod"></i><i class="map-roller-finial"></i></div>';
+      var rollerBotHtml = '<div class="map-roller map-roller-bottom" aria-hidden="true"><i class="map-roller-finial"></i><i class="map-roller-rod"></i><i class="map-roller-finial"></i></div>';
 
       return (
         renderHud(run) +
-        '<section class="run-map">' +
-          '<div style="position:absolute;inset:0;opacity:0.5;pointer-events:none;z-index:0">' + renderLivingSvgFx("lobby") + '</div>' +
-          '<div class="row" style="position:relative;z-index:2;padding:0 4px">' +
+        '<section class="run-map map-scroll-frame" data-realm="' + run.level + '">' +
+          '<div class="row map-header" style="padding:0 4px">' +
             '<div>' +
               '<h3 style="margin:0">' + esc(mapTitle) + '</h3>' +
-              '<div class="small muted">Choose your next room along the glowing path.</div>' +
+              '<div class="small muted">Tap a glowing room to enter, or tap ahead to preview.</div>' +
             '</div>' +
             '<span class="tag' + (isEndlessMap ? ' gold' : '') + '">' + esc(mapFloorBadge) + '</span>' +
           '</div>' +
           legendHtml +
-          '<div class="run-map-scroll" style="position:relative;z-index:2;max-height:540px;overflow-y:auto">' +
-            actTopHtml +
-            '<div class="run-map-stage" style="position:relative;width:100%;height:' + stageHeight + '">' +
+          rollerTopHtml +
+          '<div class="run-map-scroll">' +
+            '<div class="run-map-stage ' + stageCls + '">' +
+              '<img class="map-bg-art" src="assets/art/map-hsk' + run.level + '.webp" alt="" decoding="async" aria-hidden="true" />' +
+              '<div class="map-bg-scrim" aria-hidden="true"></div>' +
               '<svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-                edgesSvg +
+                '<g class="map-edges-aura">' + auraPaths.join("") + '</g>' +
+                '<g class="map-edges-road">' + roadPaths.join("") + '</g>' +
+                '<g class="map-edges-fx">' + fxPaths.join("") + '</g>' +
               '</svg>' +
               railHtml +
-              actInnerHtml +
+              actRibbonsHtml +
               nodesHtml +
             '</div>' +
           '</div>' +
+          rollerBotHtml +
+          inspectBarHtml +
         '</section>'
       );
     }
@@ -7075,15 +7296,15 @@
 
       var cueText = "Choose your tactical stance for this turn.";
       if (intent.isHeavy) {
-        cueText = "Heavy (-2 HP) telegraphed — Guard counters for +2 Shield!";
+        cueText = "Heavy (-2 HP) telegraphed — Guard counters for +2 护盾 Shield!";
       } else if (enemy.armor > 0) {
         cueText = "Enemy Armor active — Break shatters Armor & applies Exposed!";
       } else if (intent.isFortify) {
         cueText = "Fortify (+1 Armor) incoming — Break stops the Armor gain!";
       } else if (intent.kind === "ambush") {
-        cueText = "Tone Hex incoming — Guard Tone Parry clears the hex!";
+        cueText = "Tone Check incoming — Guard Tone Parry counters cleanly!";
       } else if (hasEdict && combat.lastStance) {
-        cueText = "Imperial Edict: Switch stance from " + combat.lastStance.toUpperCase() + " to stack Flow!";
+        cueText = "折扇 Folding Fan: Switch stance from " + combat.lastStance.toUpperCase() + " to stack Flow!";
       }
 
       var btnsHtml = STANCES.map(function (st) {
@@ -7092,7 +7313,7 @@
         var modText = st.modality;
         var effText = st.effect;
         if (st.id === "guard" && isCallig) {
-          modText = "Ink Shield Seal";
+          modText = "护盾 Write Shield";
           effText = "0.65× · +1/+2 Shield";
         } else if (st.id === "guard") {
           effText = intent.isHeavy ? "0.8× · +2 Shield!" : "0.8× · +1 Shield";
@@ -7132,15 +7353,15 @@
       var w = prompt.word || { h: prompt.sealChar, p: "", m: "" };
       return (
         '<div class="run-prompt-box">' +
-          '<span class="tag gold">' + esc(prompt.title || "Calligrapher · Ink Shield Seal") + '</span>' +
+          '<span class="tag gold">' + esc(prompt.title || "写 Write · 护盾 Shield") + '</span>' +
           (noGuide
             ? '<div class="hanzi" style="font-size:48px;line-height:1.15;margin:10px 0">?</div>' +
               '<div class="pinyin" style="font-size:17px">' + esc(w.p || "Listen & write from memory") + '</div>' +
               (w.m ? '<div class="small muted" style="margin-top:2px">' + esc(w.m) + '</div>' : '')
             : '<div class="hanzi" style="font-size:58px;line-height:1.15;margin:10px 0">' + esc(prompt.sealChar) + '</div>') +
-          '<div class="small muted" style="margin:8px 0 12px">' + esc(prompt.promptText) + (noGuide ? ' (Unguided!)' : '') + '</div>' +
+          '<div class="small muted" style="margin:8px 0 12px">' + esc(prompt.promptText) + (noGuide ? ' (Memory Mode!)' : '') + '</div>' +
           '<button type="button" class="btn btn-primary" style="width:100%" data-action="guard-seal-draw">' +
-            ico("brush") + '<span>Raise Ink Shield Seal' + (noGuide ? '' : (' — 「' + esc(prompt.sealChar) + '」')) + '</span>' +
+            ico("brush") + '<span>Write for 护盾 Shield' + (noGuide ? '' : (' — 「' + esc(prompt.sealChar) + '」')) + '</span>' +
           '</button>' +
         '</div>'
       );
@@ -7319,7 +7540,7 @@
 
           (canVoluntaryFinisher
             ? '<button type="button" class="btn btn-primary" style="width:100%" data-action="brush-finisher">' +
-                ico("brush") + '<span>Brush Finisher Ready (2.5x CRIT)</span>' +
+                ico("brush") + '<span>写字 Finisher Ready (2.5x CRIT)</span>' +
               '</button>'
             : '') +
 
@@ -7336,7 +7557,7 @@
       var toneGuideHtml = formatToneNumbersHtml(w.h, w.p || "");
       var exCol = (ex && ex.h) ? colorizePair(ex.h, ex.p || "", false) : null;
       var glossHtml = (ex && ex.h) ? buildSentenceGlossHtml(ex.h, getAllWordsMap(), w.h) : "";
-      var gTip = getGrammarTip(w.h, ex && ex.h);
+      var gTip = getGrammarTip(w.h, ex && ex.h, true);
       var sandhiTip = getSandhiTip(w.h, w.p || "");
       return (
         '<div class="run-prompt-box" style="padding:12px 14px">' +
@@ -7386,9 +7607,9 @@
               '</div>' +
               (w.m ? '<div class="small muted">' + esc(w.m) + '</div>' : '')
             : '<div class="hanzi" style="font-size:62px;line-height:1.15;margin:10px 0">' + esc(prompt.sealChar) + '</div>') +
-          '<div class="small muted" style="margin:8px 0 12px">' + (noGuide ? 'Unguided Boss Seal: draw from memory (>=60% to break, >=78% CRIT).' : esc(prompt.promptText)) + '</div>' +
+          '<div class="small muted" style="margin:8px 0 12px">' + (noGuide ? 'Memory Writing Test: write from memory (>=60% to pass, >=78% CRIT).' : esc(prompt.promptText)) + '</div>' +
           '<button type="button" class="btn btn-primary" style="width:100%" data-action="boss-seal-draw">' +
-            ico("brush") + '<span>Break Seal Ward' + (noGuide ? '' : (' — Draw 「' + esc(prompt.sealChar) + '」')) + '</span>' +
+            ico("brush") + '<span>Take Writing Test' + (noGuide ? '' : (' — Write 「' + esc(prompt.sealChar) + '」')) + '</span>' +
           '</button>' +
         '</div>'
       );
@@ -7397,7 +7618,7 @@
     function renderToneParryPrompt(run, combat, prompt) {
       var parrySec = (getParryLimitMs(run) / 1000).toFixed(1);
       var statusText = prompt.echoRetryActive
-        ? "0.8× Contour Echo Retry"
+        ? "0.8× 古琴 Guqin Retry"
         : (prompt.audioListening ? "Listening..." : ("Parry <" + parrySec + "s (+25% DMG)"));
 
       var optsHtml = (prompt.options || []).map(function (opt) {
@@ -7420,14 +7641,14 @@
           '</div>' +
           '<div class="run-timer-bar" style="margin-bottom:10px"><div class="run-timer-fill" style="width:100%"></div></div>' +
           (prompt.isSandhi && hasRelic(run, "sandhi_compass") && prompt.sandhiNote
-            ? renderIntelHook("Sandhi Compass" + (isAwakened(run, "sandhi_compass") ? "+" : ""), prompt.sandhiNote + " (+4 Shards" + (isAwakened(run, "sandhi_compass") ? ", -1 Armor & +8 DMG" : "") + " on parry)")
+            ? renderIntelHook("罗盘 Compass" + (isAwakened(run, "sandhi_compass") ? "+" : ""), prompt.sandhiNote + " (+4 Coins" + (isAwakened(run, "sandhi_compass") ? ", -1 Armor & +8 DMG" : "") + " on parry)")
             : '') +
           (hasRelic(run, "cicada_pitchfork")
-            ? '<div class="intel-hook" style="margin-bottom:6px">' + ico("pitchfork") + ' <span>Cicada Pitchfork' + (isAwakened(run, "cicada_pitchfork") ? '+' : '') + ': Answer in &lt;' + (isAwakened(run, "cicada_pitchfork") ? '1.85s' : '1.5s') + ' for Double Strike (+' + (isAwakened(run, "cicada_pitchfork") ? '65%' : '50%') + ') &amp; +1 Shield!</span></div>'
+            ? '<div class="intel-hook" style="margin-bottom:6px">' + ico("pitchfork") + ' <span>玉蝉 Jade Cicada' + (isAwakened(run, "cicada_pitchfork") ? '+' : '') + ': Answer in &lt;' + (isAwakened(run, "cicada_pitchfork") ? '1.85s' : '1.5s') + ' for Double Strike (+' + (isAwakened(run, "cicada_pitchfork") ? '65%' : '50%') + ') &amp; +1 护盾 Shield!</span></div>'
             : '') +
           (prompt.echoRetryActive
             ? '<div class="intel-hook">' +
-                '<div class="intel-hook-head">' + ico("wave") + '<span>Contour Echo · 0.8x Free Retry</span></div>' +
+                '<div class="intel-hook-head">' + ico("wave") + '<span>古琴 Guqin · 0.8x Free Retry</span></div>' +
                 '<p>Listen closely at 0.8× speed and parry again (pitch curve reveals after answering).</p>' +
               '</div>'
             : '') +
@@ -7473,7 +7694,7 @@
             (combat.enemy.armor > 0 ? '<span class="small muted">Shatters Armor (+10 DMG)</span>' : '') +
           '</div>' +
           '<div class="run-prompt-box"><strong>"' + esc(prompt.meaningCue) + '"</strong></div>' +
-          (hasRelic(run, "clause_cue") && prompt.grammarTip ? renderIntelHook("Clause Cue", prompt.grammarTip) : '') +
+          (hasRelic(run, "clause_cue") && prompt.grammarTip ? renderIntelHook("词典 Dictionary", prompt.grammarTip) : '') +
           (compOnly ? renderIntelHook("Radical Components", compOnly) : '') +
           '<div class="forge-slots" aria-label="Sentence assembly slots">' + slotsHtml + '</div>' +
           '<div class="forge-bank" aria-label="Word tiles">' + trayHtml + '</div>' +
@@ -7491,6 +7712,7 @@
       var w = prompt.word;
       var hasPhoenix = hasRelic(run, "phoenix_scroll");
       var blindGambleOn = !!(hasPhoenix && combat.blindGamble);
+      var alreadyBlindPrompt = !!(prompt.blind && prompt.hidePinyin);
       var stripTones = !!prompt.blind || blindGambleOn;
       var hidePinyin = (!!prompt.hidePinyin || blindGambleOn) && (!combat.lanternRevealed || blindGambleOn);
       var lanternLeft = Math.max(0, getLanternMaxCharges(run) - (run.lanternFloorUsed || 0));
@@ -7498,8 +7720,8 @@
       var intel = hasRelic(run, "radical_scout") ? getIntel(w.h) : null;
       var compOnly = formatRadicalCompOnly(intel);
 
-      // Fade Cloze English meaningCue OFF at HSK 2+ or A1+ so players read Chinese context!
-      var showMeaningCue = run.level === 1 && run.ascension === 0 && !!prompt.meaningCue;
+      // Fade Cloze English meaningCue OFF at HSK 2+ / A1+ OR when Go Blind gamble is armed!
+      var showMeaningCue = run.level === 1 && run.ascension === 0 && !!prompt.meaningCue && !blindGambleOn;
 
       var displayHtml = "";
       if (prompt.subkind === "cloze") {
@@ -7544,16 +7766,18 @@
               (hasPhoenix
                 ? '<button type="button" class="blind-gamble-btn' + (blindGambleOn ? ' active' : '') + '" data-action="toggle-blind-gamble" aria-pressed="' + (blindGambleOn ? 'true' : 'false') + '">' +
                     ico("flame") +
-                    '<span>' + (blindGambleOn ? ('Blind ON (+' + phDmgPct + '% · +' + phShardAmt + ' Shards)') : ('Go Blind (+' + phDmgPct + '% · +' + phShardAmt + ' Shards)')) + '</span>' +
+                    '<span>' + (alreadyBlindPrompt
+                      ? (blindGambleOn ? ('Blind Risk ON (+' + phDmgPct + '% · +1 Miss DMG)') : ('Go Blind (+' + phDmgPct + '% · +' + phShardAmt + ' Coins · +1 Risk)'))
+                      : (blindGambleOn ? ('Blind ON (+' + phDmgPct + '% · +' + phShardAmt + ' Coins)') : ('Go Blind (+' + phDmgPct + '% · +' + phShardAmt + ' Coins)'))) + '</span>' +
                   '</button>'
                 : '') +
               (canLantern
-                ? '<button type="button" class="relic-chip usable" data-action="use-lantern">' + ico("lantern") + '<span>Peek Pinyin (' + lanternLeft + ')</span></button>'
+                ? '<button type="button" class="relic-chip usable" data-action="use-lantern">' + ico("lantern") + '<span>灯笼 Peek Pinyin (' + lanternLeft + ')</span></button>'
                 : '') +
             '</div>' +
           '</div>' +
           '<div class="run-prompt-box" style="margin-bottom:10px">' + displayHtml + '</div>' +
-          (hasRelic(run, "clause_cue") && prompt.grammarTip ? renderIntelHook("Clause Cue", prompt.grammarTip) : '') +
+          (hasRelic(run, "clause_cue") && prompt.grammarTip ? renderIntelHook("词典 Dictionary", prompt.grammarTip) : '') +
           (compOnly ? renderIntelHook("Radical Components" + (isAwakened(run, "radical_scout") ? " (+6 Insight DMG)" : ""), compOnly) : '') +
           '<div class="opts" style="margin-top:8px">' + optsHtml + '</div>' +
         '</div>'
@@ -7569,16 +7793,16 @@
 
       var headline = "";
       if (fb.isRevive) {
-        headline = "Second Brush" + (isAwakened(run, "second_brush") ? "+" : "") + " Revive · Back at " + run.hp + " HP" + (isAwakened(run, "second_brush") ? " + 1 Shield!" : "!");
+        headline = "红绳 Red Cord" + (isAwakened(run, "second_brush") ? "+" : "") + " Revive · Back at " + run.hp + " Hearts" + (isAwakened(run, "second_brush") ? " + 1 Shield!" : "!");
       } else if (fb.isKill) {
-        headline = (fb.isBossKill ? "Boss Vanquished" : "Enemy Defeated") + " · -" + fb.damage + " HP KO!";
+        headline = (fb.isBossKill ? "Boss Passed!" : "Challenge Cleared") + " · -" + fb.damage + " HP KO!";
       } else if (isHit) {
         var hitLead = fb.didBreakArmor ? "Armor Shattered" : (fb.isParry ? "Perfect Parry" : (fb.isCrit ? "Critical Strike" : "Strike Landed"));
         headline = hitLead + " · -" + fb.damage + " HP";
       } else if (fb.shieldAbsorbed) {
-        headline = "Shield Blocked Hit!";
+        headline = "护盾 Shield Blocked Hit!";
       } else {
-        headline = "Direct Hit · -" + (fb.dmgTaken || 1) + " HP";
+        headline = "Direct Hit · -" + (fb.dmgTaken || 1) + " Heart";
       }
 
       var procPills = [];
@@ -7597,7 +7821,7 @@
         : '';
 
       var nextBtnLabel = fb.isKill
-        ? (fb.isBossKill ? "Claim Realm Victory" : "Claim Relic Reward")
+        ? (fb.isBossKill ? "Claim Level Victory" : "Claim Item Reward")
         : "Continue";
       var nextBtnCls = fb.isKill ? "btn-primary is-ko-cta" : (isHit ? "btn-primary" : "btn-sky");
 
@@ -7747,20 +7971,20 @@
         }).join("");
         swapHtml =
           '<div class="banner" style="margin-top:12px">' +
-            '<strong>Relic Slots Full (' + run.relics.length + '/' + run.relicCap + ')</strong>' +
-            '<div class="small muted" style="margin:4px 0 8px">Choose a Relic to replace with <strong>' + esc(incoming.name) + '</strong>:</div>' +
+            '<strong>Item Slots Full (' + run.relics.length + '/' + run.relicCap + ')</strong>' +
+            '<div class="small muted" style="margin:4px 0 8px">Choose an Item to replace with <strong>' + esc(incoming.name) + '</strong>:</div>' +
             '<div class="gap" style="flex-wrap:wrap">' + existingBtns + '</div>' +
           '</div>';
       }
 
-      var draftBadge = info.isTreasure ? "Treasure Vault · 宝库" : "Encounter Cleared";
-      var draftHeading = info.isTreasure ? "Ancient Vault Unlocked" : ((info.defeatedName || "Victory") + " Defeated");
+      var draftBadge = info.isTreasure ? "宝箱 · Treasure Chest" : "Room Cleared";
+      var draftHeading = info.isTreasure ? "Treasure Chest Opened" : ((info.defeatedName || "Victory") + " Cleared");
       var draftSub = info.isTreasure
-        ? ("Guaranteed Rare / Mythic Relic Draft" + (slotsFull ? " (Swap required)" : ""))
-        : ("+" + (info.shardsEarned || 0) + " Ink Shards" +
-            (info.ambushBonus ? " (+" + info.ambushBonus + " Ambush Bounty!)" : "") +
-            (info.cleanBonus ? " (+" + info.cleanBonus + " Clean Room!)" : "") +
-            " · Draft 1 Relic" + (slotsFull ? " (Swap required)" : ""));
+        ? ("Guaranteed Rare / Mythic Item Draft" + (slotsFull ? " (Swap required)" : ""))
+        : ("+" + (info.shardsEarned || 0) + " Coins" +
+            (info.ambushBonus ? " (+" + info.ambushBonus + " Bonus Coins!)" : "") +
+            (info.cleanBonus ? " (+" + info.cleanBonus + " 茶壶 Teapot!)" : "") +
+            " · Pick 1 Item" + (slotsFull ? " (Swap required)" : ""));
 
       return (
         renderHud(run) +
@@ -7774,7 +7998,7 @@
             '<button type="button" class="btn btn-soft" data-action="draft-reroll"' + (run.rerollsLeft > 0 ? '' : ' disabled') + '>' +
               ico("refresh") + '<span>Reroll (' + run.rerollsLeft + ')</span>' +
             '</button>' +
-            '<button type="button" class="btn btn-soft" data-action="draft-skip">Skip (+8 Shards)</button>' +
+            '<button type="button" class="btn btn-soft" data-action="draft-skip">Skip (+8 Coins)</button>' +
           '</div>' +
         '</section>'
       );
@@ -7811,7 +8035,7 @@
           '<div class="story-choices">' +
             '<div class="row" style="gap:6px;flex-wrap:wrap">' +
               '<h4 style="margin:6px 0 2px">' + esc(st.question || "How do you respond?") + '</h4>' +
-              (!stState.usedEnglish ? '<span class="tag gold">Pure Reading: +8 Shards, +1 Shield</span>' : '') +
+              (!stState.usedEnglish ? '<span class="tag gold">Pure Reading: +8 Coins, +1 护盾 Shield</span>' : '') +
             '</div>' +
             (st.choices || []).map(function (ch, idx) {
               return (
@@ -7867,8 +8091,8 @@
         return (
           renderHud(run) +
           '<section class="run-panel">' +
-            '<span class="tag gold">Pact Shrine</span>' +
-            '<h3 style="margin:6px 0">Oath Recorded</h3>' +
+            '<span class="tag gold">立约 · Challenge Vow</span>' +
+            '<h3 style="margin:6px 0">Vow Recorded</h3>' +
             '<div class="banner ok" style="margin:10px 0">' + esc(pr.resultNote) + '</div>' +
             '<button type="button" class="btn btn-primary" style="width:100%" data-action="room-leave">Continue Map ' + ico("arrowRight") + '</button>' +
           '</section>'
@@ -7894,13 +8118,13 @@
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
             renderLivingSvgFx("room") +
             '<div class="boss-hero-content">' +
-              '<span class="tag gold">Pact Shrine</span>' +
-              '<h3 style="margin:4px 0 1px;color:#fff">Seal an Optional Challenge Pact</h3>' +
+              '<span class="tag gold">立约 · Challenge Vow</span>' +
+              '<h3 style="margin:4px 0 1px;color:#fff">Take an Optional Study Challenge</h3>' +
             '</div>' +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">Accept higher mastery pressure for strong run rewards, or decline cleanly.</div>' +
+          '<div class="small muted" style="margin-bottom:12px">Accept higher mastery pressure for strong run rewards, or skip cleanly.</div>' +
           '<div class="relic-grid">' + cards + '</div>' +
-          '<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px" data-action="room-leave">Decline &amp; Continue</button>' +
+          '<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px" data-action="room-leave">Skip &amp; Continue</button>' +
         '</section>'
       );
     }
@@ -7911,7 +8135,7 @@
         return (
           renderHud(run) +
           '<section class="run-panel">' +
-            '<span class="tag">Study Shrine</span>' +
+            '<span class="tag">茶馆 · Teahouse</span>' +
             '<h3 style="margin:6px 0">Session Complete</h3>' +
             '<div class="banner ok" style="margin:10px 0">' + esc(sh.resultNote) + '</div>' +
             '<button type="button" class="btn btn-primary" style="width:100%" data-action="room-leave">Continue Map ' + ico("arrowRight") + '</button>' +
@@ -7937,7 +8161,7 @@
               '<div class="run-prompt-box" style="margin-bottom:10px">' +
                 '<div class="hanzi" style="font-size:52px;line-height:1.15">' + esc(sealChar) + '</div>' +
                 '<div class="pinyin" style="margin-top:4px">' + col.pinyinHtml + (cur.m ? ' · ' + esc(cur.m) : '') + '</div>' +
-                '<div class="small muted" style="margin-top:6px">Trace this character on the Ink Canvas (&ge;60% to sharpen).</div>' +
+                '<div class="small muted" style="margin-top:6px">Trace this character on the Canvas (&ge;60% to sharpen).</div>' +
               '</div>' +
               (sh.answered === null
                 ? '<button type="button" class="btn btn-primary" style="width:100%" data-action="shrine-canvas-draw">' +
@@ -8010,10 +8234,10 @@
           renderHud(run) +
           '<section class="run-panel">' +
             '<div class="row" style="margin-bottom:8px">' +
-              '<span class="tag gold">Study Shrine · Awaken Relic (+)</span>' +
+              '<span class="tag gold">茶馆 · Upgrade Item (+)</span>' +
               '<button type="button" class="btn btn-soft" data-action="shrine-awaken-back">Back</button>' +
             '</div>' +
-            '<div class="small muted" style="margin-bottom:10px">Choose an equipped Relic and pass 1 quick mastery trial to permanently Awaken it to + for this run!</div>' +
+            '<div class="small muted" style="margin-bottom:10px">Choose an equipped Item and pass 1 quick review check to upgrade it to + for this run!</div>' +
             '<div class="relic-grid">' + pickCards + '</div>' +
           '</section>'
         );
@@ -8039,14 +8263,14 @@
           renderHud(run) +
           '<section class="run-panel">' +
             '<div class="row" style="margin-bottom:8px">' +
-              '<span class="tag gold">Awaken Trial · ' + esc(awRel ? awRel.name + "+" : "Relic+") + '</span>' +
+              '<span class="tag gold">Upgrade Check · ' + esc(awRel ? awRel.name + "+" : "Item+") + '</span>' +
               '<button type="button" class="btn btn-soft btn-icon" data-action="speak-text" data-text="' + esc(tWord.h) + '">' + ico("speaker") + '</button>' +
             '</div>' +
-            '<div class="small muted" style="margin-bottom:8px">Pass this recall trial — OR trace 「' + esc(sh.sealChar || pickSealChar(run, tWord)) + '」 on Canvas — to Awaken <strong>' + esc(awRel ? awRel.name : "") + '+</strong>!</div>' +
+            '<div class="small muted" style="margin-bottom:8px">Pass this recall check — OR write 「' + esc(sh.sealChar || pickSealChar(run, tWord)) + '」 on Canvas — to upgrade <strong>' + esc(awRel ? awRel.name : "") + '+</strong>!</div>' +
             '<div class="run-prompt-box" style="margin-bottom:10px">' + tPromptInner + '</div>' +
             '<div class="opts">' + tOptsHtml + '</div>' +
             '<button type="button" class="btn btn-soft" style="width:100%;margin-top:10px" data-action="shrine-awaken-canvas">' +
-              ico("brush") + '<span>Or Trace 「' + esc(sh.sealChar || pickSealChar(run, tWord)) + '」 on Canvas (>=60%)</span>' +
+              ico("brush") + '<span>Or Write 「' + esc(sh.sealChar || pickSealChar(run, tWord)) + '」 on Canvas (>=60%)</span>' +
             '</button>' +
           '</section>'
         );
@@ -8062,24 +8286,24 @@
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
             renderLivingSvgFx("room") +
             '<div class="boss-hero-content">' +
-              '<span class="tag">Study Shrine</span>' +
-              '<h3 style="margin:4px 0 1px;color:#fff">Pause Before the Final Floors</h3>' +
+              '<span class="tag">茶馆 · Teahouse</span>' +
+              '<h3 style="margin:4px 0 1px;color:#fff">Rest &amp; Review Before Continuing</h3>' +
             '</div>' +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">Restore Cinnabar Seals, sharpen 3 weak words, or Awaken a Relic to its + form.</div>' +
+          '<div class="small muted" style="margin-bottom:12px">Restore 心 Hearts, review 3 weak words, or upgrade an Item to its + form.</div>' +
           '<div class="relic-grid">' +
             '<button type="button" class="relic-card" data-action="shrine-heal">' +
-              '<div class="relic-card-title">' + ico("heart") + '<span>Rest at Tea Pavilion</span></div>' +
-              '<div class="relic-card-desc">Heal +2 HP &amp; gain +1 Ink Shield.</div>' +
+              '<div class="relic-card-title">' + ico("heart") + '<span>喝茶 Rest &amp; Drink Tea</span></div>' +
+              '<div class="relic-card-desc">Restore +2 心 Hearts &amp; gain +1 护盾 Shield.</div>' +
             '</button>' +
             '<button type="button" class="relic-card" data-action="shrine-sharpen">' +
-              '<div class="relic-card-title">' + ico("sparkle") + '<span>Sharpen 3 Due Words</span></div>' +
-              '<div class="relic-card-desc">Drill 3 weak words to earn +25 Shards &amp; +3 Run DMG.</div>' +
+              '<div class="relic-card-title">' + ico("sparkle") + '<span>复习 Review 3 Due Words</span></div>' +
+              '<div class="relic-card-desc">Practice 3 weak words to earn +25 Coins &amp; +3 Run DMG.</div>' +
             '</button>' +
             (hasUnawakenedShrine
               ? '<button type="button" class="relic-card rarity-mythic" data-action="shrine-awaken-open">' +
-                  '<div class="relic-card-title">' + ico("crown") + '<span>Awaken a Relic (+)</span></div>' +
-                  '<div class="relic-card-desc">Pass 1 quick trial to permanently Awaken an equipped Relic to its + form!</div>' +
+                  '<div class="relic-card-title">' + ico("crown") + '<span>升级 Upgrade an Item (+)</span></div>' +
+                  '<div class="relic-card-desc">Pass 1 quick check to upgrade an equipped Item to its + form!</div>' +
                 '</button>'
               : '') +
           '</div>' +
@@ -8092,7 +8316,7 @@
       var slotsFull = run.relics.length >= run.relicCap;
       var itemsHtml = (shop.items || []).map(function (it) {
         var canAfford = !it.bought && run.shards >= it.cost;
-        var swapHint = (it.kind === "relic" || it.kind === "mystery_chest") && slotsFull && !it.bought ? ' · Tap to swap a Relic' : '';
+        var swapHint = (it.kind === "relic" || it.kind === "mystery_chest") && slotsFull && !it.bought ? ' · Tap to swap an Item' : '';
         var badges = "";
         if (it.kind === "relic" && it.relicId && RELICS[it.relicId]) {
           var rr = RELICS[it.relicId];
@@ -8126,8 +8350,8 @@
         }).join("");
         swapHtml =
           '<div class="banner" style="margin-top:12px">' +
-            '<strong>Relic Slots Full (' + run.relics.length + '/' + run.relicCap + ')</strong>' +
-            '<div class="small muted" style="margin:4px 0 8px">Choose a Relic to replace with <strong>' + esc(inc.name) + '</strong> (' + shop.swapCandidate.cost + ' Shards):</div>' +
+            '<strong>Item Slots Full (' + run.relics.length + '/' + run.relicCap + ')</strong>' +
+            '<div class="small muted" style="margin:4px 0 8px">Choose an Item to replace with <strong>' + esc(inc.name) + '</strong> (' + shop.swapCandidate.cost + ' Coins):</div>' +
             '<div class="gap" style="flex-wrap:wrap">' +
               existingBtns +
               '<button type="button" class="btn btn-soft" data-action="shop-swap-cancel">Cancel</button>' +
@@ -8142,7 +8366,7 @@
           var r = RELICS[rid];
           return (
             '<button type="button" class="relic-card rarity-' + esc(r.rarity || "common") + '" style="width:100%" data-action="shop-awaken-pick" data-relic="' + esc(rid) + '">' +
-              '<div class="relic-card-title">' + ico(r.icon) + '<span>Awaken ' + esc(r.name) + '+</span></div>' +
+              '<div class="relic-card-title">' + ico(r.icon) + '<span>Upgrade ' + esc(r.name) + '+</span></div>' +
               '<div class="relic-card-desc">' + esc(r.awakeDesc || r.desc) + '</div>' +
             '</button>'
           );
@@ -8150,7 +8374,7 @@
         awakenShopHtml =
           '<div class="banner" style="margin-top:12px">' +
             '<div class="row" style="margin-bottom:8px">' +
-              '<strong>Choose a Relic to Awaken (26 Shards)</strong>' +
+              '<strong>Choose an Item to Upgrade (26 Coins)</strong>' +
               '<button type="button" class="btn btn-soft" data-action="shop-awaken-cancel">Cancel</button>' +
             '</div>' +
             '<div style="display:flex;flex-direction:column;gap:8px">' + awBtns + '</div>' +
@@ -8167,18 +8391,18 @@
             '<div class="boss-hero-content">' +
               '<div class="row">' +
                 '<div>' +
-                  '<span class="tag gold">Ink Peddler</span>' +
-                  '<h3 style="margin:4px 0 0;color:#fff">Trade Run Shards</h3>' +
+                  '<span class="tag gold">商店 · Shop</span>' +
+                  '<h3 style="margin:4px 0 0;color:#fff">Spend Run Coins (钱)</h3>' +
                 '</div>' +
-                '<span class="run-hud-stat shards">' + ico("gem") + '<span>' + run.shards + ' Shards</span></span>' +
+                '<span class="run-hud-stat shards">' + ico("gem") + '<span>钱 ' + run.shards + ' Coins</span></span>' +
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">Spend freely — 100% of total Shards earned this run still bank on victory (50% on defeat)!</div>' +
+          '<div class="small muted" style="margin-bottom:12px">Spend freely — 100% of total Coins earned this run still bank on victory (50% on defeat)!</div>' +
           '<div class="shrine-grid">' + itemsHtml + '</div>' +
           swapHtml +
           awakenShopHtml +
-          '<button type="button" class="btn btn-primary" style="width:100%;margin-top:14px" data-action="room-leave">Leave Peddler ' + ico("arrowRight") + '</button>' +
+          '<button type="button" class="btn btn-primary" style="width:100%;margin-top:14px" data-action="room-leave">Leave Shop ' + ico("arrowRight") + '</button>' +
         '</section>'
       );
     }
@@ -8189,8 +8413,8 @@
         return (
           renderHud(run) +
           '<section class="run-panel">' +
-            '<span class="tag gold">Treasure Vault · 宝库</span>' +
-            '<h3 style="margin:6px 0">Spoils Secured</h3>' +
+            '<span class="tag gold">宝箱 · Treasure Chest</span>' +
+            '<h3 style="margin:6px 0">Reward Claimed</h3>' +
             '<div class="banner ok" style="margin:10px 0">' + esc(tr.resultNote) + '</div>' +
             '<button type="button" class="btn btn-primary" style="width:100%" data-action="room-leave">Continue Map ' + ico("arrowRight") + '</button>' +
           '</section>'
@@ -8204,19 +8428,19 @@
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
             renderLivingSvgFx("room") +
             '<div class="boss-hero-content">' +
-              '<span class="tag gold">Treasure Vault · 宝库</span>' +
-              '<h3 style="margin:4px 0 1px;color:#fff">An Unsealed Lacquer Chest Awaits</h3>' +
+              '<span class="tag gold">宝箱 · Treasure Chest</span>' +
+              '<h3 style="margin:4px 0 1px;color:#fff">Choose Your Treasure</h3>' +
             '</div>' +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">Open the vault for a guaranteed Rare/Mythic Relic draft, or claim a safe Ink Shard &amp; Shield cache.</div>' +
+          '<div class="small muted" style="margin-bottom:12px">Open the chest for a guaranteed Rare/Mythic Item draft, or take a safe Coin &amp; 护盾 Shield stash.</div>' +
           '<div class="relic-grid">' +
             '<button type="button" class="relic-card rarity-mythic" data-action="treasure-open-relic">' +
-              '<div class="relic-card-title">' + ico("chest") + '<span>Draft Rare / Mythic Relic</span></div>' +
-              '<div class="relic-card-desc">Choose 1 of 3 guaranteed Rare or Mythic Relics!</div>' +
+              '<div class="relic-card-title">' + ico("chest") + '<span>Draft Rare / Mythic Item</span></div>' +
+              '<div class="relic-card-desc">Choose 1 of 3 guaranteed Rare or Mythic Items!</div>' +
             '</button>' +
             '<button type="button" class="relic-card rarity-rare" data-action="treasure-take-shards">' +
-              '<div class="relic-card-title">' + ico("gem") + '<span>Claim Safe Ink Cache</span></div>' +
-              '<div class="relic-card-desc">Gain +28 Ink Shards &amp; +1 Ink Shield immediately.</div>' +
+              '<div class="relic-card-title">' + ico("gem") + '<span>Claim Coin &amp; Shield Stash</span></div>' +
+              '<div class="relic-card-desc">Gain +28 Coins &amp; +1 护盾 Shield immediately.</div>' +
             '</button>' +
           '</div>' +
         '</section>'
@@ -8242,8 +8466,8 @@
           return (
             renderHud(run) +
             '<section class="run-panel">' +
-              '<span class="tag gold">Wandering Scroll · ? 奇遇</span>' +
-              '<h3 style="margin:6px 0">Scholar\'s Riddle</h3>' +
+              '<span class="tag gold">奇遇 · Surprise Event</span>' +
+              '<h3 style="margin:6px 0">字谜 · Character Riddle</h3>' +
               '<div class="banner ' + (rd.passed ? 'ok' : 'err') + '" style="margin:10px 0">' +
                 '<strong>' + (rd.passed ? 'Riddle Solved!' : 'Riddle Missed — Breakdown') + '</strong>' +
                 '<div class="small" style="margin-top:4px">' + esc(my.resultNote) + '</div>' +
@@ -8294,11 +8518,11 @@
               '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
               renderLivingSvgFx("room") +
               '<div class="boss-hero-content">' +
-                '<span class="tag gold">Wandering Scroll · ? 奇遇</span>' +
-                '<h3 style="margin:4px 0 1px;color:#fff">Scholar\'s Riddle</h3>' +
+                '<span class="tag gold">奇遇 · Surprise Event</span>' +
+                '<h3 style="margin:4px 0 1px;color:#fff">字谜 · Character Riddle</h3>' +
               '</div>' +
             '</div>' +
-            '<div class="small muted" style="margin-bottom:10px">Solve 1 HSK ' + run.level + ' riddle to permanently <strong>Awaken a random Relic (+)</strong> (or +35 Shards if all are Awakened)!</div>' +
+            '<div class="small muted" style="margin-bottom:10px">Solve 1 HSK ' + run.level + ' riddle to upgrade a random <strong>Item (+)</strong> (or +35 Coins if all are upgraded)!</div>' +
             '<div class="run-prompt-box" style="margin-bottom:10px">' +
               (rd.subkind === "cloze"
                 ? '<div class="hanzi" style="font-size:22px;line-height:1.4">' + esc(rd.sentence) + '</div>' +
@@ -8315,8 +8539,8 @@
         return (
           renderHud(run) +
           '<section class="run-panel">' +
-            '<span class="tag gold">Wandering Scroll · ? 奇遇</span>' +
-            '<h3 style="margin:6px 0">Encounter Resolved</h3>' +
+            '<span class="tag gold">奇遇 · Surprise Event</span>' +
+            '<h3 style="margin:6px 0">Event Complete</h3>' +
             '<div class="banner ok" style="margin:10px 0">' + esc(my.resultNote) + '</div>' +
             '<button type="button" class="btn btn-primary" style="width:100%" data-action="room-leave">Continue Map ' + ico("arrowRight") + '</button>' +
           '</section>'
@@ -8332,19 +8556,19 @@
               '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
               renderLivingSvgFx("room") +
               '<div class="boss-hero-content">' +
-                '<span class="tag gold">Wandering Scroll · ? 奇遇</span>' +
-                '<h3 style="margin:4px 0 1px;color:#fff">Hidden Ink Spring</h3>' +
+                '<span class="tag gold">奇遇 · Surprise Event</span>' +
+                '<h3 style="margin:4px 0 1px;color:#fff">茶摊 · Roadside Tea Stall</h3>' +
               '</div>' +
             '</div>' +
-            '<div class="small muted" style="margin-bottom:12px">A tranquil courtyard pool shimmers with fresh mineral ink.</div>' +
+            '<div class="small muted" style="margin-bottom:12px">A friendly neighborhood tea stall steams warmly along the street.</div>' +
             '<div class="relic-grid">' +
               '<button type="button" class="relic-card" data-action="mystery-spring-drink">' +
-                '<div class="relic-card-title">' + ico("heart") + '<span>Drink from the Spring</span></div>' +
-                '<div class="relic-card-desc">Restore +2 HP &amp; gain +1 Ink Shield.</div>' +
+                '<div class="relic-card-title">' + ico("heart") + '<span>喝热茶 Drink Fresh Tea</span></div>' +
+                '<div class="relic-card-desc">Restore +2 心 Hearts &amp; gain +1 护盾 Shield.</div>' +
               '</button>' +
               '<button type="button" class="relic-card rarity-rare" data-action="mystery-spring-bottle">' +
-                '<div class="relic-card-title">' + ico("gem") + '<span>Bottle Ancient Ink</span></div>' +
-                '<div class="relic-card-desc">Collect +20 Ink Shards for later rooms.</div>' +
+                '<div class="relic-card-title">' + ico("gem") + '<span>帮忙 Help at the Stall</span></div>' +
+                '<div class="relic-card-desc">Earn +20 Coins for later shops.</div>' +
               '</button>' +
             '</div>' +
           '</section>'
@@ -8362,8 +8586,8 @@
           }).join("");
           swapCollectorHtml =
             '<div class="banner" style="margin-top:12px">' +
-              '<strong>Relic Slots Full (' + run.relics.length + '/' + run.relicCap + ')</strong>' +
-              '<div class="small muted" style="margin:4px 0 8px">Choose a Relic to replace with <strong>' + esc(colInc.name) + '</strong> (15 Shards):</div>' +
+              '<strong>Item Slots Full (' + run.relics.length + '/' + run.relicCap + ')</strong>' +
+              '<div class="small muted" style="margin:4px 0 8px">Choose an Item to replace with <strong>' + esc(colInc.name) + '</strong> (15 Coins):</div>' +
               '<div class="gap" style="flex-wrap:wrap">' +
                 colExisting +
                 '<button type="button" class="btn btn-soft" data-action="mystery-collector-swap-cancel">Cancel</button>' +
@@ -8378,19 +8602,19 @@
               '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
               renderLivingSvgFx("room") +
               '<div class="boss-hero-content">' +
-                '<span class="tag gold">Wandering Scroll · ? 奇遇</span>' +
-                '<h3 style="margin:4px 0 1px;color:#fff">Wandering Relic Collector</h3>' +
+                '<span class="tag gold">奇遇 · Surprise Event</span>' +
+                '<h3 style="margin:4px 0 1px;color:#fff">书商 · Bookshop Merchant</h3>' +
               '</div>' +
             '</div>' +
-            '<div class="small muted" style="margin-bottom:12px">A cloaked scholar offers a sealed Rare/Mythic Relic at a bargain, or a traveler\'s gift.</div>' +
+            '<div class="small muted" style="margin-bottom:12px">A local bookshop owner offers a wrapped Rare/Mythic Item at a discount, or a friendly gift.</div>' +
             '<div class="relic-grid">' +
               '<button type="button" class="relic-card rarity-mythic" data-action="mystery-collector-trade"' + (canTrade ? '' : ' disabled') + '>' +
-                '<div class="relic-card-title">' + ico("gem") + '<span>Trade 15 Shards</span></div>' +
-                '<div class="relic-card-desc">' + (canTrade ? 'Receive a guaranteed Rare or Mythic Relic immediately!' : (run.shards < 15 ? 'Requires 15 Ink Shards (you have ' + run.shards + ').' : 'All Rare & Mythic Relics owned.')) + '</div>' +
+                '<div class="relic-card-title">' + ico("gem") + '<span>Trade 15 Coins</span></div>' +
+                '<div class="relic-card-desc">' + (canTrade ? 'Receive a guaranteed Rare or Mythic Item immediately!' : (run.shards < 15 ? 'Requires 15 Coins (you have ' + run.shards + ').' : 'All Rare & Mythic Items owned.')) + '</div>' +
               '</button>' +
               '<button type="button" class="relic-card" data-action="mystery-collector-gift">' +
                 '<div class="relic-card-title">' + ico("sparkle") + '<span>Accept Free Gift</span></div>' +
-                '<div class="relic-card-desc">Receive +14 Ink Shards with no strings attached.</div>' +
+                '<div class="relic-card-desc">Receive +14 Coins with no strings attached.</div>' +
               '</button>' +
             '</div>' +
             swapCollectorHtml +
@@ -8398,7 +8622,7 @@
         );
       }
 
-      // Default / "ambush": Shadow Ambush!
+      // Default / "ambush": Pop Quiz / Street Challenge!
       return (
         renderHud(run) +
         '<section class="run-panel">' +
@@ -8407,19 +8631,19 @@
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
             renderLivingSvgFx("room") +
             '<div class="boss-hero-content">' +
-              '<span class="tag gold">Wandering Scroll · ? 奇遇</span>' +
-              '<h3 style="margin:4px 0 1px;color:#fff">Shadow Ambush!</h3>' +
+              '<span class="tag gold">奇遇 · Surprise Event</span>' +
+              '<h3 style="margin:4px 0 1px;color:#fff">小考 · Pop Tone Quiz!</h3>' +
             '</div>' +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">Ink phantoms stir in the lantern shadows! Stand your ground for a rich bounty, or slip past quietly.</div>' +
+          '<div class="small muted" style="margin-bottom:12px">A lively street crowd invites you to a surprise listening challenge! Accept for big Coins, or walk past quietly.</div>' +
           '<div class="relic-grid">' +
             '<button type="button" class="relic-card rarity-mythic" data-action="mystery-ambush-fight">' +
-              '<div class="relic-card-title">' + ico("sword") + '<span>Stand &amp; Fight!</span></div>' +
-              '<div class="relic-card-desc">Battle the ambusher for +24 bonus Ink Shards &amp; a Relic Draft!</div>' +
+              '<div class="relic-card-title">' + ico("sword") + '<span>Accept Challenge!</span></div>' +
+              '<div class="relic-card-desc">Take the listening challenge for +24 bonus Coins &amp; an Item Draft!</div>' +
             '</button>' +
             '<button type="button" class="relic-card" data-action="mystery-ambush-slip">' +
               '<div class="relic-card-title">' + ico("shield") + '<span>Slip Past</span></div>' +
-              '<div class="relic-card-desc">' + (run.shield > 0 ? 'Spend 1 Ink Shield to evade cleanly &amp; pocket +6 Shards.' : 'Take the safe side-alley retreat &amp; pocket +6 Shards.') + '</div>' +
+              '<div class="relic-card-desc">' + (run.shield > 0 ? 'Spend 1 护盾 Shield to evade cleanly &amp; pocket +8 Coins.' : 'Slip past quietly without loot (+0 Coins).') + '</div>' +
             '</button>' +
           '</div>' +
         '</section>'
@@ -8458,19 +8682,19 @@
         ? ('Endless Ended · Floor ' + sum.floorReached)
         : ('Run Ended · Floor ' + sum.floorReached + '/' + runTotalFloors);
       var preserveMsg = sum.victoryPreserved
-        ? ('Your original Realm Victory, Ascension unlock, XP, SM-2 progress, and +' + sum.bankedShards + ' bonus Endless Shards are safely preserved!')
-        : ('Your XP, SM-2 progress, 优 Seals, and ' + sum.bankedShards + ' banked Ink Shards are safely preserved.');
+        ? ('Your original Level Victory, Difficulty unlock, XP, SM-2 progress, and +' + sum.bankedShards + ' bonus Endless Coins are safely preserved!')
+        : ('Your XP, SM-2 progress, 优 Seals, and ' + sum.bankedShards + ' banked Coins are safely preserved.');
       return (
         '<section class="run-panel">' +
           '<span class="tag' + (wasEndless ? ' gold' : '') + '">' + esc(floorBadge) + '</span>' +
-          '<h2 style="margin:8px 0 4px">' + (wasEndless ? 'Endless Descent Complete' : 'Ink Exhausted') + '</h2>' +
+          '<h2 style="margin:8px 0 4px">' + (wasEndless ? 'Endless Descent Complete' : '休息一下 · Out of Hearts') + '</h2>' +
           '<div class="small muted">' + esc(preserveMsg) + '</div>' +
           '<div class="gap" style="margin:12px 0;flex-wrap:wrap">' +
             '<span class="run-hud-stat">Accuracy: ' + sum.accuracy + '%</span>' +
             '<span class="run-hud-stat">Best Combo: ' + run.stats.maxCombo + '</span>' +
-            '<span class="run-hud-stat shards">+' + sum.bankedShards + ' Shards Banked</span>' +
+            '<span class="run-hud-stat shards">+' + sum.bankedShards + ' Coins Banked</span>' +
           '</div>' +
-          '<h3 style="margin:12px 0 8px">Words That Felled You</h3>' +
+          '<h3 style="margin:12px 0 8px">Words To Practice</h3>' +
           renderMissedCodexList(run.missedWords) +
           '<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">' +
             (hasMissed
@@ -8491,22 +8715,22 @@
       var realm = REALM_META[run.level];
       var runTotalFloors = getRunTotalFloors(run);
       var nextEndlessFloor = Math.max(runTotalFloors + 1, (sum.floorReached || run.floor || runTotalFloors) + 1);
-      var endlessBtnLabel = "Descend Endless (Floor " + nextEndlessFloor + "+)";
+      var endlessBtnLabel = "Continue Endless (Floor " + nextEndlessFloor + "+)";
 
       return (
         '<section class="run-lobby-hero">' +
           '<img class="lobby-boss-bg" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
           '<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">' +
-            '<span class="tag gold">' + ico("trophy") + (sum.isEndlessVictory ? (' Endless Floor ' + sum.floorReached + ' Cleared') : (' Realm Cleared · A' + run.ascension)) + '</span>' +
-            (sum.dailyBonus ? '<span class="tag gold">' + ico("calendar") + ' Daily Clear (+40 Shards · +35 XP)</span>' : '') +
+            '<span class="tag gold">' + ico("trophy") + (sum.isEndlessVictory ? (' Endless Floor ' + sum.floorReached + ' Cleared') : (' Level Cleared · A' + run.ascension)) + '</span>' +
+            (sum.dailyBonus ? '<span class="tag gold">' + ico("calendar") + ' Daily Clear (+40 Coins · +35 XP)</span>' : '') +
             (sum.earnedCert ? '<span class="tag gold">' + ico("seal") + ' Certification Seal Stamped!</span>' : '') +
           '</div>' +
-          '<h2 style="margin:8px 0 4px">' + esc(sum.isEndlessVictory ? ("Endless Cycle " + run.endlessCycle + " Conquered") : (realm.boss.name + " Vanquished")) + '</h2>' +
-          '<div class="small muted">+' + sum.xpGain + ' XP · +' + sum.bankedShards + ' Ink Shards banked (includes +' + sum.clearBonus + ' Boss Bonus)</div>' +
+          '<h2 style="margin:8px 0 4px">' + esc(sum.isEndlessVictory ? ("Endless Cycle " + run.endlessCycle + " Cleared!") : (realm.boss.name + " Passed!")) + '</h2>' +
+          '<div class="small muted">+' + sum.xpGain + ' XP · +' + sum.bankedShards + ' Coins banked (includes +' + sum.clearBonus + ' Boss Bonus)</div>' +
           '<div class="gap" style="margin:12px 0;flex-wrap:wrap">' +
             '<span class="run-hud-stat">Accuracy: ' + sum.accuracy + '%</span>' +
             '<span class="run-hud-stat">Best Combo: ' + run.stats.maxCombo + '</span>' +
-            '<span class="run-hud-stat">Relics: ' + run.relics.length + (run.awakenedRelics && run.awakenedRelics.length ? (' (' + run.awakenedRelics.length + '+)') : '') + '</span>' +
+            '<span class="run-hud-stat">Items: ' + run.relics.length + (run.awakenedRelics && run.awakenedRelics.length ? (' (' + run.awakenedRelics.length + '+)') : '') + '</span>' +
           '</div>' +
           '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">' +
             '<button type="button" class="btn btn-primary" data-action="enter-endless">' + ico("infinity") + '<span>' + esc(endlessBtnLabel) + '</span></button>' +
@@ -8560,7 +8784,7 @@
       }
       rootEl.innerHTML = '<div class="run-stage">' + html + '</div>';
 
-      if (run && run.phase === "map") {
+      if (run && run.phase === "map" && !inspectedMapNodeId) {
         var mapScroll = rootEl.querySelector(".run-map-scroll");
         if (mapScroll) {
           var focusNode = mapScroll.querySelector(".map-node.available") || mapScroll.querySelector(".map-node.current");
@@ -8644,10 +8868,13 @@
       if (action === "switch-realm") {
         var nextRealmLv = normalizeLevel(btn.getAttribute("data-level"));
         if (nextRealmLv !== currentLevel) {
-          currentLevel = nextRealmLv;
-          safeApi.setLevel(nextRealmLv);
           safeApi.haptic("tap");
-          render();
+          if (api && typeof api.setLevel === "function") {
+            safeApi.setLevel(nextRealmLv);
+          } else {
+            currentLevel = nextRealmLv;
+            render();
+          }
         }
         return;
       }
@@ -8707,7 +8934,7 @@
         if (curLv >= up.max) return;
         var cost = up.costs[curLv];
         if (meta.shards < cost) {
-          safeApi.showToast("Need " + cost + " Shards");
+          safeApi.showToast("Need " + cost + " Coins");
           return;
         }
         meta.shards -= cost;
@@ -8762,14 +8989,14 @@
 
       if (action === "abandon-confirm") {
         safeApi.haptic("tap");
-        var earnedSoFar = Math.max(run.shards || 0, run.totalShardsEarned || 0);
+        var earnedSoFar = Math.max(0, Number(run.totalShardsEarned) || 0);
         var unbankedEarned = run.victoryBanked ? Math.max(0, earnedSoFar - (run.shardsAlreadyBanked || 0)) : earnedSoFar;
         var halfBank = Math.floor(unbankedEarned * 0.5);
         var confirmHtml =
           '<div style="padding:4px 2px">' +
             '<span class="tag">Abandon Run</span>' +
             '<h3 style="margin:8px 0 4px">Leave ' + esc(REALM_META[run.level].name) + '?</h3>' +
-            '<div class="small muted" style="margin-bottom:14px">Your XP, SM-2 records, and permanent Shards are always safe. Half of total Shards earned this run (+' + halfBank + ') will be banked.</div>' +
+            '<div class="small muted" style="margin-bottom:14px">Your XP, SM-2 records, and permanent Coins are always safe. Half of total Coins earned this run (+' + halfBank + ') will be banked.</div>' +
             '<div class="row" style="gap:8px">' +
               '<button type="button" class="btn btn-soft" style="flex:1" id="runCancelAbandon">Keep Playing</button>' +
               '<button type="button" class="btn btn-primary" style="flex:1" id="runDoAbandon">Abandon Run</button>' +
@@ -8785,29 +9012,45 @@
             if (dBtn) dBtn.addEventListener("click", function () {
               safeApi.closeSheet();
               pauseTimers();
+              inspectedMapNodeId = null;
               if (halfBank > 0) {
                 meta.shards += halfBank;
                 saveMeta();
               }
               setRun(null, currentLevel);
               safeApi.refreshBadges();
-              safeApi.showToast("Run abandoned" + (halfBank > 0 ? " (+" + halfBank + " Shards banked)" : ""));
+              safeApi.showToast("Run abandoned" + (halfBank > 0 ? " (+" + halfBank + " Coins banked)" : ""));
               render();
             });
           },
           function () {
             isConfirmSheetOpen = false;
+            resumeParryTimerIfActive();
           }
         );
         return;
       }
 
       // ---- Map Actions ----
+      if (action === "map-inspect-close") {
+        if (inspectedMapNodeId) {
+          inspectedMapNodeId = null;
+          safeApi.haptic("tap");
+          render();
+        }
+        return;
+      }
+
       if (action === "enter-node") {
         var nid = btn.getAttribute("data-node");
         var avail = getAvailableNodeIds(run);
         if (avail.indexOf(nid) !== -1) {
+          inspectedMapNodeId = null;
           enterNode(run, nid);
+        } else if (nid && getNodeById(run, nid)) {
+          inspectedMapNodeId = (inspectedMapNodeId === nid) ? null : nid;
+          safeApi.haptic("tap");
+          render();
         }
         return;
       }
@@ -8910,7 +9153,7 @@
           if (p.isSandhi && hasRelic(run, "sandhi_compass")) {
             var sc = addRunShards(run, 4);
             parryExtraRelics.push("sandhi_compass");
-            extraParts.push("Sandhi Compass" + (isAwakened(run, "sandhi_compass") ? "+" : "") + " +" + sc + " Shards");
+            extraParts.push("罗盘 Compass" + (isAwakened(run, "sandhi_compass") ? "+" : "") + " +" + sc + " Coins");
           }
           var isHeavyIntent = !!(run.combat.enemy.nextIntent && run.combat.enemy.nextIntent.isHeavy);
           var guardShield = 0;
@@ -8926,7 +9169,7 @@
             isDue: p.isDue,
             isEcho: p.isEcho,
             isPerfectParry: perfect,
-            parryElapsedMs: elapsed,
+            parryElapsedMs: p.echoRetryActive ? null : elapsed,
             isSandhi: !!p.isSandhi,
             isEchoRetry: !!p.echoRetryActive
           }));
@@ -9029,6 +9272,7 @@
         var key = btn.getAttribute("data-key");
         var usedLantern = !!run.combat.lanternRevealed;
         var usedBlindGamble = !!(run.combat.blindGamble && hasRelic(run, "phoenix_scroll"));
+        var blindExtraRisk = !!(usedBlindGamble && cp.blind && cp.hidePinyin);
         var speakAfter = (cp.subkind === "cloze" && cp.example && cp.example.h)
           ? cp.example.h
           : (cp.word && cp.word.h ? cp.word.h : "");
@@ -9044,7 +9288,7 @@
           var extraClozeNote = "";
           if (usedBlindGamble) {
             var phShards = addRunShards(run, isAwakened(run, "phoenix_scroll") ? 12 : 8);
-            extraClozeNote = "Phoenix Blind Gamble +" + phShards + " Shards!";
+            extraClozeNote = "锦囊 Blind Gamble +" + phShards + " Coins!";
           }
           // Scaffold-aware SM-2: pinyin_lantern -> "hard"; unassisted Hanzi recall -> "good"; voluntary blind gamble -> "easy"
           var clozeOutcome = usedLantern ? "hard" : (usedBlindGamble ? "easy" : "good");
@@ -9068,7 +9312,7 @@
             cChosenLbl = chosenCOpt ? (chosenCOpt.label + (chosenCOpt.hanzi ? " (" + chosenCOpt.hanzi + ")" : "")) : (key || "");
             cRightLbl = rightCOpt ? rightCOpt.label : (cp.word ? cp.word.m : (cp.answerKey || ""));
           }
-          applyCombatMiss(run, cp.word, "", { chosenLabel: cChosenLbl, correctLabel: cRightLbl });
+          applyCombatMiss(run, cp.word, "", { chosenLabel: cChosenLbl, correctLabel: cRightLbl, blindExtraRisk: blindExtraRisk });
           if (speakAfter) speakDelayed(speakAfter, 180);
         }
         return;
@@ -9133,7 +9377,7 @@
       if (action === "draft-skip" && run.draft) {
         var skipGain = addRunShards(run, 8);
         safeApi.haptic("tap");
-        safeApi.showToast("Skipped draft (+" + skipGain + " Shards)");
+        safeApi.showToast("Skipped draft (+" + skipGain + " Coins)");
         finishNodeAndReturnToMap(run);
         return;
       }
@@ -9181,7 +9425,7 @@
         }
         if (rew.shards) {
           var sg = addRunShards(run, rew.shards);
-          notes.push("+" + sg + " Shards");
+          notes.push("+" + sg + " Coins");
         }
         if (choice.correct && !run.story.usedEnglish) {
           run.story.pureReadingBonus = true;
@@ -9191,7 +9435,7 @@
           if (run.shield > prevSh) {
             lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: run.shield - prevSh, shieldBroken: false };
           }
-          notes.push("Pure Reading Bonus (+" + prShards + " Shards" + (run.shield > prevSh ? ", +1 Shield" : "") + ")");
+          notes.push("Pure Reading Bonus (+" + prShards + " Coins" + (run.shield > prevSh ? ", +1 护盾 Shield" : "") + ")");
         }
         var sXp = choice.correct ? 12 : 5;
         safeApi.earnXp(sXp, "+" + sXp + " XP", btn, "story_" + stData.id + "_" + run.id);
@@ -9230,7 +9474,7 @@
           lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: run.shield - beforeSh2, shieldBroken: false };
         }
         run.shrine.mode = "done";
-        run.shrine.resultNote = "Restored +" + (run.hp - before) + " HP" + (run.shield > beforeSh2 ? " & +1 Ink Shield" : " (Shield Full)") + " at the Tea Pavilion.";
+        run.shrine.resultNote = "Restored +" + (run.hp - before) + " Hearts" + (run.shield > beforeSh2 ? " & +1 护盾 Shield" : " (Shield Full)") + " at the 茶馆 Teahouse.";
         safeApi.haptic("ok");
         safeApi.playSfx("heal");
         saveRuns();
@@ -9287,13 +9531,13 @@
         if (awWord) recordCombatResult(awWord.h, passedTrial ? "good" : "miss");
         run.shrine.mode = "done";
         if (passedTrial && awRid && awakenRelic(run, awRid)) {
-          run.shrine.resultNote = "Awakened " + (awRelic ? awRelic.name : awRid) + "+! " + (awRelic && awRelic.awakeDesc ? awRelic.awakeDesc : "");
+          run.shrine.resultNote = "Upgraded " + (awRelic ? awRelic.name : awRid) + "+! " + (awRelic && awRelic.awakeDesc ? awRelic.awakeDesc : "");
           safeApi.haptic("awaken");
           safeApi.playSfx("awaken");
-          safeApi.showToast("Relic Awakened: " + (awRelic ? awRelic.name : awRid) + "+!");
+          safeApi.showToast("Item Upgraded: " + (awRelic ? awRelic.name : awRid) + "+!");
         } else {
           var consShards = addRunShards(run, 8);
-          run.shrine.resultNote = "Awakening trial missed (" + (awWord ? (awWord.h + " = " + awWord.m) : "") + ") — gathered +" + consShards + " Shards instead.";
+          run.shrine.resultNote = "Upgrade check missed (" + (awWord ? (awWord.h + " = " + awWord.m) : "") + ") — gathered +" + consShards + " Coins instead.";
           safeApi.haptic("err");
           safeApi.playSfx("err");
         }
@@ -9309,9 +9553,9 @@
         var awSealCh = run.shrine.sealChar || pickSealChar(run, awWord2);
         safeApi.haptic("tap");
         openBrushCanvasSheet(run, {
-          badge: "AWAKEN RELIC SEAL",
-          title: "Trace 「" + awSealCh + "」 to Awaken " + (awRelic2 ? awRelic2.name + "+" : "Relic+"),
-          subtitle: "Score >=60% to permanently Awaken this Relic!",
+          badge: "UPGRADE ITEM CHECK",
+          title: "Write 「" + awSealCh + "」 to Upgrade " + (awRelic2 ? awRelic2.name + "+" : "Item+"),
+          subtitle: "Score >=60% to permanently upgrade this Item!",
           targetChar: awSealCh,
           onResult: function (res) {
             if (!run.shrine) return;
@@ -9319,13 +9563,13 @@
             if (awWord2) recordCombatResult(awWord2.h, okTrace ? (res.wasGuided ? "hard" : "easy") : "miss");
             run.shrine.mode = "done";
             if (okTrace && awRid2 && awakenRelic(run, awRid2)) {
-              run.shrine.resultNote = "Seal (" + res.score + "%) Awakened " + (awRelic2 ? awRelic2.name : awRid2) + "+! " + (awRelic2 && awRelic2.awakeDesc ? awRelic2.awakeDesc : "");
+              run.shrine.resultNote = "Writing (" + res.score + "%) upgraded " + (awRelic2 ? awRelic2.name : awRid2) + "+! " + (awRelic2 && awRelic2.awakeDesc ? awRelic2.awakeDesc : "");
               safeApi.haptic("awaken");
               safeApi.playSfx("awaken");
-              safeApi.showToast("Relic Awakened: " + (awRelic2 ? awRelic2.name : awRid2) + "+!");
+              safeApi.showToast("Item Upgraded: " + (awRelic2 ? awRelic2.name : awRid2) + "+!");
             } else {
               var cons2 = addRunShards(run, 8);
-              run.shrine.resultNote = "Trace scored " + res.score + "% (needed 60%+) — gathered +" + cons2 + " Shards instead.";
+              run.shrine.resultNote = "Trace scored " + res.score + "% (needed 60%+) — gathered +" + cons2 + " Coins instead.";
               safeApi.haptic("err");
               safeApi.playSfx("err");
             }
@@ -9394,7 +9638,7 @@
           var sg2 = addRunShards(run, allRight ? 25 : 10);
           var dmgBoost = allRight ? 3 : 1;
           run.bonusDmg += dmgBoost;
-          run.shrine.resultNote = "Sharpened " + run.shrine.hits + "/" + run.shrine.words.length + " words — earned +" + sg2 + " Shards & +" + dmgBoost + " Run DMG!";
+          run.shrine.resultNote = "Reviewed " + run.shrine.hits + "/" + run.shrine.words.length + " words — earned +" + sg2 + " Coins & +" + dmgBoost + " Run DMG!";
           safeApi.haptic("celebrate");
         } else {
           prepareShrineQuestion(run);
@@ -9412,7 +9656,7 @@
         if (item.kind === "awaken_service") {
           var unawList = (run.relics || []).filter(function (id) { return RELICS[id] && !isAwakened(run, id); });
           if (!unawList.length) {
-            safeApi.showToast("All equipped Relics are already Awakened!");
+            safeApi.showToast("All equipped Items are already upgraded!");
             return;
           }
           run.shop.awakenOpen = true;
@@ -9425,12 +9669,14 @@
         if (item.kind === "mystery_chest") {
           var rolledId = item.rolledRelicId;
           if (!rolledId || !RELICS[rolledId] || run.relics.indexOf(rolledId) !== -1) {
-            var rolledChoices = rollRelicChoices(run, [], { count: 1, minRarity: "rare" });
+            var curShopNode = getNodeById(run, run.currentNodeId);
+            var chestRng = createRng((((Number(run.seed) || 1337) ^ hashString32(((curShopNode && curShopNode.id) || ("shop_" + (run.floor || 1))) + "_chest")) >>> 0));
+            var rolledChoices = rollRelicChoices(run, [], { count: 1, minRarity: "rare", rng: chestRng });
             rolledId = rolledChoices[0] || null;
             item.rolledRelicId = rolledId;
           }
           if (!rolledId || !RELICS[rolledId]) {
-            safeApi.showToast("All Rare & Mythic Relics are already owned!");
+            safeApi.showToast("All Rare & Mythic Items are already owned!");
             return;
           }
           if (run.relics.length >= run.relicCap) {
@@ -9448,7 +9694,7 @@
           var rObj = RELICS[rolledId];
           safeApi.haptic("celebrate");
           safeApi.playSfx("relic");
-          safeApi.showToast("Mystery Chest: " + rObj.name + " (" + (rObj.rarity === "mythic" ? "Mythic" : "Rare") + ")!");
+          safeApi.showToast("礼盒 Mystery Box: " + rObj.name + " (" + (rObj.rarity === "mythic" ? "Mythic" : "Rare") + ")!");
           saveRuns();
           render();
           return;
@@ -9472,9 +9718,9 @@
           if (run.shield > prevShopSh) {
             lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: run.shield - prevShopSh, shieldBroken: false };
           }
-          safeApi.haptic("shield"); safeApi.playSfx("shield"); safeApi.showToast("+1 Ink Shield");
+          safeApi.haptic("shield"); safeApi.playSfx("shield"); safeApi.showToast("+1 护盾 Shield");
         }
-        else if (item.kind === "heal") { run.hp = Math.min(run.maxHp, run.hp + 2); safeApi.haptic("ok"); safeApi.playSfx("heal"); safeApi.showToast("Healed +2 HP"); }
+        else if (item.kind === "heal") { run.hp = Math.min(run.maxHp, run.hp + 2); safeApi.haptic("ok"); safeApi.playSfx("heal"); safeApi.showToast("Restored +2 心 Hearts"); }
         else if (item.kind === "reroll") { run.rerollsLeft += 1; safeApi.haptic("ok"); safeApi.playSfx("buy"); safeApi.showToast("+1 Draft Reroll"); }
         saveRuns();
         render();
@@ -9488,6 +9734,7 @@
         var targetRelicId = cand.relicId || (swItem && (swItem.rolledRelicId || swItem.relicId));
         if (!swItem || swItem.bought || run.shards < swItem.cost || !targetRelicId) {
           run.shop.swapCandidate = null;
+          saveRuns();
           render();
           return;
         }
@@ -9503,6 +9750,7 @@
       if (action === "shop-swap-cancel" && run.shop) {
         run.shop.swapCandidate = null;
         safeApi.haptic("tap");
+        saveRuns();
         render();
         return;
       }
@@ -9512,6 +9760,7 @@
         var pickAwRid = btn.getAttribute("data-relic");
         if (!awItem || awItem.bought || run.shards < awItem.cost || !pickAwRid || !RELICS[pickAwRid] || isAwakened(run, pickAwRid)) {
           run.shop.awakenOpen = false;
+          saveRuns();
           render();
           return;
         }
@@ -9522,7 +9771,7 @@
         safeApi.haptic("awaken");
         safeApi.playSfx("awaken");
         safeApi.haptic("celebrate");
-        safeApi.showToast("Awakened " + RELICS[pickAwRid].name + "+!");
+        safeApi.showToast("Upgraded " + RELICS[pickAwRid].name + "+!");
         saveRuns();
         render();
         return;
@@ -9531,18 +9780,19 @@
       if (action === "shop-awaken-cancel" && run.shop) {
         run.shop.awakenOpen = false;
         safeApi.haptic("tap");
+        saveRuns();
         render();
         return;
       }
 
-      // ---- Treasure Vault Actions ----
+      // ---- 宝箱 Treasure Actions ----
       if (action === "treasure-open-relic" && run.treasure && !run.treasure.resolved) {
         var trOpts = Array.isArray(run.treasure.options) ? run.treasure.options.slice() : [];
         safeApi.haptic("relic");
         safeApi.playSfx("relic");
         openRelicDraft(run, {
           isTreasure: true,
-          defeatedName: "Ancient Vault",
+          defeatedName: "宝箱 Treasure Chest",
           highTier: true,
           minRarity: "rare",
           preRolledOptions: trOpts
@@ -9559,7 +9809,7 @@
         }
         run.treasure.resolved = true;
         run.treasure.mode = "done";
-        run.treasure.resultNote = "Claimed +" + trGain + " Ink Shards" + (run.shield > trPrevSh ? " & +1 Ink Shield!" : " (Ink Shield full)!");
+        run.treasure.resultNote = "Claimed +" + trGain + " Coins" + (run.shield > trPrevSh ? " & +1 护盾 Shield!" : " (Shield full)!");
         safeApi.haptic("relic");
         safeApi.playSfx("relic");
         saveRuns();
@@ -9567,7 +9817,7 @@
         return;
       }
 
-      // ---- Wandering Scroll / Mystery Actions ----
+      // ---- 奇遇 Surprise Event Actions ----
       if (action === "mystery-spring-drink" && run.mystery && !run.mystery.resolved) {
         var spHpBefore = run.hp;
         run.hp = Math.min(run.maxHp, run.hp + 2);
@@ -9577,7 +9827,7 @@
           lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: run.shield - spShBefore, shieldBroken: false };
         }
         run.mystery.resolved = true;
-        run.mystery.resultNote = "Drank from the Hidden Ink Spring: restored +" + (run.hp - spHpBefore) + " HP" + (run.shield > spShBefore ? " & +1 Ink Shield!" : " (Ink Shield full)!");
+        run.mystery.resultNote = "Enjoyed fresh tea at the stall: restored +" + (run.hp - spHpBefore) + " Hearts" + (run.shield > spShBefore ? " & +1 护盾 Shield!" : " (Shield full)!");
         safeApi.haptic("ok");
         safeApi.playSfx("heal");
         saveRuns();
@@ -9588,7 +9838,7 @@
       if (action === "mystery-spring-bottle" && run.mystery && !run.mystery.resolved) {
         var spShards = addRunShards(run, 20);
         run.mystery.resolved = true;
-        run.mystery.resultNote = "Bottled sparkling ink from the spring: gained +" + spShards + " Ink Shards!";
+        run.mystery.resultNote = "Helped out at the tea stall and earned +" + spShards + " Coins!";
         safeApi.haptic("relic");
         safeApi.playSfx("relic");
         saveRuns();
@@ -9624,19 +9874,19 @@
             awakenRelic(run, pickAw);
             var awObj = RELICS[pickAw];
             lastHudFeedback = { proccedRelics: [pickAw], proccedSynergies: [], hpLost: 0, shieldGained: 0, shieldBroken: false };
-            run.mystery.resultNote = "Awakened " + (awObj ? awObj.name : pickAw) + "+! " + (awObj && awObj.awakeDesc ? awObj.awakeDesc : "");
+            run.mystery.resultNote = "Upgraded " + (awObj ? awObj.name : pickAw) + "+! " + (awObj && awObj.awakeDesc ? awObj.awakeDesc : "");
             safeApi.haptic("awaken");
             safeApi.playSfx("awaken");
-            safeApi.showToast("Relic Awakened: " + (awObj ? awObj.name : pickAw) + "+!");
+            safeApi.showToast("Item Upgraded: " + (awObj ? awObj.name : pickAw) + "+!");
           } else {
             var rdGain = addRunShards(run, 35);
-            run.mystery.resultNote = "All equipped Relics already Awakened — rewarded +" + rdGain + " Ink Shards!";
+            run.mystery.resultNote = "All equipped Items already upgraded — rewarded +" + rdGain + " Coins!";
             safeApi.haptic("celebrate");
             safeApi.playSfx("relic");
           }
         } else {
           var rdCons = addRunShards(run, 8);
-          run.mystery.resultNote = "Consolation +" + rdCons + " Ink Shards — study the word-by-word breakdown below!";
+          run.mystery.resultNote = "Consolation +" + rdCons + " Coins — study the word-by-word breakdown below!";
           safeApi.haptic("err");
           safeApi.playSfx("err");
         }
@@ -9661,7 +9911,7 @@
         var crObj = RELICS[colRelId];
         run.mystery.resolved = true;
         run.mystery.swapCandidate = null;
-        run.mystery.resultNote = "Traded 15 Shards for " + crObj.name + " (" + (crObj.rarity === "mythic" ? "Mythic" : "Rare") + ")!";
+        run.mystery.resultNote = "Traded 15 Coins for " + crObj.name + " (" + (crObj.rarity === "mythic" ? "Mythic" : "Rare") + ")!";
         lastHudFeedback = { proccedRelics: [colRelId], proccedSynergies: [], hpLost: 0, shieldGained: 0, shieldBroken: false };
         saveRuns();
         render();
@@ -9673,6 +9923,7 @@
         var colTarget = run.mystery.swapCandidate;
         if (!colTarget || !RELICS[colTarget] || run.shards < 15) {
           run.mystery.swapCandidate = null;
+          saveRuns();
           render();
           return;
         }
@@ -9681,7 +9932,7 @@
         var crObj2 = RELICS[colTarget];
         run.mystery.resolved = true;
         run.mystery.swapCandidate = null;
-        run.mystery.resultNote = "Traded 15 Shards for " + crObj2.name + " (" + (crObj2.rarity === "mythic" ? "Mythic" : "Rare") + ")!";
+        run.mystery.resultNote = "Traded 15 Coins for " + crObj2.name + " (" + (crObj2.rarity === "mythic" ? "Mythic" : "Rare") + ")!";
         lastHudFeedback = { proccedRelics: [colTarget], proccedSynergies: [], hpLost: 0, shieldGained: 0, shieldBroken: false };
         saveRuns();
         render();
@@ -9691,6 +9942,7 @@
       if (action === "mystery-collector-swap-cancel" && run.mystery) {
         run.mystery.swapCandidate = null;
         safeApi.haptic("tap");
+        saveRuns();
         render();
         return;
       }
@@ -9699,7 +9951,7 @@
         var giftGain = addRunShards(run, 14);
         run.mystery.resolved = true;
         run.mystery.swapCandidate = null;
-        run.mystery.resultNote = "The collector bowed and gifted you +" + giftGain + " Ink Shards!";
+        run.mystery.resultNote = "The bookshop merchant smiled and gifted you +" + giftGain + " Coins!";
         safeApi.haptic("ok");
         safeApi.playSfx("relic");
         saveRuns();
@@ -9717,19 +9969,20 @@
       }
 
       if (action === "mystery-ambush-slip" && run.mystery && !run.mystery.resolved) {
-        var slipGain = addRunShards(run, 6);
         var spentShield = false;
+        var slipGain = 0;
         if (run.shield > 0) {
           run.shield -= 1;
           spentShield = true;
+          slipGain = addRunShards(run, 8);
           lastHudFeedback = { proccedRelics: [], proccedSynergies: [], hpLost: 0, shieldGained: 0, shieldBroken: true };
         }
         run.mystery.resolved = true;
         run.mystery.resultNote = spentShield
-          ? ("Used 1 Ink Shield to slip past the ambush unscathed (+" + slipGain + " Shards)!")
-          : ("Took a quiet back-alley retreat and safely pocketed +" + slipGain + " Ink Shards!");
-        safeApi.haptic("shield");
-        safeApi.playSfx("shield");
+          ? ("Used 1 护盾 Shield to slip past safely & pocketed +" + slipGain + " Coins!")
+          : "Slipped past quietly without loot.";
+        safeApi.haptic(spentShield ? "shield" : "tap");
+        safeApi.playSfx(spentShield ? "shield" : "tap");
         saveRuns();
         render();
         return;
@@ -9813,13 +10066,21 @@
       if (isArchiveOpen || isRelicCodexOpen || isConfirmSheetOpen) {
         pauseTimers();
         safeApi.closeSheet();
+        resumeParryTimerIfActive();
         return true;
       }
       var run = getRun(currentLevel);
       if (!run) return false; // On Lobby -> let app handle back
 
+      if (run.phase === "map" && inspectedMapNodeId) {
+        inspectedMapNodeId = null;
+        render();
+        return true;
+      }
+
       if (run.phase === "victory" || run.phase === "defeat") {
         pauseTimers();
+        inspectedMapNodeId = null;
         setRun(null, currentLevel);
         safeApi.refreshBadges();
         render();
@@ -9847,12 +10108,19 @@
         } else if (run.shrine && run.shrine.mode === "done") {
           finishNodeAndReturnToMap(run);
         } else {
-          safeApi.showToast("Finish your Shrine trial to return to the Map.");
+          safeApi.showToast("Finish your Teahouse check to return to the Map.");
         }
         return true;
       }
 
       if (run.phase === "shop") {
+        if (run.shop && (run.shop.swapCandidate || run.shop.awakenOpen)) {
+          run.shop.swapCandidate = null;
+          run.shop.awakenOpen = false;
+          saveRuns();
+          render();
+          return true;
+        }
         var anyBought = !!(run.shop && Array.isArray(run.shop.items) && run.shop.items.some(function (i) { return i.bought; }));
         if (!anyBought) {
           stepBackToMapFromRoom(run);
@@ -9881,6 +10149,12 @@
       }
 
       if (run.phase === "mystery") {
+        if (run.mystery && run.mystery.swapCandidate) {
+          run.mystery.swapCandidate = null;
+          saveRuns();
+          render();
+          return true;
+        }
         if (run.mystery && !run.mystery.resolved) {
           stepBackToMapFromRoom(run);
         } else {
@@ -9890,12 +10164,22 @@
       }
 
       if (run.phase === "relic_draft") {
-        safeApi.showToast("Pick a Relic or tap Skip to return to the Map.");
+        if (run.draft && run.draft.swapCandidate) {
+          run.draft.swapCandidate = null;
+          saveRuns();
+          render();
+          return true;
+        }
+        safeApi.showToast("Pick an Item or tap Skip to return to the Map.");
         return true;
       }
 
       if (run.phase === "combat") {
+        var wasListeningParry = !!(run.combat && run.combat.prompt && run.combat.prompt.kind === "tone_parry" && run.combat.prompt.audioListening);
         pauseTimers();
+        if (wasListeningParry) {
+          resumeParryTimerIfActive();
+        }
         safeApi.showToast("Combat paused — finish the room or tap Abandon to leave.");
         return true;
       }
@@ -9928,6 +10212,7 @@
       setLevel: function (lv) {
         var nextLv = normalizeLevel(lv);
         pauseTimers();
+        inspectedMapNodeId = null;
         if (nextLv === currentLevel) {
           render();
           return;

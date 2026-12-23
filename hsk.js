@@ -647,10 +647,10 @@
   const SYL_RE_SRC = "(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[" + VOWELS + "]+(?:ng(?![" + VOWELS + "])|n(?![" + VOWELS + "]))?(?:r(?![" + VOWELS + "]))?";
 
   const HABIT_LIST = [
-    { id: "tones", label: "5 min · Repeat 4 Tones & Pairs out loud" },
-    { id: "srs", label: "10 min · Clear Due 3D SRS Cards" },
-    { id: "quiz", label: "5 min · Answer 5+ Quiz questions" },
-    { id: "gf", label: "Daily · Say 1–2 Mandarin phrases out loud in conversation" }
+    { id: "tones", label: "Identify 3 Tones or Pairs" },
+    { id: "srs", label: "Review 3 SRS cards or combat words" },
+    { id: "quiz", label: "Answer 5+ Quiz questions" },
+    { id: "canvas", label: "Write 1 Hanzi character on Canvas" }
   ];
 
   const GRAMMAR_TIPS = {
@@ -1040,8 +1040,26 @@
       "块": { p: "kuài", m: "yuan / piece" },
       "件": { p: "jiàn", m: "for clothes" },
       "条": { p: "tiáo", m: "for long items" },
-      "张": { p: "zhāng", m: "for flat items" },
-      "只": { p: "zhī", m: "for animals" }
+      "张": { p: "zhāng", m: "sheet / Zhang" },
+      "只": { p: "zhī", m: "for animals" },
+      "饭": { p: "fàn", m: "meal / rice" },
+      "面": { p: "miàn", m: "noodles / side" },
+      "汉": { p: "hàn", m: "Chinese" },
+      "见": { p: "jiàn", m: "see / meet" },
+      "分": { p: "fēn", m: "minute / point" },
+      "王": { p: "Wáng", m: "Wang (surname)" },
+      "李": { p: "Lǐ", m: "Li (surname)" },
+      "画": { p: "huà", m: "draw / painting" },
+      "语": { p: "yǔ", m: "language" },
+      "文": { p: "wén", m: "writing / text" },
+      "生": { p: "shēng", m: "life / student" },
+      "发": { p: "fā", m: "send / emit" },
+      "收": { p: "shōu", m: "receive" },
+      "用": { p: "yòng", m: "use" },
+      "放": { p: "fàng", m: "put / place" },
+      "拿": { p: "ná", m: "hold / take" },
+      "带": { p: "dài", m: "bring / carry" },
+      "忘": { p: "wàng", m: "forget" }
     };
 
     function formatToneGuideHtml(pinyin) {
@@ -1069,6 +1087,7 @@
       if (!raw) return "";
       const chars = Array.from(raw);
       const chips = [];
+      const intelBank = (typeof window !== "undefined" && window.NIHAO_HANZI_INTEL) ? window.NIHAO_HANZI_INTEL : null;
       let i = 0;
       while (i < chars.length) {
         const ch = chars[i];
@@ -1078,8 +1097,14 @@
         }
         let matched = null;
         let matchLen = 0;
+        const isAnimalMeasureZhi = ch === "只" && i > 0 && /[一两几这那每]/.test(chars[i - 1]);
         for (let len = Math.min(4, chars.length - i); len >= 1; len--) {
           const slice = chars.slice(i, i + len).join("");
+          if (len === 1 && isAnimalMeasureZhi) {
+            matched = { h: "只", p: "zhī", m: "for animals" };
+            matchLen = 1;
+            break;
+          }
           if (WORD_MAP[slice]) {
             matched = WORD_MAP[slice];
             matchLen = len;
@@ -1092,7 +1117,7 @@
           }
         }
         if (matched) {
-          const isTarget = !!(highlightHanzi && (matched.h === highlightHanzi || highlightHanzi.indexOf(matched.h) !== -1));
+          const isTarget = !!(highlightHanzi && matched.h === highlightHanzi);
           const col = colorize(matched.h, matched.p || "");
           const shortMean = String(matched.m || "").split(/[;,/]/)[0].trim();
           chips.push(
@@ -1104,6 +1129,22 @@
           );
           i += matchLen;
         } else {
+          // Never silently drop unmatched CJK characters — emit a clean chip with optional radical meaning
+          let fallbackMean = "";
+          if (intelBank && intelBank[ch] && intelBank[ch].m) {
+            const rawIntel = String(intelBank[ch].m);
+            const colonIdx = rawIntel.lastIndexOf(":");
+            if (colonIdx !== -1) {
+              fallbackMean = rawIntel.slice(colonIdx + 1).replace(/[.。!！]+$/, "").trim();
+            }
+          }
+          const isTarget = !!(highlightHanzi && ch === highlightHanzi);
+          chips.push(
+            '<span class="gloss-chip' + (isTarget ? ' is-target' : '') + '">' +
+              '<span class="gloss-zh">' + esc(ch) + '</span>' +
+              (fallbackMean ? '<span class="gloss-en">' + esc(fallbackMean) + '</span>' : '') +
+            '</span>'
+          );
           i += 1;
         }
       }
@@ -1871,19 +1912,19 @@
       if (kind !== "srs" && kind !== "quiz") return false;
       let unlocked = false;
       if (typeof safeApi.trackQuest === "function") {
-        const res = safeApi.trackQuest(kind, 1);
+        const res = safeApi.trackQuest(kind, 1, { silent: !!silent });
         syncHabitsFromStore();
         unlocked = !!(res && res.newlyDone);
-      } else {
-        syncHabitsFromStore();
-        state.habitCounts[kind] = (state.habitCounts[kind] || 0) + 1;
-        const threshold = kind === "srs" ? 3 : 5;
-        if (state.habitCounts[kind] >= threshold && !state.habits[kind]) {
-          state.habits[kind] = true;
-          unlocked = true;
-        }
-        saveHabits(state.habits, state.habitCounts);
+        return unlocked;
       }
+      syncHabitsFromStore();
+      state.habitCounts[kind] = (state.habitCounts[kind] || 0) + 1;
+      const threshold = kind === "srs" ? 3 : 5;
+      if (state.habitCounts[kind] >= threshold && !state.habits[kind]) {
+        state.habits[kind] = true;
+        unlocked = true;
+      }
+      saveHabits(state.habits, state.habitCounts);
       if (unlocked && !silent) {
         const today = todayKey();
         const doneAll = HABIT_LIST.filter(function (item) { return !!state.habits[item.id]; }).length;
@@ -2170,7 +2211,7 @@
       state.exam.wrongWords = [];
       state.exam.streak = 0;
       state.exam.finished = false;
-      if (!fromGlobal && typeof safeApi.setLevel === "function") safeApi.setLevel(target);
+      if (!fromGlobal && typeof safeApi.setLevel === "function") safeApi.setLevel(target, { fromHsk: true });
       updateHeaderCounter();
       notifyProgress();
       const viewVisible = root.classList.contains("active");
@@ -2315,21 +2356,21 @@
       speak(word.h);
       if (!openSheet) return;
       openSheet(
-        '<div class="row" style="align-items:flex-start">' +
-          '<div>' +
+        '<div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px">' +
+          '<div style="flex:1;min-width:0">' +
             '<span class="tag">' + esc(word.u) + '</span>' +
             '<div class="hanzi-xl" style="font-size:48px;margin-top:6px">' + c.hanziHtml + '</div>' +
             '<div class="pinyin" style="font-size:19px">' + c.pinyinHtml + '</div>' +
             '<div style="font-weight:800;margin-top:2px;font-size:16px">' + esc(word.m) + '</div>' +
           '</div>' +
-          '<button type="button" class="btn btn-sky btn-icon-lg" id="wdSpeak" aria-label="Play word audio">' + ico("speaker") + '</button>' +
+          '<button type="button" class="btn btn-sky btn-icon-lg" id="wdSpeak" style="flex-shrink:0" aria-label="Play word audio">' + ico("speaker") + '</button>' +
         '</div>' +
-        '<div class="ctx-box" id="wdCtx" role="button" tabindex="0" style="margin-top:14px">' +
+        formatToneGuideHtml(word.p) +
+        '<div class="ctx-box" id="wdCtx" role="button" tabindex="0" style="margin-top:12px">' +
           '<div style="display:flex;align-items:center;gap:8px">' + ico("speaker") + '<span>' + exC.hanziHtml + '</span></div>' +
           '<div class="small muted" style="margin-top:3px">' + exC.pinyinHtml + ' · ' + esc(ex.m) + '</div>' +
         '</div>' +
         buildSentenceGlossHtml(ex.h, word.h) +
-        formatToneGuideHtml(word.p) +
         getSandhiTip(ex.h, ex.p) +
         getGrammarTip(word) +
         getIntelHtml(word.h) +
@@ -2379,7 +2420,8 @@
               }
             }
           };
-        }
+        },
+        function () { stopAudio(); }
       );
     }
 
@@ -3227,10 +3269,15 @@
           ? '<div style="margin-top:6px"><span class="tag" style="background:var(--solid);color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 35%, transparent)">Queued for 3D Card review</span></div>'
           : '';
         const canWrite = !!(q.wordHanzi && openSheet && typeof window.initCanvasModule === "function");
-        const qWord = q.wordHanzi ? WORD_MAP[q.wordHanzi] : null;
-        const qEx = qWord ? getExample(qWord) : null;
+        const resolvedMeta = resolveQuizWordMeta(q);
+        const qWord = q.wordHanzi
+          ? (WORD_MAP[q.wordHanzi] || (resolvedMeta ? { h: resolvedMeta.hanzi, p: resolvedMeta.pinyin, m: resolvedMeta.meaning } : null))
+          : null;
+        const qEx = qWord && WORD_MAP[qWord.h] ? getExample(qWord) : null;
         const qCol = qWord ? colorize(qWord.h, qWord.p) : null;
         const qExCol = qEx ? colorize(qEx.h, qEx.p) : null;
+        const isSpokenSentence = !!(q.section === "Listening" && q.audio && qWord && q.audio !== qWord.h && /[\u4e00-\u9fff]{2,}/.test(q.audio));
+        const glossSource = isSpokenSentence ? q.audio : (qEx ? qEx.h : (qWord && qWord.h.length >= 2 ? qWord.h : ""));
         const pickCompareHtml = !answered.correct
           ? '<div class="fb-pick-compare">' +
               '<span class="fb-pick-wrong">✗ You picked: ' + esc(String(q.options[answered.choice] || "")) + '</span>' +
@@ -3244,13 +3291,16 @@
               '<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:6px">' +
                 '<span class="hanzi" style="font-size:22px">' + qCol.hanziHtml + '</span>' +
                 '<span class="pinyin" style="font-size:13.5px">' + qCol.pinyinHtml + '</span>' +
-                '<span class="small muted">— ' + esc(qWord.m) + '</span>' +
+                (qWord.m ? '<span class="small muted">— ' + esc(qWord.m) + '</span>' : '') +
               '</div>' +
               formatToneGuideHtml(qWord.p) +
-              (qEx
-                ? '<div class="small" style="line-height:1.4"><strong>Example:</strong> ' + qExCol.hanziHtml + ' <span class="muted">(' + esc(qEx.p) + ') — ' + esc(qEx.m) + '</span></div>' +
-                  buildSentenceGlossHtml(qEx.h, qWord.h)
-                : '') +
+              (isSpokenSentence
+                ? '<div class="small" style="line-height:1.4"><strong>Sentence:</strong> ' + (q.pinyin ? colorize(q.audio, q.pinyin).hanziHtml : esc(q.audio)) + (q.pinyin ? ' <span class="muted">(' + colorize(q.audio, q.pinyin).pinyinHtml + ')</span>' : '') + '</div>' +
+                  buildSentenceGlossHtml(glossSource, qWord.h)
+                : (qEx
+                  ? '<div class="small" style="line-height:1.4"><strong>Example:</strong> ' + qExCol.hanziHtml + ' <span class="muted">(' + qExCol.pinyinHtml + ') — ' + esc(qEx.m) + '</span></div>' +
+                    buildSentenceGlossHtml(qEx.h, qWord.h)
+                  : buildSentenceGlossHtml(glossSource, qWord.h))) +
               getSandhiTip(qEx ? qEx.h : qWord.h, qEx ? qEx.p : qWord.p) +
               getGrammarTip(qWord) +
               getIntelHtml(qWord.h) +
@@ -3420,7 +3470,7 @@
       const doneHabits = HABIT_LIST.filter(function (hb) { return !!state.habits[hb.id]; }).length;
       const habitPct = Math.round((doneHabits / HABIT_LIST.length) * 100);
 
-      const questGoals = { srs: 3, quiz: 5 };
+      const questGoals = { tones: 3, srs: 3, quiz: 5, canvas: 1 };
       let habitHtml = '<div style="display:grid;gap:8px;margin-top:12px">';
       for (let i = 0; i < HABIT_LIST.length; i++) {
         const hb = HABIT_LIST[i];
@@ -3428,7 +3478,7 @@
         const goal = questGoals[hb.id];
         const progTag = goal && !checked
           ? '<span class="small muted quest-prog" style="flex-shrink:0">' + Math.min(state.habitCounts[hb.id] || 0, goal) + '/' + goal + '</span>'
-          : (hb.id === "gf" && !checked ? '<span class="small muted quest-prog" style="flex-shrink:0">Manual</span>' : '');
+          : '';
         habitHtml +=
           '<button type="button" class="btn quest-btn' + (checked ? " done" : "") + '" data-habit="' + hb.id + '" aria-pressed="' + (checked ? "true" : "false") + '" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left">' +
             '<span class="quest-ico' + (checked ? " done" : "") + '" aria-hidden="true">' +
@@ -3875,7 +3925,7 @@
               reps: (prev ? prev.reps : 0) + 1,
               ease: Math.min(3.0, +(next.ease + 0.15).toFixed(2))
             };
-            if (rec.reps >= 2 || (!!prev && rec.reps >= 1)) {
+            if (rec.reps >= 2 || (!!prev && prev.reps >= 1)) {
               state.mastered.add(key);
             }
           }

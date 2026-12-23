@@ -171,15 +171,24 @@
     return out.join("");
   }
 
+  var frameFlashTimers = typeof WeakMap === "function" ? new WeakMap() : null;
+
   function flashFrame(frame, cls) {
     if (!frame) return;
     var animCls = cls || "flash";
+    var prevTimer = frameFlashTimers ? frameFlashTimers.get(frame) : frame._flashTimer;
+    if (prevTimer) clearTimeout(prevTimer);
     frame.classList.remove("flash", "cv-stroke-ok-flash", "cv-stroke-err-flash");
     void frame.offsetWidth;
     frame.classList.add(animCls);
-    setTimeout(function () {
+    var dur = animCls === "flash" ? 460 : 320;
+    var nextTimer = setTimeout(function () {
       frame.classList.remove(animCls);
-    }, 320);
+      if (frameFlashTimers) frameFlashTimers.delete(frame);
+      else frame._flashTimer = null;
+    }, dur);
+    if (frameFlashTimers) frameFlashTimers.set(frame, nextTimer);
+    else frame._flashTimer = nextTimer;
   }
 
   function dist2D(ax, ay, bx, by) {

@@ -795,10 +795,17 @@ body:not(.dark) .xp-floater {
   100% { opacity: 0; transform: translate(-50%, -66px) scale(0.88); }
 }
 
-/* Global Ink Touch Ripple (Pure Visual Tactile Confirmation) */
+/* Global Ink Touch Ripple (Pure Visual Tactile Confirmation — Zero Parent Overflow Clipping) */
 .ink-ripple-host {
   position: relative;
+}
+.ink-ripple-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
 }
 .ink-ripple-wave {
   --ripple-alpha: 0.42;
@@ -3889,11 +3896,13 @@ body.dark .daily-cleared-tag {
   line-height: 1.32;
 }
 
-/* 10-Floor Scrollable Branching DAG Map (100% Opaque Cards — Zero SVG Bleed) */
+/* =========================================================
+   HAND-PAINTED GUOHUA EXPEDITION SCROLL MAP & 10 LANDMARKS
+   ========================================================= */
 .run-map {
   position: relative;
   border-radius: 22px;
-  padding: 16px 12px;
+  padding: 12px 10px;
   background:
     radial-gradient(ellipse 80% 42% at 50% 0%, var(--primary-soft), transparent 72%),
     var(--card);
@@ -3902,18 +3911,83 @@ body.dark .daily-cleared-tag {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
 }
+.run-map.map-scroll-frame {
+  padding: 12px 10px;
+}
+.run-map > .row,
+.run-map > .map-header {
+  margin-bottom: 6px;
+}
+
+/* Turned Rosewood / Sandalwood & Brushed-Gold Hanging Scroll Rollers */
+.map-roller {
+  display: flex;
+  align-items: center;
+  height: 14px;
+  margin: 0 2px;
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+}
+.map-roller.is-top,
+.map-roller-top {
+  margin-bottom: -2px;
+}
+.map-roller.is-bottom,
+.map-roller-bottom {
+  margin-top: -2px;
+}
+.map-roller-rod {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #b08052 0%, #835732 52%, #57361b 100%);
+  box-shadow: 0 3px 7px rgba(64, 38, 16, 0.28), inset 0 1px 0 rgba(255, 242, 212, 0.48);
+}
+body.dark .map-roller-rod {
+  background: linear-gradient(180deg, #5c3a24 0%, #3a2113 50%, #24130a 100%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 220, 170, 0.28);
+}
+.map-roller-finial {
+  width: 18px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #fef08a 0%, #d97706 54%, #92400e 100%);
+  box-shadow: 0 2px 5px rgba(72, 42, 12, 0.30), inset 0 1px 0 rgba(255, 253, 240, 0.62);
+}
+body.dark .map-roller-finial {
+  background: linear-gradient(180deg, #fde68a 0%, #d97706 55%, #78350f 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 248, 220, 0.48);
+}
+
+/* Scrollable Painted Scroll Viewport (Zero backdrop-filter — 60fps Android Scroll) */
 .run-map-scroll {
   position: relative;
-  max-height: 540px;
+  z-index: 2;
+  max-height: min(520px, 60dvh);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
-  border-radius: 16px;
-  padding: 4px 2px 12px;
+  touch-action: pan-y;
+  border-radius: 6px;
+  padding: 0;
+  background: #f5efe2;
+  border-left: 1px solid rgba(146, 102, 52, 0.28);
+  border-right: 1px solid rgba(146, 102, 52, 0.28);
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--border-hi) transparent;
+  box-shadow: inset 0 10px 18px -10px rgba(45, 28, 12, 0.34), inset 0 -10px 18px -10px rgba(45, 28, 12, 0.34);
+}
+body.dark .run-map-scroll {
+  background: #0b101b;
+  border-left: 1px solid rgba(251, 191, 36, 0.16);
+  border-right: 1px solid rgba(251, 191, 36, 0.16);
+  box-shadow: inset 0 10px 18px -10px rgba(0, 0, 0, 0.55), inset 0 -10px 18px -10px rgba(0, 0, 0, 0.55);
 }
 .run-map-scroll::-webkit-scrollbar {
   width: 6px;
@@ -3925,6 +3999,50 @@ body.dark .daily-cleared-tag {
   background: var(--border-hi);
   border-radius: 999px;
 }
+
+.run-map-stage {
+  position: relative;
+  width: 100%;
+  contain: layout style;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.run-map-stage.is-map-10 { height: 1150px; }
+.run-map-stage.is-map-6 { height: 680px; }
+.run-map-stage.is-map-endless { height: 420px; }
+
+/* Painted Guohua Scroll Artwork & Atmospheric Contrast Scrims */
+.map-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.96;
+  display: block;
+  user-select: none;
+}
+body:not(.dark) .map-bg-art {
+  opacity: 0.85;
+  filter: saturate(0.92) brightness(1.06);
+}
+.map-bg-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+body.dark .map-bg-scrim {
+  background: linear-gradient(180deg, rgba(8, 12, 20, 0.66) 0%, rgba(10, 15, 26, 0.52) 50%, rgba(8, 11, 18, 0.70) 100%);
+}
+body:not(.dark) .map-bg-scrim {
+  background: linear-gradient(180deg, rgba(248, 244, 235, 0.74) 0%, rgba(245, 240, 229, 0.60) 50%, rgba(247, 242, 232, 0.76) 100%);
+}
+
+/* Compact Scrollable Room Legend Strip */
 .map-legend {
   position: relative;
   z-index: 2;
@@ -3935,6 +4053,7 @@ body.dark .daily-cleared-tag {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   padding: 2px 2px 6px;
+  margin-bottom: 4px;
 }
 .map-legend::-webkit-scrollbar { display: none; }
 .map-legend-item {
@@ -3957,63 +4076,130 @@ body.dark .daily-cleared-tag {
   height: 12px;
   flex-shrink: 0;
 }
-.map-legend-item.treasure {
+.map-legend-item.treasure,
+.map-legend-item.is-treasure {
   border-color: rgba(217, 119, 6, 0.42);
   color: #854d0e;
 }
-body.dark .map-legend-item.treasure { color: #fde68a; border-color: rgba(251, 191, 36, 0.44); }
-.map-legend-item.mystery {
+body.dark .map-legend-item.treasure,
+body.dark .map-legend-item.is-treasure { color: #fde68a; border-color: rgba(251, 191, 36, 0.44); }
+.map-legend-item.mystery,
+.map-legend-item.is-mystery {
   border-color: rgba(109, 40, 217, 0.40);
   color: #5b21b6;
 }
-body.dark .map-legend-item.mystery { color: #e9d5ff; border-color: rgba(167, 139, 250, 0.46); }
-.map-legend-item.elite {
+body.dark .map-legend-item.mystery,
+body.dark .map-legend-item.is-mystery { color: #e9d5ff; border-color: rgba(167, 139, 250, 0.46); }
+.map-legend-item.elite,
+.map-legend-item.is-elite {
   border-color: rgba(212, 43, 76, 0.42);
   color: #9a1b34;
 }
-body.dark .map-legend-item.elite { color: #fecdd3; border-color: rgba(251, 113, 133, 0.46); }
-.map-legend-item.shrine {
+body.dark .map-legend-item.elite,
+body.dark .map-legend-item.is-elite { color: #fecdd3; border-color: rgba(251, 113, 133, 0.46); }
+.map-legend-item.ambush,
+.map-legend-item.is-ambush {
+  border-color: rgba(2, 132, 199, 0.42);
+  color: #075985;
+}
+body.dark .map-legend-item.ambush,
+body.dark .map-legend-item.is-ambush { color: #bae6fd; border-color: rgba(56, 189, 248, 0.46); }
+.map-legend-item.shrine,
+.map-legend-item.is-shrine {
   border-color: rgba(5, 99, 64, 0.40);
   color: #045637;
 }
-body.dark .map-legend-item.shrine { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.46); }
-.map-legend-item.shop {
+body.dark .map-legend-item.shrine,
+body.dark .map-legend-item.is-shrine { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.46); }
+.map-legend-item.shop,
+.map-legend-item.is-shop {
   border-color: rgba(180, 83, 9, 0.40);
   color: #78350f;
 }
-body.dark .map-legend-item.shop { color: #fef08a; border-color: rgba(251, 191, 36, 0.44); }
-.map-legend-item.pact {
+body.dark .map-legend-item.shop,
+body.dark .map-legend-item.is-shop { color: #fef08a; border-color: rgba(251, 191, 36, 0.44); }
+.map-legend-item.pact,
+.map-legend-item.is-pact {
   border-color: rgba(190, 18, 60, 0.42);
   color: #9f1239;
 }
-body.dark .map-legend-item.pact { color: #fda4af; border-color: rgba(255, 94, 126, 0.46); }
-.map-legend-item.story {
+body.dark .map-legend-item.pact,
+body.dark .map-legend-item.is-pact { color: #fda4af; border-color: rgba(255, 94, 126, 0.46); }
+.map-legend-item.story,
+.map-legend-item.is-story {
   border-color: rgba(3, 105, 161, 0.40);
   color: #075985;
 }
-body.dark .map-legend-item.story { color: #bae6fd; border-color: rgba(56, 196, 255, 0.46); }
-.map-legend-item.boss {
+body.dark .map-legend-item.story,
+body.dark .map-legend-item.is-story { color: #bae6fd; border-color: rgba(56, 196, 255, 0.46); }
+.map-legend-item.boss,
+.map-legend-item.is-boss {
   border-color: rgba(212, 43, 76, 0.50);
   color: #a61b38;
 }
-body.dark .map-legend-item.boss { color: #ff8aa0; border-color: rgba(255, 94, 126, 0.52); }
+body.dark .map-legend-item.boss,
+body.dark .map-legend-item.is-boss { color: #ff8aa0; border-color: rgba(255, 94, 126, 0.52); }
 
+/* Left-Edge Silk Act Bookmarks & Opaque Floor Rail Pills */
+.map-act-ribbon {
+  position: absolute;
+  left: 32px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 2;
+  pointer-events: none;
+  background: rgba(253, 250, 243, 0.94);
+  color: #7c2d12;
+  border: 1px solid rgba(180, 83, 9, 0.36);
+  border-left: 3px solid #b45309;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+}
+body.dark .map-act-ribbon {
+  background: rgba(11, 16, 28, 0.92);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  border-left: 3px solid #f59e0b;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.48);
+}
 .map-act-divider {
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 32px;
+  right: 12px;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
   gap: 8px;
   pointer-events: none;
-  z-index: 1;
-  font-size: 10.5px;
+  z-index: 2;
+  font-size: 10px;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #7c2d12;
   white-space: nowrap;
+}
+body.dark .map-act-divider {
+  color: #fde68a;
+}
+.map-act-divider > span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(253, 250, 243, 0.94);
+  border: 1px solid rgba(180, 83, 9, 0.34);
+}
+body.dark .map-act-divider > span {
+  background: rgba(11, 16, 28, 0.92);
+  border-color: rgba(251, 191, 36, 0.34);
 }
 .map-act-divider::before,
 .map-act-divider::after {
@@ -4021,7 +4207,7 @@ body.dark .map-legend-item.boss { color: #ff8aa0; border-color: rgba(255, 94, 12
   flex: 1 1 0;
   height: 1px;
   background: var(--border-hi);
-  opacity: 0.72;
+  opacity: 0.55;
 }
 .map-act-divider::before {
   background: linear-gradient(90deg, transparent, var(--border-hi));
@@ -4031,41 +4217,160 @@ body.dark .map-legend-item.boss { color: #ff8aa0; border-color: rgba(255, 94, 12
 }
 .map-rail-floor {
   position: absolute;
-  left: 4px;
+  left: 3px;
   transform: translateY(-50%);
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: var(--solid);
-  border: 1px solid var(--border);
-  font-size: 10px;
+  width: 24px;
+  padding: 2px 0;
+  text-align: center;
+  border-radius: 7px;
+  background: rgba(253, 250, 243, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  font-size: 9.5px;
   font-weight: 900;
-  line-height: 1.3;
-  letter-spacing: 0.03em;
-  color: var(--muted);
-  opacity: 0.72;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: #1e293b;
+  opacity: 1;
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
 }
+body.dark .map-rail-floor {
+  background: rgba(11, 16, 28, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+}
+.map-rail-floor.is-active,
+body.dark .map-rail-floor.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 2px 8px rgba(13, 105, 98, 0.35);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 42%, transparent);
+}
+
+/* 3-Layer Organic Calligraphic Ink Trails (Aura + Brush Road + Silk Beads) */
 .map-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
+  overflow: visible;
 }
-.map-svg path,
-.map-svg line {
-  stroke: var(--border-hi);
+.map-svg .map-edge-aura {
+  stroke-width: 7;
+  stroke: rgba(6, 10, 18, 0.55);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body:not(.dark) .map-svg .map-edge-aura {
+  stroke: rgba(255, 252, 244, 0.72);
+}
+.map-svg .map-edge-aura.is-visited {
+  stroke: rgba(220, 38, 70, 0.28);
+  stroke-width: 8;
+}
+body:not(.dark) .map-svg .map-edge-aura.is-visited {
+  stroke: rgba(255, 242, 242, 0.82);
+}
+.map-svg .map-edge-aura.is-open,
+body:not(.dark) .map-svg .map-edge-aura.is-open {
+  stroke: rgba(251, 191, 36, 0.42);
+  stroke-width: 9;
+}
+.map-svg .map-edge-aura.is-preview,
+body:not(.dark) .map-svg .map-edge-aura.is-preview {
+  stroke: rgba(96, 165, 250, 0.48);
+  stroke-width: 9;
+}
+
+.map-svg .map-edge-road {
+  stroke-width: 2.8;
+  stroke: rgba(148, 163, 184, 0.50);
+  stroke-dasharray: 5 4;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body:not(.dark) .map-svg .map-edge-road {
+  stroke: rgba(51, 65, 85, 0.52);
+}
+.map-svg .map-edge-road.is-visited,
+body:not(.dark) .map-svg .map-edge-road.is-visited {
+  stroke: #dc2646;
+  stroke-width: 3.4;
+  stroke-dasharray: none;
+}
+.map-svg .map-edge-road.is-open {
+  stroke: #f59e0b;
+  stroke-width: 3.6;
+  stroke-dasharray: none;
+}
+body:not(.dark) .map-svg .map-edge-road.is-open {
+  stroke: #d97706;
+  stroke-width: 3.6;
+  stroke-dasharray: none;
+}
+.map-svg .map-edge-road.is-preview {
+  stroke: #60a5fa;
+  stroke-width: 3.4;
+  stroke-dasharray: 4 3;
+}
+body:not(.dark) .map-svg .map-edge-road.is-preview {
+  stroke: #2563eb;
+  stroke-width: 3.4;
+  stroke-dasharray: 4 3;
+}
+
+.map-svg .map-edge-bead {
+  fill: none;
+  stroke: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.map-svg .map-edge-bead.is-open {
+  stroke: #fef08a;
+  stroke-width: 2.4;
+  stroke-dasharray: 2 12;
+  animation: mapBeadFlow 1.6s linear infinite;
+}
+body:not(.dark) .map-svg .map-edge-bead.is-open {
+  stroke: #fffbeb;
+}
+.map-svg .map-edge-bead.is-visited {
+  stroke: #fda4af;
   stroke-width: 2;
+  stroke-dasharray: 1.5 14;
+  opacity: 0.72;
+}
+.map-svg .map-edge-bead.is-preview {
+  stroke: #dbeafe;
+  stroke-width: 2.2;
+  stroke-dasharray: 2 10;
+  animation: mapBeadFlow 1.4s linear infinite;
+}
+@keyframes mapBeadFlow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -14; }
+}
+
+/* Legacy Edge Compatibility */
+.map-svg .map-edge {
+  stroke: rgba(148, 163, 184, 0.50);
+  stroke-width: 2.4;
+  stroke-dasharray: 5 4;
   fill: none;
   stroke-linecap: round;
 }
 .map-svg .edge-active,
 .map-svg .edge-available,
 .map-svg .map-edge.active {
-  stroke: var(--primary);
-  stroke-width: 2.6;
+  stroke: #f59e0b;
+  stroke-width: 3.2;
   stroke-dasharray: 4 3;
   animation: mapPathFlow 1.4s linear infinite;
 }
@@ -4075,12 +4380,14 @@ body.dark .map-legend-item.boss { color: #ff8aa0; border-color: rgba(255, 94, 12
 }
 .map-svg .edge-visited,
 .map-svg .map-edge.visited {
-  stroke: var(--ok);
-  stroke-width: 2.2;
+  stroke: #dc2646;
+  stroke-width: 3;
+  stroke-dasharray: none;
 }
+
 .map-floor {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -4094,256 +4401,775 @@ body.dark .map-legend-item.boss { color: #ff8aa0; border-color: rgba(255, 94, 12
   font-weight: 800;
   color: var(--muted);
   letter-spacing: 0.04em;
-  opacity: 0.72;
+  opacity: 0.85;
   pointer-events: none;
 }
+
+/* Node Positioning Wrapper */
+.map-node-wrap {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+}
+.map-node-wrap.is-available { z-index: 4; }
+.map-node-wrap.is-current,
+.map-node-wrap.is-boss { z-index: 5; }
+.map-node-wrap:has(> .map-node.available) { z-index: 4; }
+.map-node-wrap:has(> .map-node.current),
+.map-node-wrap:has(> .map-node.boss) { z-index: 5; }
+
+/* Transparent Sculpted Landmark Trigger (NEVER a Rectangular Card Box) */
 .map-node {
-  --node-ring: var(--primary);
+  --crest-w: 48px;
+  --crest-h: 48px;
+  --crest-pulse-top: 0px;
+  --crest-pulse-radius: 50%;
+  --node-rim: #64748b;
+  --node-fg: #0f172a;
+  --node-pulse: var(--primary);
   position: relative;
-  z-index: 1;
-  min-width: 54px;
-  max-width: 98px;
-  min-height: 52px;
-  padding: 6px 9px;
+  z-index: 2;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
   border-radius: 16px;
-  border: 1.5px solid var(--border);
-  background: var(--solid);
-  color: var(--muted);
+  min-width: 56px;
+  max-width: 92px;
+  min-height: 48px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
+  justify-content: flex-start;
+  gap: 4px;
   text-align: center;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1.15;
-  cursor: default;
-  opacity: 1;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.2s var(--spring), border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-}
-.map-node:not(.available):not(.current):not(.visited) > * { opacity: 0.62; }
-.map-node svg { width: 18px; height: 18px; flex-shrink: 0; }
-.map-node.available {
-  opacity: 1;
-  cursor: pointer;
-  border-color: var(--primary);
-  background: var(--solid);
-  background: color-mix(in srgb, var(--primary) 16%, var(--solid));
+  font-family: inherit;
   color: var(--text-strong);
-  box-shadow: 0 0 0 3px rgba(13, 105, 98, 0.24), var(--shadow-sm);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--node-ring, var(--primary)) 24%, transparent), var(--shadow-sm);
-  animation: mapNodePulse 2.1s ease-in-out infinite;
-}
-@keyframes mapNodePulse {
-  0%, 100% {
-    box-shadow: 0 0 0 2px rgba(13, 105, 98, 0.24), var(--shadow-sm);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--node-ring, var(--primary)) 26%, transparent), var(--shadow-sm);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgba(13, 105, 98, 0.34), 0 0 16px rgba(13, 105, 98, 0.20), var(--shadow-sm);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--node-ring, var(--primary)) 38%, transparent), 0 0 16px color-mix(in srgb, var(--node-ring, var(--primary)) 24%, transparent), var(--shadow-sm);
-  }
-}
-.map-node.available:active { transform: scale(0.94); }
-.map-node.visited {
-  opacity: 1;
-  border-color: var(--ok);
-  border-color: color-mix(in srgb, var(--ok) 48%, transparent);
-  background: var(--solid);
-  background: color-mix(in srgb, var(--ok) 15%, var(--solid));
-  color: var(--ok);
-  box-shadow: none;
-}
-body:not(.dark) .map-node.visited,
-body:not(.dark) .map-node.boss.visited {
-  color: #056340;
-}
-.map-node.current {
-  opacity: 1;
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 0 0 4px rgba(13, 105, 98, 0.28), var(--shadow-md);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 28%, transparent), var(--shadow-md);
-  transform: scale(1.06);
-}
-.map-node.boss {
-  --node-ring: var(--accent);
-  opacity: 1;
-  min-width: 68px;
-  min-height: 60px;
-  border-radius: 18px;
-  border-width: 2px;
-  border-color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 56%, var(--gold));
-  background: var(--solid);
-  background: color-mix(in srgb, var(--accent) 16%, var(--solid));
-  color: var(--accent);
-}
-body:not(.dark) .map-node.boss:not(.current):not(.visited) {
-  color: #a61b38;
-}
-.map-node.boss.available {
-  opacity: 1;
   cursor: pointer;
-  border-color: var(--accent);
-  background: var(--solid);
-  background: color-mix(in srgb, var(--accent) 18%, var(--solid));
-  color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(212, 43, 76, 0.28), var(--shadow-md);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent), var(--shadow-md);
-}
-body:not(.dark) .map-node.boss.available {
-  color: #a61b38;
-}
-.map-node.boss.current {
-  background: linear-gradient(135deg, #d42b4c, #b91c1c);
-  border-color: #ff8aa0;
-  color: #ffffff;
-}
-.map-node.boss.visited {
   opacity: 1;
-  background: var(--solid);
-  background: color-mix(in srgb, var(--ok) 15%, var(--solid));
-  border-color: var(--ok);
-  color: var(--ok);
+  transition: transform 0.18s var(--spring), opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+body.dark .map-node {
+  --node-pulse: #fbbf24;
+}
+.map-node:active {
+  transform: scale(0.95);
+}
+.map-node.available:active {
+  transform: scale(0.93);
 }
 
-/* Distinct Opaque Room Node Accents (Light & Dark WCAG-AA — Zero SVG Path Bleed) */
-.map-node.treasure:not(.visited):not(.current) {
-  --node-ring: #d97706;
-  border-color: #c27803;
-  border-color: color-mix(in srgb, #d97706 72%, var(--border));
+/* Base 48x48 Sculpted Medallion Crest */
+.map-node-crest {
+  position: relative;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
   background: var(--solid);
-  background: color-mix(in srgb, #f59e0b 14%, var(--solid));
-  color: #7c3f00;
+  border: 2px solid var(--node-rim, var(--border-hi));
+  color: var(--node-fg, var(--text-strong));
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.42));
+  transition: transform 0.2s var(--spring), filter 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
 }
-.map-node.treasure:not(.visited):not(.current) svg { color: #b45309; }
-body.dark .map-node.treasure:not(.visited):not(.current) {
-  --node-ring: #ffd13b;
-  border-color: #f59e0b;
-  border-color: color-mix(in srgb, #ffd13b 70%, transparent);
-  background: var(--solid);
-  background: color-mix(in srgb, #f59e0b 18%, var(--solid));
-  color: #fde68a;
+body:not(.dark) .map-node-crest {
+  filter: drop-shadow(0 4px 7px rgba(15, 23, 42, 0.26));
 }
-body.dark .map-node.treasure:not(.visited):not(.current) svg { color: #ffd13b; }
+.map-node-glyph {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: inherit;
+  pointer-events: none;
+}
+.map-node-glyph svg,
+.map-node-crest > svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  stroke-width: 2.2;
+}
 
-.map-node.mystery:not(.visited):not(.current) {
-  --node-ring: #7c3aed;
-  border-color: #7c3aed;
-  border-color: color-mix(in srgb, var(--violet) 68%, var(--border));
-  background: var(--solid);
-  background: color-mix(in srgb, #7c3aed 12%, var(--solid));
-  color: #5b21b6;
-}
-.map-node.mystery:not(.visited):not(.current) svg { color: #6d28d9; }
-body.dark .map-node.mystery:not(.visited):not(.current) {
-  --node-ring: #c084fc;
-  border-color: #a78bfa;
-  border-color: color-mix(in srgb, var(--violet) 70%, transparent);
-  background: var(--solid);
-  background: color-mix(in srgb, #8b5cf6 20%, var(--solid));
-  color: #e9d5ff;
-}
-body.dark .map-node.mystery:not(.visited):not(.current) svg { color: #c4b5fd; }
+/* === 10 DISTINCT SCULPTED NON-RECTANGULAR LANDMARK SILHOUETTES === */
 
-.map-node.elite:not(.visited):not(.current) {
-  --node-ring: #d42b4c;
-  border-color: #c2410c;
-  border-color: color-mix(in srgb, var(--accent) 62%, #d97706);
-  background: var(--solid);
-  background: color-mix(in srgb, #ea580c 12%, var(--solid));
-  color: #9a1b34;
+/* 1. Combat — Round Ink-Coin */
+.map-node.combat .map-node-crest {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #ffffff 0%, #eae3d5 100%);
+  border-color: #475569;
+  color: #0f172a;
+  box-shadow: inset 0 0 0 3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
-.map-node.elite:not(.visited):not(.current) svg { color: #c2410c; }
-body.dark .map-node.elite:not(.visited):not(.current) {
-  --node-ring: #fb7185;
-  border-color: #fb7185;
-  border-color: color-mix(in srgb, #ff5e7e 64%, #fbbf24);
-  background: var(--solid);
-  background: color-mix(in srgb, #e11d48 18%, var(--solid));
-  color: #fecdd3;
+body.dark .map-node.combat .map-node-crest {
+  background: radial-gradient(circle at 35% 28%, #2a3750 0%, #141c2c 100%);
+  border-color: #94a3b8;
+  color: #f1f5f9;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
-body.dark .map-node.elite:not(.visited):not(.current) svg { color: #fb923c; }
 
-.map-node.shrine:not(.visited):not(.current) {
-  --node-ring: #059669;
-  border-color: #059669;
-  border-color: color-mix(in srgb, var(--ok) 66%, #0d9488);
-  background: var(--solid);
-  background: color-mix(in srgb, #059669 12%, var(--solid));
-  color: #045637;
+/* 2. Elite — 8-Point Starburst Crest (Square + Rotated 45deg Diamond Twin) */
+.map-node.elite {
+  --crest-w: 50px;
+  --crest-h: 50px;
+  --crest-pulse-top: 4px;
+  --crest-pulse-radius: 14px;
+  --node-pulse: #f97316;
 }
-.map-node.shrine:not(.visited):not(.current) svg { color: #056340; }
-body.dark .map-node.shrine:not(.visited):not(.current) {
-  --node-ring: #34d399;
-  border-color: #34d399;
-  border-color: color-mix(in srgb, var(--ok) 68%, #2dd4bf);
-  background: var(--solid);
-  background: color-mix(in srgb, #10b981 18%, var(--solid));
-  color: #a7f3d0;
+.map-node.elite .map-node-crest {
+  width: 50px;
+  height: 50px;
+  margin: 4px 0 4px;
+  border-radius: 10px;
+  isolation: isolate;
+  background: linear-gradient(145deg, #fff5eb 0%, #fed7aa 100%);
+  border: 2px solid #c2410c;
+  color: #7c2d12;
 }
-body.dark .map-node.shrine:not(.visited):not(.current) svg { color: #34d399; }
+.map-node.elite .map-node-crest::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 10px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #f97316 0%, #dc2646 100%);
+  border: 2px solid #9a1b34;
+  z-index: -1;
+  pointer-events: none;
+}
+body.dark .map-node.elite .map-node-crest {
+  background: linear-gradient(145deg, #5e1726 0%, #2b0912 100%);
+  border-color: #fb923c;
+  color: #ffedd5;
+}
+body.dark .map-node.elite .map-node-crest::before {
+  background: linear-gradient(135deg, #dc2646 0%, #d97706 100%);
+  border-color: #fde68a;
+}
 
-.map-node.shop:not(.visited):not(.current) {
-  --node-ring: #b45309;
-  border-color: #b45309;
-  border-color: color-mix(in srgb, #d97706 62%, var(--border));
-  background: var(--solid);
-  background: color-mix(in srgb, #d97706 11%, var(--solid));
-  color: #78350f;
+/* 3. Ambush — Sound-Wave Diamond Rhombus (Rotated 45deg, Upright Glyph) */
+.map-node.ambush {
+  --crest-w: 48px;
+  --crest-h: 48px;
+  --crest-pulse-top: 3px;
+  --crest-pulse-radius: 50%;
+  --node-pulse: #38bdf8;
 }
-.map-node.shop:not(.visited):not(.current) svg { color: #92400e; }
-body.dark .map-node.shop:not(.visited):not(.current) {
-  --node-ring: #fbbf24;
-  border-color: #fbbf24;
-  border-color: color-mix(in srgb, #fbbf24 64%, transparent);
-  background: var(--solid);
-  background: color-mix(in srgb, #d97706 17%, var(--solid));
-  color: #fef08a;
-}
-body.dark .map-node.shop:not(.visited):not(.current) svg { color: #fbbf24; }
-
-.map-node.pact:not(.visited):not(.current) {
-  --node-ring: #be123c;
-  border-color: #be123c;
-  border-color: color-mix(in srgb, var(--accent) 68%, var(--border));
-  background: var(--solid);
-  background: color-mix(in srgb, #d42b4c 12%, var(--solid));
-  color: #9f1239;
-}
-.map-node.pact:not(.visited):not(.current) svg { color: #be123c; }
-body.dark .map-node.pact:not(.visited):not(.current) {
-  --node-ring: #ff5e7e;
-  border-color: #ff5e7e;
-  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
-  background: var(--solid);
-  background: color-mix(in srgb, #ff5e7e 18%, var(--solid));
-  color: #fda4af;
-}
-body.dark .map-node.pact:not(.visited):not(.current) svg { color: #ff5e7e; }
-
-.map-node.story:not(.visited):not(.current) {
-  --node-ring: #0369a1;
+.map-node.ambush .map-node-crest {
+  width: 44px;
+  height: 44px;
+  margin: 5px 0 7px;
+  border-radius: 10px;
+  transform: rotate(45deg);
+  background: linear-gradient(145deg, #f0f9ff 0%, #cfeafe 100%);
   border-color: #0284c7;
-  border-color: color-mix(in srgb, #0369a1 64%, var(--border));
-  background: var(--solid);
-  background: color-mix(in srgb, #0284c7 12%, var(--solid));
+  color: #0c4a6e;
+  box-shadow: inset 0 0 0 2.5px rgba(2, 132, 199, 0.22);
+}
+body.dark .map-node.ambush .map-node-crest {
+  background: linear-gradient(145deg, #163056 0%, #0c1932 100%);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+  box-shadow: inset 0 0 0 2.5px rgba(56, 189, 248, 0.26);
+}
+.map-node.ambush .map-node-glyph,
+.map-node.ambush .map-node-crest > svg {
+  transform: rotate(-45deg);
+}
+
+/* 4. Story — Miniature Silk Scroll with Twin Gold Vertical Side-Rods */
+.map-node.story {
+  --crest-w: 52px;
+  --crest-h: 42px;
+  --crest-pulse-radius: 16px;
+  --node-pulse: #38c4ff;
+}
+.map-node.story .map-node-crest {
+  width: 52px;
+  height: 42px;
+  border-radius: 14px / 50%;
+  background: linear-gradient(180deg, #f0f9ff 0%, #dbeafe 100%);
+  border-color: #0369a1;
   color: #075985;
 }
-.map-node.story:not(.visited):not(.current) svg { color: #0369a1; }
-body.dark .map-node.story:not(.visited):not(.current) {
-  --node-ring: #38c4ff;
-  border-color: #38c4ff;
-  border-color: color-mix(in srgb, #38c4ff 66%, transparent);
-  background: var(--solid);
-  background: color-mix(in srgb, #0284c7 19%, var(--solid));
-  color: #bae6fd;
+.map-node.story .map-node-crest::before,
+.map-node.story .map-node-crest::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fde68a 0%, #d97706 55%, #92400e 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  z-index: 1;
 }
-body.dark .map-node.story:not(.visited):not(.current) svg { color: #38c4ff; }
+.map-node.story .map-node-crest::before { left: 4px; }
+.map-node.story .map-node-crest::after { right: 4px; }
+body.dark .map-node.story .map-node-crest {
+  background: linear-gradient(180deg, #143252 0%, #0b1c30 100%);
+  border-color: #38c4ff;
+  color: #e0f2fe;
+}
+
+/* 5. Treasure — Imperial Gold Octagon (Double-Clip Metallic Rim) */
+.map-node.treasure {
+  --crest-w: 50px;
+  --crest-h: 50px;
+  --crest-pulse-radius: 50%;
+  --node-pulse: #fbbf24;
+}
+.map-node.treasure .map-node-crest {
+  width: 50px;
+  height: 50px;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(29% 2%, 71% 2%, 98% 29%, 98% 71%, 71% 98%, 29% 98%, 2% 71%, 2% 29%);
+  background: linear-gradient(145deg, #fef08a 0%, #d97706 52%, #92400e 100%);
+  color: #78350f;
+}
+.map-node.treasure .map-node-crest::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: inherit;
+  background: linear-gradient(145deg, #fffbeb 0%, #fde68a 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+body.dark .map-node.treasure .map-node-crest {
+  background: linear-gradient(145deg, #fef08a 0%, #f59e0b 50%, #92400e 100%);
+  color: #fef08a;
+}
+body.dark .map-node.treasure .map-node-crest::before {
+  background: linear-gradient(145deg, #523306 0%, #2a1803 100%);
+}
+
+/* 6. Mystery — Mystic Mist-Pin Teardrop (Rotated -45deg, Upright Glyph) */
+.map-node.mystery {
+  --crest-w: 46px;
+  --crest-h: 46px;
+  --crest-pulse-top: 2px;
+  --crest-pulse-radius: 50%;
+  --node-pulse: #c084fc;
+}
+.map-node.mystery .map-node-crest {
+  width: 44px;
+  height: 44px;
+  margin: 2px 0 6px;
+  border-radius: 50% 50% 50% 8%;
+  transform: rotate(-45deg);
+  background: linear-gradient(145deg, #faf5ff 0%, #e9d5ff 100%);
+  border-color: #7c3aed;
+  color: #4c1d95;
+}
+body.dark .map-node.mystery .map-node-crest {
+  background: linear-gradient(145deg, #3c1e6e 0%, #1d0e38 100%);
+  border-color: #c084fc;
+  color: #f3e8ff;
+}
+.map-node.mystery .map-node-glyph,
+.map-node.mystery .map-node-crest > svg {
+  transform: rotate(45deg);
+}
+
+/* 7. Shrine — Lotus Pagoda Arch with Emerald Jade Glow */
+.map-node.shrine {
+  --crest-w: 48px;
+  --crest-h: 50px;
+  --crest-pulse-radius: 50% 50% 12px 12px;
+  --node-pulse: #34d399;
+}
+.map-node.shrine .map-node-crest {
+  width: 48px;
+  height: 50px;
+  border-radius: 50% 50% 10px 10px / 62% 62% 12px 12px;
+  background: linear-gradient(180deg, #ecfdf5 0%, #bbf7d0 100%);
+  border-color: #059669;
+  color: #064e3b;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72), inset 0 -3px 0 rgba(5, 150, 105, 0.25);
+  filter: drop-shadow(0 4px 8px rgba(5, 99, 64, 0.28));
+}
+body.dark .map-node.shrine .map-node-crest {
+  background: linear-gradient(180deg, #0d4736 0%, #06241b 100%);
+  border-color: #34d399;
+  color: #d1fae5;
+  box-shadow: inset 0 2px 0 rgba(167, 243, 208, 0.30), inset 0 -3px 0 rgba(4, 120, 87, 0.38);
+  filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.38));
+}
+
+/* 8. Shop — Hexagonal Lantern Plaque (Double-Clip Amber Lacquer) */
+.map-node.shop {
+  --crest-w: 52px;
+  --crest-h: 46px;
+  --crest-pulse-radius: 16px;
+  --node-pulse: #f59e0b;
+}
+.map-node.shop .map-node-crest {
+  width: 52px;
+  height: 46px;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(24% 3%, 76% 3%, 98% 50%, 76% 97%, 24% 97%, 2% 50%);
+  background: linear-gradient(145deg, #fcd34d 0%, #b45309 55%, #78350f 100%);
+  color: #78350f;
+}
+.map-node.shop .map-node-crest::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: inherit;
+  background: linear-gradient(180deg, #fff7ed 0%, #fed7aa 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+body.dark .map-node.shop .map-node-crest {
+  background: linear-gradient(145deg, #fde68a 0%, #d97706 55%, #92400e 100%);
+  color: #fef3c7;
+}
+body.dark .map-node.shop .map-node-crest::before {
+  background: linear-gradient(180deg, #542a0a 0%, #2b1404 100%);
+}
+
+/* 9. Pact — Blood-Talisman Shield (Double-Clip Cinnabar/Crimson) */
+.map-node.pact {
+  --crest-w: 48px;
+  --crest-h: 50px;
+  --crest-pulse-radius: 14px 14px 50% 50%;
+  --node-pulse: #ff5e7e;
+}
+.map-node.pact .map-node-crest {
+  width: 48px;
+  height: 50px;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(10% 3%, 90% 3%, 95% 58%, 50% 98%, 5% 58%);
+  background: linear-gradient(180deg, #fb7185 0%, #be123c 55%, #881337 100%);
+  color: #881337;
+}
+.map-node.pact .map-node-crest::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: inherit;
+  background: linear-gradient(180deg, #fff1f2 0%, #fecdd3 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+body.dark .map-node.pact .map-node-crest {
+  background: linear-gradient(180deg, #fda4af 0%, #e11d48 52%, #881337 100%);
+  color: #ffe4e6;
+}
+body.dark .map-node.pact .map-node-crest::before {
+  background: linear-gradient(180deg, #581024 0%, #2b0712 100%);
+}
+
+/* 10. Boss — 82x82 Circular Imperial Boss Portrait Altar */
+.map-node.boss {
+  --crest-w: 82px;
+  --crest-h: 82px;
+  --crest-pulse-radius: 50%;
+  --node-pulse: #f59e0b;
+  min-width: 86px;
+  max-width: 156px;
+}
+.map-node.boss .map-node-crest,
+.map-node.boss .map-node-crest.is-boss-altar {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 3px solid #f59e0b;
+  padding: 3px;
+  background: #140c16;
+  color: #fde68a;
+  overflow: visible;
+  box-shadow: 0 0 0 2px rgba(220, 38, 70, 0.52), 0 8px 22px rgba(0, 0, 0, 0.50);
+}
+.map-boss-portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.map-node.boss .map-node-glyph svg {
+  width: 30px;
+  height: 30px;
+}
+.map-boss-halo {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 2px dashed rgba(180, 83, 9, 0.72);
+  pointer-events: none;
+  z-index: 0;
+  animation: bossHaloSpin 18s linear infinite;
+}
+body.dark .map-boss-halo {
+  border-color: rgba(251, 191, 36, 0.72);
+}
+@keyframes bossHaloSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.map-boss-crown {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b91c1c, #dc2646);
+  color: #fef9c3;
+  border: 1.5px solid #fde68a;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.map-boss-crown svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+.map-node-label {
+  position: relative;
+  z-index: 2;
+  max-width: 88px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  background: rgba(253, 250, 243, 0.95);
+  color: #141d2e;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  opacity: 1;
+}
+body.dark .map-node-label {
+  background: rgba(11, 16, 28, 0.90);
+  color: #f3f7ff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.48);
+}
+.map-node-label.is-boss-label {
+  max-width: 152px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 900;
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+/* === 4-STATE VISUAL HIERARCHY (GPU-ONLY COMPOSITOR PULSES) === */
+
+/* State 1: Locked / Future (Solid Atmospheric Tint, No Blur, Readable Plaque) */
+.map-node.locked .map-node-crest,
+.map-node:not(.available):not(.current):not(.visited) .map-node-crest,
+body.dark .map-node.locked .map-node-crest,
+body.dark .map-node:not(.available):not(.current):not(.visited) .map-node-crest {
+  opacity: 0.84;
+  filter: saturate(0.76) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.34));
+}
+body:not(.dark) .map-node.locked .map-node-crest,
+body:not(.dark) .map-node:not(.available):not(.current):not(.visited) .map-node-crest {
+  opacity: 0.84;
+  filter: saturate(0.78) drop-shadow(0 3px 5px rgba(15, 23, 42, 0.22));
+}
+
+/* State 2: Visited / Conquered + Tilted -12deg Crimson Hanko Seal Stamp */
+.map-node.visited .map-node-crest,
+body.dark .map-node.visited .map-node-crest {
+  opacity: 1;
+  filter: saturate(0.75) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+}
+.map-node-seal {
+  position: absolute;
+  top: -4px;
+  right: 2px;
+  z-index: 5;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 3px;
+  display: grid;
+  place-items: center;
+  background: #c81e3a;
+  color: #ffffff;
+  border: 1.5px solid #fde68a;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  transform: rotate(-12deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+}
+.map-node.boss .map-node-seal {
+  top: 2px;
+  right: 2px;
+}
+.map-node.visited.current .map-node-seal {
+  left: 2px;
+  right: auto;
+}
+
+/* State 3: Available / Playable (Full Chroma + GPU Transform/Opacity Pulse Ring) */
+.map-node.available .map-node-crest {
+  opacity: 1;
+  border-color: var(--primary);
+  filter: drop-shadow(0 0 8px rgba(13, 105, 98, 0.36)) drop-shadow(0 4px 8px rgba(15, 23, 42, 0.28));
+  will-change: transform, opacity;
+}
+body.dark .map-node.available .map-node-crest {
+  border-color: #fbbf24;
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.44)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+.map-node.boss.available .map-node-crest,
+.map-node.boss.available .map-node-crest.is-boss-altar {
+  border-color: #fbbf24;
+  filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.56)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.50));
+}
+.map-node.available .map-node-label {
+  border-color: var(--primary);
+}
+body.dark .map-node.available .map-node-label {
+  border-color: rgba(251, 191, 36, 0.62);
+}
+.map-node.available::after {
+  content: "";
+  position: absolute;
+  top: var(--crest-pulse-top, 0px);
+  left: 50%;
+  width: var(--crest-w, 48px);
+  height: var(--crest-h, 48px);
+  margin-left: calc(var(--crest-w, 48px) * -0.5);
+  border-radius: var(--crest-pulse-radius, 50%);
+  border: 2.5px solid var(--primary);
+  border-color: var(--node-pulse, var(--primary));
+  background: rgba(251, 191, 36, 0.16);
+  background: color-mix(in srgb, var(--node-pulse, var(--primary)) 20%, transparent);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+  animation: mapCrestPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+body.dark .map-node.available::after {
+  border-color: #fbbf24;
+  border-color: var(--node-pulse, #fbbf24);
+}
+@keyframes mapCrestPulse {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.82;
+  }
+  72% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+/* State 4: Current Player Location (Scale 1.08 + Double Rim + Bobbing Lantern Beacon) */
+.map-node.current .map-node-crest,
+body.dark .map-node.current .map-node-crest {
+  opacity: 1;
+  transform: scale(1.08);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2.5px var(--solid), 0 0 0 5px var(--primary);
+  filter: drop-shadow(0 0 10px rgba(45, 212, 191, 0.44)) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.42));
+  will-change: transform, opacity;
+}
+.map-node.boss.current .map-node-crest,
+.map-node.boss.current .map-node-crest.is-boss-altar,
+body.dark .map-node.boss.current .map-node-crest,
+body.dark .map-node.boss.current .map-node-crest.is-boss-altar {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2.5px #140c16, 0 0 0 5px #fbbf24, 0 8px 22px rgba(0, 0, 0, 0.54);
+}
+.map-node.ambush.current .map-node-crest,
+body.dark .map-node.ambush.current .map-node-crest {
+  transform: rotate(45deg) scale(1.08);
+}
+.map-node.mystery.current .map-node-crest,
+body.dark .map-node.mystery.current .map-node-crest {
+  transform: rotate(-45deg) scale(1.08);
+}
+.map-node.current .map-node-label {
+  border-color: var(--primary);
+}
+.map-player-beacon {
+  position: absolute;
+  top: -11px;
+  right: -12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d42b4c, #b91c1c);
+  color: #fffbeb;
+  border: 1.5px solid #fde68a;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.44);
+  will-change: transform;
+  animation: lanternBob 2.4s ease-in-out infinite;
+}
+.map-player-beacon svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+.map-node.boss .map-player-beacon {
+  top: -6px;
+  right: -8px;
+}
+@keyframes lanternBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Inspected / Previewed Route Node Selection Highlight */
+.map-node.is-selected .map-node-crest,
+.map-node.is-inspected .map-node-crest,
+.map-node.is-preview .map-node-crest,
+body.dark .map-node.is-selected .map-node-crest,
+body.dark .map-node.is-inspected .map-node-crest,
+body.dark .map-node.is-preview .map-node-crest {
+  opacity: 1;
+  filter: drop-shadow(0 0 9px rgba(96, 165, 250, 0.62)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.38));
+}
+.map-node.is-selected .map-node-label,
+.map-node.is-inspected .map-node-label,
+.map-node.is-preview .map-node-label {
+  border-color: #2563eb;
+}
+body.dark .map-node.is-selected .map-node-label,
+body.dark .map-node.is-inspected .map-node-label,
+body.dark .map-node.is-preview .map-node-label {
+  border-color: #60a5fa;
+}
+
+/* Pinned Route-Preview Inspector Card (Below Bottom Scroll Roller) */
+.map-inspect-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--solid);
+  border: 1.5px solid var(--border-hi);
+  box-shadow: var(--shadow-sm);
+  animation: fbPopIn 0.2s var(--spring) both;
+  position: relative;
+  z-index: 3;
+}
+.map-inspect-bar.hidden {
+  display: none;
+}
+.map-inspect-bar.is-available {
+  border-color: var(--primary);
+}
+.map-inspect-bar.is-boss {
+  border-color: rgba(245, 158, 11, 0.62);
+}
+.map-inspect-main,
+.map-inspect-info {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.map-inspect-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--text-strong);
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.map-inspect-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.map-inspect-glyph svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.map-inspect-status {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.25;
+}
+.map-inspect-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0 !important;
+}
+.map-inspect-sub,
+.map-inspect-desc {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.map-inspect-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.map-inspect-bar .btn {
+  padding: 7px 12px;
+  font-size: 12px;
+  border-radius: 11px;
+  min-height: 36px;
+  white-space: nowrap;
+}
 
 /* Guohua Boss Gallery & Enemy Crest Arena */
 .arena-card {
@@ -5694,10 +6520,6 @@ body.dark .fb-pick-right {
   flex-wrap: wrap;
   gap: 6px;
 }
-.run-map-stage {
-  position: relative;
-  width: 100%;
-}
 .gloss-strip {
   display: flex;
   flex-wrap: wrap;
@@ -6374,14 +7196,29 @@ body.dark .codex-awake-line {
     border-color: var(--primary);
     color: var(--text-strong);
   }
-  .map-node.available:hover {
-    transform: translateY(-2px) scale(1.04);
-    box-shadow: 0 0 0 4px rgba(13, 105, 98, 0.28), var(--shadow-md);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--node-ring, var(--primary)) 32%, transparent), var(--shadow-md);
+  .map-node.available:hover .map-node-crest,
+  body.dark .map-node.available:hover .map-node-crest {
+    transform: translateY(-2px) scale(1.07);
+    filter: drop-shadow(0 6px 14px rgba(251, 191, 36, 0.46)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.42));
   }
-  .map-node.boss.available:hover {
-    box-shadow: 0 0 0 4px rgba(212, 43, 76, 0.32), var(--shadow-md);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 34%, transparent), var(--shadow-md);
+  .map-node.ambush.available:hover .map-node-crest,
+  body.dark .map-node.ambush.available:hover .map-node-crest {
+    transform: translateY(-2px) rotate(45deg) scale(1.07);
+  }
+  .map-node.mystery.available:hover .map-node-crest,
+  body.dark .map-node.mystery.available:hover .map-node-crest {
+    transform: translateY(-2px) rotate(-45deg) scale(1.07);
+  }
+  .map-node.boss.available:hover .map-node-crest,
+  .map-node.boss.available:hover .map-node-crest.is-boss-altar,
+  body.dark .map-node.boss.available:hover .map-node-crest,
+  body.dark .map-node.boss.available:hover .map-node-crest.is-boss-altar {
+    transform: translateY(-2px) scale(1.05);
+    filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.62)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.54));
+  }
+  .map-node.locked:hover .map-node-crest,
+  body.dark .map-node.locked:hover .map-node-crest {
+    opacity: 0.96;
   }
   button.realm-prog-step:hover:not(:disabled) {
     border-color: var(--primary);
@@ -6512,6 +7349,7 @@ body.dark .codex-awake-line {
     text-align: center;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
     pointer-events: none;
+    z-index: 6;
   }
   .bnav-due-badge.hidden { display: none; }
 }
@@ -6746,8 +7584,10 @@ body.dark .codex-awake-line {
   .enemy-stage { padding: 10px 11px; gap: 11px; }
   .enemy-stage.is-boss { padding: 12px 14px; gap: 6px; }
   .boss-art-frame { width: 76px; height: 76px; }
-  .run-map { padding: 12px 8px; border-radius: 20px; }
-  .run-map-scroll { max-height: min(500px, 60dvh); }
+  .run-map,
+  .run-map.map-scroll-frame { padding: 10px 4px; border-radius: 18px; }
+  .run-map-scroll { max-height: min(480px, 58dvh); }
+  .map-inspect-bar { padding: 8px 10px; gap: 6px; }
   .forge-slots { min-height: 54px; padding: 8px 10px; }
   .forge-tile { min-height: 44px; padding: 7px 11px; font-size: 15.5px; }
   .story-box { padding: 12px; border-radius: 18px; }
@@ -6772,8 +7612,13 @@ body.dark .codex-awake-line {
   .style-card { padding: 8px 4px; }
   .stance-btn { padding: 9px 4px; }
   .boss-art-frame { width: 70px; height: 70px; border-radius: 15px; }
-  .map-node { min-width: 48px; max-width: 88px; min-height: 46px; padding: 5px 6px; font-size: 10px; }
-  .map-node.boss { min-width: 60px; max-width: 98px; min-height: 54px; }
+  .map-node { min-width: 52px; max-width: 84px; min-height: 48px; padding: 0; }
+  .map-node-label { max-width: 80px; font-size: 10px; padding: 2px 6px; }
+  .map-node.boss { --crest-w: 76px; --crest-h: 76px; min-width: 80px; max-width: 146px; }
+  .map-node.boss .map-node-crest,
+  .map-node.boss .map-node-crest.is-boss-altar { width: 76px; height: 76px; }
+  .map-node-label.is-boss-label { max-width: 140px; font-size: 11px; }
+  .map-act-ribbon { left: 30px; padding: 2px 8px; font-size: 9.5px; }
   .realm-prog-step { padding: 4px 6px; font-size: 10.5px; }
   .fb-study-card { padding: 9px 10px; gap: 6px; }
   .gloss-chip { padding: 3px 6px; min-width: 40px; }
@@ -6831,10 +7676,20 @@ body.dark .codex-awake-line {
   .map-svg .edge-active,
   .map-svg .edge-available,
   .map-svg .map-edge.active,
+  .map-svg .map-edge-bead.is-open,
+  .map-svg .map-edge-bead.is-preview,
   .map-node.available,
-  .map-node.boss.available {
+  .map-node.boss.available,
+  .map-player-beacon,
+  .map-boss-halo,
+  .map-inspect-bar {
     animation: none !important;
     transform: none !important;
+  }
+  .map-node.available::after {
+    animation: none !important;
+    opacity: 0 !important;
+    display: none !important;
   }
   .hanko-stamp.just-stamped,
   .cv-seal,
@@ -6843,6 +7698,7 @@ body.dark .codex-awake-line {
   .cv-seal-stamp.just-stamped {
     animation: none !important;
   }
+  .ink-ripple-clip,
   .ink-ripple-wave,
   .fx-sparks,
   .fx-spark-dot {

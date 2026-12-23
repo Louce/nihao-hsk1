@@ -1,4 +1,4 @@
-const SHELL_CACHE = "nihao-shell-v25";
+const SHELL_CACHE = "nihao-shell-v26";
 const MEDIA_CACHE = "nihao-media-v1";
 
 const CORE_SHELL = [
@@ -39,6 +39,9 @@ const CORE_MEDIA = [
   "./assets/art/room-shrine.webp",
   "./assets/art/room-peddler.webp",
   "./assets/art/room-pact.webp",
+  "./assets/art/map-hsk1.webp",
+  "./assets/art/map-hsk2.webp",
+  "./assets/art/map-hsk3.webp",
   "./assets/fonts/nunito-600.woff2",
   "./assets/fonts/nunito-700.woff2",
   "./assets/fonts/nunito-800.woff2",
@@ -156,10 +159,11 @@ self.addEventListener("fetch", (event) => {
   const isMedia = event.request.mode !== "navigate" && isMediaPath(url.pathname);
 
   if (!isMedia) {
+    const skipShellPut = /^\/(tts|strokes)$/i.test(url.pathname);
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          if (res && res.status === 200) {
+          if (res && res.status === 200 && !skipShellPut) {
             const clone = res.clone();
             caches.open(SHELL_CACHE).then((cache) => cache.put(event.request, clone));
           }
