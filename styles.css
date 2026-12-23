@@ -652,7 +652,7 @@ body {
   transition: background 0.42s var(--ease), color 0.3s var(--ease);
 }
 
-button, .tile, .bnav-btn, .tab-btn, .tone-card, .fc-inner, .chip, .chip-btn, .map-node, .style-card, .stance-btn, .bounty-pill, .relic-chip, .relic-card, .pact-card, .forge-tile, .story-tok, .codex-row, .asc-pill, .run-hud-abandon, .tones-lookup-btn, details.fb-details summary {
+button, .tile, .bnav-btn, .tab-btn, .tone-card, .fc-inner, .chip, .chip-btn, .map-node, .style-card, .stance-btn, .bounty-pill, .relic-chip, .syn-pill, .blind-gamble-btn, .daily-toggle-bar, .relic-card, .pact-card, .forge-tile, .story-tok, .codex-row, .asc-pill, .run-hud-abandon, .tones-lookup-btn, details.fb-details summary {
   user-select: none;
   -webkit-user-select: none;
 }
@@ -2726,8 +2726,8 @@ body.dark .chip-btn.active .hanko-mini {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   gap: 6px;
-  padding: 7px 2px;
-  margin: -7px 0;
+  padding: 8px 2px;
+  margin: -8px 0;
   min-width: 0;
   max-width: 100%;
   flex: 1 1 auto;
@@ -2835,6 +2835,179 @@ body.dark .chip-btn.active .hanko-mini {
   cursor: default;
 }
 .relic-chip:active:not(:disabled) { transform: scale(0.94); }
+
+/* Awakened + Relics & Active Synergy HUD Pills */
+.relic-chip.is-awakened {
+  border-color: #d97706;
+  border-color: color-mix(in srgb, #f59e0b 72%, var(--border));
+  background: #fef7e6;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), var(--card) 78%);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.24), var(--shadow-sm);
+}
+body.dark .relic-chip.is-awakened {
+  border-color: #fbbf24;
+  border-color: color-mix(in srgb, #fbbf24 72%, transparent);
+  background: #2b2419;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.20), var(--card) 82%);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.26), 0 2px 10px rgba(245, 158, 11, 0.18);
+}
+.relic-chip.is-awakened.active,
+.relic-chip.is-awakened.usable,
+.relic-chip.is-awakened.ready,
+body.dark .relic-chip.is-awakened.active,
+body.dark .relic-chip.is-awakened.usable,
+body.dark .relic-chip.is-awakened.ready {
+  border-color: #f59e0b;
+  background: var(--primary-soft);
+  color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
+}
+.awake-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f59e0b;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  border: 1px solid #b45309;
+  color: #1c1100;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(245, 158, 11, 0.36);
+}
+body.dark .awake-plus {
+  background: #ffd13b;
+  background: linear-gradient(135deg, #ffd13b, #f59e0b);
+  border-color: #fef08a;
+  color: #1a1000;
+  box-shadow: 0 0 8px rgba(255, 209, 59, 0.42);
+}
+
+.syn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1.5px solid var(--border-hi);
+  background: var(--soft);
+  color: var(--text-strong);
+  position: relative;
+  overflow: visible;
+  cursor: pointer;
+  transition: transform 0.16s var(--spring), border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.syn-pill::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+.syn-pill svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.syn-pill:active:not(:disabled) { transform: scale(0.94); }
+.syn-pill.ear,
+.syn-pill.syn-ear {
+  background: rgba(14, 116, 144, 0.14);
+  border-color: #0e7490;
+  color: #0e5a6d;
+  box-shadow: 0 0 10px rgba(14, 116, 144, 0.18);
+}
+body.dark .syn-pill.ear,
+body.dark .syn-pill.syn-ear {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: #22d3ee;
+  color: #a5f3fc;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.28);
+}
+.syn-pill.brush,
+.syn-pill.syn-brush {
+  background: rgba(212, 43, 76, 0.13);
+  border-color: #d42b4c;
+  color: #9f1239;
+  box-shadow: 0 0 10px rgba(212, 43, 76, 0.18);
+}
+body.dark .syn-pill.brush,
+body.dark .syn-pill.syn-brush {
+  background: rgba(251, 113, 133, 0.19);
+  border-color: #fb7185;
+  color: #fecdd3;
+  box-shadow: 0 0 12px rgba(251, 113, 133, 0.28);
+}
+.syn-pill.syntax,
+.syn-pill.syn-syntax {
+  background: rgba(109, 40, 217, 0.13);
+  border-color: #6d28d9;
+  color: #5b21b6;
+  box-shadow: 0 0 10px rgba(109, 40, 217, 0.18);
+}
+body.dark .syn-pill.syntax,
+body.dark .syn-pill.syn-syntax {
+  background: rgba(167, 139, 250, 0.20);
+  border-color: #a78bfa;
+  color: #ede9fe;
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.28);
+}
+.syn-pill.memory,
+.syn-pill.syn-memory {
+  background: rgba(217, 119, 6, 0.15);
+  border-color: #d97706;
+  color: #854d0e;
+  box-shadow: 0 0 10px rgba(217, 119, 6, 0.20);
+}
+body.dark .syn-pill.memory,
+body.dark .syn-pill.syn-memory {
+  background: rgba(251, 191, 36, 0.20);
+  border-color: #fbbf24;
+  color: #fef08a;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+}
+
+/* Endless Descent Badge (HUD & Victory Screen) */
+.endless-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #b91c1c;
+  background: linear-gradient(135deg, #b91c1c, #b45309);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fffbeb;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.26);
+}
+.endless-badge svg {
+  width: 12px;
+  height: 12px;
+  color: #fde047;
+  flex-shrink: 0;
+}
+body.dark .endless-badge,
+.run-lobby-hero .endless-badge {
+  border-color: rgba(253, 224, 71, 0.72);
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
+}
 
 /* Realm Lobby, Boss Art Hero, Bounty Strip & 3-Tile Style Picker */
 .run-lobby {
@@ -3194,6 +3367,116 @@ body.dark .run-lobby-hero .bounty-pill.ok {
 .asc-pill:disabled {
   opacity: 0.42;
   cursor: default;
+}
+
+/* Compact 1-Line Daily Trial Toggle Bar (Above-the-Fold Discipline) */
+.daily-toggle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border-hi);
+  background: var(--solid);
+  background: color-mix(in srgb, var(--gold) 7%, var(--solid));
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s var(--spring), border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.daily-toggle-bar:active:not(:disabled) { transform: scale(0.98); }
+.daily-toggle-bar svg {
+  width: 15px;
+  height: 15px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.daily-toggle-bar.active,
+.daily-toggle-bar[aria-pressed="true"] {
+  border-color: var(--gold);
+  border-color: color-mix(in srgb, var(--gold) 68%, var(--primary));
+  background: var(--gold-soft);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 18%, var(--solid)), color-mix(in srgb, var(--primary) 12%, var(--solid)));
+  box-shadow: 0 0 0 2px rgba(146, 79, 0, 0.22), var(--shadow-sm);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 24%, transparent), var(--shadow-sm);
+}
+body.dark .daily-toggle-bar.active,
+body.dark .daily-toggle-bar[aria-pressed="true"] {
+  border-color: #fbbf24;
+  border-color: color-mix(in srgb, var(--gold) 72%, var(--primary));
+  background: rgba(255, 209, 59, 0.16);
+  background: linear-gradient(135deg, rgba(255, 209, 59, 0.20), color-mix(in srgb, var(--primary) 16%, var(--solid)));
+  box-shadow: 0 0 0 2px rgba(255, 209, 59, 0.24), var(--shadow-sm);
+}
+.daily-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--gold-soft);
+  border: 1px solid rgba(146, 79, 0, 0.36);
+  border-color: color-mix(in srgb, var(--gold) 44%, transparent);
+  color: var(--gold);
+}
+.daily-toggle-bar.active .daily-badge,
+.daily-toggle-bar[aria-pressed="true"] .daily-badge {
+  background: #92400e;
+  border-color: #92400e;
+  color: #fffbeb;
+}
+body.dark .daily-toggle-bar.active .daily-badge,
+body.dark .daily-toggle-bar[aria-pressed="true"] .daily-badge {
+  background: #ffd13b;
+  border-color: #fde68a;
+  color: #1a1000;
+}
+.run-lobby-hero .daily-badge {
+  background: rgba(255, 209, 59, 0.22);
+  border-color: rgba(255, 209, 59, 0.50);
+  color: #ffd13b;
+}
+.daily-cleared-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--ok-soft);
+  border: 1px solid rgba(5, 99, 64, 0.36);
+  border-color: color-mix(in srgb, var(--ok) 44%, transparent);
+  color: #056340;
+}
+body.dark .daily-cleared-tag {
+  color: var(--ok);
+}
+.run-lobby-hero .daily-cleared-tag {
+  background: rgba(52, 211, 153, 0.22);
+  border-color: rgba(110, 231, 183, 0.48);
+  color: #a7f3d0;
 }
 
 /* Ink Shrine Meta-Upgrade Grid */
@@ -3988,6 +4271,95 @@ body.dark .combo-pill[data-heat="3"],
   color: #ffd13b;
 }
 
+/* Enemy Exposed Status Pill & Phoenix Scroll Blind Gamble Toggle */
+.status-exposed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  background: #fef3c7;
+  background: color-mix(in srgb, #f59e0b 18%, var(--solid));
+  border: 1px solid #d97706;
+  color: #924f00;
+}
+.status-exposed svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+body.dark .status-exposed,
+.enemy-stage.is-illustrated .status-exposed,
+.enemy-stage.is-boss .status-exposed {
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid #fbbf24;
+  color: #fde68a;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.24);
+}
+
+.blind-gamble-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 13px;
+  border: 1.5px dashed var(--gold);
+  border-color: color-mix(in srgb, var(--gold) 65%, var(--border));
+  background: var(--solid);
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+  position: relative;
+  overflow: visible;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s var(--spring), border-color 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.blind-gamble-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+.blind-gamble-btn svg {
+  width: 15px;
+  height: 15px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.blind-gamble-btn:active:not(:disabled) { transform: scale(0.96); }
+.blind-gamble-btn:disabled { opacity: 0.45; cursor: default; }
+.blind-gamble-btn.active,
+.blind-gamble-btn[aria-pressed="true"] {
+  border-style: solid;
+  border-color: #d97706;
+  border-color: color-mix(in srgb, #f59e0b 72%, #d42b4c);
+  background: #be123c;
+  background: linear-gradient(135deg, #c2410c, #be123c);
+  color: #fffbeb;
+  box-shadow: 0 4px 14px rgba(190, 18, 60, 0.30), 0 0 0 2px rgba(245, 158, 11, 0.28);
+}
+.blind-gamble-btn.active svg,
+.blind-gamble-btn[aria-pressed="true"] svg {
+  color: #fde047;
+}
+body.dark .blind-gamble-btn.active,
+body.dark .blind-gamble-btn[aria-pressed="true"] {
+  border-color: #fbbf24;
+  background: #9f1239;
+  background: linear-gradient(135deg, #b45309, #be123c);
+  color: #fffbeb;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28), 0 0 0 2px rgba(251, 191, 36, 0.34);
+}
+
 /* Tactical 3-Stance Selector */
 .stance-row {
   display: grid;
@@ -4538,10 +4910,52 @@ details.fb-details .grammar-tip {
   transition: transform 0.2s var(--spring), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 .relic-card:active:not(:disabled) { transform: scale(0.97); }
+.relic-card.rarity-rare {
+  border-color: rgba(96, 165, 250, 0.56);
+  border-color: color-mix(in srgb, #60a5fa 56%, var(--border));
+  background: var(--card);
+  background: linear-gradient(155deg, rgba(59, 130, 246, 0.08), var(--card) 72%);
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.10), var(--inner-hi);
+}
+body.dark .relic-card.rarity-rare {
+  background: var(--card);
+  background: linear-gradient(155deg, rgba(96, 165, 250, 0.12), var(--card) 72%);
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.16), var(--inner-hi);
+}
+.relic-card.rarity-mythic {
+  border-color: rgba(245, 158, 11, 0.68);
+  border-color: color-mix(in srgb, #f59e0b 68%, var(--border));
+  background: var(--card);
+  background: linear-gradient(150deg, rgba(245, 158, 11, 0.10), var(--card) 70%);
+  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.14), 0 0 0 1px rgba(212, 43, 76, 0.14), var(--inner-hi);
+}
+body.dark .relic-card.rarity-mythic {
+  background: var(--card);
+  background: linear-gradient(150deg, rgba(245, 158, 11, 0.13), rgba(212, 43, 76, 0.06) 36%, var(--card) 74%);
+  box-shadow: 0 4px 20px rgba(245, 158, 11, 0.20), 0 0 0 1px rgba(255, 94, 126, 0.16), var(--inner-hi);
+}
+.relic-card.is-awakened {
+  border-color: #d97706;
+  border-color: color-mix(in srgb, #f59e0b 74%, var(--border));
+  background: #fffaf0;
+  background: linear-gradient(150deg, rgba(245, 158, 11, 0.13), var(--card) 68%);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.28), 0 6px 18px rgba(217, 119, 6, 0.12), var(--inner-hi);
+}
+body.dark .relic-card.is-awakened {
+  border-color: #fbbf24;
+  border-color: color-mix(in srgb, #fbbf24 74%, transparent);
+  background: #241e18;
+  background: linear-gradient(150deg, rgba(251, 191, 36, 0.16), var(--card) 70%);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.30), 0 6px 20px rgba(245, 158, 11, 0.18), var(--inner-hi);
+}
 .relic-card.selected,
-.relic-card.active {
+.relic-card.active,
+body.dark .relic-card.selected,
+body.dark .relic-card.active {
   border-color: var(--primary);
+  background: var(--primary-soft);
   background: linear-gradient(155deg, var(--primary-soft), var(--card) 76%);
+  box-shadow: 0 0 0 2px rgba(13, 105, 98, 0.24), var(--shadow-md);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 24%, transparent), var(--shadow-md);
 }
 .relic-card-title {
@@ -4550,6 +4964,7 @@ details.fb-details .grammar-tip {
   color: var(--text-strong);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 7px;
 }
 .relic-card-desc {
@@ -4557,6 +4972,115 @@ details.fb-details .grammar-tip {
   font-weight: 600;
   color: var(--muted);
   line-height: 1.4;
+}
+
+/* Relic Rarity Pills & Synergy Tags (WCAG AA Dark + Light) */
+.relic-rarity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.35;
+  padding: 1px 6px;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid var(--border-hi);
+  background: var(--soft);
+  color: var(--muted);
+}
+.relic-rarity-pill.common {
+  background: var(--soft);
+  border-color: var(--border-hi);
+  color: #334155;
+}
+body.dark .relic-rarity-pill.common {
+  background: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.34);
+  color: #cbd5e1;
+}
+.relic-rarity-pill.rare {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.36);
+  color: #1d4ed8;
+}
+body.dark .relic-rarity-pill.rare {
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(96, 165, 250, 0.44);
+  color: #93c5fd;
+}
+.relic-rarity-pill.mythic {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(217, 119, 6, 0.44);
+  color: #92400e;
+}
+body.dark .relic-rarity-pill.mythic {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.52);
+  color: #fcd34d;
+}
+
+.syn-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.35;
+  padding: 1px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  background: var(--soft);
+  color: var(--text);
+}
+.syn-tag svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+.syn-tag.ear {
+  background: rgba(14, 116, 144, 0.12);
+  border-color: rgba(14, 116, 144, 0.34);
+  color: #0e5a6d;
+}
+body.dark .syn-tag.ear {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: rgba(34, 211, 238, 0.42);
+  color: #67e8f9;
+}
+.syn-tag.brush {
+  background: rgba(212, 43, 76, 0.11);
+  border-color: rgba(212, 43, 76, 0.34);
+  color: #a61b38;
+}
+body.dark .syn-tag.brush {
+  background: rgba(251, 113, 133, 0.17);
+  border-color: rgba(251, 113, 133, 0.44);
+  color: #fda4af;
+}
+.syn-tag.syntax {
+  background: rgba(109, 40, 217, 0.11);
+  border-color: rgba(109, 40, 217, 0.34);
+  color: #5b21b6;
+}
+body.dark .syn-tag.syntax {
+  background: rgba(167, 139, 250, 0.18);
+  border-color: rgba(167, 139, 250, 0.44);
+  color: #c4b5fd;
+}
+.syn-tag.memory {
+  background: rgba(217, 119, 6, 0.13);
+  border-color: rgba(217, 119, 6, 0.38);
+  color: #92400e;
+}
+body.dark .syn-tag.memory {
+  background: rgba(251, 191, 36, 0.18);
+  border-color: rgba(251, 191, 36, 0.46);
+  color: #fcd34d;
 }
 
 .pact-card {
@@ -4627,10 +5151,105 @@ details.fb-details .grammar-tip {
   color: var(--muted);
 }
 
+/* 24-Relic Codex Grid inside #appSheet */
+.codex-relic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.codex-relic-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 11px;
+  border-radius: 15px;
+  border: 1.5px solid var(--border-hi);
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  box-shadow: var(--shadow-sm), var(--inner-hi);
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s var(--spring);
+}
+.codex-relic-card svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.codex-relic-card.rarity-rare {
+  border-color: rgba(96, 165, 250, 0.56);
+  border-color: color-mix(in srgb, #60a5fa 56%, var(--border));
+  background: var(--card);
+  background: linear-gradient(155deg, rgba(59, 130, 246, 0.08), var(--card) 72%);
+}
+body.dark .codex-relic-card.rarity-rare {
+  background: var(--card);
+  background: linear-gradient(155deg, rgba(96, 165, 250, 0.12), var(--card) 72%);
+}
+.codex-relic-card.rarity-mythic {
+  border-color: rgba(245, 158, 11, 0.68);
+  border-color: color-mix(in srgb, #f59e0b 68%, var(--border));
+  background: var(--card);
+  background: linear-gradient(150deg, rgba(245, 158, 11, 0.10), var(--card) 70%);
+}
+body.dark .codex-relic-card.rarity-mythic {
+  background: var(--card);
+  background: linear-gradient(150deg, rgba(245, 158, 11, 0.14), rgba(212, 43, 76, 0.05) 38%, var(--card) 74%);
+}
+.codex-relic-card.is-awakened {
+  border-color: #d97706;
+  border-color: color-mix(in srgb, #f59e0b 74%, var(--border));
+}
+body.dark .codex-relic-card.is-awakened {
+  border-color: #fbbf24;
+  border-color: color-mix(in srgb, #fbbf24 72%, transparent);
+}
+.codex-relic-card.is-locked,
+body.dark .codex-relic-card.is-locked {
+  opacity: 0.56;
+  border-style: dashed;
+  border-color: var(--border);
+  background: var(--soft);
+  box-shadow: none;
+  filter: saturate(0.25);
+}
+.codex-awake-line {
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(146, 79, 0, 0.26);
+  border-top-color: color-mix(in srgb, var(--gold) 30%, transparent);
+  width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.32;
+  color: var(--gold);
+}
+body.dark .codex-awake-line {
+  border-top-color: rgba(255, 209, 59, 0.28);
+  color: #fde047;
+}
+
 @media (hover: hover) {
   .relic-chip:hover:not(:disabled) {
     border-color: var(--primary);
     transform: translateY(-1px);
+  }
+  .syn-pill:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+  .blind-gamble-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+  .daily-toggle-bar:hover:not(:disabled) {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
   }
   .bounty-strip button.bounty-pill:hover:not(:disabled) {
     border-color: var(--primary);
@@ -4675,6 +5294,20 @@ details.fb-details .grammar-tip {
     border-bottom-color: var(--primary);
   }
   .relic-card:hover:not(:disabled) {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+  .relic-card.rarity-rare:hover:not(:disabled) {
+    border-color: #60a5fa;
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.22);
+  }
+  .relic-card.rarity-mythic:hover:not(:disabled),
+  .relic-card.is-awakened:hover:not(:disabled) {
+    border-color: #f59e0b;
+    box-shadow: 0 6px 22px rgba(245, 158, 11, 0.24);
+  }
+  button.codex-relic-card:hover:not(:disabled):not(.is-locked) {
     border-color: var(--primary);
     transform: translateY(-1px);
     box-shadow: var(--shadow-md);
@@ -4993,6 +5626,10 @@ details.fb-details .grammar-tip {
   .style-detail-strip { margin-top: 7px; padding: 7px 10px; font-size: 11.5px; }
   .shrine-grid { grid-template-columns: 1fr; gap: 8px; }
   .relic-grid { grid-template-columns: 1fr; gap: 9px; }
+  .daily-toggle-bar { min-height: 38px; margin-top: 7px; padding: 5px 9px; font-size: 11.5px; }
+  .blind-gamble-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+  .codex-relic-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 7px; }
+  .codex-relic-card { padding: 9px 10px; }
   .arena-card { padding: 13px; border-radius: 20px; gap: 10px; }
   .enemy-stage { padding: 10px 11px; gap: 11px; }
   .enemy-stage.is-boss { padding: 12px 14px; gap: 6px; }
@@ -5012,6 +5649,10 @@ details.fb-details .grammar-tip {
 
 @media (max-width: 390px) {
   .run-hud { padding: 8px 10px; gap: 6px; }
+  .syn-pill { padding: 2px 7px; font-size: 10px; }
+  .endless-badge { padding: 2px 7px; font-size: 10.5px; }
+  .daily-toggle-bar { padding: 5px 8px; gap: 6px; font-size: 11px; }
+  .codex-relic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .run-lobby-hero h2 { font-size: 18.5px; }
   .seal-pip { width: 20px; height: 20px; font-size: 10px; }
   .style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }

@@ -191,100 +191,387 @@
   ];
 
   var RELICS = {
+    // ---- Ear (5) ----
     tone_echo: {
       id: "tone_echo",
       name: "Tone Echo",
       desc: "+4 Listening & Parry DMG; shows tone contour on retry.",
+      awakeDesc: "+8 Listening & Parry DMG; Perfect Parry grants +1 extra Combo.",
+      rarity: "common",
+      tag: "ear",
       starter: true,
       icon: "ear"
-    },
-    ink_shield: {
-      id: "ink_shield",
-      name: "Ink Shield",
-      desc: ">=78% Canvas strike grants +1 Shield & Brush Finisher unlocks at 2+ combo.",
-      starter: true,
-      icon: "shield"
-    },
-    clause_cue: {
-      id: "clause_cue",
-      name: "Clause Cue",
-      desc: "Reveals Grammar Tip on Sentence Forge/Cloze & +65% Sentence Crit at 3+ combo.",
-      starter: true,
-      icon: "scroll"
     },
     contour_echo: {
       id: "contour_echo",
       name: "Contour Echo",
       desc: "First Listening miss per room auto-replays at 0.8x for a free retry.",
+      awakeDesc: "Up to 2x/room free 0.8x Listening retries, and retry hits deal 1.25x DMG.",
+      rarity: "common",
+      tag: "ear",
       icon: "wave"
     },
-    radical_scout: {
-      id: "radical_scout",
-      name: "Radical Scout",
-      desc: "Shows Hanzi radical components during combat (full hook post-answer).",
-      icon: "eye"
+    sandhi_compass: {
+      id: "sandhi_compass",
+      name: "Sandhi Compass",
+      desc: "Flags 3+3 / 一 / 不 tone sandhi shifts and awards +4 Shards on sandhi parry.",
+      awakeDesc: "Flags sandhi shifts, +4 Shards, shatters 1 Armor & deals +8 DMG on sandhi parry.",
+      rarity: "rare",
+      tag: "ear",
+      icon: "compass"
+    },
+    resonance_bell: {
+      id: "resonance_bell",
+      name: "Resonance Bell",
+      desc: "Perfect Parry deals +50% Armor-Piercing Counter DMG and charges +10 DMG for next turn.",
+      awakeDesc: "Perfect Parry deals +50% Armor-Piercing Counter DMG and charges +16 DMG for next turn.",
+      rarity: "rare",
+      tag: "ear",
+      icon: "bell"
+    },
+    cicada_pitchfork: {
+      id: "cicada_pitchfork",
+      name: "Cicada Pitchfork",
+      desc: "Answering any Listening/Parry prompt in <1.5s fires a Double Strike (+50% echo hit) & +1 Shield.",
+      awakeDesc: "Window widens to <1.85s, Double Strike fires for +65% echo hit & restores +1 Shield.",
+      rarity: "mythic",
+      tag: "ear",
+      icon: "pitchfork"
+    },
+
+    // ---- Brush (6) ----
+    ink_shield: {
+      id: "ink_shield",
+      name: "Ink Shield",
+      desc: ">=78% Canvas strike grants +1 Shield & Brush Finisher unlocks at 2+ combo.",
+      awakeDesc: ">=78% (优) Canvas strike grants +2 Shield & Brush Finisher unlocks at 2+ combo.",
+      rarity: "common",
+      tag: "brush",
+      starter: true,
+      icon: "shield"
     },
     first_stroke_ghost: {
       id: "first_stroke_ghost",
       name: "First-Stroke Ghost",
-      desc: "Shows stroke-1 opening cue & adds +8% Finisher stability on unguided seals.",
+      desc: "Stroke-1 cue on unguided seals & adds +8% Finisher stability.",
+      awakeDesc: "Stroke-1 cue on unguided seals, +12% stability & +6 Brush DMG.",
+      rarity: "common",
+      tag: "brush",
       icon: "brush"
     },
     hanko_bastion: {
       id: "hanko_bastion",
       name: "Hanko Bastion",
-      desc: "Answering a word that has a permanent 优 seal grants +1 Shield.",
+      desc: "Answering a word with a permanent 优 seal grants +1 Shield.",
+      awakeDesc: "Grants +1 Shield on 优 words; at full Shield, converts overflow into +14 Shield-Slam DMG!",
+      rarity: "rare",
+      tag: "brush",
       icon: "seal"
-    },
-    combo_drain: {
-      id: "combo_drain",
-      name: "Combo Drain",
-      desc: "Every 5-hit combo streak restores +1 HP.",
-      icon: "flame"
-    },
-    pinyin_lantern: {
-      id: "pinyin_lantern",
-      name: "Pinyin Lantern",
-      desc: "2x per floor, peek at Pinyin on Blind/HSK 3 prompts (muted on A5).",
-      icon: "lantern"
-    },
-    sentence_crit: {
-      id: "sentence_crit",
-      name: "Sentence Crit",
-      desc: "+75% DMG against Realm Bosses on Sentence Forge strikes.",
-      icon: "bolt"
-    },
-    sandhi_compass: {
-      id: "sandhi_compass",
-      name: "Sandhi Compass",
-      desc: "Flags 3+3 / 一 / 不 tone sandhi shifts and awards +2 Shards on parry.",
-      icon: "compass"
-    },
-    srs_surge: {
-      id: "srs_surge",
-      name: "SRS Surge",
-      desc: "+5 bonus DMG whenever striking a due SM-2 review word.",
-      icon: "sparkle"
     },
     second_brush: {
       id: "second_brush",
       name: "Second Brush",
       desc: "Once per run (A0-A4), fatal blow triggers a 1-char Canvas trace (>=60% revives at 1 HP).",
+      awakeDesc: "Once per run (A0-A4), fatal Canvas trace (>=60%) revives you at 2 HP + 1 Shield!",
+      rarity: "rare",
+      tag: "brush",
       icon: "brush"
+    },
+    cinnabar_stamp: {
+      id: "cinnabar_stamp",
+      name: "Cinnabar Stamp",
+      desc: "Every active Shield pip adds +5 Bonus DMG to all strikes; hitting while shielded preserves Shield.",
+      awakeDesc: "Every active Shield pip adds +8 Bonus DMG to all strikes while preserving Shield.",
+      rarity: "mythic",
+      tag: "brush",
+      icon: "seal"
+    },
+    dragon_brush: {
+      id: "dragon_brush",
+      name: "Dragon Brush",
+      desc: "Every Brush Finisher or Guard Seal (>=78%) permanently grants +3 Run Base DMG & +1 Shield.",
+      awakeDesc: "Every Brush Finisher or Guard Seal (>=78%) permanently grants +5 Run Base DMG & +1 Shield.",
+      rarity: "mythic",
+      tag: "brush",
+      icon: "brush"
+    },
+
+    // ---- Syntax (6) ----
+    clause_cue: {
+      id: "clause_cue",
+      name: "Clause Cue",
+      desc: "Reveals Grammar Tip on Sentence Forge/Cloze & +65% Sentence Crit at 3+ combo.",
+      awakeDesc: "Reveals Grammar Tip on Forge/Cloze & +65% Sentence Crit starting at 2+ combo.",
+      rarity: "common",
+      tag: "syntax",
+      starter: true,
+      icon: "scroll"
+    },
+    sentence_crit: {
+      id: "sentence_crit",
+      name: "Sentence Crit",
+      desc: "+75% DMG against Realm Bosses on Sentence Forge strikes.",
+      awakeDesc: "+75% DMG against both Elites and Realm Bosses on Sentence Forge strikes.",
+      rarity: "rare",
+      tag: "syntax",
+      icon: "bolt"
+    },
+    bamboo_slip: {
+      id: "bamboo_slip",
+      name: "Bamboo Slip",
+      desc: "First-try Sentence Forge shatters all Enemy Armor, grants +1 Shield & drops +6 Shards.",
+      awakeDesc: "First-try Sentence Forge shatters all Armor, grants +1 Shield, +12 Shards & applies Exposed.",
+      rarity: "common",
+      tag: "syntax",
+      icon: "scroll"
+    },
+    glass_inkstone: {
+      id: "glass_inkstone",
+      name: "Glass Inkstone",
+      desc: "Strike & Break hits deal +45% DMG, but misses shatter 1 extra Shield (if >=2) or +1 HP DMG.",
+      awakeDesc: "Strike & Break hits deal +65% DMG, with the same glass miss risk.",
+      rarity: "rare",
+      tag: "syntax",
+      icon: "gem"
+    },
+    scribes_abacus: {
+      id: "scribes_abacus",
+      name: "Scribe's Abacus",
+      desc: "+1 Bonus DMG per 12 Run Shards currently held (cap +18).",
+      awakeDesc: "+1 Bonus DMG per 8 Run Shards currently held (cap +24).",
+      rarity: "rare",
+      tag: "syntax",
+      icon: "abacus"
+    },
+    imperial_edict: {
+      id: "imperial_edict",
+      name: "Imperial Edict",
+      desc: "Alternating stances stacks +0.35x DMG per swap (up to +1.05x) & +1 extra Combo.",
+      awakeDesc: "Alternating stances stacks +0.45x DMG per swap (up to +1.35x) & +1 extra Combo.",
+      rarity: "mythic",
+      tag: "syntax",
+      icon: "crown"
+    },
+
+    // ---- Memory (7) ----
+    radical_scout: {
+      id: "radical_scout",
+      name: "Radical Scout",
+      desc: "Shows Hanzi radical components pre-answer during combat.",
+      awakeDesc: "Shows Hanzi radical components pre-answer & deals +6 Insight DMG on radical words.",
+      rarity: "common",
+      tag: "memory",
+      icon: "eye"
+    },
+    pinyin_lantern: {
+      id: "pinyin_lantern",
+      name: "Pinyin Lantern",
+      desc: "2x per floor, peek at Pinyin on Blind/HSK 3 prompts (muted on A5).",
+      awakeDesc: "3x per floor, peek at Pinyin on Blind/HSK 3 prompts (muted on A5).",
+      rarity: "common",
+      tag: "memory",
+      icon: "lantern"
+    },
+    srs_surge: {
+      id: "srs_surge",
+      name: "SRS Surge",
+      desc: "+5 bonus DMG whenever striking a due SM-2 review word.",
+      awakeDesc: "+10 bonus DMG on due SM-2 words & heals +1 HP every 4 due hits.",
+      rarity: "common",
+      tag: "memory",
+      icon: "sparkle"
+    },
+    combo_drain: {
+      id: "combo_drain",
+      name: "Combo Drain",
+      desc: "Every 5-hit combo streak restores +1 HP.",
+      awakeDesc: "Every 4-hit combo streak restores +1 HP.",
+      rarity: "rare",
+      tag: "memory",
+      icon: "flame"
     },
     clean_room: {
       id: "clean_room",
       name: "Clean Room",
       desc: "Clearing any combat room with 0 misses awards +12 Shards.",
+      awakeDesc: "0-miss combat rooms award +20 Shards & start the next combat room with +1 Shield.",
+      rarity: "common",
+      tag: "memory",
       icon: "trophy"
+    },
+    echo_mirror: {
+      id: "echo_mirror",
+      name: "Echo Mirror",
+      desc: "Echo words return 1 turn sooner, deal +65% Echo Crit & drop +4 Shards on solve.",
+      awakeDesc: "Echo words return 1 turn sooner, deal +90% Echo Crit & drop +4 Shards on solve.",
+      rarity: "rare",
+      tag: "memory",
+      icon: "mirror"
+    },
+    phoenix_scroll: {
+      id: "phoenix_scroll",
+      name: "Phoenix Scroll",
+      desc: "Adds 1-tap Go Blind gamble on Cloze/Meaning (+55% DMG · +8 Shards on hit).",
+      awakeDesc: "Adds 1-tap Go Blind gamble on Cloze/Meaning (+75% DMG · +12 Shards on hit).",
+      rarity: "mythic",
+      tag: "memory",
+      icon: "flame"
     }
   };
 
-  var DRAFTABLE_RELIC_IDS = [
-    "contour_echo", "radical_scout", "first_stroke_ghost", "hanko_bastion",
-    "combo_drain", "pinyin_lantern", "sentence_crit", "sandhi_compass",
-    "srs_surge", "second_brush", "clean_room", "tone_echo", "ink_shield", "clause_cue"
+  var DRAFTABLE_RELIC_IDS = Object.keys(RELICS);
+
+  var RELIC_TAG_LABELS = {
+    ear: "Ear",
+    brush: "Brush",
+    syntax: "Syntax",
+    memory: "Memory"
+  };
+
+  var SYNERGY_DEFS = {
+    ear: {
+      tag: "ear",
+      name: "Storm Resonance",
+      icon: "ear",
+      req: 2,
+      desc: "Perfect Parries add +2 total Combo & deal +8 Resonance DMG."
+    },
+    brush: {
+      tag: "brush",
+      name: "Iron Calligraphy",
+      icon: "brush",
+      req: 2,
+      desc: "Start every combat room with +1 Shield & unlock Brush Finisher 1 Combo sooner (min 2)."
+    },
+    syntax: {
+      tag: "syntax",
+      name: "Golden Grammar",
+      icon: "scroll",
+      req: 2,
+      desc: "Sentence Forge strikes apply Exposed (+35% next hit & shatters 1 Armor)."
+    },
+    memory: {
+      tag: "memory",
+      name: "Deep Recall",
+      icon: "sparkle",
+      req: 2,
+      desc: "Every Echo or Due SM-2 hit drops +4 Shards & chips 1 Enemy Armor."
+    }
+  };
+
+  var DAILY_MUTATORS = [
+    {
+      id: "twin_relics",
+      name: "Twin Relics",
+      desc: "Start with 2 random Rare Relics (+1 Relic Slot); enemies +15% HP.",
+      icon: "gem"
+    },
+    {
+      id: "glass_duel",
+      name: "Glass Duel",
+      desc: "All hits deal +40% DMG, but you start with -1 Max HP.",
+      icon: "bolt"
+    },
+    {
+      id: "gold_abacus",
+      name: "Gold Abacus",
+      desc: "Start with 60 Shards + Scribe's Abacus equipped!",
+      icon: "abacus"
+    },
+    {
+      id: "blind_mastery",
+      name: "Blind Mastery",
+      desc: "Blind Hanzi active from Floor 1; 2x Ink Shards!",
+      icon: "eyeOff"
+    },
+    {
+      id: "rapid_ear",
+      name: "Rapid Ear",
+      desc: "Fast 0.85x Parry window; Echoes return every turn & +50% Echo DMG!",
+      icon: "ear"
+    },
+    {
+      id: "brush_artisan",
+      name: "Brush Artisan",
+      desc: "Finisher unlocks every 2 combo; +10% Canvas Boss DMG!",
+      icon: "brush"
+    },
+    {
+      id: "boss_gauntlet",
+      name: "Boss Gauntlet",
+      desc: "F3 & F5 are guaranteed Elites; +50% Shards & guaranteed Rare/Mythic drafts!",
+      icon: "crown"
+    }
   ];
+
+  function getLocalDateKey(dateObj) {
+    var d = dateObj instanceof Date ? dateObj : new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function hashString32(str) {
+    var s = String(str || "");
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function getDailyMutator(dateStr) {
+    var key = typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+      ? dateStr
+      : getLocalDateKey();
+    var parts = key.split("-");
+    var utcDays = Math.floor(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])) / 86400000);
+    var idx = ((utcDays % DAILY_MUTATORS.length) + DAILY_MUTATORS.length) % DAILY_MUTATORS.length;
+    var mut = DAILY_MUTATORS[idx];
+    return {
+      date: key,
+      seed: hashString32("nihao_daily_" + key),
+      id: mut.id,
+      name: mut.name,
+      desc: mut.desc,
+      icon: mut.icon
+    };
+  }
+
+  function getActiveSynergies(runOrRelics) {
+    var list = Array.isArray(runOrRelics)
+      ? runOrRelics
+      : (runOrRelics && Array.isArray(runOrRelics.relics) ? runOrRelics.relics : []);
+    var counts = { ear: 0, brush: 0, syntax: 0, memory: 0 };
+    var seen = Object.create(null);
+    for (var i = 0; i < list.length; i++) {
+      var id = list[i];
+      if (!id || seen[id]) continue;
+      seen[id] = true;
+      var r = RELICS[id];
+      if (r && r.tag && Object.prototype.hasOwnProperty.call(counts, r.tag)) {
+        counts[r.tag] += 1;
+      }
+    }
+    var active = [];
+    var order = ["ear", "brush", "syntax", "memory"];
+    for (var k = 0; k < order.length; k++) {
+      var tag = order[k];
+      var def = SYNERGY_DEFS[tag];
+      if (counts[tag] >= def.req) {
+        active.push({
+          tag: tag,
+          name: def.name,
+          icon: def.icon,
+          count: counts[tag],
+          desc: def.desc
+        });
+      }
+    }
+    return active;
+  }
 
   var PACTS = [
     {
@@ -529,7 +816,13 @@
     stop: '<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>',
     refresh: '<svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>',
     arrowRight: '<svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>',
-    flag: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>'
+    flag: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>',
+    bell: '<svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>',
+    pitchfork: '<svg class="ico" viewBox="0 0 24 24"><path d="M8 3v8a4 4 0 0 0 8 0V3"></path><line x1="12" y1="15" x2="12" y2="21"></line><line x1="9" y1="21" x2="15" y2="21"></line></svg>',
+    abacus: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="3" y1="15" x2="21" y2="15"></line><circle cx="8" cy="10" r="1.5"></circle><circle cx="15" cy="10" r="1.5"></circle><circle cx="11" cy="15" r="1.5"></circle></svg>',
+    mirror: '<svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="10" rx="6" ry="7"></ellipse><line x1="12" y1="17" x2="12" y2="21"></line><line x1="8" y1="21" x2="16" y2="21"></line><path d="M9.5 7.5l3-2"></path></svg>',
+    calendar: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+    infinity: '<svg class="ico" viewBox="0 0 24 24"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"></path></svg>'
   };
 
   function ico(name) {
@@ -967,17 +1260,23 @@
   }
 
   /**
-   * Generates a 6-floor branching DAG: 1 -> 2 -> 3 -> 2 -> 2 -> 1 (10 nodes, 6 visited).
+   * Generates a 6-floor branching DAG: 1 -> 2 -> 3 -> 2 -> 2 -> 1 (11 nodes, 6 visited).
    */
-  function generateRunMap(seed, level) {
+  function generateRunMap(seed, level, opts) {
     var rng = createRng(seed);
     var lv = normalizeLevel(level);
+    var dailyMutId = opts && opts.dailyMutatorId ? opts.dailyMutatorId : null;
+    var isBossGauntlet = dailyMutId === "boss_gauntlet";
 
     var f2Types = rng() < 0.5 ? ["combat", "story"] : ["story", "combat"];
     var f3EventType = rng() < 0.65 ? "pact" : "story";
-    var f3Types = shuffle(["elite_forge", "ambush", f3EventType], rng);
+    var f3Types = isBossGauntlet
+      ? shuffle(["elite_forge", "elite", "elite_forge"], rng)
+      : shuffle(["elite_forge", "ambush", f3EventType], rng);
     var f4Types = rng() < 0.5 ? ["shrine", "shop"] : ["shop", "shrine"];
-    var f5Types = rng() < 0.5 ? ["elite", "combat"] : ["combat", "elite"];
+    var f5Types = isBossGauntlet
+      ? ["elite", "elite"]
+      : (rng() < 0.5 ? ["elite", "combat"] : ["combat", "elite"]);
 
     var bossInfo = REALM_META[lv].boss;
 
@@ -988,7 +1287,7 @@
       if (type === "elite_forge") return { title: "Sentence Forge", sub: "Elite · High Shards", icon: "scroll" };
       if (type === "ambush") return { title: "Tone Ambush", sub: "Ear Parry · Relic", icon: "ear" };
       if (type === "pact") return { title: "Pact Shrine", sub: "Risk & Reward", icon: "pact" };
-      if (type === "shrine") return { title: "Study Shrine", sub: "Heal or Sharpen", icon: "shrine" };
+      if (type === "shrine") return { title: "Study Shrine", sub: "Heal, Sharpen or Awaken", icon: "shrine" };
       if (type === "shop") return { title: "Ink Peddler", sub: "Spend Shards", icon: "shop" };
       if (type === "elite") return { title: "Elite Guard", sub: "Hard · +35 Shards", icon: "flame" };
       if (type === "boss") return { title: bossInfo.name, sub: "Realm Boss", icon: "crown" };
@@ -1041,6 +1340,80 @@
     };
   }
 
+  /**
+   * Generates a 3-floor Endless Deep Descent loop (Floors 7-9, 10-12, ...):
+   * Combat/Elite -> Shrine/Peddler/Story -> Scaled Cycling Realm Boss (+22% HP / cycle).
+   */
+  function generateEndlessMap(seed, level, cycle) {
+    var cyc = Math.max(1, Math.floor(Number(cycle) || 1));
+    var lv = normalizeLevel(level);
+    var rng = createRng(((Number(seed) || 1337) ^ (cyc * 2654435761)) >>> 0);
+    var startFloor = 6 + (cyc - 1) * 3 + 1;
+    var bossLevel = ((lv - 1 + cyc) % 3) + 1;
+    var bossInfo = REALM_META[bossLevel].boss;
+
+    var f1Types = rng() < 0.5 ? ["combat", "elite"] : ["elite_forge", "ambush"];
+    var f2Types = shuffle(["shrine", "shop", "story"], rng);
+
+    function eLabel(type) {
+      if (type === "combat") return { title: "Deep Encounter", sub: "Endless Combat · Relic", icon: "sword" };
+      if (type === "elite") return { title: "Deep Elite", sub: "High Shards · Rare+ Draft", icon: "flame" };
+      if (type === "elite_forge") return { title: "Deep Forge", sub: "Elite · High Shards", icon: "scroll" };
+      if (type === "ambush") return { title: "Tone Ambush", sub: "Ear Parry · Relic", icon: "ear" };
+      if (type === "shrine") return { title: "Study Shrine", sub: "Heal, Sharpen or Awaken", icon: "shrine" };
+      if (type === "shop") return { title: "Ink Peddler", sub: "Mystery Chest & Awaken", icon: "shop" };
+      if (type === "story") return { title: "Dialogue", sub: "Branching Story", icon: "chat" };
+      return { title: bossInfo.name, sub: "Endless Boss · Cycle " + cyc, icon: "crown" };
+    }
+
+    function mk(id, floor, col, x, y, type, next, extra) {
+      var m = eLabel(type);
+      var node = {
+        id: id,
+        floor: floor,
+        col: col,
+        x: x,
+        y: y,
+        type: type,
+        title: m.title,
+        sub: m.sub,
+        icon: m.icon,
+        next: next.slice(),
+        cleared: false
+      };
+      if (extra && extra.bossLevel) node.bossLevel = extra.bossLevel;
+      return node;
+    }
+
+    var p = "e" + cyc + "_";
+    var nodes = [
+      mk(p + "a0", startFloor, 0, 29, 18, f1Types[0], [p + "b0", p + "b1"]),
+      mk(p + "a1", startFloor, 1, 71, 18, f1Types[1], [p + "b1", p + "b2"]),
+      mk(p + "b0", startFloor + 1, 0, 18, 52, f2Types[0], [p + "boss"]),
+      mk(p + "b1", startFloor + 1, 1, 50, 52, f2Types[1], [p + "boss"]),
+      mk(p + "b2", startFloor + 1, 2, 82, 52, f2Types[2], [p + "boss"]),
+      mk(p + "boss", startFloor + 2, 0, 50, 84, "boss", [], { bossLevel: bossLevel })
+    ];
+
+    return {
+      isEndless: true,
+      cycle: cyc,
+      startFloor: startFloor,
+      bossLevel: bossLevel,
+      nodes: nodes,
+      edges: (function () {
+        var list = [];
+        for (var i = 0; i < nodes.length; i++) {
+          var n = nodes[i];
+          for (var j = 0; j < n.next.length; j++) {
+            list.push({ from: n.id, to: n.next[j] });
+          }
+        }
+        return list;
+      })()
+    };
+  }
+
   function calcHankoPower(hankoCount) {
     var count = Math.max(0, Math.floor(Number(hankoCount) || 0));
     var cappedBonus = Math.min(4, Math.floor(count / 10));
@@ -1053,36 +1426,71 @@
   }
 
   /**
-   * Pure damage calculator for combat strikes (Balatro additive crit stacking capped at 2.75x).
+   * Pure damage calculator for combat strikes (Balatro additive crit stacking capped at 2.75x, or 3.0x with Mythic/Synergy/Exposed).
    */
   function calcCombatDamage(params) {
     var moveType = params.moveType || "cloze";
     var stance = params.stance || null;
     var relics = params.relics || [];
+    var awakenedRelics = params.awakenedRelics || [];
     var pacts = params.pacts || [];
     var combo = Math.max(0, Number(params.combo) || 0);
     var bonusDmg = Math.max(0, Number(params.bonusDmg) || 0);
     var isDue = !!params.isDue;
     var isEcho = !!params.isEcho;
     var isBoss = !!params.isBoss;
+    var isElite = !!params.isElite;
     var enemyArmor = Math.max(0, Number(params.enemyArmor) || 0);
+    var enemyExposed = !!params.enemyExposed;
     var isPerfectParry = !!params.isPerfectParry;
+    var parryElapsedMs = typeof params.parryElapsedMs === "number" ? params.parryElapsedMs : null;
+    var isSandhi = !!params.isSandhi;
+    var isEchoRetry = !!params.isEchoRetry;
     var canvasScore = typeof params.canvasScore === "number" ? params.canvasScore : null;
+    var shield = Math.max(0, Number(params.shield) || 0);
+    var shards = Math.max(0, Number(params.shards) || 0);
+    var riposteCharge = Math.max(0, Number(params.riposteCharge) || 0);
+    var blindGamble = !!params.blindGamble;
+    var firstTryForge = !!params.firstTryForge;
+    var hasRadicalIntel = !!params.hasRadicalIntel;
+    var hankoWordReady = !!params.hankoWordReady;
+    var dailyMutatorId = params.dailyMutatorId || null;
 
     var hasRelic = function (id) { return relics.indexOf(id) !== -1; };
+    var isAwake = function (id) { return hasRelic(id) && awakenedRelics.indexOf(id) !== -1; };
     var hasPact = function (id) { return pacts.indexOf(id) !== -1; };
+    var activeSyns = getActiveSynergies(relics);
+    var hasSyn = function (tag) {
+      for (var s = 0; s < activeSyns.length; s++) {
+        if (activeSyns[s].tag === tag) return true;
+      }
+      return false;
+    };
+    var hasMythic = false;
+    for (var ri = 0; ri < relics.length; ri++) {
+      if (RELICS[relics[ri]] && RELICS[relics[ri]].rarity === "mythic") {
+        hasMythic = true;
+        break;
+      }
+    }
 
     var baseDmg = 18;
     var mult = 1.0;
     var armorFlat = 0;
+    var flatBonus = bonusDmg;
     var isCrit = false;
     var isGraze = false;
     var armorBroken = false;
     var armorChipped = false;
+    var armorPiercing = false;
+    var riposteConsumed = false;
+    var hankoSlamTriggered = false;
+    var cicadaTriggered = false;
+    var doubleStrikeDmg = 0;
     var tags = [];
 
     if (moveType === "tone_parry") {
-      baseDmg = 16 + (hasRelic("tone_echo") ? 4 : 0);
+      baseDmg = 16 + (hasRelic("tone_echo") ? (isAwake("tone_echo") ? 8 : 4) : 0);
       if (stance === "guard") {
         baseDmg = Math.round(baseDmg * 0.8);
       }
@@ -1090,6 +1498,24 @@
         mult += 0.25;
         isCrit = true;
         tags.push("PARRY");
+        if (hasRelic("resonance_bell")) {
+          mult += 0.5;
+          armorPiercing = true;
+          tags.push("RIPOSTE +50%");
+        }
+        if (hasSyn("ear")) {
+          flatBonus += 8;
+          tags.push("RESONANCE +8");
+        }
+      }
+      if (isEchoRetry && isAwake("contour_echo")) {
+        mult += 0.25;
+        tags.push("ECHO RETRY +25%");
+      }
+      if (isSandhi && isAwake("sandhi_compass")) {
+        flatBonus += 8;
+        if (enemyArmor > 0) armorChipped = true;
+        tags.push("SANDHI +8");
       }
     } else if (moveType === "sentence_forge") {
       baseDmg = stance === "break" ? Math.round(18 * 1.7) : 26;
@@ -1098,15 +1524,20 @@
         armorBroken = true;
         tags.push("ARMOR BREAK");
       }
-      if (hasRelic("clause_cue") && combo >= 3) {
+      if (firstTryForge && hasRelic("bamboo_slip")) {
+        if (enemyArmor > 0) armorBroken = true;
+        tags.push("BAMBOO SLIP");
+      }
+      var clauseNeed = isAwake("clause_cue") ? 2 : 3;
+      if (hasRelic("clause_cue") && combo >= clauseNeed) {
         mult += 0.65;
         isCrit = true;
         tags.push("CLAUSE +65%");
       }
-      if (hasRelic("sentence_crit") && isBoss) {
+      if (hasRelic("sentence_crit") && (isBoss || (isElite && isAwake("sentence_crit")))) {
         mult += 0.75;
         isCrit = true;
-        tags.push("BOSS +75%");
+        tags.push(isBoss ? "BOSS +75%" : "ELITE +75%");
       }
     } else if (moveType === "brush_finisher") {
       var effScore = canvasScore == null ? 0 : canvasScore;
@@ -1130,6 +1561,14 @@
         isCrit = true;
         tags.push("UNGUIDED +75%");
       }
+      if (!isGraze && isAwake("first_stroke_ghost")) {
+        flatBonus += 6;
+        tags.push("GHOST +6");
+      }
+      if (!isGraze && isBoss && dailyMutatorId === "brush_artisan") {
+        mult += 0.10;
+        tags.push("ARTISAN +10%");
+      }
     } else {
       baseDmg = 18;
       if (stance === "break") {
@@ -1147,29 +1586,128 @@
         tags.push("FOCUS +15%");
       }
       if (isEcho) {
+        if (hasRelic("echo_mirror")) {
+          var emBonus = isAwake("echo_mirror") ? 0.90 : 0.65;
+          mult += emBonus;
+          isCrit = true;
+          tags.push("ECHO +" + Math.round(emBonus * 100) + "%");
+        } else {
+          mult += 0.35;
+          tags.push("ECHO +35%");
+        }
+        if (dailyMutatorId === "rapid_ear") {
+          mult += 0.50;
+          isCrit = true;
+          tags.push("RAPID ECHO +50%");
+        }
+      }
+      if (hasRelic("glass_inkstone") && (stance === "strike" || stance === "break")) {
+        var glassAdd = isAwake("glass_inkstone") ? 0.65 : 0.45;
+        mult += glassAdd;
+        isCrit = true;
+        tags.push("GLASS +" + Math.round(glassAdd * 100) + "%");
+      }
+      if (hasRelic("imperial_edict")) {
+        var rawFlow = typeof params.edictFlow === "number" ? params.edictFlow : 0;
+        if (rawFlow <= 0 && params.lastStance && stance && stance !== params.lastStance) {
+          rawFlow = 1;
+        }
+        var flowStacks = Math.max(0, Math.min(3, Math.floor(rawFlow)));
+        if (flowStacks > 0) {
+          var perSwap = isAwake("imperial_edict") ? 0.45 : 0.35;
+          var maxFlow = isAwake("imperial_edict") ? 1.35 : 1.05;
+          var flowAdd = Math.min(maxFlow, +(flowStacks * perSwap).toFixed(4));
+          mult += flowAdd;
+          isCrit = true;
+          tags.push("EDICT +" + Math.round(flowAdd * 100) + "%");
+        }
+      }
+      if (blindGamble && hasRelic("phoenix_scroll")) {
+        var phAdd = isAwake("phoenix_scroll") ? 0.75 : 0.55;
+        mult += phAdd;
+        isCrit = true;
+        tags.push("PHOENIX +" + Math.round(phAdd * 100) + "%");
+      }
+      if (enemyExposed) {
         mult += 0.35;
-        tags.push("ECHO +35%");
+        isCrit = true;
+        if (enemyArmor > 0) armorChipped = true;
+        tags.push("EXPOSED +35%");
+      }
+      if (dailyMutatorId === "glass_duel") {
+        mult += 0.40;
+        tags.push("GLASS DUEL +40%");
+      }
+      if (hasSyn("memory") && (isEcho || isDue) && enemyArmor > 0) {
+        armorChipped = true;
       }
     }
 
-    var cappedMult = isGraze ? 0.5 : Math.min(2.75, +mult.toFixed(4));
-    var flatBonus = bonusDmg + armorFlat;
+    var maxMultCap = (hasMythic || enemyExposed || activeSyns.length > 0) ? 3.0 : 2.75;
+    var cappedMult = isGraze ? 0.5 : Math.min(maxMultCap, +mult.toFixed(4));
+    flatBonus += armorFlat;
+
     if (isDue && hasRelic("srs_surge")) {
-      flatBonus += 5;
-      tags.push("SRS +5");
+      var srsAdd = isAwake("srs_surge") ? 10 : 5;
+      flatBonus += srsAdd;
+      tags.push("SRS +" + srsAdd);
     }
     if (combo > 1 && !isGraze) {
       flatBonus += Math.min(10, (combo - 1) * 2);
     }
+    if (!isGraze && hasRelic("cinnabar_stamp") && shield > 0) {
+      var bashPer = isAwake("cinnabar_stamp") ? 8 : 5;
+      var bashDmg = shield * bashPer;
+      flatBonus += bashDmg;
+      tags.push("SHIELD BASH +" + bashDmg);
+    }
+    if (!isGraze && hasRelic("scribes_abacus")) {
+      var abStep = isAwake("scribes_abacus") ? 8 : 12;
+      var abCap = isAwake("scribes_abacus") ? 24 : 18;
+      var abBonus = Math.min(abCap, Math.floor(shards / abStep));
+      if (abBonus > 0) {
+        flatBonus += abBonus;
+        tags.push("ABACUS +" + abBonus);
+      }
+    }
+    if (!isGraze && riposteCharge > 0) {
+      var ripDmg = isAwake("resonance_bell") ? 16 : 10;
+      flatBonus += ripDmg;
+      riposteConsumed = true;
+      tags.push("RIPOSTE +" + ripDmg);
+    }
+    if (!isGraze && isAwake("radical_scout") && hasRadicalIntel) {
+      flatBonus += 6;
+      tags.push("INSIGHT +6");
+    }
+    if (!isGraze && isAwake("hanko_bastion") && hankoWordReady && shield >= MAX_SHIELD) {
+      flatBonus += 14;
+      hankoSlamTriggered = true;
+      tags.push("SHIELD SLAM +14");
+    }
 
     var dmg = Math.round(baseDmg * cappedMult) + flatBonus;
 
-    if (enemyArmor > 0 && !armorBroken) {
+    if (enemyArmor > 0 && !armorBroken && !armorPiercing) {
       dmg = Math.max(6, Math.round(dmg * 0.6));
       if (isCrit || isPerfectParry) {
         armorChipped = true;
       }
       tags.push("ARMORED");
+    } else if (enemyArmor > 0 && armorPiercing) {
+      tags.push("PIERCE");
+    }
+
+    if (moveType === "tone_parry" && hasRelic("cicada_pitchfork") && parryElapsedMs !== null && parryElapsedMs >= 0) {
+      var cicadaWin = isAwake("cicada_pitchfork") ? 1850 : 1500;
+      if (parryElapsedMs < cicadaWin) {
+        var echoRate = isAwake("cicada_pitchfork") ? 0.65 : 0.50;
+        doubleStrikeDmg = Math.max(1, Math.round(dmg * echoRate));
+        dmg += doubleStrikeDmg;
+        cicadaTriggered = true;
+        isCrit = true;
+        tags.push(isAwake("cicada_pitchfork") ? "DOUBLE STRIKE +65%" : "DOUBLE STRIKE +50%");
+      }
     }
 
     return {
@@ -1178,6 +1716,11 @@
       isCrit: isCrit,
       armorBroken: armorBroken,
       armorChipped: armorChipped,
+      armorPiercing: armorPiercing,
+      riposteConsumed: riposteConsumed,
+      hankoSlamTriggered: hankoSlamTriggered,
+      cicadaTriggered: cicadaTriggered,
+      doubleStrikeDmg: doubleStrikeDmg,
       tags: tags
     };
   }
@@ -1188,11 +1731,14 @@
       shards: 0,
       upgrades: { maxHp: 0, relicSlots: 0, rerolls: 0 },
       realms: {
-        "1": { clears: 0, bestAsc: -1, a5Cleared: false },
-        "2": { clears: 0, bestAsc: -1, a5Cleared: false },
-        "3": { clears: 0, bestAsc: -1, a5Cleared: false }
+        "1": { clears: 0, bestAsc: -1, a5Cleared: false, bestEndless: 0 },
+        "2": { clears: 0, bestAsc: -1, a5Cleared: false, bestEndless: 0 },
+        "3": { clears: 0, bestAsc: -1, a5Cleared: false, bestEndless: 0 }
       },
       storiesDone: [],
+      discoveredRelics: [],
+      wonRelics: [],
+      dailyClearedDay: "",
       totalRuns: 0
     };
   }
@@ -1209,6 +1755,7 @@
     if (!raw || typeof raw !== "object") return base;
     base.shards = Math.max(0, Math.floor(Number(raw.shards) || 0));
     base.totalRuns = Math.max(0, Math.floor(Number(raw.totalRuns) || 0));
+    base.dailyClearedDay = typeof raw.dailyClearedDay === "string" ? raw.dailyClearedDay : "";
     if (raw.upgrades && typeof raw.upgrades === "object") {
       base.upgrades.maxHp = Math.max(0, Math.min(2, Math.floor(Number(raw.upgrades.maxHp) || 0)));
       base.upgrades.relicSlots = Math.max(0, Math.min(3, Math.floor(Number(raw.upgrades.relicSlots) || 0)));
@@ -1221,20 +1768,26 @@
           base.realms[k] = {
             clears: Math.max(0, Math.floor(Number(r.clears) || 0)),
             bestAsc: Math.max(-1, Math.min(5, Math.floor(Number(r.bestAsc != null ? r.bestAsc : -1)))),
-            a5Cleared: !!r.a5Cleared
+            a5Cleared: !!r.a5Cleared,
+            bestEndless: Math.max(0, Math.floor(Number(r.bestEndless) || 0))
           };
         }
       });
     }
-    if (Array.isArray(raw.storiesDone)) {
+    function dedupeIds(arr, onlyValidRelics) {
+      if (!Array.isArray(arr)) return [];
       var seen = Object.create(null);
-      base.storiesDone = raw.storiesDone.filter(function (id) {
+      return arr.filter(function (id) {
         var s = String(id || "");
         if (!s || seen[s]) return false;
+        if (onlyValidRelics && !RELICS[s]) return false;
         seen[s] = true;
         return true;
       });
     }
+    base.storiesDone = dedupeIds(raw.storiesDone, false);
+    base.discoveredRelics = dedupeIds(raw.discoveredRelics, true);
+    base.wonRelics = dedupeIds(raw.wonRelics, true);
     return base;
   }
 
@@ -1253,6 +1806,7 @@
   // Export pure helpers for unit verification & diagnostics
   window.NIHAO_ROGUELIKE_ENGINE = {
     generateRunMap: generateRunMap,
+    generateEndlessMap: generateEndlessMap,
     segmentSentenceChunks: segmentSentenceChunks,
     tokenizeChinese: tokenizeChinese,
     calcCombatDamage: calcCombatDamage,
@@ -1260,10 +1814,15 @@
     pickSmartDistractors: pickSmartDistractors,
     areSynonyms: areSynonyms,
     rollEnemyNextIntent: rollEnemyNextIntent,
+    getActiveSynergies: getActiveSynergies,
+    getDailyMutator: getDailyMutator,
+    getLocalDateKey: getLocalDateKey,
     MAX_SHIELD: MAX_SHIELD,
     STANCES: STANCES,
     ENEMY_CRESTS: ENEMY_CRESTS,
     SYNONYM_GROUPS: SYNONYM_GROUPS,
+    SYNERGY_DEFS: SYNERGY_DEFS,
+    DAILY_MUTATORS: DAILY_MUTATORS,
     RELICS: RELICS,
     PACTS: PACTS,
     ASCENSIONS: ASCENSIONS
@@ -1546,6 +2105,12 @@
         turnDelay = Math.max(1, Number(turnDelayOrSource) || 2);
         if (maybeSource) source = maybeSource;
       }
+      if (hasRelic(run, "echo_mirror")) {
+        turnDelay = Math.max(1, turnDelay - 1);
+      }
+      if (run.dailyMutatorId === "rapid_ear") {
+        turnDelay = 1;
+      }
       var dueAt = (run.totalTurns || 0) + turnDelay;
       for (var i = 0; i < run.echoQueue.length; i++) {
         if (run.echoQueue[i].hanzi === hanzi) {
@@ -1720,7 +2285,8 @@
     var lobbyUi = {
       selectedStyle: "listener",
       selectedAscByLevel: { 1: 0, 2: 0, 3: 0 },
-      shrineOpen: false
+      shrineOpen: false,
+      dailyMode: false
     };
 
     var activeTimers = new Set();
@@ -1730,6 +2296,7 @@
     var lastCombatFloatText = null;
     var activeCanvasCleanup = null;
     var isArchiveOpen = false;
+    var isRelicCodexOpen = false;
     var isConfirmSheetOpen = false;
 
     function setSafeTimeout(fn, ms) {
@@ -1789,6 +2356,17 @@
     function ensureRunSchema(run) {
       if (!run || typeof run !== "object") return run;
       if (!Array.isArray(run.echoQueue)) run.echoQueue = [];
+      if (!Array.isArray(run.awakenedRelics)) run.awakenedRelics = [];
+      if (!Array.isArray(run.relics)) run.relics = [];
+      if (!Array.isArray(run.pacts)) run.pacts = [];
+      if (typeof run.endlessCycle !== "number") run.endlessCycle = 0;
+      if (run.dailyMutatorId === undefined) run.dailyMutatorId = null;
+      run.isDaily = !!run.isDaily;
+      if (run.dailyDate === undefined) run.dailyDate = null;
+      run.victoryBanked = !!run.victoryBanked;
+      if (typeof run.shardsAlreadyBanked !== "number") run.shardsAlreadyBanked = 0;
+      run.pendingCleanShield = !!run.pendingCleanShield;
+      if (typeof run.srsDueHits !== "number") run.srsDueHits = 0;
       if (typeof run.totalTurns !== "number") {
         run.totalTurns = run.combat ? (Number(run.combat.turn) || 0) : 0;
       }
@@ -1822,10 +2400,18 @@
       }
       if (run.combat) {
         if (typeof run.combat.nextFinisherAt !== "number") {
-          run.combat.nextFinisherAt = hasRelic(run, "ink_shield") ? 2 : 3;
+          run.combat.nextFinisherAt = getFinisherStep(run);
+        }
+        if (typeof run.combat.edictFlow !== "number") run.combat.edictFlow = 0;
+        if (run.combat.lastStance === undefined) run.combat.lastStance = null;
+        if (typeof run.combat.riposteCharge !== "number") run.combat.riposteCharge = 0;
+        run.combat.blindGamble = !!run.combat.blindGamble;
+        if (typeof run.combat.contourEchoCount !== "number") {
+          run.combat.contourEchoCount = run.combat.contourEchoUsed ? 1 : 0;
         }
       }
       if (run.combat && run.combat.enemy) {
+        run.combat.enemy.exposed = !!run.combat.enemy.exposed;
         if (!run.combat.enemy.nextIntent) {
           run.combat.enemy.nextIntent = rollEnemyNextIntent(run, run.combat);
           run.combat.enemy.intent = run.combat.enemy.nextIntent.label;
@@ -1893,12 +2479,64 @@
       return !!(run && Array.isArray(run.relics) && run.relics.indexOf(id) !== -1);
     }
 
+    function isAwakened(run, id) {
+      return !!(run && hasRelic(run, id) && Array.isArray(run.awakenedRelics) && run.awakenedRelics.indexOf(id) !== -1);
+    }
+
+    function awakenRelic(run, id) {
+      if (!run || !RELICS[id] || !hasRelic(run, id)) return false;
+      if (!Array.isArray(run.awakenedRelics)) run.awakenedRelics = [];
+      if (run.awakenedRelics.indexOf(id) !== -1) return false;
+      run.awakenedRelics.push(id);
+      return true;
+    }
+
+    function recordDiscoveredRelic(id, skipSave) {
+      if (!id || !RELICS[id]) return;
+      if (!Array.isArray(meta.discoveredRelics)) meta.discoveredRelics = [];
+      if (meta.discoveredRelics.indexOf(id) === -1) {
+        meta.discoveredRelics.push(id);
+        if (!skipSave) saveMeta();
+      }
+    }
+
+    function recordWonRelics(relicIds) {
+      if (!Array.isArray(relicIds)) return;
+      if (!Array.isArray(meta.wonRelics)) meta.wonRelics = [];
+      for (var i = 0; i < relicIds.length; i++) {
+        var id = relicIds[i];
+        if (!id || !RELICS[id]) continue;
+        recordDiscoveredRelic(id, true);
+        if (meta.wonRelics.indexOf(id) === -1) meta.wonRelics.push(id);
+      }
+    }
+
+    function hasSynergy(run, tag) {
+      if (!run) return false;
+      var syns = getActiveSynergies(run);
+      for (var i = 0; i < syns.length; i++) {
+        if (syns[i].tag === tag) return true;
+      }
+      return false;
+    }
+
+    function getFinisherStep(run) {
+      var base = hasRelic(run, "ink_shield") ? 2 : 3;
+      if (hasSynergy(run, "brush")) base = Math.max(2, base - 1);
+      if (run && run.dailyMutatorId === "brush_artisan") base = Math.min(base, 2);
+      return Math.max(2, base);
+    }
+
+    function getLanternMaxCharges(run) {
+      return isAwakened(run, "pinyin_lantern") ? 3 : 2;
+    }
+
     function hasPact(run, id) {
       return !!(run && Array.isArray(run.pacts) && run.pacts.indexOf(id) !== -1);
     }
 
     function isBlindAlreadyDefault(run) {
-      return !!(run && (run.level >= 3 || run.ascension >= 2));
+      return !!(run && (run.level >= 3 || run.ascension >= 2 || run.dailyMutatorId === "blind_mastery"));
     }
 
     function getPactDisplay(run, pact) {
@@ -1919,6 +2557,8 @@
       var ascCfg = getAscConfig(run.ascension);
       var mult = ascCfg.shardMult || 1.0;
       if (hasPact(run, "blind_hanzi")) mult *= 2;
+      if (run && run.dailyMutatorId === "blind_mastery") mult *= 2;
+      if (run && run.dailyMutatorId === "boss_gauntlet") mult *= 1.5;
       return mult;
     }
 
@@ -1955,11 +2595,29 @@
     }
 
     function getAvailableNodeIds(run) {
-      if (!run || !run.map) return [];
-      if (!run.currentNodeId) return ["f1_0"];
+      if (!run || !run.map || !Array.isArray(run.map.nodes) || !run.map.nodes.length) return [];
+      if (!run.currentNodeId) {
+        var minFloor = Infinity;
+        for (var i = 0; i < run.map.nodes.length; i++) {
+          if (run.map.nodes[i].floor < minFloor) minFloor = run.map.nodes[i].floor;
+        }
+        return run.map.nodes.filter(function (n) { return n.floor === minFloor; }).map(function (n) { return n.id; });
+      }
       var cur = getNodeById(run, run.currentNodeId);
       if (!cur || !cur.cleared) return [];
       return cur.next.slice();
+    }
+
+    function updateEndlessRecord(run, clearedFloor) {
+      if (!run || !(run.endlessCycle > 0)) return;
+      var fl = Math.max(0, Number(clearedFloor) || 0);
+      if (fl < 7) return;
+      var rk = String(run.level);
+      if (!meta.realms[rk]) meta.realms[rk] = { clears: 0, bestAsc: -1, a5Cleared: false, bestEndless: 0 };
+      if (fl > (meta.realms[rk].bestEndless || 0)) {
+        meta.realms[rk].bestEndless = fl;
+        saveMeta();
+      }
     }
 
     // ---------- Start / Complete / Abandon Run ----------
@@ -1974,6 +2632,10 @@
         if (RUN_STYLES[i].id === styleId) { styleObj = RUN_STYLES[i]; break; }
       }
 
+      var isDaily = !!(opts && opts.isDaily);
+      var dailyInfo = isDaily ? getDailyMutator(opts && opts.dailyDate) : null;
+      var dailyMutId = dailyInfo ? dailyInfo.id : null;
+
       var maxHp = getMaxHpForMeta();
       var hankoPower = getHankoPower();
       var startPacts = [];
@@ -1984,22 +2646,58 @@
           }
         }
       }
-      var seed = (Date.now() ^ ((meta.totalRuns + 1) * 2654435761) ^ (targetLv * 9973)) >>> 0;
+      var seed = isDaily
+        ? ((dailyInfo.seed ^ (targetLv * 9973)) >>> 0)
+        : ((Date.now() ^ ((meta.totalRuns + 1) * 2654435761) ^ (targetLv * 9973)) >>> 0);
+      var relicCap = getRelicCapForMeta();
+      var startRelics = [styleObj.starterRelic];
+      var startShards = 0;
+
+      // Apply Daily Seeded Mutator starting modifications
+      if (dailyMutId === "twin_relics") {
+        relicCap += 1;
+        var dailyRng = createRng((seed ^ 0x51f15e) >>> 0);
+        var rarePool = DRAFTABLE_RELIC_IDS.filter(function (id) {
+          return RELICS[id] && RELICS[id].rarity === "rare" && startRelics.indexOf(id) === -1;
+        });
+        var pickedRares = shuffle(rarePool, dailyRng).slice(0, 2);
+        for (var tr = 0; tr < pickedRares.length; tr++) {
+          startRelics.push(pickedRares[tr]);
+        }
+      } else if (dailyMutId === "glass_duel") {
+        maxHp = Math.max(2, maxHp - 1);
+      } else if (dailyMutId === "gold_abacus") {
+        startShards = 60;
+        if (startRelics.indexOf("scribes_abacus") === -1) {
+          startRelics.push("scribes_abacus");
+        }
+      }
+      if (startRelics.length > relicCap) relicCap = startRelics.length;
+
       var run = {
-        id: "run_" + Date.now() + "_" + targetLv,
+        id: (isDaily ? "daily_" + dailyInfo.date + "_" : "run_") + Date.now() + "_" + targetLv,
         level: targetLv,
         ascension: asc,
         style: styleObj.id,
         seed: seed,
+        isDaily: isDaily,
+        dailyDate: dailyInfo ? dailyInfo.date : null,
+        dailyMutatorId: dailyMutId,
+        endlessCycle: 0,
+        victoryBanked: false,
+        shardsAlreadyBanked: 0,
+        pendingCleanShield: false,
+        srsDueHits: 0,
         hp: maxHp,
         maxHp: maxHp,
         shield: hankoPower.startShield,
-        shards: 0,
-        totalShardsEarned: 0,
+        shards: startShards,
+        totalShardsEarned: startShards,
         bonusDmg: hankoPower.bonusDmg,
         hankoPowerAtStart: hankoPower,
-        relics: [styleObj.starterRelic],
-        relicCap: getRelicCapForMeta(),
+        relics: startRelics,
+        awakenedRelics: [],
+        relicCap: relicCap,
         rerollsLeft: getRerollsForMeta(),
         pacts: startPacts,
         secondBrushUsed: false,
@@ -2019,7 +2717,7 @@
           forges: 0,
           finishers: 0
         },
-        map: generateRunMap(seed, targetLv),
+        map: generateRunMap(seed, targetLv, { dailyMutatorId: dailyMutId }),
         currentNodeId: null,
         prevClearedNodeId: null,
         visitedNodeIds: [],
@@ -2034,6 +2732,9 @@
         summary: null
       };
 
+      for (var dr = 0; dr < startRelics.length; dr++) {
+        recordDiscoveredRelic(startRelics[dr], true);
+      }
       meta.totalRuns += 1;
       saveMeta();
       setRun(run, targetLv);
@@ -2048,6 +2749,7 @@
       if (node) {
         node.cleared = true;
         run.prevClearedNodeId = node.id;
+        updateEndlessRecord(run, node.floor);
       }
       run.combat = null;
       run.story = null;
@@ -2066,9 +2768,18 @@
       if (fatalWord && fatalWord.h) recordMissedWord(run, fatalWord);
 
       var earnedTotal = Math.max(run.shards || 0, run.totalShardsEarned || 0);
-      var banked = Math.floor(earnedTotal * 0.5);
-      meta.shards += banked;
-      saveMeta();
+      var banked = 0;
+      if (run.victoryBanked) {
+        var extraEarned = Math.max(0, earnedTotal - (run.shardsAlreadyBanked || 0));
+        banked = Math.floor(extraEarned * 0.5);
+        run.shardsAlreadyBanked = (run.shardsAlreadyBanked || 0) + extraEarned;
+      } else {
+        banked = Math.floor(earnedTotal * 0.5);
+      }
+      if (banked > 0) {
+        meta.shards += banked;
+        saveMeta();
+      }
 
       run.hp = 0;
       run.phase = "defeat";
@@ -2076,6 +2787,8 @@
       run.summary = {
         bankedShards: banked,
         totalShardsEarned: earnedTotal,
+        wasEndless: run.endlessCycle > 0,
+        victoryPreserved: !!run.victoryBanked,
         floorReached: Math.max(1, run.floor || 1),
         accuracy: run.stats.attempts > 0 ? Math.round((run.stats.correct / run.stats.attempts) * 100) : 0
       };
@@ -2098,28 +2811,68 @@
 
       var cleanBonus = 0;
       if (run.combat && run.combat.missesInRoom === 0 && hasRelic(run, "clean_room")) {
-        cleanBonus = addRunShards(run, 12);
+        cleanBonus = addRunShards(run, isAwakened(run, "clean_room") ? 20 : 12);
+        if (isAwakened(run, "clean_room")) run.pendingCleanShield = true;
       }
 
-      var clearBonus = addRunShards(run, 30 + run.ascension * 10);
-      var banked = Math.max(run.shards || 0, run.totalShardsEarned || 0);
-      meta.shards += banked;
-
+      var isEndlessBoss = run.endlessCycle > 0;
+      var clearBonus = addRunShards(run, isEndlessBoss ? (35 + run.endlessCycle * 10) : (30 + run.ascension * 10));
+      var earnedTotal = Math.max(run.shards || 0, run.totalShardsEarned || 0);
       var realmKey = String(run.level);
-      var r = meta.realms[realmKey] || { clears: 0, bestAsc: -1, a5Cleared: false };
-      r.clears += 1;
-      var unlockedNewAsc = run.ascension > r.bestAsc;
-      if (run.ascension > r.bestAsc) r.bestAsc = run.ascension;
+      var r = meta.realms[realmKey] || { clears: 0, bestAsc: -1, a5Cleared: false, bestEndless: 0 };
+
+      var newlyBanked = 0;
+      var unlockedNewAsc = false;
       var earnedCert = false;
-      if (run.ascension === 5 && !r.a5Cleared) {
-        r.a5Cleared = true;
-        earnedCert = true;
+      var dailyBonus = null;
+      var xpGain = 0;
+
+      if (!run.victoryBanked) {
+        newlyBanked = earnedTotal;
+        meta.shards += newlyBanked;
+        run.shardsAlreadyBanked = earnedTotal;
+        run.victoryBanked = true;
+
+        r.clears += 1;
+        unlockedNewAsc = run.ascension > r.bestAsc;
+        if (run.ascension > r.bestAsc) r.bestAsc = run.ascension;
+        if (run.ascension === 5 && !r.a5Cleared) {
+          r.a5Cleared = true;
+          earnedCert = true;
+        }
+
+        xpGain = 35 + run.ascension * 10;
+        if (run.isDaily) {
+          var dKey = run.dailyDate || getLocalDateKey();
+          if (meta.dailyClearedDay !== dKey) {
+            meta.dailyClearedDay = dKey;
+            meta.shards += 40;
+            newlyBanked += 40;
+            xpGain += 35;
+            dailyBonus = { shards: 40, xp: 35, date: dKey };
+          }
+        }
+      } else {
+        newlyBanked = Math.max(0, earnedTotal - (run.shardsAlreadyBanked || 0));
+        meta.shards += newlyBanked;
+        run.shardsAlreadyBanked = earnedTotal;
+        xpGain = 25 + run.endlessCycle * 5;
       }
+
+      if (isEndlessBoss && run.floor >= 7) {
+        r.bestEndless = Math.max(r.bestEndless || 0, run.floor);
+      }
+
       meta.realms[realmKey] = r;
+      recordWonRelics(run.relics);
       saveMeta();
 
-      var xpGain = 35 + run.ascension * 10;
-      safeApi.earnXp(xpGain, "+" + xpGain + " XP · Realm Cleared!", rootEl, "run_clear_" + run.id);
+      safeApi.earnXp(
+        xpGain,
+        "+" + xpGain + " XP · " + (isEndlessBoss ? ("Endless Floor " + run.floor + " Cleared!") : "Realm Cleared!"),
+        rootEl,
+        "run_clear_" + run.id + "_c" + (run.endlessCycle || 0)
+      );
       safeApi.burstConfetti();
       safeApi.haptic("celebrate");
       safeApi.playSfx("win");
@@ -2127,9 +2880,13 @@
       run.phase = "victory";
       run.combat = null;
       run.summary = {
-        bankedShards: banked,
+        bankedShards: newlyBanked,
+        totalBankedRunShards: run.shardsAlreadyBanked,
         clearBonus: clearBonus,
         cleanBonus: cleanBonus,
+        dailyBonus: dailyBonus,
+        isEndlessVictory: isEndlessBoss,
+        floorReached: Math.max(TOTAL_FLOORS, run.floor || TOTAL_FLOORS),
         solvedSentence: (extraInfo && extraInfo.solvedSentence) || null,
         xpGain: xpGain,
         unlockedNewAsc: unlockedNewAsc,
@@ -2138,6 +2895,28 @@
       };
       saveRuns();
       safeApi.refreshBadges();
+      render();
+    }
+
+    function enterEndlessDescent(run) {
+      if (!run) return;
+      pauseTimers();
+      run.endlessCycle = (run.endlessCycle || 0) + 1;
+      // Heal +1 HP cleanly on entering each Endless cycle while preserving Shield, Relics, Awakened+, Pacts, Shards
+      run.hp = Math.min(run.maxHp, Math.max(1, run.hp) + 1);
+      run.map = generateEndlessMap(run.seed, run.level, run.endlessCycle);
+      run.currentNodeId = null;
+      run.prevClearedNodeId = null;
+      run.combat = null;
+      run.draft = null;
+      run.story = null;
+      run.pactRoom = null;
+      run.shrine = null;
+      run.shop = null;
+      run.phase = "map";
+      safeApi.haptic("celebrate");
+      safeApi.showToast("Endless Cycle " + run.endlessCycle + " · Healed +1 HP!");
+      saveRuns();
       render();
     }
 
@@ -2392,13 +3171,17 @@
       var floorScale = 1 + Math.max(0, node.floor - 1) * 0.08;
 
       var toughBlindMult = (hasPact(run, "blind_hanzi") && isBlindAlreadyDefault(run)) ? 1.2 : 1.0;
+      var dailyHpMult = run.dailyMutatorId === "twin_relics" ? 1.15 : 1.0;
+      var endlessMult = run.endlessCycle > 0 ? Math.pow(1.22, run.endlessCycle) : 1.0;
 
       if (node.type === "boss") {
-        var b = REALM_META[lv].boss;
-        var bossHp = Math.round(b.baseHp * ascCfg.bossHpMult * toughBlindMult);
+        var bossLv = node.bossLevel ? normalizeLevel(node.bossLevel) : lv;
+        var b = REALM_META[bossLv].boss;
+        var bossHp = Math.round(b.baseHp * ascCfg.bossHpMult * toughBlindMult * dailyHpMult * endlessMult);
         return {
           id: b.id,
-          name: b.name,
+          bossLevel: bossLv,
+          name: b.name + (run.endlessCycle > 0 ? (" · ∞" + run.endlessCycle) : ""),
           hanzi: b.hanzi,
           art: b.art,
           subtitle: b.subtitle,
@@ -2409,16 +3192,17 @@
           prevHp: bossHp,
           armor: b.armor || 0,
           maxArmor: b.armor || 0,
+          exposed: false,
           phase: 1,
-          maxPhases: lv === 3 ? 3 : 2,
+          maxPhases: bossLv === 3 ? 3 : 2,
           sealActive: false,
           sealChar: null,
           isFinalMandate: false,
           mandateDone: false,
-          intent: lv === 1 ? "Tone Hex · -1 HP" : "Strike · -1 HP",
+          intent: bossLv === 1 ? "Tone Hex · -1 HP" : "Strike · -1 HP",
           nextIntent: null,
           icon: "crown",
-          forceBlind: lv === 3
+          forceBlind: bossLv === 3
         };
       }
 
@@ -2441,7 +3225,7 @@
 
       var tpl = ENEMY_ARCHETYPES[archKey] || ENEMY_ARCHETYPES.tone_mimic;
       var isElite = node.type === "elite" || node.type === "elite_forge";
-      var hpMult = ascCfg.enemyHpMult * floorScale * (isElite ? 1.28 : 1.0) * toughBlindMult;
+      var hpMult = ascCfg.enemyHpMult * floorScale * (isElite ? 1.28 : 1.0) * toughBlindMult * dailyHpMult * endlessMult;
       var maxHp = Math.round(tpl.baseHp * hpMult);
       var armor = tpl.armor || 0;
       if (isElite && armor === 0 && node.type === "elite_forge") armor = 2;
@@ -2459,6 +3243,7 @@
         prevHp: maxHp,
         armor: armor,
         maxArmor: armor,
+        exposed: false,
         phase: 1,
         maxPhases: 1,
         sealActive: false,
@@ -2511,6 +3296,14 @@
       }
 
       // Combat / Skirmish / Ambush / Elite / Boss
+      if (hasSynergy(run, "brush")) {
+        run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+      }
+      if (run.pendingCleanShield) {
+        run.pendingCleanShield = false;
+        run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
+      }
+
       var enemy = spawnEnemyForNode(run, node);
       run.phase = "combat";
       run.combat = {
@@ -2518,15 +3311,20 @@
         enemy: enemy,
         turn: 0,
         combo: 0,
-        nextFinisherAt: hasRelic(run, "ink_shield") ? 2 : 3,
+        nextFinisherAt: getFinisherStep(run),
         missesInRoom: 0,
         contourEchoUsed: false,
+        contourEchoCount: 0,
         hankoBastionWords: Object.create(null),
         lastWordHanzi: "",
         justScouted: false,
         justEnteredPhase2: false,
         pendingScout: false,
         selectedStance: null,
+        lastStance: null,
+        edictFlow: 0,
+        riposteCharge: 0,
+        blindGamble: false,
         prompt: null,
         feedback: null,
         lanternRevealed: false
@@ -2541,6 +3339,7 @@
     function isPromptBlind(run, combat) {
       if (run.ascension >= 2) return true;
       if (run.level >= 2) return true;
+      if (run.dailyMutatorId === "blind_mastery") return true;
       if (hasPact(run, "blind_hanzi")) return true;
       if (combat && combat.enemy && combat.enemy.forceBlind) return true;
       if (combat && combat.enemy && combat.enemy.nextIntent && combat.enemy.nextIntent.forceBlind) return true;
@@ -2552,6 +3351,7 @@
       if (run.ascension >= 5) return true;
       if (run.level >= 3) return true;
       if (run.ascension >= 2) return true;
+      if (run.dailyMutatorId === "blind_mastery") return true;
       if (hasPact(run, "blind_hanzi")) return true;
       if (combat && combat.enemy && combat.enemy.forceBlind) return true;
       if (combat && combat.enemy && combat.enemy.nextIntent && combat.enemy.nextIntent.forceBlind) return true;
@@ -2782,6 +3582,7 @@
         chunks: chunks,
         tiles: tiles,
         placed: [],
+        forgeRetries: 0,
         grammarTip: getGrammarTip(word.h) || (function () {
           for (var c = 0; c < chunks.length; c++) {
             var gt = getGrammarTip(chunks[c]);
@@ -2908,6 +3709,7 @@
       if (!combat) return;
       combat.feedback = null;
       combat.lanternRevealed = false;
+      combat.blindGamble = false;
       combat.selectedStance = null;
       combat.pendingScout = false;
       combat.enemy.prevHp = combat.enemy.hp;
@@ -2944,10 +3746,10 @@
 
     function chooseGuardParrySubtype(run, combat) {
       var enemy = combat.enemy;
-      if (enemy.id === "sandhi_specter" || (enemy.isBoss && run.level === 2 && enemy.phase >= 2)) {
+      if (enemy.id === "sandhi_specter" || (enemy.isBoss && enemy.id === "serpent" && enemy.phase >= 2)) {
         return "tone_sandhi";
       }
-      if (enemy.id === "minimal_shade" || (enemy.isBoss && run.level === 3 && enemy.phase >= 2)) {
+      if (enemy.id === "minimal_shade" || (enemy.isBoss && enemy.id === "emperor_seal" && enemy.phase >= 2)) {
         return "tone_minimal";
       }
       if (enemy.id === "tone_mimic") {
@@ -3010,6 +3812,9 @@
       var base = ascCfg.parryMs || 2500;
       if (hasPact(run, "fast_ear")) {
         base = Math.round(base * 0.78);
+      }
+      if (run && run.dailyMutatorId === "rapid_ear") {
+        base = Math.round(base * 0.85);
       }
       var rate = Math.max(0.65, Math.min(1.4, Number(safeApi.getRate()) || 1.0));
       if (rate < 0.95) {
@@ -3105,6 +3910,59 @@
       return false;
     }
 
+    function buildCombatCalcParams(run, overrides) {
+      var combat = run.combat || {};
+      var enemy = combat.enemy || {};
+      var ov = overrides && typeof overrides === "object" ? overrides : {};
+      var stance = ov.stance !== undefined ? ov.stance : null;
+      var word = ov.word || null;
+      var hankoWordReady = !!(hasRelic(run, "hanko_bastion") && word && word.h &&
+        (!combat.hankoBastionWords || !combat.hankoBastionWords[word.h]) && checkHankoForWord(word.h));
+      var hasRadIntel = !!(word && word.h && formatRadicalCompOnly(getIntel(word.h)));
+
+      var nextEdictFlow = 0;
+      if (hasRelic(run, "imperial_edict") && stance) {
+        if (combat.lastStance && stance !== combat.lastStance) {
+          nextEdictFlow = Math.min(3, (combat.edictFlow || 0) + 1);
+        } else if (combat.lastStance === stance) {
+          nextEdictFlow = 0;
+        } else {
+          nextEdictFlow = combat.edictFlow || 0;
+        }
+      }
+
+      return {
+        moveType: ov.moveType || "cloze",
+        stance: stance,
+        relics: run.relics || [],
+        awakenedRelics: run.awakenedRelics || [],
+        pacts: run.pacts || [],
+        combo: ov.combo !== undefined ? ov.combo : (combat.combo || 0),
+        bonusDmg: run.bonusDmg || 0,
+        shield: run.shield || 0,
+        shards: run.shards || 0,
+        riposteCharge: combat.riposteCharge || 0,
+        edictFlow: ov.edictFlow !== undefined ? ov.edictFlow : nextEdictFlow,
+        lastStance: combat.lastStance || null,
+        isDue: !!ov.isDue,
+        isEcho: !!ov.isEcho,
+        isBoss: !!enemy.isBoss,
+        isElite: !!enemy.isElite,
+        enemyArmor: enemy.armor || 0,
+        enemyExposed: !!enemy.exposed,
+        isPerfectParry: !!ov.isPerfectParry,
+        parryElapsedMs: typeof ov.parryElapsedMs === "number" ? ov.parryElapsedMs : null,
+        isSandhi: !!ov.isSandhi,
+        isEchoRetry: !!ov.isEchoRetry,
+        canvasScore: typeof ov.canvasScore === "number" ? ov.canvasScore : null,
+        blindGamble: !!ov.blindGamble,
+        firstTryForge: !!ov.firstTryForge,
+        hasRadicalIntel: hasRadIntel,
+        hankoWordReady: hankoWordReady,
+        dailyMutatorId: run.dailyMutatorId || null
+      };
+    }
+
     function applyCombatHit(run, calc, word, extraNote, outcome, hitOpts) {
       var combat = run.combat;
       var enemy = combat.enemy;
@@ -3115,6 +3973,36 @@
       var extraCombo = Number(opts.extraCombo) || 0;
       if (effStance === "strike" && effMoveType !== "brush_finisher") {
         extraCombo += 1;
+      }
+
+      var bonusNotes = [];
+      if (extraNote) bonusNotes.push(extraNote);
+      if (effStance === "strike" && effMoveType !== "brush_finisher") {
+        bonusNotes.push("Strike +1 Combo");
+      }
+
+      // Imperial Edict stance-dance tracking & combo swap bonus
+      if (effStance) {
+        if (hasRelic(run, "imperial_edict") && combat.lastStance && effStance !== combat.lastStance) {
+          combat.edictFlow = Math.min(3, (combat.edictFlow || 0) + 1);
+          extraCombo += 1;
+          bonusNotes.push("Imperial Edict Swap ×" + combat.edictFlow + " (+1 Combo)");
+        } else if (combat.lastStance === effStance) {
+          combat.edictFlow = 0;
+        }
+        combat.lastStance = effStance;
+      }
+
+      // Storm Resonance (Ear >=2) & Tone Echo+ Perfect Parry extra combo
+      if (opts.isPerfectParry) {
+        if (hasSynergy(run, "ear")) {
+          extraCombo += 1;
+          bonusNotes.push("Storm Resonance +1 Combo");
+        }
+        if (isAwakened(run, "tone_echo")) {
+          extraCombo += 1;
+          bonusNotes.push("Tone Echo+ +1 Combo");
+        }
       }
 
       run.stats.attempts += 1;
@@ -3129,10 +4017,20 @@
         recordCombatResult(word.h, outcome || (calc.isCrit ? "easy" : "good"));
       }
 
-      var bonusNotes = [];
-      if (extraNote) bonusNotes.push(extraNote);
-      if (effStance === "strike" && effMoveType !== "brush_finisher") {
-        bonusNotes.push("Strike +1 Combo");
+      // Consume Riposte charge if used, then charge Riposte on Resonance Bell Perfect Parry
+      if (calc.riposteConsumed) {
+        combat.riposteCharge = 0;
+      }
+      if (opts.isPerfectParry && hasRelic(run, "resonance_bell")) {
+        combat.riposteCharge = 1;
+        bonusNotes.push("Riposte Charged (+" + (isAwakened(run, "resonance_bell") ? 16 : 10) + " next turn)");
+      }
+
+      // Cicada Pitchfork Double Strike echo hit & Shield restore
+      if (calc.cicadaTriggered) {
+        var cicShBefore = run.shield;
+        if (run.shield < MAX_SHIELD) run.shield += 1;
+        bonusNotes.push("Cicada Double Strike (+" + calc.doubleStrikeDmg + " DMG" + (run.shield > cicShBefore ? ", +1 Shield" : "") + ")");
       }
 
       // Guard Stance Shield Gain (+1 Shield, +2 on Perfect!)
@@ -3155,24 +4053,72 @@
           run.shield += 1;
           bonusNotes.push("5× Flow +1 Shield");
         }
-        if (hasRelic(run, "combo_drain") && run.hp < run.maxHp) {
+      }
+
+      // Combo Drain (5-hit streak, or 4-hit streak when awakened +)
+      if (hasRelic(run, "combo_drain")) {
+        var drainStep = isAwakened(run, "combo_drain") ? 4 : 5;
+        if (Math.floor(combat.combo / drainStep) > Math.floor(prevCombo / drainStep) && run.hp < run.maxHp) {
           run.hp = Math.min(run.maxHp, run.hp + 1);
-          bonusNotes.push("Combo Drain +1 HP");
+          bonusNotes.push("Combo Drain" + (drainStep === 4 ? "+" : "") + " +1 HP");
         }
       }
 
+      // Hanko Bastion (+1 Shield, or Shield-Slam +14 DMG when awakened + at MAX_SHIELD)
       if (hasRelic(run, "hanko_bastion") && word && word.h && !combat.hankoBastionWords[word.h] && checkHankoForWord(word.h)) {
         combat.hankoBastionWords[word.h] = true;
         if (run.shield < MAX_SHIELD) {
           run.shield += 1;
           bonusNotes.push("Hanko Bastion +1 Shield");
+        } else if (calc.hankoSlamTriggered) {
+          bonusNotes.push("Hanko Bastion+ Shield-Slam (+14 DMG!)");
         }
       }
 
       var effIsDue = opts.isDue !== undefined ? !!opts.isDue : !!(prompt && prompt.isDue);
+      var effIsEcho = opts.isEcho !== undefined ? !!opts.isEcho : !!(prompt && prompt.isEcho);
+
       if (hasPact(run, "lapse_bounty") && effIsDue) {
         var lb = addRunShards(run, 3);
         bonusNotes.push("Bounty +" + lb + " Shards");
+      }
+
+      // SRS Surge+: heal +1 HP every 4 due hits
+      if (effIsDue && isAwakened(run, "srs_surge")) {
+        run.srsDueHits = (run.srsDueHits || 0) + 1;
+        if (run.srsDueHits % 4 === 0 && run.hp < run.maxHp) {
+          run.hp = Math.min(run.maxHp, run.hp + 1);
+          bonusNotes.push("SRS Surge+ Healed +1 HP!");
+        }
+      }
+
+      // Echo Mirror: +4 Shards on Echo solve
+      if (effIsEcho && hasRelic(run, "echo_mirror")) {
+        var emSh = addRunShards(run, 4);
+        bonusNotes.push("Echo Mirror +" + emSh + " Shards");
+      }
+
+      // Deep Recall Synergy (Memory >=2): Echo or Due SM-2 drops +4 Shards & chips 1 Enemy Armor
+      var prevArmor = enemy.armor || 0;
+      if ((effIsEcho || effIsDue) && hasSynergy(run, "memory")) {
+        var drSh = addRunShards(run, 4);
+        bonusNotes.push("Deep Recall +" + drSh + " Shards" + (prevArmor > 0 ? " & -1 Armor" : ""));
+      }
+
+      // Bamboo Slip: First-try Sentence Forge shatters ALL Armor, +1 Shield, +6 Shards (+12 & Exposed when +)
+      var applyExposedAfter = false;
+      if (opts.firstTryForge && hasRelic(run, "bamboo_slip")) {
+        if (enemy.armor > 0) enemy.armor = 0;
+        var bsShBefore = run.shield;
+        if (run.shield < MAX_SHIELD) run.shield += 1;
+        var bsShards = addRunShards(run, isAwakened(run, "bamboo_slip") ? 12 : 6);
+        if (isAwakened(run, "bamboo_slip")) applyExposedAfter = true;
+        bonusNotes.push(
+          "Bamboo Slip" + (isAwakened(run, "bamboo_slip") ? "+" : "") +
+          " +" + bsShards + " Shards" +
+          (run.shield > bsShBefore ? " · +1 Shield" : "") +
+          (isAwakened(run, "bamboo_slip") ? " · Exposed!" : "")
+        );
       }
 
       // Run-wide Memory Echo escalation across floors!
@@ -3186,11 +4132,27 @@
         }
       }
 
-      if (calc.armorBroken && enemy.armor > 0) {
+      // Consume existing Exposed debuff on this hit before applying any fresh Exposed
+      if (enemy.exposed && calc.mult !== 0.5) {
+        enemy.exposed = false;
+      }
+
+      if (calc.armorBroken && prevArmor > 0) {
         enemy.armor = 0;
-        bonusNotes.push("Armor Shattered!");
+        applyExposedAfter = true;
+        bonusNotes.push("Armor Shattered · Enemy Exposed!");
       } else if (calc.armorChipped && enemy.armor > 0) {
         enemy.armor = Math.max(0, enemy.armor - 1);
+      }
+
+      // Golden Grammar Synergy (Syntax >=2): Sentence Forge strikes apply Exposed
+      if (effMoveType === "sentence_forge" && hasSynergy(run, "syntax")) {
+        applyExposedAfter = true;
+        bonusNotes.push("Golden Grammar · Exposed!");
+      }
+
+      if (applyExposedAfter) {
+        enemy.exposed = true;
       }
 
       var prevHp = enemy.hp;
@@ -3212,12 +4174,12 @@
         }
       }
 
-      // Hades Boss Phase Gates (50% HSK 1/2; 60% & 30% HSK 3) + Overkill -> +1 Combo + Single SFX
+      // Hades Boss Phase Gates (50% Crane/Serpent; 60% & 30% Emperor's Seal) + Overkill -> +1 Combo + Single SFX
       var phaseBanner = "";
       var phaseTriggered = false;
       var overkillAbsorbed = false;
       if (enemy.isBoss) {
-        if (run.level === 1 && enemy.phase === 1) {
+        if (enemy.id === "crane" && enemy.phase === 1) {
           var gate1 = Math.ceil(enemy.maxHp * 0.50);
           if (enemy.hp <= gate1) {
             if (enemy.hp < gate1) overkillAbsorbed = true;
@@ -3230,7 +4192,7 @@
             phaseBanner = "Phase 2 · Four-Tones Crane raises a Cloud Seal!";
             phaseTriggered = true;
           }
-        } else if (run.level === 2 && enemy.phase === 1) {
+        } else if (enemy.id === "serpent" && enemy.phase === 1) {
           var gate2 = Math.ceil(enemy.maxHp * 0.50);
           if (enemy.hp <= gate2) {
             if (enemy.hp < gate2) overkillAbsorbed = true;
@@ -3245,7 +4207,7 @@
             phaseBanner = "Phase 2 · Twin-Bridge Serpent regens +1 Armor & unleashes Sandhi Gale!";
             phaseTriggered = true;
           }
-        } else if (run.level === 3) {
+        } else if (enemy.id === "emperor_seal") {
           var gate3P2 = Math.ceil(enemy.maxHp * 0.60);
           var gate3P3 = Math.ceil(enemy.maxHp * 0.30);
           if (enemy.phase === 1 && enemy.hp <= gate3P2) {
@@ -3306,18 +4268,21 @@
           triggerVictory(run, { solvedSentence: solvedSentence });
           return;
         }
-        var baseShardReward = combat.nodeType === "elite" || combat.nodeType === "elite_forge" ? 32 : (combat.nodeType === "skirmish" ? 16 : 20);
+        var isHighTier = !!(enemy.isElite || combat.nodeType === "elite" || combat.nodeType === "elite_forge");
+        var baseShardReward = isHighTier ? 32 : (combat.nodeType === "skirmish" ? 16 : 20);
         var earnedShards = addRunShards(run, baseShardReward);
         var cleanBonus = 0;
         if (combat.missesInRoom === 0 && hasRelic(run, "clean_room")) {
-          cleanBonus = addRunShards(run, 12);
+          cleanBonus = addRunShards(run, isAwakened(run, "clean_room") ? 20 : 12);
+          if (isAwakened(run, "clean_room")) run.pendingCleanShield = true;
         }
-        var xpWin = combat.nodeType === "elite" || combat.nodeType === "elite_forge" ? 18 : 12;
+        var xpWin = isHighTier ? 18 : 12;
         safeApi.earnXp(xpWin, "+" + xpWin + " XP", rootEl, "run_room_" + run.id + "_" + run.currentNodeId);
         openRelicDraft(run, {
           defeatedName: enemy.name,
           shardsEarned: earnedShards,
           cleanBonus: cleanBonus,
+          highTier: isHighTier,
           solvedSentence: solvedSentence
         });
         return;
@@ -3356,14 +4321,17 @@
       var prompt = combat.prompt;
       var opts = missOpts && typeof missOpts === "object" ? missOpts : {};
 
-      // Contour Echo relic: first Listening miss per room auto-replays at 0.8x for free retry!
-      if (prompt && prompt.kind === "tone_parry" && hasRelic(run, "contour_echo") && !combat.contourEchoUsed) {
+      // Contour Echo relic: 1x/room (2x/room when awakened +) Listening miss auto-replays at 0.8x for free retry!
+      var maxContourRetries = isAwakened(run, "contour_echo") ? 2 : 1;
+      var usedContour = typeof combat.contourEchoCount === "number" ? combat.contourEchoCount : (combat.contourEchoUsed ? 1 : 0);
+      if (prompt && prompt.kind === "tone_parry" && hasRelic(run, "contour_echo") && usedContour < maxContourRetries) {
         clearTimers();
-        combat.contourEchoUsed = true;
+        combat.contourEchoCount = usedContour + 1;
+        combat.contourEchoUsed = combat.contourEchoCount >= maxContourRetries;
         prompt.echoRetryActive = true;
         prompt.audioListening = false;
         safeApi.haptic("tick");
-        safeApi.showToast("Contour Echo! Replaying at 0.8x for a free retry.");
+        safeApi.showToast("Contour Echo" + (maxContourRetries > 1 ? "+ (" + combat.contourEchoCount + "/2)" : "") + "! Replaying at 0.8x for a free retry.");
         safeApi.speak(prompt.speakText, { rate: 0.8 });
         saveRuns();
         render();
@@ -3400,11 +4368,21 @@
         // 1 Shield absorbs the full hit (even Heavy -2 HP!) and PRESERVES combo!
         run.shield -= 1;
         shieldAbsorbed = true;
+        // Glass Inkstone risk: drains 1 extra Shield ONLY if player still has >=1 Shield left (so Shield always absorbs 1 hit safely!)
+        if (hasRelic(run, "glass_inkstone") && run.shield >= 1) {
+          run.shield -= 1;
+          missNotes.push("Glass Inkstone shattered 1 extra Shield!");
+        }
         safeApi.haptic("tick");
       } else {
+        if (hasRelic(run, "glass_inkstone")) {
+          incomingDmg += 1;
+          missNotes.push("Glass Inkstone: +1 extra damage taken!");
+        }
         var nextHp = Math.max(0, run.hp - incomingDmg);
         combat.combo = 0;
-        combat.nextFinisherAt = hasRelic(run, "ink_shield") ? 2 : 3;
+        combat.edictFlow = 0;
+        combat.nextFinisherAt = getFinisherStep(run);
 
         // Atomic Second Brush Revive: NEVER persist hp: 0 in phase "combat" before revive resolves!
         if (nextHp <= 0 && hasRelic(run, "second_brush") && !run.secondBrushUsed && run.ascension < 5) {
@@ -3502,6 +4480,7 @@
         ? opts.forceNoGuide
         : (hasPact(run, "no_guide") || (isBoss && run.ascension >= 3));
       var ghostActive = hasRelic(run, "first_stroke_ghost") && noGuide;
+      var ghostBonus = isAwakened(run, "first_stroke_ghost") ? 12 : 8;
       var wMap = getAllWordsMap();
       var wordInfo = wMap[targetChar] || { h: targetChar, p: "", m: "" };
       var handled = false;
@@ -3549,7 +4528,7 @@
             '</div>' +
             '<button type="button" class="btn btn-soft btn-icon" id="runSheetCloseBtn" aria-label="Close">' + ico("x") + '</button>' +
           '</div>' +
-          (ghostActive ? '<div class="intel-hook" style="margin-bottom:8px">' + ico("brush") + ' <span>First-Stroke Ghost active: opening stroke cue enabled (+8% seal stability).</span></div>' : '') +
+          (ghostActive ? '<div class="intel-hook" style="margin-bottom:8px">' + ico("brush") + ' <span>First-Stroke Ghost' + (isAwakened(run, "first_stroke_ghost") ? '+' : '') + ' active: opening stroke cue enabled (+' + ghostBonus + '% seal stability).</span></div>' : '') +
           '<div id="runCompactCanvasHost"></div>' +
           '<div id="runCanvasFooter" style="margin-top:10px"></div>' +
         '</div>';
@@ -3614,7 +4593,7 @@
                 handled = true;
                 var rawScore = Number(res && (res.rawScore != null ? res.rawScore : res.score)) || 0;
                 var orderPenalty = Number(res && res.orderPenalty) || 0;
-                var boosted = ghostActive ? Math.min(100, rawScore + 8) : rawScore;
+                var boosted = ghostActive ? Math.min(100, rawScore + ghostBonus) : rawScore;
                 var finalScore = orderPenalty < 0 ? Math.min(75, boosted) : boosted;
                 var hankoEarned = rawScore >= 78 && !(orderPenalty < 0);
                 if (hankoEarned && safeApi.hanko && typeof safeApi.hanko.mark === "function") {
@@ -3678,25 +4657,29 @@
 
     function openSecondBrushSheet(run, fatalWord) {
       var targetChar = pickSealChar(run, fatalWord);
+      var awake = isAwakened(run, "second_brush");
       openBrushCanvasSheet(run, {
-        badge: "SECOND BRUSH REVIVE",
+        badge: awake ? "SECOND BRUSH+ REVIVE" : "SECOND BRUSH REVIVE",
         title: "Trace 「" + targetChar + "」 to Survive!",
-        subtitle: "Score >=60% on the fatal character to revive at 1 HP.",
+        subtitle: awake ? "Score >=60% on the fatal character to revive at 2 HP + 1 Shield!" : "Score >=60% on the fatal character to revive at 1 HP.",
         targetChar: targetChar,
         requireManualContinue: true,
         onResult: function (res) {
           run.secondBrushUsed = true;
           if (res.score >= 60) {
-            run.hp = 1;
+            run.hp = Math.min(run.maxHp, awake ? 2 : 1);
+            if (awake) run.shield = Math.min(MAX_SHIELD, (run.shield || 0) + 1);
             safeApi.haptic("celebrate");
-            safeApi.showToast("Second Brush! Revived at 1 HP (" + res.score + "%)");
+            safeApi.showToast(awake
+              ? ("Second Brush+! Revived at " + run.hp + " HP + 1 Shield (" + res.score + "%)")
+              : ("Second Brush! Revived at 1 HP (" + res.score + "%)"));
             if (run.combat) {
               run.combat.feedback = {
                 type: "hit",
                 isRevive: true,
                 damage: 0,
                 tags: ["REVIVED"],
-                bonusNotes: ["Second Brush saved you at 1 HP!"],
+                bonusNotes: [awake ? ("Second Brush+ revived you at " + run.hp + " HP + 1 Shield!") : "Second Brush saved you at 1 HP!"],
                 word: fatalWord,
                 intel: fatalWord && fatalWord.h ? getIntel(fatalWord.h) : null,
                 answerSummary: "Traced 「" + targetChar + "」 (" + res.score + "%)"
@@ -3729,29 +4712,33 @@
         targetChar: targetChar,
         onResult: function (res) {
           run.stats.finishers += 1;
-          var calc = calcCombatDamage({
+          var extraParts = ["Guard Seal " + res.score + "%"];
+          var extraShield = 0;
+          if (res.score >= 78 && hasRelic(run, "dragon_brush")) {
+            var dbGain = isAwakened(run, "dragon_brush") ? 5 : 3;
+            run.bonusDmg = (run.bonusDmg || 0) + dbGain;
+            extraShield += 1;
+            extraParts.push("Dragon Brush +" + dbGain + " Run DMG & +1 Shield");
+          }
+          var calc = calcCombatDamage(buildCombatCalcParams(run, {
             moveType: "brush_finisher",
             stance: "guard",
-            relics: run.relics,
-            pacts: run.pacts,
-            combo: combat.combo,
-            bonusDmg: run.bonusDmg,
+            word: word,
             isDue: isWordDue(word),
-            isBoss: combat.enemy.isBoss,
-            enemyArmor: combat.enemy.armor,
             canvasScore: res.score
-          });
+          }));
 
           if (res.score >= 60) {
             var isHeavy = !!(combat.enemy.nextIntent && combat.enemy.nextIntent.isHeavy);
-            var shieldGain = (isHeavy || res.score >= 78) ? 2 : 1;
-            var extra = "Guard Seal " + res.score + "%" + (isHeavy ? " · Countered Heavy!" : "");
-            if (res.score >= 78 && hasRelic(run, "ink_shield") && run.shield + shieldGain < MAX_SHIELD) {
-              shieldGain += 1;
-              extra += " · Ink Shield Bonus";
+            var shieldGain = (isHeavy || res.score >= 78 ? 2 : 1) + extraShield;
+            if (isHeavy) extraParts.push("Countered Heavy!");
+            if (res.score >= 78 && hasRelic(run, "ink_shield")) {
+              var inkAdd = isAwakened(run, "ink_shield") ? 2 : 1;
+              shieldGain += inkAdd;
+              extraParts.push("Ink Shield" + (inkAdd > 1 ? "+" : "") + " +" + inkAdd);
             }
             var sm2Outcome = res.wasGuided ? "hard" : (res.score >= 78 ? "easy" : "good");
-            applyCombatHit(run, calc, word, extra, sm2Outcome, {
+            applyCombatHit(run, calc, word, extraParts.join(" · "), sm2Outcome, {
               moveType: "brush_finisher",
               stance: "guard",
               shieldGain: shieldGain,
@@ -3774,33 +4761,39 @@
       var wMap = getAllWordsMap();
       var word = wMap[targetChar] || (combat.prompt ? combat.prompt.word : { h: targetChar, p: "", m: "" });
       var wordDue = isWordDue(word);
-      var finisherStep = hasRelic(run, "ink_shield") ? 2 : 3;
+      var finisherStep = getFinisherStep(run);
 
       openBrushCanvasSheet(run, {
         badge: isBossSeal ? (combat.enemy.isFinalMandate ? "FINAL MANDATE" : "BOSS SEAL WARD") : "BRUSH FINISHER",
         title: "Write 「" + targetChar + "」",
-        subtitle: ">=78% (优) = 2.5x CRIT" + (hasRelic(run, "ink_shield") ? " + 1 Shield" : "") + " · 60-77% = 1.6x",
+        subtitle: ">=78% (优) = 2.5x CRIT" + (hasRelic(run, "ink_shield") ? (" +" + (isAwakened(run, "ink_shield") ? "2" : "1") + " Shield") : "") + " · 60-77% = 1.6x",
         targetChar: targetChar,
         requireManualContinue: !!isBossSeal,
         onResult: function (res) {
           run.stats.finishers += 1;
-          var calc = calcCombatDamage({
+          var extraParts = ["Brush Score " + res.score + "%"];
+          if (res.score >= 78 && hasRelic(run, "dragon_brush")) {
+            var dbGain = isAwakened(run, "dragon_brush") ? 5 : 3;
+            run.bonusDmg = (run.bonusDmg || 0) + dbGain;
+            var shBeforeDb = run.shield;
+            run.shield = Math.min(MAX_SHIELD, run.shield + 1);
+            extraParts.push("Dragon Brush +" + dbGain + " Run DMG" + (run.shield > shBeforeDb ? " & +1 Shield" : ""));
+          }
+          var calc = calcCombatDamage(buildCombatCalcParams(run, {
             moveType: "brush_finisher",
-            relics: run.relics,
-            pacts: run.pacts,
-            combo: combat.combo,
-            bonusDmg: run.bonusDmg,
+            stance: null,
+            word: word,
             isDue: wordDue,
-            isBoss: combat.enemy.isBoss,
-            enemyArmor: combat.enemy.armor,
             canvasScore: res.score
-          });
+          }));
 
           if (res.score >= 60) {
-            var extra = "Brush Score " + res.score + "%";
-            if (res.score >= 78 && hasRelic(run, "ink_shield") && run.shield < MAX_SHIELD) {
-              run.shield += 1;
-              extra += " · Ink Shield +1";
+            if (res.score >= 78 && hasRelic(run, "ink_shield")) {
+              var inkGain = isAwakened(run, "ink_shield") ? 2 : 1;
+              var shBeforeInk = run.shield;
+              run.shield = Math.min(MAX_SHIELD, run.shield + inkGain);
+              var actualInk = run.shield - shBeforeInk;
+              if (actualInk > 0) extraParts.push("Ink Shield" + (inkGain > 1 ? "+" : "") + " +" + actualInk);
             }
             if (isBossSeal) {
               combat.enemy.sealActive = false;
@@ -3812,14 +4805,14 @@
               combat.nextFinisherAt = (combat.combo + 1) + finisherStep;
             }
             var sm2Outcome = res.wasGuided ? "hard" : (res.score >= 78 ? "easy" : "good");
-            applyCombatHit(run, calc, word, extra, sm2Outcome, {
+            applyCombatHit(run, calc, word, extraParts.join(" · "), sm2Outcome, {
               moveType: "brush_finisher",
               stance: null,
               isDue: wordDue,
               answerSummary: "Brush Seal 「" + targetChar + "」 (" + res.score + "%)"
             });
             if (!isBossSeal && run.combat) {
-              run.combat.nextFinisherAt = run.combat.combo + finisherStep;
+              run.combat.nextFinisherAt = run.combat.combo + getFinisherStep(run);
               saveRuns();
             }
           } else {
@@ -3849,15 +4842,80 @@
     }
 
     // ---------- Relic Draft ----------
-    function rollRelicChoices(run, excludeIds) {
+    function rollRelicChoices(run, excludeIds, opts) {
+      var o = opts && typeof opts === "object" ? opts : {};
+      var count = Math.max(1, Number(o.count) || 3);
+      var highTier = !!o.highTier;
+      var minRarity = o.minRarity || null;
+      var isGauntlet = !!(run && run.dailyMutatorId === "boss_gauntlet");
+      if (isGauntlet && !minRarity) minRarity = "rare";
+
       var excluded = Object.create(null);
-      (run.relics || []).forEach(function (id) { excluded[id] = true; });
+      (run && run.relics ? run.relics : []).forEach(function (id) { excluded[id] = true; });
       (excludeIds || []).forEach(function (id) { excluded[id] = true; });
+
       var pool = DRAFTABLE_RELIC_IDS.filter(function (id) { return !excluded[id] && RELICS[id]; });
-      if (pool.length < 3) {
-        pool = DRAFTABLE_RELIC_IDS.filter(function (id) { return run.relics.indexOf(id) === -1 && RELICS[id]; });
+      if (minRarity === "rare") {
+        var rarePlus = pool.filter(function (id) { return RELICS[id].rarity === "rare" || RELICS[id].rarity === "mythic"; });
+        if (rarePlus.length) pool = rarePlus;
       }
-      return shuffle(pool).slice(0, 3);
+      if (pool.length < count) {
+        var ownedSet = Object.create(null);
+        (run && run.relics ? run.relics : []).forEach(function (id) { ownedSet[id] = true; });
+        var fallback = DRAFTABLE_RELIC_IDS.filter(function (id) { return !ownedSet[id] && RELICS[id]; });
+        if (minRarity === "rare") {
+          var fbRarePlus = fallback.filter(function (id) { return RELICS[id].rarity === "rare" || RELICS[id].rarity === "mythic"; });
+          if (fbRarePlus.length >= count) fallback = fbRarePlus;
+        }
+        pool = fallback;
+      }
+
+      // Weighted rarity selection without replacement:
+      // Normal: ~52% common, ~34% rare, ~14% mythic
+      // Elite/Boss (highTier): ~25% common, ~45% rare, ~30% mythic
+      // Rare+ (minRarity === "rare"): 0% common, ~62% rare, ~38% mythic
+      var weights = minRarity === "rare"
+        ? { common: 0, rare: 62, mythic: 38 }
+        : (highTier
+          ? { common: 25, rare: 45, mythic: 30 }
+          : { common: 52, rare: 34, mythic: 14 });
+
+      var remaining = pool.slice();
+      var chosen = [];
+      while (chosen.length < count && remaining.length > 0) {
+        var buckets = { common: [], rare: [], mythic: [] };
+        for (var i = 0; i < remaining.length; i++) {
+          var rar = (RELICS[remaining[i]] && RELICS[remaining[i]].rarity) || "common";
+          if (!buckets[rar]) buckets.common.push(remaining[i]);
+          else buckets[rar].push(remaining[i]);
+        }
+        var totalW = 0;
+        var activeRars = [];
+        ["common", "rare", "mythic"].forEach(function (rk) {
+          if (buckets[rk].length > 0 && weights[rk] > 0) {
+            totalW += weights[rk];
+            activeRars.push(rk);
+          }
+        });
+        var pickId = null;
+        if (totalW > 0 && activeRars.length) {
+          var roll = Math.random() * totalW;
+          var acc = 0;
+          var chosenRar = activeRars[0];
+          for (var a = 0; a < activeRars.length; a++) {
+            acc += weights[activeRars[a]];
+            if (roll <= acc) { chosenRar = activeRars[a]; break; }
+          }
+          pickId = pickOne(buckets[chosenRar]);
+        } else {
+          pickId = pickOne(remaining);
+        }
+        if (!pickId) break;
+        chosen.push(pickId);
+        var rmIdx = remaining.indexOf(pickId);
+        if (rmIdx !== -1) remaining.splice(rmIdx, 1);
+      }
+      return chosen;
     }
 
     function openRelicDraft(run, rewardInfo) {
@@ -3865,12 +4923,16 @@
       if (node) {
         node.cleared = true;
         run.prevClearedNodeId = node.id;
+        updateEndlessRecord(run, node.floor);
       }
+      var info = rewardInfo || {};
+      var highTier = !!info.highTier;
       run.combat = null;
       run.phase = "relic_draft";
       run.draft = {
-        options: rollRelicChoices(run, []),
-        rewardInfo: rewardInfo || {},
+        options: rollRelicChoices(run, [], { highTier: highTier }),
+        highTier: highTier,
+        rewardInfo: info,
         swapCandidate: null
       };
       saveRuns();
@@ -3881,12 +4943,18 @@
       if (!RELICS[relicId]) return;
       if (run.relics.indexOf(relicId) !== -1) return;
       if (typeof swapIndex === "number" && swapIndex >= 0 && swapIndex < run.relics.length) {
+        var oldId = run.relics[swapIndex];
         run.relics[swapIndex] = relicId;
+        if (oldId && Array.isArray(run.awakenedRelics)) {
+          var aIdx = run.awakenedRelics.indexOf(oldId);
+          if (aIdx !== -1) run.awakenedRelics.splice(aIdx, 1);
+        }
       } else if (run.relics.length < run.relicCap) {
         run.relics.push(relicId);
       } else {
         return;
       }
+      recordDiscoveredRelic(relicId);
       safeApi.haptic("ok");
       safeApi.showToast("Relic acquired: " + RELICS[relicId].name);
     }
@@ -4058,7 +5126,7 @@
 
       run.phase = "shrine";
       run.shrine = {
-        mode: "choose", // "choose" | "sharpen" | "done"
+        mode: "choose", // "choose" | "sharpen" | "awaken_pick" | "awaken_trial" | "done"
         words: sharpenList,
         idx: 0,
         hits: 0,
@@ -4068,10 +5136,37 @@
         options: [],
         answered: null,
         canvasPassed: null,
+        awakenRelicId: null,
         resultNote: ""
       };
       saveRuns();
       render();
+    }
+
+    function prepareShrineAwakenTrial(run) {
+      var sh = run.shrine;
+      if (!sh || !sh.words || !sh.words.length) return;
+      var target = sh.words[0];
+      var lvWords = getLevelWords(run.level);
+      var dist = pickSmartDistractors(target, lvWords, 3);
+      var ex = getExample(target);
+      sh.answered = null;
+      sh.canvasPassed = null;
+      sh.sealChar = pickSealChar(run, target);
+      if (isStandaloneExample(target, ex)) {
+        sh.stepKind = "cloze";
+        sh.sentence = ex.h.split(target.h).join("_____");
+        sh.options = shuffle([target].concat(dist)).map(function (w) {
+          return { key: w.h, label: w.h, hanzi: w.h, pinyin: w.p || "", meaning: w.m || "" };
+        });
+      } else {
+        sh.stepKind = "meaning";
+        sh.sentence = "";
+        sh.options = shuffle([target].concat(dist)).map(function (w) {
+          return { key: w.h, label: w.m, hanzi: w.h, pinyin: w.p || "" };
+        });
+      }
+      safeApi.speak(target.h);
     }
 
     function prepareShrineQuestion(run) {
@@ -4123,18 +5218,32 @@
     function openShopRoom(run) {
       var relicIds = rollRelicChoices(run, []).slice(0, 2);
       var items = [];
+      function relicShopPrice(rid, baseIdx) {
+        var r = RELICS[rid];
+        if (!r) return 28;
+        if (r.rarity === "mythic") return 38;
+        if (r.rarity === "rare") return 32;
+        return baseIdx === 0 ? 24 : 28;
+      }
       if (relicIds[0]) {
-        items.push({ id: "relic_0", kind: "relic", relicId: relicIds[0], name: RELICS[relicIds[0]].name, desc: RELICS[relicIds[0]].desc, cost: 28, bought: false, icon: RELICS[relicIds[0]].icon });
+        var r0 = RELICS[relicIds[0]];
+        items.push({ id: "relic_0", kind: "relic", relicId: relicIds[0], rarity: r0.rarity, tag: r0.tag, name: r0.name, desc: r0.desc, cost: relicShopPrice(relicIds[0], 0), bought: false, icon: r0.icon });
       }
       if (relicIds[1]) {
-        items.push({ id: "relic_1", kind: "relic", relicId: relicIds[1], name: RELICS[relicIds[1]].name, desc: RELICS[relicIds[1]].desc, cost: 34, bought: false, icon: RELICS[relicIds[1]].icon });
+        var r1 = RELICS[relicIds[1]];
+        items.push({ id: "relic_1", kind: "relic", relicId: relicIds[1], rarity: r1.rarity, tag: r1.tag, name: r1.name, desc: r1.desc, cost: relicShopPrice(relicIds[1], 1), bought: false, icon: r1.icon });
+      }
+      items.push({ id: "mystery_chest", kind: "mystery_chest", name: "Mystery Relic Chest", desc: "Guaranteed Rare or Mythic unowned Relic!", cost: 22, bought: false, rolledRelicId: null, icon: "gem" });
+      var hasUnawakened = (run.relics || []).some(function (id) { return RELICS[id] && !isAwakened(run, id); });
+      if (hasUnawakened) {
+        items.push({ id: "awaken_service", kind: "awaken_service", name: "Awaken a Relic (+)", desc: "Upgrade any equipped Relic immediately to its Awakened (+) form.", cost: 26, bought: false, icon: "sparkle" });
       }
       items.push({ id: "shield", kind: "shield", name: "Ink Shield (+1)", desc: "Absorb the next damage hit cleanly (up to " + MAX_SHIELD + ").", cost: 14, bought: false, icon: "shield" });
       items.push({ id: "heal", kind: "heal", name: "Warm Tea (+2 HP)", desc: "Restore up to 2 Cinnabar Seals.", cost: 16, bought: false, icon: "heart" });
       items.push({ id: "reroll", kind: "reroll", name: "Draft Reroll (+1)", desc: "Gain +1 Relic Draft Reroll.", cost: 12, bought: false, icon: "refresh" });
 
       run.phase = "shop";
-      run.shop = { items: items, swapCandidate: null };
+      run.shop = { items: items, swapCandidate: null, awakenOpen: false };
       saveRuns();
       render();
     }
@@ -4442,6 +5551,151 @@
       );
     }
 
+    // ---------- Relic Codex Bottom Sheet ----------
+    function openRelicCodexSheet() {
+      var allRelics = DRAFTABLE_RELIC_IDS.map(function (id) { return RELICS[id]; }).filter(Boolean);
+      var discSet = Object.create(null);
+      (meta.discoveredRelics || []).forEach(function (id) { discSet[id] = true; });
+      var wonSet = Object.create(null);
+      (meta.wonRelics || []).forEach(function (id) { wonSet[id] = true; });
+      var activeTag = "all";
+      var boundSheetBody = null;
+
+      function rarityLabel(rar) {
+        if (rar === "mythic") return "Mythic";
+        if (rar === "rare") return "Rare";
+        return "Common";
+      }
+
+      function renderCodexHtml() {
+        var discoveredCount = allRelics.filter(function (r) { return !!discSet[r.id]; }).length;
+        var wonCount = allRelics.filter(function (r) { return !!wonSet[r.id]; }).length;
+        var filters = [
+          { key: "all", label: "All (" + allRelics.length + ")" },
+          { key: "ear", label: "Ear" },
+          { key: "brush", label: "Brush" },
+          { key: "syntax", label: "Syntax" },
+          { key: "memory", label: "Memory" }
+        ];
+        var tabsHtml = filters.map(function (f) {
+          var isAct = activeTag === f.key;
+          return (
+            '<button type="button" class="btn ' + (isAct ? 'btn-primary' : 'btn-soft') + '" style="flex:1;padding:6px 6px;font-size:11.5px;min-width:0" data-codex-tag="' + f.key + '" aria-pressed="' + (isAct ? 'true' : 'false') + '">' +
+              esc(f.label) +
+            '</button>'
+          );
+        }).join("");
+
+        var synBarHtml = ["ear", "brush", "syntax", "memory"].map(function (tg) {
+          var sd = SYNERGY_DEFS[tg];
+          return (
+            '<div class="codex-syn-mini" style="padding:7px 9px;border-radius:12px;background:var(--soft);border:1px solid var(--border);font-size:11px">' +
+              '<div style="font-weight:800;display:flex;align-items:center;gap:4px">' + ico(sd.icon) + '<span>' + esc(sd.name) + ' (2× ' + esc(RELIC_TAG_LABELS[tg]) + ')</span></div>' +
+              '<div class="muted" style="margin-top:2px">' + esc(sd.desc) + '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        var shown = activeTag === "all"
+          ? allRelics
+          : allRelics.filter(function (r) { return r.tag === activeTag; });
+
+        var cardsHtml = shown.map(function (r) {
+          var isDisc = !!discSet[r.id];
+          var isWon = !!wonSet[r.id];
+          var rar = r.rarity || "common";
+          var rarCls = "rarity-" + rar;
+          var tagLbl = RELIC_TAG_LABELS[r.tag] || r.tag;
+          if (!isDisc) {
+            return (
+              '<div class="codex-relic-card is-locked ' + rarCls + '">' +
+                '<div class="row" style="width:100%;justify-content:space-between;gap:4px">' +
+                  '<div class="row" style="justify-content:flex-start;gap:5px;min-width:0">' +
+                    ico("lock") +
+                    '<strong style="font-size:13px">???</strong>' +
+                  '</div>' +
+                  '<span class="relic-rarity-pill ' + esc(rar) + '">' + esc(rarityLabel(rar)) + '</span>' +
+                '</div>' +
+                '<span class="syn-tag ' + esc(r.tag || "memory") + '">' + esc(tagLbl) + '</span>' +
+                '<div class="small muted" style="font-size:11.5px;line-height:1.32">Acquire during a run to unlock.</div>' +
+              '</div>'
+            );
+          }
+          return (
+            '<div class="codex-relic-card ' + rarCls + (isWon ? ' is-awakened' : '') + '">' +
+              '<div class="row" style="width:100%;justify-content:space-between;gap:4px">' +
+                '<div class="row" style="justify-content:flex-start;gap:5px;min-width:0">' +
+                  ico(r.icon) +
+                  '<strong style="font-size:13px;line-height:1.2">' + esc(r.name) + '</strong>' +
+                  (isWon ? '<span class="awake-plus" title="Crowned on Realm Victory">' + ico("crown") + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="gap" style="gap:4px">' +
+                '<span class="relic-rarity-pill ' + esc(rar) + '">' + esc(rarityLabel(rar)) + '</span>' +
+                '<span class="syn-tag ' + esc(r.tag || "memory") + '">' + esc(tagLbl) + '</span>' +
+              '</div>' +
+              '<div class="small" style="font-size:11.5px;line-height:1.34">' + esc(r.desc) + '</div>' +
+              (r.awakeDesc
+                ? '<div class="codex-awake-line">+ ' + esc(r.awakeDesc) + '</div>'
+                : '') +
+            '</div>'
+          );
+        }).join("");
+
+        return (
+          '<div class="run-codex-sheet">' +
+            '<div class="row" style="margin-bottom:10px">' +
+              '<div>' +
+                '<span class="tag gold">Relic Codex</span>' +
+                '<h3 style="margin:4px 0 2px">Relics &amp; Tag Synergies</h3>' +
+                '<div class="small muted">' + discoveredCount + ' / ' + allRelics.length + ' discovered · ' + wonCount + ' crowned on Victory</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-soft btn-icon" data-codex-close aria-label="Close">' + ico("x") + '</button>' +
+            '</div>' +
+            '<div class="row" style="gap:5px;margin-bottom:8px">' + tabsHtml + '</div>' +
+            (activeTag === "all"
+              ? '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px">' + synBarHtml + '</div>'
+              : '<div style="margin-bottom:8px">' +
+                  '<div class="codex-syn-mini" style="padding:8px 10px;border-radius:12px;background:var(--primary-soft);border:1px solid var(--border-hi);font-size:11.5px">' +
+                    '<strong>' + esc(SYNERGY_DEFS[activeTag].name) + ' (2× ' + esc(RELIC_TAG_LABELS[activeTag]) + '):</strong> ' + esc(SYNERGY_DEFS[activeTag].desc) +
+                  '</div>' +
+                '</div>') +
+            '<div class="codex-relic-grid" style="max-height:50vh;overflow-y:auto;padding-bottom:4px">' + cardsHtml + '</div>' +
+          '</div>'
+        );
+      }
+
+      isRelicCodexOpen = true;
+      safeApi.openSheet(
+        renderCodexHtml(),
+        function (sheetBody) {
+          boundSheetBody = sheetBody;
+          sheetBody.onclick = function (e) {
+            var closeBtn = e.target.closest("[data-codex-close]");
+            if (closeBtn) {
+              safeApi.closeSheet();
+              return;
+            }
+            var tagBtn = e.target.closest("[data-codex-tag]");
+            if (tagBtn) {
+              activeTag = tagBtn.getAttribute("data-codex-tag") || "all";
+              safeApi.haptic("tap");
+              sheetBody.innerHTML = renderCodexHtml();
+            }
+          };
+        },
+        function () {
+          isRelicCodexOpen = false;
+          if (boundSheetBody) {
+            boundSheetBody.onclick = null;
+            boundSheetBody = null;
+          }
+          var sb = document.getElementById("sheetBody");
+          if (sb) sb.onclick = null;
+        }
+      );
+    }
+
     // ---------- HTML Renderers ----------
     function renderMiniToneSvg(t1, t2, sandhiYi) {
       function segPath(tone, x0, x1, halfThird) {
@@ -4532,10 +5786,21 @@
         }
       }
 
+      var activeSyns = getActiveSynergies(run);
+      var synPills = activeSyns.map(function (syn) {
+        return '<button type="button" class="syn-pill syn-' + esc(syn.tag) + '" data-action="inspect-synergy" data-syn="' + esc(syn.tag) + '" title="' + esc(syn.name + ": " + syn.desc) + '">' +
+          ico(syn.icon) + '<span>' + esc(syn.name) + '</span>' +
+        '</button>';
+      }).join("");
+
       var relicChips = (run.relics || []).map(function (id) {
         var r = RELICS[id];
         if (!r) return "";
-        return '<button type="button" class="relic-chip" data-action="inspect-relic" data-relic="' + esc(id) + '" title="' + esc(r.desc) + '">' + ico(r.icon) + '<span>' + esc(r.name) + '</span></button>';
+        var awake = isAwakened(run, id);
+        var cls = "relic-chip rarity-" + (r.rarity || "common") + (awake ? " is-awakened active" : "");
+        return '<button type="button" class="' + cls + '" data-action="inspect-relic" data-relic="' + esc(id) + '" title="' + esc(awake && r.awakeDesc ? r.awakeDesc : r.desc) + '">' +
+          ico(r.icon) + '<span>' + esc(r.name) + (awake ? '<span class="awake-plus">+</span>' : '') + '</span>' +
+        '</button>';
       }).join("");
 
       var pactChips = (run.pacts || []).map(function (pid) {
@@ -4544,15 +5809,24 @@
         return '<button type="button" class="relic-chip active" data-action="inspect-pact" data-pact="' + esc(pid) + '" title="' + esc(p.cost + " · " + p.reward) + '">' + ico(p.icon) + '<span>' + esc(p.name) + '</span></button>';
       }).join("");
 
+      var floorLabel = run.endlessCycle > 0
+        ? ('∞ F' + Math.max(7, run.floor || 7) + ' · A' + run.ascension)
+        : ('F' + Math.max(1, run.floor || 1) + '/' + TOTAL_FLOORS + ' · A' + run.ascension);
+      var dailyMutObj = run.dailyMutatorId ? DAILY_MUTATORS.find(function (m) { return m.id === run.dailyMutatorId; }) : null;
+
       return (
         '<div class="run-hud">' +
           '<div class="run-hud-left">' +
             '<div class="run-hud-seals" aria-label="HP ' + run.hp + ' of ' + run.maxHp + (run.shield ? ', Shield ' + run.shield : '') + '">' + pips + '</div>' +
-            '<span class="run-hud-stat">F' + Math.max(1, run.floor || 1) + '/' + TOTAL_FLOORS + ' · A' + run.ascension + '</span>' +
+            (run.endlessCycle > 0
+              ? '<span class="endless-badge">' + ico("infinity") + '<span>' + esc(floorLabel) + '</span></span>'
+              : '<span class="run-hud-stat">' + esc(floorLabel) + '</span>') +
+            (dailyMutObj ? '<span class="daily-badge" title="' + esc(dailyMutObj.desc) + '">' + ico("calendar") + '<span>' + esc(dailyMutObj.name) + '</span></span>' : '') +
             '<span class="run-hud-stat shards" title="Run Ink Shards">' + ico("gem") + '<span>' + run.shards + '</span></span>' +
           '</div>' +
           '<div class="run-hud-right">' +
             '<div class="run-hud-relics">' +
+              synPills +
               relicChips +
               pactChips +
               '<span class="small muted">' + run.relics.length + '/' + run.relicCap + '</span>' +
@@ -4697,6 +5971,10 @@
 
       var stories = getStoriesBank();
       var doneCount = stories.filter(function (s) { return meta.storiesDone.indexOf(s.id) !== -1; }).length;
+      var discRelicCount = (meta.discoveredRelics || []).filter(function (id) { return !!RELICS[id]; }).length;
+      var totalRelicCount = DRAFTABLE_RELIC_IDS.length;
+      var dailyMut = getDailyMutator();
+      var dailyClearedToday = meta.dailyClearedDay === dailyMut.date;
       var hankoLabel = hankoPower.count + " 优" +
         (hankoPower.startShield ? " · +" + hankoPower.startShield + " Shield" : "") +
         (hankoPower.dmgBonus ? " · +" + hankoPower.dmgBonus + " DMG" : "");
@@ -4711,6 +5989,7 @@
                 '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
                   '<span class="tag">Realm ' + currentLevel + ' · ' + masteryPct + '%</span>' +
                   (rStat.bestAsc >= 0 ? '<span class="tag">Best A' + rStat.bestAsc + '</span>' : '') +
+                  (rStat.bestEndless >= 7 ? '<span class="endless-badge">' + ico("infinity") + ' F' + rStat.bestEndless + '</span>' : '') +
                   (rStat.a5Cleared ? '<span class="tag gold">' + ico("seal") + ' Certified</span>' : '') +
                 '</div>' +
                 '<h2 style="margin:5px 0 2px;font-size:19px">' + esc(realm.name) + '</h2>' +
@@ -4732,21 +6011,39 @@
               '<span><strong>' + esc(selStarter.name) + ':</strong> ' + esc(selStarter.desc) + '</span>' +
             '</div>' +
 
-            '<div style="margin-top:11px">' +
-              '<div class="row" style="margin-bottom:6px">' +
+            '<div style="margin-top:10px">' +
+              '<div class="row" style="margin-bottom:5px">' +
                 '<strong style="font-size:13px">Ascension</strong>' +
                 '<span class="small muted">' + esc(ascCfg.code + " · " + ascCfg.name) + '</span>' +
               '</div>' +
               '<div class="asc-row">' + ascPillsHtml + '</div>' +
-              '<div class="small muted" style="margin-top:5px;font-size:11.5px">' + esc(ascCfg.desc) + '</div>' +
+              '<div class="small muted" style="margin-top:4px;font-size:11.5px">' + esc(ascCfg.desc) + '</div>' +
             '</div>' +
 
-            '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">' +
-              '<button type="button" class="btn btn-primary" style="flex:1;min-width:155px;padding:11px 14px" data-action="start-run">' +
-                ico("sword") +
-                '<span>Start Run (' + esc(ascCfg.code) + ')</span>' +
+            '<button type="button" class="daily-toggle-bar' + (lobbyUi.dailyMode ? ' active' : '') + '" data-action="toggle-daily" aria-pressed="' + (lobbyUi.dailyMode ? 'true' : 'false') + '">' +
+              '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">' +
+                ico(dailyMut.icon) +
+                '<div style="min-width:0;flex:1">' +
+                  '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">' +
+                    '<span>Daily · ' + esc(dailyMut.name) + '</span>' +
+                    (dailyClearedToday ? '<span class="daily-cleared-tag">Cleared</span>' : '<span class="daily-badge">+40 Shards</span>') +
+                  '</div>' +
+                  '<div class="small muted" style="font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(dailyMut.desc) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<span class="daily-badge">' + (lobbyUi.dailyMode ? 'ON' : 'OFF') + '</span>' +
+            '</button>' +
+
+            '<div class="row" style="margin-top:11px;gap:7px;flex-wrap:wrap">' +
+              '<button type="button" class="btn btn-primary" style="flex:1;min-width:148px;padding:11px 12px" data-action="start-run">' +
+                ico(lobbyUi.dailyMode ? "calendar" : "sword") +
+                '<span>' + (lobbyUi.dailyMode ? ('Daily Trial (' + esc(ascCfg.code) + ')') : ('Start Run (' + esc(ascCfg.code) + ')')) + '</span>' +
               '</button>' +
-              '<button type="button" class="btn btn-soft" style="padding:11px 12px" data-action="open-archive">' +
+              '<button type="button" class="btn btn-soft" style="padding:11px 10px;font-size:12.5px" data-action="open-relic-codex">' +
+                ico("gem") +
+                '<span>Relics (' + discRelicCount + '/' + totalRelicCount + ')</span>' +
+              '</button>' +
+              '<button type="button" class="btn btn-soft" style="padding:11px 10px;font-size:12.5px" data-action="open-archive">' +
                 ico("scroll") +
                 '<span>Stories (' + doneCount + '/' + stories.length + ')</span>' +
               '</button>' +
@@ -4812,18 +6109,26 @@
         );
       }).join("");
 
+      var isEndlessMap = !!(run.endlessCycle > 0 || (run.map && run.map.isEndless));
+      var mapTitle = isEndlessMap
+        ? ("Endless Cycle " + (run.endlessCycle || 1) + " · Deep Descent")
+        : (REALM_META[run.level].name + " · Map");
+      var mapFloorBadge = isEndlessMap
+        ? ("Floors " + (run.map.startFloor || 7) + "–" + ((run.map.startFloor || 7) + 2))
+        : ("Floor " + Math.min(TOTAL_FLOORS, (run.floor || 0) + 1) + "/" + TOTAL_FLOORS);
+
       return (
         renderHud(run) +
         '<section class="run-map">' +
           '<div style="position:absolute;inset:0;opacity:0.5;pointer-events:none;z-index:0">' + renderLivingSvgFx("lobby") + '</div>' +
           '<div class="row" style="position:relative;z-index:2;padding:0 4px">' +
             '<div>' +
-              '<h3 style="margin:0">' + esc(REALM_META[run.level].name) + ' · Map</h3>' +
+              '<h3 style="margin:0">' + esc(mapTitle) + '</h3>' +
               '<div class="small muted">Choose your next room along the glowing path.</div>' +
             '</div>' +
-            '<span class="tag">Floor ' + Math.min(TOTAL_FLOORS, (run.floor || 0) + 1) + '/' + TOTAL_FLOORS + '</span>' +
+            '<span class="tag' + (isEndlessMap ? ' gold' : '') + '">' + esc(mapFloorBadge) + '</span>' +
           '</div>' +
-          '<div style="position:relative;width:100%;height:460px">' +
+          '<div style="position:relative;width:100%;height:' + (isEndlessMap ? '320px' : '460px') + '">' +
             '<svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
               edgesSvg +
             '</svg>' +
@@ -4840,20 +6145,25 @@
       var recGuard = !!intent.isHeavy;
       var isCallig = run.style === "calligrapher";
       var echoReady = hasDueEchoReady(run);
+      var hasEdict = hasRelic(run, "imperial_edict");
+      var riposteReady = combat.riposteCharge > 0;
 
       var cueText = "Choose your tactical stance for this turn.";
       if (intent.isHeavy) {
         cueText = "Heavy (-2 HP) telegraphed — Guard counters for +2 Shield!";
       } else if (enemy.armor > 0) {
-        cueText = "Enemy Armor active — Break shatters Armor for bonus DMG!";
+        cueText = "Enemy Armor active — Break shatters Armor & applies Exposed!";
       } else if (intent.isFortify) {
         cueText = "Fortify (+1 Armor) incoming — Break stops the Armor gain!";
       } else if (intent.kind === "ambush") {
         cueText = "Tone Hex incoming — Guard Tone Parry clears the hex!";
+      } else if (hasEdict && combat.lastStance) {
+        cueText = "Imperial Edict: Switch stance from " + combat.lastStance.toUpperCase() + " to stack Flow!";
       }
 
       var btnsHtml = STANCES.map(function (st) {
-        var isRec = (st.id === "break" && recBreak) || (st.id === "guard" && recGuard);
+        var isEdictSwap = hasEdict && combat.lastStance && st.id !== combat.lastStance;
+        var isRec = (st.id === "break" && recBreak) || (st.id === "guard" && recGuard) || (!recBreak && !recGuard && isEdictSwap);
         var modText = st.modality;
         var effText = st.effect;
         if (st.id === "guard" && isCallig) {
@@ -4863,6 +6173,9 @@
           effText = intent.isHeavy ? "0.8× · +2 Shield!" : "0.8× · +1 Shield";
         } else if (st.id === "break") {
           effText = enemy.armor > 0 ? "1.7× · Shatters!" : "1.7× · Armor Break";
+        }
+        if (isEdictSwap) {
+          effText += " · Swap!";
         }
         return (
           '<button type="button" class="stance-btn' + (isRec ? ' is-recommended' : '') + '" data-action="pick-stance" data-stance="' + esc(st.id) + '">' +
@@ -4878,7 +6191,11 @@
         '<div>' +
           '<div class="row" style="margin-bottom:6px;gap:6px;flex-wrap:wrap">' +
             '<span class="small muted" style="font-weight:700">' + esc(cueText) + '</span>' +
-            (echoReady ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo Ready</span></span>' : '') +
+            '<div class="gap">' +
+              (riposteReady ? '<span class="echo-badge">' + ico("bell") + '<span>Riposte +' + (isAwakened(run, "resonance_bell") ? 16 : 10) + '</span></span>' : '') +
+              (hasEdict && combat.edictFlow > 0 ? '<span class="echo-badge">' + ico("crown") + '<span>Edict ×' + combat.edictFlow + '</span></span>' : '') +
+              (echoReady ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo Ready</span></span>' : '') +
+            '</div>' +
           '</div>' +
           '<div class="stance-row">' + btnsHtml + '</div>' +
         '</div>'
@@ -4910,11 +6227,12 @@
       var prompt = combat.prompt;
       var hpPct = Math.max(0, Math.min(100, Math.round((enemy.hp / Math.max(1, enemy.maxHp)) * 100)));
       var prevHpPct = Math.max(hpPct, Math.min(100, Math.round(((typeof enemy.prevHp === "number" ? enemy.prevHp : enemy.hp) / Math.max(1, enemy.maxHp)) * 100)));
-      var finisherThreshold = hasRelic(run, "ink_shield") ? 2 : 3;
+      var finisherThreshold = getFinisherStep(run);
       var nextFinAt = typeof combat.nextFinisherAt === "number" ? combat.nextFinisherAt : finisherThreshold;
       var canVoluntaryFinisher = !combat.feedback && !enemy.sealActive && !combat.pendingScout &&
         (!prompt || (prompt.kind !== "scout" && prompt.kind !== "boss_seal" && prompt.kind !== "guard_seal")) &&
         combat.combo >= nextFinAt;
+      var exposedHtml = enemy.exposed ? '<span class="status-exposed">Exposed +35%</span>' : '';
 
       var armorPipsHtml = "";
       if (enemy.maxArmor > 0 || enemy.armor > 0) {
@@ -4963,6 +6281,7 @@
             '<div class="stage-top-bar">' +
               '<div class="boss-phase-pips" aria-label="Boss Phase ' + enemy.phase + ' of ' + maxP + '">' + phasePips + '</div>' +
               '<div class="gap">' +
+                exposedHtml +
                 '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
                 comboHtml +
               '</div>' +
@@ -4991,6 +6310,7 @@
             '<div class="stage-top-bar">' +
               '<span class="tag" style="padding:2px 8px;font-size:10.5px">' + esc(enemy.hanzi) + '</span>' +
               '<div class="gap">' +
+                exposedHtml +
                 '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
                 comboHtml +
               '</div>' +
@@ -5023,6 +6343,7 @@
                   '<div class="small muted">' + esc(enemy.subtitle || '') + '</div>' +
                 '</div>' +
                 '<div class="gap">' +
+                  exposedHtml +
                   '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
                   comboHtml +
                 '</div>' +
@@ -5153,7 +6474,10 @@
           '</div>' +
           '<div class="run-timer-bar" style="margin-bottom:10px"><div class="run-timer-fill" style="width:100%"></div></div>' +
           (prompt.isSandhi && hasRelic(run, "sandhi_compass") && prompt.sandhiNote
-            ? renderIntelHook("Sandhi Compass", prompt.sandhiNote + " (+2 Shards on parry)")
+            ? renderIntelHook("Sandhi Compass" + (isAwakened(run, "sandhi_compass") ? "+" : ""), prompt.sandhiNote + " (+4 Shards" + (isAwakened(run, "sandhi_compass") ? ", -1 Armor & +8 DMG" : "") + " on parry)")
+            : '') +
+          (hasRelic(run, "cicada_pitchfork")
+            ? '<div class="intel-hook" style="margin-bottom:6px">' + ico("pitchfork") + ' <span>Cicada Pitchfork' + (isAwakened(run, "cicada_pitchfork") ? '+' : '') + ': Answer in &lt;' + (isAwakened(run, "cicada_pitchfork") ? '1.85s' : '1.5s') + ' for Double Strike (+' + (isAwakened(run, "cicada_pitchfork") ? '65%' : '50%') + ') &amp; +1 Shield!</span></div>'
             : '') +
           (prompt.echoRetryActive
             ? '<div class="intel-hook">' +
@@ -5219,10 +6543,12 @@
 
     function renderClozePrompt(run, combat, prompt) {
       var w = prompt.word;
-      var stripTones = !!prompt.blind;
-      var hidePinyin = !!prompt.hidePinyin && !combat.lanternRevealed;
-      var lanternLeft = Math.max(0, 2 - (run.lanternFloorUsed || 0));
-      var canLantern = hasRelic(run, "pinyin_lantern") && hidePinyin && run.ascension < 5 && lanternLeft > 0;
+      var hasPhoenix = hasRelic(run, "phoenix_scroll");
+      var blindGambleOn = !!(hasPhoenix && combat.blindGamble);
+      var stripTones = !!prompt.blind || blindGambleOn;
+      var hidePinyin = (!!prompt.hidePinyin || blindGambleOn) && (!combat.lanternRevealed || blindGambleOn);
+      var lanternLeft = Math.max(0, getLanternMaxCharges(run) - (run.lanternFloorUsed || 0));
+      var canLantern = hasRelic(run, "pinyin_lantern") && hidePinyin && !blindGambleOn && run.ascension < 5 && lanternLeft > 0;
       var intel = hasRelic(run, "radical_scout") ? getIntel(w.h) : null;
       var compOnly = formatRadicalCompOnly(intel);
 
@@ -5258,6 +6584,9 @@
         );
       }).join("");
 
+      var phDmgPct = isAwakened(run, "phoenix_scroll") ? 75 : 55;
+      var phShardAmt = isAwakened(run, "phoenix_scroll") ? 12 : 8;
+
       return (
         '<div>' +
           '<div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap">' +
@@ -5265,13 +6594,21 @@
               '<span class="tag">' + esc(prompt.title) + (stripTones ? ' · Blind' : '') + '</span>' +
               (prompt.isEcho ? '<span class="echo-badge">' + ico("sparkle") + '<span>Echo S' + (prompt.echoStage || 1) + '</span></span>' : '') +
             '</div>' +
-            (canLantern
-              ? '<button type="button" class="relic-chip usable" data-action="use-lantern">' + ico("lantern") + '<span>Peek Pinyin (' + lanternLeft + ')</span></button>'
-              : '') +
+            '<div class="gap">' +
+              (hasPhoenix
+                ? '<button type="button" class="blind-gamble-btn' + (blindGambleOn ? ' active' : '') + '" data-action="toggle-blind-gamble" aria-pressed="' + (blindGambleOn ? 'true' : 'false') + '">' +
+                    ico("flame") +
+                    '<span>' + (blindGambleOn ? ('Blind ON (+' + phDmgPct + '% · +' + phShardAmt + ' Shards)') : ('Go Blind (+' + phDmgPct + '% · +' + phShardAmt + ' Shards)')) + '</span>' +
+                  '</button>'
+                : '') +
+              (canLantern
+                ? '<button type="button" class="relic-chip usable" data-action="use-lantern">' + ico("lantern") + '<span>Peek Pinyin (' + lanternLeft + ')</span></button>'
+                : '') +
+            '</div>' +
           '</div>' +
           '<div class="run-prompt-box" style="margin-bottom:10px">' + displayHtml + '</div>' +
           (hasRelic(run, "clause_cue") && prompt.grammarTip ? renderIntelHook("Clause Cue", prompt.grammarTip) : '') +
-          (compOnly ? renderIntelHook("Radical Components", compOnly) : '') +
+          (compOnly ? renderIntelHook("Radical Components" + (isAwakened(run, "radical_scout") ? " (+6 Insight DMG)" : ""), compOnly) : '') +
           '<div class="opts" style="margin-top:8px">' + optsHtml + '</div>' +
         '</div>'
       );
@@ -5286,7 +6623,7 @@
 
       var headline = "";
       if (fb.isRevive) {
-        headline = "Second Brush Revive · Back at 1 HP!";
+        headline = "Second Brush" + (isAwakened(run, "second_brush") ? "+" : "") + " Revive · Back at " + run.hp + " HP" + (isAwakened(run, "second_brush") ? " + 1 Shield!" : "!");
       } else if (isHit) {
         headline = "Strike Landed · -" + fb.damage + " HP";
       } else if (fb.shieldAbsorbed) {
@@ -5369,13 +6706,33 @@
       var info = dr.rewardInfo || {};
       var slotsFull = run.relics.length >= run.relicCap;
 
+      // Count current tags to flag synergy-activating draft choices!
+      var tagCounts = { ear: 0, brush: 0, syntax: 0, memory: 0 };
+      (run.relics || []).forEach(function (rid) {
+        var er = RELICS[rid];
+        if (er && er.tag && tagCounts[er.tag] !== undefined) tagCounts[er.tag] += 1;
+      });
+
       var cardsHtml = (dr.options || []).map(function (id) {
         var r = RELICS[id];
         if (!r) return "";
+        var rar = r.rarity || "common";
+        var rarLbl = rar === "mythic" ? "Mythic" : (rar === "rare" ? "Rare" : "Common");
+        var tagLbl = RELIC_TAG_LABELS[r.tag] || r.tag;
+        var activatesSyn = r.tag && tagCounts[r.tag] === 1 && SYNERGY_DEFS[r.tag];
         return (
-          '<button type="button" class="relic-card' + (dr.swapCandidate === id ? ' selected' : '') + '" data-action="draft-pick" data-relic="' + esc(id) + '">' +
-            '<div class="relic-card-title">' + ico(r.icon) + '<span>' + esc(r.name) + '</span></div>' +
+          '<button type="button" class="relic-card rarity-' + esc(rar) + (dr.swapCandidate === id ? ' selected' : '') + '" data-action="draft-pick" data-relic="' + esc(id) + '">' +
+            '<div class="row" style="width:100%;justify-content:space-between;gap:6px">' +
+              '<div class="relic-card-title">' + ico(r.icon) + '<span>' + esc(r.name) + '</span></div>' +
+              '<div class="gap" style="gap:4px">' +
+                '<span class="relic-rarity-pill ' + esc(rar) + '">' + esc(rarLbl) + '</span>' +
+                '<span class="syn-tag ' + esc(r.tag || "memory") + '">' + esc(tagLbl) + '</span>' +
+              '</div>' +
+            '</div>' +
             '<div class="relic-card-desc">' + esc(r.desc) + '</div>' +
+            (activatesSyn
+              ? '<div class="small" style="color:var(--gold);font-weight:800;margin-top:2px">' + ico(activatesSyn.icon) + ' Activates ' + esc(activatesSyn.name) + '!</div>'
+              : '') +
           '</button>'
         );
       }).join("");
@@ -5636,6 +6993,65 @@
         );
       }
 
+      if (sh.mode === "awaken_pick") {
+        var unawakenedList = (run.relics || []).filter(function (id) { return RELICS[id] && !isAwakened(run, id); });
+        var pickCards = unawakenedList.map(function (id) {
+          var r = RELICS[id];
+          return (
+            '<button type="button" class="relic-card rarity-' + esc(r.rarity || "common") + '" data-action="shrine-awaken-select" data-relic="' + esc(id) + '">' +
+              '<div class="relic-card-title">' + ico(r.icon) + '<span>' + esc(r.name) + ' → ' + esc(r.name) + '+</span></div>' +
+              '<div class="relic-card-desc"><strong>Awakened (+):</strong> ' + esc(r.awakeDesc || r.desc) + '</div>' +
+            '</button>'
+          );
+        }).join("");
+        return (
+          renderHud(run) +
+          '<section class="run-panel">' +
+            '<div class="row" style="margin-bottom:8px">' +
+              '<span class="tag gold">Study Shrine · Awaken Relic (+)</span>' +
+              '<button type="button" class="btn btn-soft" data-action="shrine-awaken-back">Back</button>' +
+            '</div>' +
+            '<div class="small muted" style="margin-bottom:10px">Choose an equipped Relic and pass 1 quick mastery trial to permanently Awaken it to + for this run!</div>' +
+            '<div class="relic-grid">' + pickCards + '</div>' +
+          '</section>'
+        );
+      }
+
+      if (sh.mode === "awaken_trial") {
+        var awRel = RELICS[sh.awakenRelicId];
+        var tWord = sh.words && sh.words[0] ? sh.words[0] : { h: "好", p: "hǎo", m: "good" };
+        var tCol = colorizePair(tWord.h, tWord.p || "", false);
+        var tKind = sh.stepKind || "meaning";
+        var tOptsHtml = (sh.options || []).map(function (o) {
+          var oBody = tKind === "cloze"
+            ? '<strong style="font-size:18px">' + esc(o.hanzi) + '</strong>'
+            : esc(o.label);
+          return '<button type="button" class="opt" data-action="shrine-awaken-answer" data-key="' + esc(o.key) + '">' + oBody + '</button>';
+        }).join("");
+
+        var tPromptInner = tKind === "cloze"
+          ? '<div class="hanzi" style="font-size:22px;line-height:1.4">' + esc(sh.sentence) + '</div>'
+          : '<div class="hanzi" style="font-size:44px;line-height:1.15">' + tCol.hanziHtml + '</div>';
+
+        return (
+          renderHud(run) +
+          '<section class="run-panel">' +
+            '<div class="row" style="margin-bottom:8px">' +
+              '<span class="tag gold">Awaken Trial · ' + esc(awRel ? awRel.name + "+" : "Relic+") + '</span>' +
+              '<button type="button" class="btn btn-soft btn-icon" data-action="speak-text" data-text="' + esc(tWord.h) + '">' + ico("speaker") + '</button>' +
+            '</div>' +
+            '<div class="small muted" style="margin-bottom:8px">Pass this recall trial — OR trace 「' + esc(sh.sealChar || pickSealChar(run, tWord)) + '」 on Canvas — to Awaken <strong>' + esc(awRel ? awRel.name : "") + '+</strong>!</div>' +
+            '<div class="run-prompt-box" style="margin-bottom:10px">' + tPromptInner + '</div>' +
+            '<div class="opts">' + tOptsHtml + '</div>' +
+            '<button type="button" class="btn btn-soft" style="width:100%;margin-top:10px" data-action="shrine-awaken-canvas">' +
+              ico("brush") + '<span>Or Trace 「' + esc(sh.sealChar || pickSealChar(run, tWord)) + '」 on Canvas (>=60%)</span>' +
+            '</button>' +
+          '</section>'
+        );
+      }
+
+      var hasUnawakenedShrine = (run.relics || []).some(function (id) { return RELICS[id] && !isAwakened(run, id); });
+
       return (
         renderHud(run) +
         '<section class="run-panel">' +
@@ -5648,7 +7064,7 @@
               '<h3 style="margin:4px 0 1px;color:#fff">Pause Before the Final Floors</h3>' +
             '</div>' +
           '</div>' +
-          '<div class="small muted" style="margin-bottom:12px">Restore your Cinnabar Seals or sharpen 3 weak words for permanent run power.</div>' +
+          '<div class="small muted" style="margin-bottom:12px">Restore Cinnabar Seals, sharpen 3 weak words, or Awaken a Relic to its + form.</div>' +
           '<div class="relic-grid">' +
             '<button type="button" class="relic-card" data-action="shrine-heal">' +
               '<div class="relic-card-title">' + ico("heart") + '<span>Rest at Tea Pavilion</span></div>' +
@@ -5658,6 +7074,12 @@
               '<div class="relic-card-title">' + ico("sparkle") + '<span>Sharpen 3 Due Words</span></div>' +
               '<div class="relic-card-desc">Drill 3 weak words to earn +25 Shards &amp; +3 Run DMG.</div>' +
             '</button>' +
+            (hasUnawakenedShrine
+              ? '<button type="button" class="relic-card rarity-mythic" data-action="shrine-awaken-open">' +
+                  '<div class="relic-card-title">' + ico("crown") + '<span>Awaken a Relic (+)</span></div>' +
+                  '<div class="relic-card-desc">Pass 1 quick trial to permanently Awaken an equipped Relic to its + form!</div>' +
+                '</button>'
+              : '') +
           '</div>' +
         '</section>'
       );
@@ -5668,11 +7090,22 @@
       var slotsFull = run.relics.length >= run.relicCap;
       var itemsHtml = (shop.items || []).map(function (it) {
         var canAfford = !it.bought && run.shards >= it.cost;
-        var swapHint = it.kind === "relic" && slotsFull && !it.bought ? ' · Tap to swap a Relic' : '';
+        var swapHint = (it.kind === "relic" || it.kind === "mystery_chest") && slotsFull && !it.bought ? ' · Tap to swap a Relic' : '';
+        var badges = "";
+        if (it.kind === "relic" && it.relicId && RELICS[it.relicId]) {
+          var rr = RELICS[it.relicId];
+          var rLbl = rr.rarity === "mythic" ? "Mythic" : (rr.rarity === "rare" ? "Rare" : "Common");
+          badges = ' <span class="relic-rarity-pill ' + esc(rr.rarity || "common") + '">' + esc(rLbl) + '</span>' +
+            ' <span class="syn-tag ' + esc(rr.tag || "memory") + '">' + esc(RELIC_TAG_LABELS[rr.tag] || rr.tag) + '</span>';
+        } else if (it.kind === "mystery_chest") {
+          badges = ' <span class="tag gold" style="font-size:10px;padding:1px 6px">Rare / Mythic</span>';
+        } else if (it.kind === "awaken_service") {
+          badges = ' <span class="tag gold" style="font-size:10px;padding:1px 6px">Upgrade +</span>';
+        }
         return (
           '<div class="shrine-card">' +
             '<div class="shrine-info">' +
-              '<div class="shrine-name">' + esc(it.name) + '</div>' +
+              '<div class="shrine-name">' + esc(it.name) + badges + '</div>' +
               '<div class="shrine-desc">' + esc(it.desc) + swapHint + '</div>' +
             '</div>' +
             (it.bought
@@ -5700,6 +7133,28 @@
           '</div>';
       }
 
+      var awakenShopHtml = "";
+      if (shop.awakenOpen) {
+        var unawShop = (run.relics || []).filter(function (id) { return RELICS[id] && !isAwakened(run, id); });
+        var awBtns = unawShop.map(function (rid) {
+          var r = RELICS[rid];
+          return (
+            '<button type="button" class="relic-card rarity-' + esc(r.rarity || "common") + '" style="width:100%" data-action="shop-awaken-pick" data-relic="' + esc(rid) + '">' +
+              '<div class="relic-card-title">' + ico(r.icon) + '<span>Awaken ' + esc(r.name) + '+</span></div>' +
+              '<div class="relic-card-desc">' + esc(r.awakeDesc || r.desc) + '</div>' +
+            '</button>'
+          );
+        }).join("");
+        awakenShopHtml =
+          '<div class="banner" style="margin-top:12px">' +
+            '<div class="row" style="margin-bottom:8px">' +
+              '<strong>Choose a Relic to Awaken (26 Shards)</strong>' +
+              '<button type="button" class="btn btn-soft" data-action="shop-awaken-cancel">Cancel</button>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px">' + awBtns + '</div>' +
+          '</div>';
+      }
+
       return (
         renderHud(run) +
         '<section class="run-panel">' +
@@ -5720,6 +7175,7 @@
           '<div class="small muted" style="margin-bottom:12px">Spend freely — 100% of total Shards earned this run still bank on victory (50% on defeat)!</div>' +
           '<div class="shrine-grid">' + itemsHtml + '</div>' +
           swapHtml +
+          awakenShopHtml +
           '<button type="button" class="btn btn-primary" style="width:100%;margin-top:14px" data-action="room-leave">Leave Peddler ' + ico("arrowRight") + '</button>' +
         '</section>'
       );
@@ -5751,11 +7207,18 @@
     function renderDefeatView(run) {
       var sum = run.summary || { bankedShards: 0, floorReached: run.floor || 1, accuracy: 0 };
       var hasMissed = run.missedWords && run.missedWords.length > 0;
+      var wasEndless = !!sum.wasEndless || run.endlessCycle > 0;
+      var floorBadge = wasEndless
+        ? ('Endless Ended · Floor ' + sum.floorReached)
+        : ('Run Ended · Floor ' + sum.floorReached + '/' + TOTAL_FLOORS);
+      var preserveMsg = sum.victoryPreserved
+        ? ('Your original Realm Victory, Ascension unlock, XP, SM-2 progress, and +' + sum.bankedShards + ' bonus Endless Shards are safely preserved!')
+        : ('Your XP, SM-2 progress, 优 Seals, and ' + sum.bankedShards + ' banked Ink Shards are safely preserved.');
       return (
         '<section class="run-panel">' +
-          '<span class="tag">Run Ended · Floor ' + sum.floorReached + '/' + TOTAL_FLOORS + '</span>' +
-          '<h2 style="margin:8px 0 4px">Ink Exhausted</h2>' +
-          '<div class="small muted">Your XP, SM-2 progress, 优 Seals, and ' + sum.bankedShards + ' banked Ink Shards are safely preserved.</div>' +
+          '<span class="tag' + (wasEndless ? ' gold' : '') + '">' + esc(floorBadge) + '</span>' +
+          '<h2 style="margin:8px 0 4px">' + (wasEndless ? 'Endless Descent Complete' : 'Ink Exhausted') + '</h2>' +
+          '<div class="small muted">' + esc(preserveMsg) + '</div>' +
           '<div class="gap" style="margin:12px 0;flex-wrap:wrap">' +
             '<span class="run-hud-stat">Accuracy: ' + sum.accuracy + '%</span>' +
             '<span class="run-hud-stat">Best Combo: ' + run.stats.maxCombo + '</span>' +
@@ -5780,29 +7243,35 @@
       var nextLock = nextAsc <= 5 ? getAscensionLockState(run.level, nextAsc) : { unlocked: false };
       var hasMissed = run.missedWords && run.missedWords.length > 0;
       var realm = REALM_META[run.level];
+      var nextEndlessFloor = Math.max(7, (sum.floorReached || run.floor || TOTAL_FLOORS) + 1);
+      var endlessBtnLabel = run.endlessCycle > 0
+        ? ("Descend Endless (Floor " + nextEndlessFloor + "+)")
+        : "Descend Endless (Floor 7+)";
 
       return (
         '<section class="run-lobby-hero">' +
           '<img class="lobby-boss-bg" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
           '<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">' +
-            '<span class="tag gold">' + ico("trophy") + ' Realm Cleared · A' + run.ascension + '</span>' +
+            '<span class="tag gold">' + ico("trophy") + (sum.isEndlessVictory ? (' Endless Floor ' + sum.floorReached + ' Cleared') : (' Realm Cleared · A' + run.ascension)) + '</span>' +
+            (sum.dailyBonus ? '<span class="tag gold">' + ico("calendar") + ' Daily Clear (+40 Shards · +35 XP)</span>' : '') +
             (sum.earnedCert ? '<span class="tag gold">' + ico("seal") + ' Certification Seal Stamped!</span>' : '') +
           '</div>' +
-          '<h2 style="margin:8px 0 4px">' + esc(realm.boss.name) + ' Vanquished</h2>' +
+          '<h2 style="margin:8px 0 4px">' + esc(sum.isEndlessVictory ? ("Endless Cycle " + run.endlessCycle + " Conquered") : (realm.boss.name + " Vanquished")) + '</h2>' +
           '<div class="small muted">+' + sum.xpGain + ' XP · +' + sum.bankedShards + ' Ink Shards banked (includes +' + sum.clearBonus + ' Boss Bonus)</div>' +
           '<div class="gap" style="margin:12px 0;flex-wrap:wrap">' +
             '<span class="run-hud-stat">Accuracy: ' + sum.accuracy + '%</span>' +
             '<span class="run-hud-stat">Best Combo: ' + run.stats.maxCombo + '</span>' +
-            '<span class="run-hud-stat">Relics: ' + run.relics.length + '</span>' +
+            '<span class="run-hud-stat">Relics: ' + run.relics.length + (run.awakenedRelics && run.awakenedRelics.length ? (' (' + run.awakenedRelics.length + '+)') : '') + '</span>' +
           '</div>' +
           '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">' +
-            (nextAsc <= 5 && nextLock.unlocked
-              ? '<button type="button" class="btn btn-primary" data-action="next-asc" data-asc="' + nextAsc + '">' + ico("sword") + '<span>Next Ascension (A' + nextAsc + ')</span></button>'
+            '<button type="button" class="btn btn-primary" data-action="enter-endless">' + ico("infinity") + '<span>' + esc(endlessBtnLabel) + '</span></button>' +
+            '<button type="button" class="btn btn-soft" data-action="run-finish">Finish &amp; Return to Lobby</button>' +
+            (nextAsc <= 5 && nextLock.unlocked && !sum.isEndlessVictory
+              ? '<button type="button" class="btn btn-sky" data-action="next-asc" data-asc="' + nextAsc + '">' + ico("sword") + '<span>Next A' + nextAsc + '</span></button>'
               : '') +
             (hasMissed
               ? '<button type="button" class="btn btn-sky" data-action="drill-missed">' + ico("scroll") + '<span>Drill Missed Words</span></button>'
               : '') +
-            '<button type="button" class="btn btn-soft" data-action="exit-to-lobby">Return to Lobby</button>' +
           '</div>' +
         '</section>' +
         (hasMissed
@@ -5923,9 +7392,22 @@
         return;
       }
 
+      if (action === "toggle-daily") {
+        lobbyUi.dailyMode = !lobbyUi.dailyMode;
+        safeApi.haptic("tap");
+        render();
+        return;
+      }
+
       if (action === "start-run") {
         var selAsc = lobbyUi.selectedAscByLevel[currentLevel] || 0;
-        startNewRun(currentLevel, lobbyUi.selectedStyle, selAsc);
+        startNewRun(currentLevel, lobbyUi.selectedStyle, selAsc, lobbyUi.dailyMode ? { isDaily: true, dailyDate: getLocalDateKey() } : null);
+        return;
+      }
+
+      if (action === "open-relic-codex") {
+        safeApi.haptic("tap");
+        openRelicCodexSheet();
         return;
       }
 
@@ -5969,8 +7451,19 @@
         var rid = btn.getAttribute("data-relic");
         var rel = RELICS[rid];
         if (rel) {
+          var awakeR = isAwakened(run, rid);
           safeApi.haptic("tap");
-          safeApi.showToast(rel.name + ": " + rel.desc);
+          safeApi.showToast(rel.name + (awakeR ? "+" : "") + ": " + (awakeR && rel.awakeDesc ? rel.awakeDesc : rel.desc));
+        }
+        return;
+      }
+
+      if (action === "inspect-synergy") {
+        var synTag = btn.getAttribute("data-syn");
+        var synDef = synTag && SYNERGY_DEFS[synTag];
+        if (synDef) {
+          safeApi.haptic("tap");
+          safeApi.showToast(synDef.name + " (Synergy): " + synDef.desc);
         }
         return;
       }
@@ -5989,7 +7482,8 @@
       if (action === "abandon-confirm") {
         safeApi.haptic("tap");
         var earnedSoFar = Math.max(run.shards || 0, run.totalShardsEarned || 0);
-        var halfBank = Math.floor(earnedSoFar * 0.5);
+        var unbankedEarned = run.victoryBanked ? Math.max(0, earnedSoFar - (run.shardsAlreadyBanked || 0)) : earnedSoFar;
+        var halfBank = Math.floor(unbankedEarned * 0.5);
         var confirmHtml =
           '<div style="padding:4px 2px">' +
             '<span class="tag">Abandon Run</span>' +
@@ -6081,7 +7575,7 @@
       }
 
       if (action === "brush-finisher" && run.combat && !run.combat.feedback) {
-        var finStep = hasRelic(run, "ink_shield") ? 2 : 3;
+        var finStep = getFinisherStep(run);
         var nextFinGate = typeof run.combat.nextFinisherAt === "number" ? run.combat.nextFinisherAt : finStep;
         if (run.combat.combo < nextFinGate) return;
         safeApi.haptic("tap");
@@ -6089,9 +7583,20 @@
         return;
       }
 
+      if (action === "toggle-blind-gamble" && run.combat && !run.combat.feedback && hasRelic(run, "phoenix_scroll")) {
+        run.combat.blindGamble = !run.combat.blindGamble;
+        if (run.combat.blindGamble) {
+          run.combat.lanternRevealed = false;
+        }
+        safeApi.haptic("tap");
+        saveRuns();
+        render();
+        return;
+      }
+
       if (action === "use-lantern" && run.combat) {
-        var left = Math.max(0, 2 - (run.lanternFloorUsed || 0));
-        if (left > 0 && run.ascension < 5) {
+        var left = Math.max(0, getLanternMaxCharges(run) - (run.lanternFloorUsed || 0));
+        if (left > 0 && run.ascension < 5 && !run.combat.blindGamble) {
           run.lanternFloorUsed = (run.lanternFloorUsed || 0) + 1;
           run.combat.lanternRevealed = true;
           safeApi.haptic("tap");
@@ -6118,8 +7623,8 @@
           }
           var extraParts = [];
           if (p.isSandhi && hasRelic(run, "sandhi_compass")) {
-            var sc = addRunShards(run, 2);
-            extraParts.push("Sandhi Compass +" + sc + " Shards");
+            var sc = addRunShards(run, 4);
+            extraParts.push("Sandhi Compass" + (isAwakened(run, "sandhi_compass") ? "+" : "") + " +" + sc + " Shards");
           }
           var isHeavyIntent = !!(run.combat.enemy.nextIntent && run.combat.enemy.nextIntent.isHeavy);
           var guardShield = 0;
@@ -6127,26 +7632,27 @@
             guardShield = isHeavyIntent ? 2 : 1;
             if (isHeavyIntent) extraParts.push("Countered Heavy!");
           }
-          var calc = calcCombatDamage({
+          var calc = calcCombatDamage(buildCombatCalcParams(run, {
             moveType: "tone_parry",
             stance: p.stance,
-            relics: run.relics,
-            pacts: run.pacts,
+            word: p.word,
             combo: run.combat.combo + (perfect ? 1 : 0),
-            bonusDmg: run.bonusDmg,
             isDue: p.isDue,
             isEcho: p.isEcho,
-            isBoss: run.combat.enemy.isBoss,
-            enemyArmor: run.combat.enemy.armor,
-            isPerfectParry: perfect
-          });
+            isPerfectParry: perfect,
+            parryElapsedMs: elapsed,
+            isSandhi: !!p.isSandhi,
+            isEchoRetry: !!p.echoRetryActive
+          }));
           // Scaffold-aware SM-2: tone-only / contour_echo retry always logs "hard"
           applyCombatHit(run, calc, p.word, extraParts.join(" · "), "hard", {
             moveType: "tone_parry",
             stance: p.stance,
             extraCombo: perfect ? 1 : 0,
+            isPerfectParry: perfect,
             shieldGain: guardShield,
-            isDue: p.isDue
+            isDue: p.isDue,
+            isEcho: p.isEcho
           });
         } else {
           applyCombatMiss(run, p.word);
@@ -6195,25 +7701,25 @@
         var built = builtChunks.join("");
         if (built === fp.targetClean) {
           run.stats.forges += 1;
-          var fCalc = calcCombatDamage({
+          var isFirstTryForge = (fp.forgeRetries || 0) === 0;
+          var fCalc = calcCombatDamage(buildCombatCalcParams(run, {
             moveType: "sentence_forge",
             stance: fp.stance,
-            relics: run.relics,
-            pacts: run.pacts,
-            combo: run.combat.combo,
-            bonusDmg: run.bonusDmg,
+            word: fp.word,
             isDue: fp.isDue,
             isEcho: fp.isEcho,
-            isBoss: run.combat.enemy.isBoss,
-            enemyArmor: run.combat.enemy.armor
-          });
+            firstTryForge: isFirstTryForge
+          }));
           applyCombatHit(run, fCalc, fp.word, "", "easy", {
             moveType: "sentence_forge",
             stance: fp.stance,
-            isDue: fp.isDue
+            isDue: fp.isDue,
+            isEcho: fp.isEcho,
+            firstTryForge: isFirstTryForge
           });
           if (fp.example && fp.example.h) speakDelayed(fp.example.h, 180);
         } else {
+          fp.forgeRetries = (fp.forgeRetries || 0) + 1;
           var forgeDiff = builtChunks.map(function (txt, ci) {
             return { text: txt, ok: !!(fp.chunks && fp.chunks[ci] === txt) };
           });
@@ -6227,28 +7733,31 @@
         var cp = run.combat.prompt;
         var key = btn.getAttribute("data-key");
         var usedLantern = !!run.combat.lanternRevealed;
+        var usedBlindGamble = !!(run.combat.blindGamble && hasRelic(run, "phoenix_scroll"));
         var speakAfter = (cp.subkind === "cloze" && cp.example && cp.example.h)
           ? cp.example.h
           : (cp.word && cp.word.h ? cp.word.h : "");
         if (key === cp.answerKey) {
-          var cCalc = calcCombatDamage({
+          var cCalc = calcCombatDamage(buildCombatCalcParams(run, {
             moveType: "cloze",
             stance: cp.stance,
-            relics: run.relics,
-            pacts: run.pacts,
-            combo: run.combat.combo,
-            bonusDmg: run.bonusDmg,
+            word: cp.word,
             isDue: cp.isDue,
             isEcho: cp.isEcho,
-            isBoss: run.combat.enemy.isBoss,
-            enemyArmor: run.combat.enemy.armor
-          });
-          // Scaffold-aware SM-2: pinyin_lantern -> "hard"; unassisted Hanzi recall -> "good"
-          var clozeOutcome = usedLantern ? "hard" : "good";
-          applyCombatHit(run, cCalc, cp.word, "", clozeOutcome, {
+            blindGamble: usedBlindGamble
+          }));
+          var extraClozeNote = "";
+          if (usedBlindGamble) {
+            var phShards = addRunShards(run, isAwakened(run, "phoenix_scroll") ? 12 : 8);
+            extraClozeNote = "Phoenix Blind Gamble +" + phShards + " Shards!";
+          }
+          // Scaffold-aware SM-2: pinyin_lantern -> "hard"; unassisted Hanzi recall -> "good"; voluntary blind gamble -> "easy"
+          var clozeOutcome = usedLantern ? "hard" : (usedBlindGamble ? "easy" : "good");
+          applyCombatHit(run, cCalc, cp.word, extraClozeNote, clozeOutcome, {
             moveType: "cloze",
             stance: cp.stance,
-            isDue: cp.isDue
+            isDue: cp.isDue,
+            isEcho: cp.isEcho
           });
           if (speakAfter) speakDelayed(speakAfter, 180);
         } else {
@@ -6293,7 +7802,7 @@
 
       if (action === "draft-reroll" && run.draft && run.rerollsLeft > 0) {
         run.rerollsLeft -= 1;
-        run.draft.options = rollRelicChoices(run, run.draft.options);
+        run.draft.options = rollRelicChoices(run, run.draft.options, { highTier: !!run.draft.highTier });
         run.draft.swapCandidate = null;
         safeApi.haptic("tap");
         saveRuns();
@@ -6413,6 +7922,89 @@
         return;
       }
 
+      if (action === "shrine-awaken-open" && run.shrine) {
+        run.shrine.mode = "awaken_pick";
+        safeApi.haptic("tap");
+        saveRuns();
+        render();
+        return;
+      }
+
+      if (action === "shrine-awaken-back" && run.shrine) {
+        run.shrine.mode = "choose";
+        run.shrine.awakenRelicId = null;
+        safeApi.haptic("tap");
+        saveRuns();
+        render();
+        return;
+      }
+
+      if (action === "shrine-awaken-select" && run.shrine) {
+        var selRid = btn.getAttribute("data-relic");
+        if (!selRid || !RELICS[selRid] || !hasRelic(run, selRid) || isAwakened(run, selRid)) return;
+        run.shrine.awakenRelicId = selRid;
+        run.shrine.mode = "awaken_trial";
+        prepareShrineAwakenTrial(run);
+        safeApi.haptic("tap");
+        saveRuns();
+        render();
+        return;
+      }
+
+      if (action === "shrine-awaken-answer" && run.shrine && run.shrine.mode === "awaken_trial") {
+        var awKey = btn.getAttribute("data-key");
+        var awWord = run.shrine.words && run.shrine.words[0];
+        var awRid = run.shrine.awakenRelicId;
+        var awRelic = RELICS[awRid];
+        var passedTrial = !!(awWord && awKey === awWord.h);
+        if (awWord) recordCombatResult(awWord.h, passedTrial ? "good" : "miss");
+        run.shrine.mode = "done";
+        if (passedTrial && awRid && awakenRelic(run, awRid)) {
+          run.shrine.resultNote = "Awakened " + (awRelic ? awRelic.name : awRid) + "+! " + (awRelic && awRelic.awakeDesc ? awRelic.awakeDesc : "");
+          safeApi.haptic("celebrate");
+          safeApi.showToast("Relic Awakened: " + (awRelic ? awRelic.name : awRid) + "+!");
+        } else {
+          var consShards = addRunShards(run, 8);
+          run.shrine.resultNote = "Awakening trial missed (" + (awWord ? (awWord.h + " = " + awWord.m) : "") + ") — gathered +" + consShards + " Shards instead.";
+          safeApi.haptic("err");
+        }
+        saveRuns();
+        render();
+        return;
+      }
+
+      if (action === "shrine-awaken-canvas" && run.shrine && run.shrine.mode === "awaken_trial") {
+        var awWord2 = run.shrine.words && run.shrine.words[0];
+        var awRid2 = run.shrine.awakenRelicId;
+        var awRelic2 = RELICS[awRid2];
+        var awSealCh = run.shrine.sealChar || pickSealChar(run, awWord2);
+        safeApi.haptic("tap");
+        openBrushCanvasSheet(run, {
+          badge: "AWAKEN RELIC SEAL",
+          title: "Trace 「" + awSealCh + "」 to Awaken " + (awRelic2 ? awRelic2.name + "+" : "Relic+"),
+          subtitle: "Score >=60% to permanently Awaken this Relic!",
+          targetChar: awSealCh,
+          onResult: function (res) {
+            if (!run.shrine) return;
+            var okTrace = res.score >= 60;
+            if (awWord2) recordCombatResult(awWord2.h, okTrace ? (res.wasGuided ? "hard" : "easy") : "miss");
+            run.shrine.mode = "done";
+            if (okTrace && awRid2 && awakenRelic(run, awRid2)) {
+              run.shrine.resultNote = "Seal (" + res.score + "%) Awakened " + (awRelic2 ? awRelic2.name : awRid2) + "+! " + (awRelic2 && awRelic2.awakeDesc ? awRelic2.awakeDesc : "");
+              safeApi.haptic("celebrate");
+              safeApi.showToast("Relic Awakened: " + (awRelic2 ? awRelic2.name : awRid2) + "+!");
+            } else {
+              var cons2 = addRunShards(run, 8);
+              run.shrine.resultNote = "Trace scored " + res.score + "% (needed 60%+) — gathered +" + cons2 + " Shards instead.";
+              safeApi.haptic("err");
+            }
+            saveRuns();
+            render();
+          }
+        });
+        return;
+      }
+
       if (action === "shrine-answer" && run.shrine && run.shrine.answered === null) {
         var ansKey = btn.getAttribute("data-key");
         var curW = run.shrine.words[run.shrine.idx];
@@ -6484,8 +8076,52 @@
         var itemId = btn.getAttribute("data-item");
         var item = run.shop.items.find(function (x) { return x.id === itemId; });
         if (!item || item.bought || run.shards < item.cost) return;
+        if (item.kind === "awaken_service") {
+          var unawList = (run.relics || []).filter(function (id) { return RELICS[id] && !isAwakened(run, id); });
+          if (!unawList.length) {
+            safeApi.showToast("All equipped Relics are already Awakened!");
+            return;
+          }
+          run.shop.awakenOpen = true;
+          run.shop.swapCandidate = null;
+          safeApi.haptic("tap");
+          saveRuns();
+          render();
+          return;
+        }
+        if (item.kind === "mystery_chest") {
+          var rolledId = item.rolledRelicId;
+          if (!rolledId || !RELICS[rolledId] || run.relics.indexOf(rolledId) !== -1) {
+            var rolledChoices = rollRelicChoices(run, [], { count: 1, minRarity: "rare" });
+            rolledId = rolledChoices[0] || null;
+            item.rolledRelicId = rolledId;
+          }
+          if (!rolledId || !RELICS[rolledId]) {
+            safeApi.showToast("All Rare & Mythic Relics are already owned!");
+            return;
+          }
+          if (run.relics.length >= run.relicCap) {
+            run.shop.swapCandidate = { itemId: item.id, relicId: rolledId, cost: item.cost };
+            run.shop.awakenOpen = false;
+            safeApi.haptic("tap");
+            saveRuns();
+            render();
+            return;
+          }
+          run.shards -= item.cost;
+          item.bought = true;
+          run.shop.swapCandidate = null;
+          equipRelic(run, rolledId);
+          var rObj = RELICS[rolledId];
+          safeApi.haptic("celebrate");
+          safeApi.showToast("Mystery Chest: " + rObj.name + " (" + (rObj.rarity === "mythic" ? "Mythic" : "Rare") + ")!");
+          saveRuns();
+          render();
+          return;
+        }
         if (item.kind === "relic" && run.relics.length >= run.relicCap) {
           run.shop.swapCandidate = { itemId: item.id, relicId: item.relicId, cost: item.cost };
+          run.shop.awakenOpen = false;
           safeApi.haptic("tap");
           saveRuns();
           render();
@@ -6494,6 +8130,7 @@
         run.shards -= item.cost;
         item.bought = true;
         run.shop.swapCandidate = null;
+        run.shop.awakenOpen = false;
         if (item.kind === "relic") equipRelic(run, item.relicId);
         else if (item.kind === "shield") { run.shield = Math.min(MAX_SHIELD, run.shield + 1); safeApi.showToast("+1 Ink Shield"); }
         else if (item.kind === "heal") { run.hp = Math.min(run.maxHp, run.hp + 2); safeApi.showToast("Healed +2 HP"); }
@@ -6508,14 +8145,15 @@
         var swIdx = Number(btn.getAttribute("data-idx"));
         var cand = run.shop.swapCandidate;
         var swItem = run.shop.items.find(function (x) { return x.id === cand.itemId; });
-        if (!swItem || swItem.bought || run.shards < swItem.cost) {
+        var targetRelicId = cand.relicId || (swItem && (swItem.rolledRelicId || swItem.relicId));
+        if (!swItem || swItem.bought || run.shards < swItem.cost || !targetRelicId) {
           run.shop.swapCandidate = null;
           render();
           return;
         }
         run.shards -= swItem.cost;
         swItem.bought = true;
-        equipRelic(run, swItem.relicId, swIdx);
+        equipRelic(run, targetRelicId, swIdx);
         run.shop.swapCandidate = null;
         saveRuns();
         render();
@@ -6524,6 +8162,32 @@
 
       if (action === "shop-swap-cancel" && run.shop) {
         run.shop.swapCandidate = null;
+        safeApi.haptic("tap");
+        render();
+        return;
+      }
+
+      if (action === "shop-awaken-pick" && run.shop && run.shop.awakenOpen) {
+        var awItem = run.shop.items.find(function (x) { return x.kind === "awaken_service"; });
+        var pickAwRid = btn.getAttribute("data-relic");
+        if (!awItem || awItem.bought || run.shards < awItem.cost || !pickAwRid || !RELICS[pickAwRid] || isAwakened(run, pickAwRid)) {
+          run.shop.awakenOpen = false;
+          render();
+          return;
+        }
+        run.shards -= awItem.cost;
+        awItem.bought = true;
+        run.shop.awakenOpen = false;
+        awakenRelic(run, pickAwRid);
+        safeApi.haptic("celebrate");
+        safeApi.showToast("Awakened " + RELICS[pickAwRid].name + "+!");
+        saveRuns();
+        render();
+        return;
+      }
+
+      if (action === "shop-awaken-cancel" && run.shop) {
+        run.shop.awakenOpen = false;
         safeApi.haptic("tap");
         render();
         return;
@@ -6556,7 +8220,13 @@
       if (action === "retry-run") {
         var retryStyle = run.style || lobbyUi.selectedStyle;
         var retryAsc = run.ascension || 0;
-        startNewRun(currentLevel, retryStyle, retryAsc);
+        var retryOpts = run.isDaily ? { isDaily: true, dailyDate: run.dailyDate || getLocalDateKey() } : null;
+        startNewRun(currentLevel, retryStyle, retryAsc, retryOpts);
+        return;
+      }
+
+      if (action === "enter-endless" && run.phase === "victory") {
+        enterEndlessDescent(run);
         return;
       }
 
@@ -6567,7 +8237,7 @@
         return;
       }
 
-      if (action === "exit-to-lobby") {
+      if (action === "run-finish" || action === "exit-to-lobby") {
         pauseTimers();
         setRun(null, currentLevel);
         safeApi.refreshBadges();
@@ -6596,7 +8266,7 @@
     }
 
     function handleBack() {
-      if (isArchiveOpen || isConfirmSheetOpen) {
+      if (isArchiveOpen || isRelicCodexOpen || isConfirmSheetOpen) {
         pauseTimers();
         safeApi.closeSheet();
         return true;
@@ -6623,12 +8293,17 @@
       }
 
       if (run.phase === "shrine") {
-        if (run.shrine && run.shrine.mode === "choose") {
+        if (run.shrine && run.shrine.mode === "awaken_pick") {
+          run.shrine.mode = "choose";
+          run.shrine.awakenRelicId = null;
+          saveRuns();
+          render();
+        } else if (run.shrine && run.shrine.mode === "choose") {
           stepBackToMapFromRoom(run);
         } else if (run.shrine && run.shrine.mode === "done") {
           finishNodeAndReturnToMap(run);
         } else {
-          safeApi.showToast("Finish sharpening your words to return to the Map.");
+          safeApi.showToast("Finish your Shrine trial to return to the Map.");
         }
         return true;
       }
@@ -6722,6 +8397,9 @@
           phase: run ? run.phase : "lobby",
           floor: run ? Math.max(1, run.floor || 1) : 0,
           totalFloors: TOTAL_FLOORS,
+          endlessCycle: run ? (run.endlessCycle || 0) : 0,
+          isDaily: !!(run && run.isDaily),
+          dailyMutatorId: run ? (run.dailyMutatorId || null) : null,
           asc: asc,
           ascension: asc,
           hp: run ? run.hp : getMaxHpForMeta(),
@@ -6731,6 +8409,9 @@
           metaShards: meta.shards,
           clears: realm.clears || 0,
           bestAsc: realm.bestAsc != null ? realm.bestAsc : -1,
+          bestEndless: realm.bestEndless || 0,
+          discoveredRelics: (meta.discoveredRelics || []).length,
+          totalRelics: DRAFTABLE_RELIC_IDS.length,
           hankoCount: hankoCount,
           masteryPct: prog.total > 0 ? Math.round((prog.done / prog.total) * 100) : 0,
           a5Cleared: !!realm.a5Cleared
