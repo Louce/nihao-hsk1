@@ -750,6 +750,13 @@
           } catch (_) {}
         }
       },
+      playSfx: function (kind) {
+        if (api && typeof api.playSfx === "function") {
+          try {
+            api.playSfx(kind);
+          } catch (_) {}
+        }
+      },
       earnXp: function (pts, label, el, dedupeKey) {
         if (api && typeof api.earnXp === "function") {
           api.earnXp(pts, label, el, dedupeKey);
@@ -2047,13 +2054,15 @@
 
           if (isReversed) {
             safeApi.haptic("err");
+            safeApi.playSfx("stroke_err");
             if (pad.countEl) {
               pad.countEl.textContent = "Stroke " + pad.strokes.length + " reversed — tap Undo";
               pad.countEl.classList.add("cv-stroke-warn");
               pad.countEl.style.color = "var(--accent)";
             }
           } else {
-            safeApi.haptic("tick");
+            safeApi.haptic("stroke");
+            safeApi.playSfx("stroke_ok");
           }
         }
 
@@ -3121,6 +3130,7 @@
         safeApi.hanko.mark(state.hanzi);
         syncStarterChipSeals();
         safeApi.haptic("celebrate");
+        safeApi.playSfx("seal");
         var passKey = "canvas_" + state.hanzi;
         if (!rewardedWords.has(passKey)) {
           rewardedWords.add(passKey);
@@ -3152,6 +3162,7 @@
         safeApi.speak("太棒了");
       } else if (score >= 60) {
         safeApi.haptic("ok");
+        safeApi.playSfx("ok");
         var goodKey = "canvas_good_" + state.hanzi;
         if (!rewardedWords.has(goodKey) && !rewardedWords.has("canvas_" + state.hanzi)) {
           rewardedWords.add(goodKey);
@@ -3177,6 +3188,7 @@
         setBanner(goodMsg, "ok", { stars: starCount });
       } else {
         safeApi.haptic("err");
+        safeApi.playSfx("err");
         var lowMsg;
         if (countMismatchPad) {
           lowMsg =

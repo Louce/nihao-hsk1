@@ -811,6 +811,7 @@
     const openTones = typeof safeApi.openTones === "function" ? safeApi.openTones : function () {};
     const onProgress = typeof safeApi.onProgress === "function" ? safeApi.onProgress : function () {};
     const haptic = typeof safeApi.haptic === "function" ? safeApi.haptic : function () {};
+    const playSfx = typeof safeApi.playSfx === "function" ? safeApi.playSfx : function () {};
     const earnXp = typeof safeApi.earnXp === "function" ? safeApi.earnXp : function () {};
     const openSheet = typeof safeApi.openSheet === "function" ? safeApi.openSheet : null;
     const closeSheet = typeof safeApi.closeSheet === "function" ? safeApi.closeSheet : null;
@@ -1784,6 +1785,7 @@
           const allBonusNew = earnXp(25, "+25 XP · ALL QUESTS!", null, "quest_all_" + today);
           if (allBonusNew) {
             haptic("celebrate");
+            playSfx("win");
             burstConfetti();
           }
         } else {
@@ -1874,6 +1876,7 @@
           state.srs[hanzi] = { due: now + DAY_MS, interval: 1, reps: 1, ease: 2.5 };
         }
         haptic("ok");
+        playSfx("ok");
         showToast("Mastered: " + hanzi);
       } else {
         state.mastered.delete(hanzi);
@@ -1881,6 +1884,7 @@
           delete state.srs[hanzi];
         }
         haptic("tap");
+        playSfx("tick");
       }
       saveSrs(state.srs);
       saveMastered(state.mastered);
@@ -1911,7 +1915,8 @@
         const nextEase = isLapse ? Math.max(1.3, +(next.ease - 0.2).toFixed(2)) : next.ease;
         rec = { due: now + MIN_MS, interval: 0, reps: 0, ease: nextEase };
         state.mastered.delete(w.h);
-        haptic("tap");
+        haptic("err");
+        playSfx("hurt");
       } else if (next.isEarly) {
         const steadyInterval = Math.max(1, prev.interval || 1);
         const earlyEase = rating === "easy" ? Math.min(3.0, +(next.ease + 0.05).toFixed(2)) : next.ease;
@@ -1925,6 +1930,7 @@
           state.mastered.add(w.h);
         }
         haptic("ok");
+        playSfx(rating === "easy" ? "streak" : "ok");
       } else if (rating === "good") {
         rec = {
           due: now + next.goodDays * DAY_MS,
@@ -1936,6 +1942,7 @@
           state.mastered.add(w.h);
         }
         haptic("ok");
+        playSfx("ok");
       } else {
         rec = {
           due: now + next.easyDays * DAY_MS,
@@ -1945,6 +1952,7 @@
         };
         state.mastered.add(w.h);
         haptic("ok");
+        playSfx("streak");
       }
 
       state.srs[w.h] = rec;
@@ -2555,6 +2563,7 @@
       const cardInner = e.target.closest("#hsk-fc-inner");
       if (cardInner) {
         if (Date.now() < suppressCardClickUntil) return;
+        playSfx("flip");
         flipCurrentCard();
         return;
       }
@@ -2613,6 +2622,7 @@
       const act = btn.getAttribute("data-card");
 
       if (act === "flip") {
+        playSfx("flip");
         flipCurrentCard();
         return;
       }
@@ -3170,15 +3180,18 @@
           state.exam.streak++;
           if (state.exam.streak % 5 === 0) {
             haptic("celebrate");
+            playSfx("streak");
             earnXp(20, "+20 XP · " + state.exam.streak + "x!", optBtn);
             burstConfetti();
             showToast(state.exam.streak + " correct in a row!");
           } else {
             haptic("ok");
+            playSfx("ok");
             earnXp(6, "+6 XP", optBtn);
           }
         } else {
           haptic("err");
+          playSfx("err");
           state.exam.streak = 0;
           if (q.wordHanzi) {
             queuedSrs = lapseWordFromQuiz(q.wordHanzi);

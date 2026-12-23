@@ -257,21 +257,31 @@
         download: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>'
       };
 
+      let sfxEnabled = storage.get("nihao_sfx_v1", "1") !== "0";
+      let hapticsEnabled = storage.get("nihao_haptic_v1", "1") !== "0";
+      let sfxNoiseBuffer = null;
+
       function haptic(type) {
+        if (!hapticsEnabled) return;
         const mode = type || "tap";
         if (window.AndroidTheme && typeof window.AndroidTheme.haptic === "function") {
           try { window.AndroidTheme.haptic(mode); return; } catch (_) {}
         }
         if (navigator.vibrate) {
           try {
-            if (mode === "celebrate") navigator.vibrate([14, 45, 18, 50, 28]);
-            else if (mode === "boss_slam") navigator.vibrate([36, 30, 52]);
-            else if (mode === "crit") navigator.vibrate([18, 28, 32]);
-            else if (mode === "parry") navigator.vibrate([10, 22, 14]);
-            else if (mode === "ok") navigator.vibrate([14, 40, 20]);
-            else if (mode === "err") navigator.vibrate(30);
-            else if (mode === "tick") navigator.vibrate(6);
-            else navigator.vibrate(10);
+            if (mode === "celebrate") navigator.vibrate([18, 36, 22, 38, 28, 40, 56]);
+            else if (mode === "awaken") navigator.vibrate([20, 26, 26, 28, 34, 30, 56]);
+            else if (mode === "relic") navigator.vibrate([18, 28, 24, 30, 44]);
+            else if (mode === "ko") navigator.vibrate([24, 24, 34, 26, 66]);
+            else if (mode === "boss_slam") navigator.vibrate([60, 32, 76]);
+            else if (mode === "crit") navigator.vibrate([20, 20, 28, 22, 50]);
+            else if (mode === "armor_break") navigator.vibrate([22, 16, 36, 18, 28]);
+            else if (mode === "parry") navigator.vibrate([20, 28, 36]);
+            else if (mode === "shield") navigator.vibrate([18, 20, 24]);
+            else if (mode === "ok") navigator.vibrate([18, 28, 26]);
+            else if (mode === "err") navigator.vibrate([34, 34, 48]);
+            else if (mode === "tick" || mode === "stroke") navigator.vibrate(10);
+            else navigator.vibrate(15);
           } catch (_) {}
         }
       }
@@ -420,35 +430,13 @@
         return audioCtx;
       }
 
-      // One-time iOS Safari / mobile AudioContext unlock on first user gesture so playSfx() works on tap 1
+      // Persistent AudioContext unlock (re-arms automatically whenever OS suspends audio after backgrounding)
       (function bindAudioContextUnlock() {
-        let unlocked = false;
-        const cleanup = () => {
-          window.removeEventListener("pointerdown", unlock, true);
-          window.removeEventListener("touchstart", unlock, true);
-        };
         const unlock = () => {
-          if (unlocked) return;
           try {
             const ctx = ensureAudioBus();
-            if (!ctx) {
-              unlocked = true;
-              cleanup();
-              return;
-            }
-            if (ctx.state === "running") {
-              unlocked = true;
-              cleanup();
-              return;
-            }
-            const res = ctx.resume();
-            if (res && typeof res.then === "function") {
-              res.then(() => {
-                if (ctx.state === "running") {
-                  unlocked = true;
-                  cleanup();
-                }
-              }).catch(() => {});
+            if (ctx && ctx.state === "suspended") {
+              ctx.resume().catch(() => {});
             }
           } catch (_) {}
         };
@@ -456,54 +444,190 @@
         window.addEventListener("touchstart", unlock, { capture: true, passive: true });
       })();
 
-      // Lightweight Guohua pentatonic oscillator chimes (silent if AudioContext suspended; never interferes with speak())
+      function getSfxNoiseBuffer(ctx) {
+        if (sfxNoiseBuffer && sfxNoiseBuffer.sampleRate === ctx.sampleRate) return sfxNoiseBuffer;
+        const len = Math.floor(ctx.sampleRate * 0.16);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.045));
+        }
+        sfxNoiseBuffer = buf;
+        return buf;
+      }
+
+      // Studio Guohua Tactile SFX Engine (routed through masterComp for crisp phone-speaker punch, never blocks speak())
       function playSfx(kind) {
+        if (!sfxEnabled) return;
         try {
           const ctx = ensureAudioBus();
-          if (!ctx || ctx.state !== "running") return;
-          const now = ctx.currentTime;
-          const chime = (freq, offset, dur, peak, type, endFreq) => {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            const t0 = now + offset;
-            osc.type = type || "triangle";
-            osc.frequency.setValueAtTime(freq, t0);
-            if (endFreq && endFreq !== freq) {
-              osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + dur);
-            }
-            g.gain.setValueAtTime(0.0001, t0);
-            g.gain.linearRampToValueAtTime(peak, t0 + 0.008);
-            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-            osc.connect(g);
-            g.connect(ctx.destination);
-            osc.onended = () => {
-              try { osc.disconnect(); } catch (_) {}
-              try { g.disconnect(); } catch (_) {}
+          if (!ctx) return;
+          const runSynth = () => {
+            if (ctx.state !== "running") return;
+            const now = ctx.currentTime;
+            const out = masterComp || ctx.destination;
+
+            const tone = (freq, offset, dur, peak, type, endFreq, attack) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              const t0 = now + (offset || 0);
+              const atk = attack || 0.005;
+              osc.type = type || "triangle";
+              osc.frequency.setValueAtTime(freq, t0);
+              if (endFreq && endFreq !== freq) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(36, endFreq), t0 + dur);
+              }
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(peak, t0 + atk);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+              osc.connect(g);
+              g.connect(out);
+              osc.onended = () => {
+                try { osc.disconnect(); } catch (_) {}
+                try { g.disconnect(); } catch (_) {}
+              };
+              osc.start(t0);
+              osc.stop(t0 + dur + 0.025);
             };
-            osc.start(t0);
-            osc.stop(t0 + dur + 0.02);
+
+            const burst = (offset, dur, peak, filterFreq, filterType, q) => {
+              const src = ctx.createBufferSource();
+              src.buffer = getSfxNoiseBuffer(ctx);
+              const flt = ctx.createBiquadFilter();
+              flt.type = filterType || "bandpass";
+              flt.frequency.setValueAtTime(filterFreq || 1800, now + offset);
+              flt.Q.setValueAtTime(q || 1.6, now + offset);
+              const g = ctx.createGain();
+              const t0 = now + (offset || 0);
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(peak, t0 + 0.003);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+              src.connect(flt);
+              flt.connect(g);
+              g.connect(out);
+              src.onended = () => {
+                try { src.disconnect(); } catch (_) {}
+                try { flt.disconnect(); } catch (_) {}
+                try { g.disconnect(); } catch (_) {}
+              };
+              src.start(t0);
+              src.stop(t0 + dur + 0.02);
+            };
+
+            if (kind === "tick") {
+              tone(980, 0, 0.028, 0.14, "triangle", 520, 0.002);
+              burst(0, 0.018, 0.09, 2600, "highpass", 1.0);
+            } else if (kind === "tap") {
+              tone(640, 0, 0.042, 0.16, "triangle", 360, 0.003);
+              burst(0, 0.022, 0.08, 1900, "bandpass", 1.4);
+            } else if (kind === "flip") {
+              burst(0, 0.055, 0.16, 2200, "bandpass", 1.1);
+              tone(420, 0.01, 0.075, 0.15, "sine", 740, 0.004);
+            } else if (kind === "stance") {
+              burst(0, 0.06, 0.16, 3200, "highpass", 1.2);
+              tone(523.25, 0, 0.095, 0.20, "triangle", 783.99, 0.004);
+              tone(1046.5, 0.02, 0.11, 0.12, "sine", 1174.66, 0.004);
+            } else if (kind === "stroke_ok") {
+              burst(0, 0.036, 0.12, 2400, "bandpass", 1.8);
+              tone(740, 0, 0.065, 0.15, "sine", 987.77, 0.003);
+            } else if (kind === "stroke_err") {
+              tone(220, 0, 0.12, 0.24, "triangle", 138, 0.003);
+              burst(0, 0.045, 0.14, 700, "lowpass", 1.0);
+            } else if (kind === "seal") {
+              tone(160, 0, 0.14, 0.34, "triangle", 68, 0.003);
+              burst(0, 0.05, 0.22, 900, "lowpass", 1.0);
+              tone(659.25, 0.035, 0.20, 0.24, "sine");
+              tone(987.77, 0.09, 0.32, 0.26, "triangle");
+              tone(1318.5, 0.14, 0.36, 0.16, "sine");
+            } else if (kind === "ok") {
+              tone(587.33, 0, 0.11, 0.24, "triangle", 659.25);
+              tone(880.0, 0.055, 0.18, 0.26, "sine");
+            } else if (kind === "err") {
+              tone(246.94, 0, 0.12, 0.25, "sawtooth", 185.0);
+              tone(174.61, 0.075, 0.18, 0.24, "triangle", 130.81);
+            } else if (kind === "hit") {
+              burst(0, 0.048, 0.24, 2400, "bandpass", 1.2);
+              tone(210, 0, 0.09, 0.28, "triangle", 92, 0.002);
+              tone(523.25, 0.01, 0.14, 0.24, "triangle", 659.25);
+            } else if (kind === "crit") {
+              burst(0, 0.075, 0.30, 3100, "highpass", 1.1);
+              tone(220, 0, 0.12, 0.34, "triangle", 74, 0.002);
+              tone(659.25, 0.015, 0.14, 0.28, "triangle", 783.99);
+              tone(1046.5, 0.06, 0.24, 0.30, "sine", 1174.66);
+              tone(1567.98, 0.10, 0.26, 0.18, "sine");
+            } else if (kind === "ko") {
+              burst(0, 0.10, 0.32, 2200, "bandpass", 0.9);
+              tone(155.56, 0, 0.28, 0.38, "triangle", 52.0, 0.003);
+              tone(523.25, 0.03, 0.16, 0.26, "triangle");
+              tone(783.99, 0.10, 0.22, 0.28, "sine");
+              tone(1046.5, 0.18, 0.38, 0.30, "triangle");
+            } else if (kind === "parry") {
+              burst(0, 0.04, 0.22, 4200, "highpass", 1.4);
+              tone(880.0, 0, 0.14, 0.26, "sine");
+              tone(1318.5, 0.03, 0.22, 0.28, "triangle");
+              tone(1760.0, 0.055, 0.20, 0.16, "sine");
+            } else if (kind === "shield") {
+              tone(440.0, 0, 0.10, 0.25, "sine", 659.25, 0.003);
+              tone(880.0, 0.025, 0.18, 0.22, "triangle", 783.99);
+              burst(0, 0.03, 0.14, 3000, "bandpass", 2.0);
+            } else if (kind === "armor_break") {
+              burst(0, 0.11, 0.34, 2800, "highpass", 0.9);
+              tone(310, 0, 0.14, 0.32, "sawtooth", 84, 0.002);
+              tone(783.99, 0.04, 0.16, 0.24, "triangle", 587.33);
+              tone(1174.66, 0.075, 0.18, 0.22, "sine");
+            } else if (kind === "boss_slam") {
+              burst(0, 0.14, 0.30, 620, "lowpass", 0.8);
+              tone(130.81, 0, 0.30, 0.40, "triangle", 44.0, 0.004);
+              tone(87.31, 0.02, 0.36, 0.34, "sine", 38.0, 0.006);
+              tone(196.0, 0.05, 0.26, 0.18, "sawtooth", 98.0, 0.008);
+            } else if (kind === "hurt") {
+              burst(0, 0.08, 0.24, 580, "lowpass", 0.9);
+              tone(196.0, 0, 0.19, 0.32, "triangle", 98.0, 0.003);
+              tone(146.83, 0.05, 0.18, 0.24, "sawtooth", 82.41, 0.004);
+            } else if (kind === "relic") {
+              tone(523.25, 0, 0.13, 0.22, "sine");
+              tone(659.25, 0.065, 0.15, 0.24, "sine");
+              tone(783.99, 0.13, 0.22, 0.26, "triangle");
+              tone(1046.5, 0.195, 0.30, 0.22, "sine");
+            } else if (kind === "awaken") {
+              tone(440.0, 0, 0.14, 0.24, "triangle");
+              tone(587.33, 0.07, 0.16, 0.26, "sine");
+              tone(880.0, 0.14, 0.22, 0.28, "triangle");
+              tone(1174.66, 0.21, 0.36, 0.30, "sine");
+              tone(1760.0, 0.27, 0.38, 0.18, "sine");
+            } else if (kind === "synergy") {
+              tone(659.25, 0, 0.22, 0.22, "sine");
+              tone(783.99, 0.04, 0.24, 0.24, "triangle");
+              tone(1046.5, 0.08, 0.30, 0.26, "sine");
+              tone(1318.5, 0.12, 0.34, 0.20, "sine");
+            } else if (kind === "buy") {
+              tone(783.99, 0, 0.09, 0.22, "sine");
+              tone(1174.66, 0.055, 0.16, 0.24, "triangle");
+            } else if (kind === "heal") {
+              tone(440.0, 0, 0.15, 0.22, "sine", 523.25);
+              tone(659.25, 0.08, 0.22, 0.24, "sine", 783.99);
+            } else if (kind === "streak") {
+              tone(587.33, 0, 0.11, 0.24, "sine");
+              tone(783.99, 0.06, 0.14, 0.26, "triangle");
+              tone(1046.5, 0.12, 0.22, 0.28, "sine");
+            } else if (kind === "win") {
+              tone(523.25, 0, 0.15, 0.24, "sine");
+              tone(659.25, 0.085, 0.17, 0.26, "sine");
+              tone(783.99, 0.17, 0.20, 0.28, "triangle");
+              tone(1046.5, 0.26, 0.42, 0.32, "triangle");
+              tone(1318.5, 0.32, 0.40, 0.20, "sine");
+            } else if (kind === "node") {
+              tone(440.0, 0, 0.095, 0.20, "triangle", 587.33, 0.003);
+              burst(0, 0.025, 0.10, 1800, "bandpass", 1.5);
+            } else {
+              tone(523.25, 0, 0.08, 0.18, "sine");
+            }
           };
-          if (kind === "hit") {
-            chime(523.25, 0, 0.11, 0.065, "triangle", 659.25);
-          } else if (kind === "crit") {
-            chime(587.33, 0, 0.11, 0.07, "triangle", 659.25);
-            chime(880.0, 0.055, 0.17, 0.08, "sine", 987.77);
-          } else if (kind === "parry") {
-            chime(783.99, 0, 0.10, 0.07, "sine");
-            chime(1046.5, 0.04, 0.16, 0.075, "triangle");
-          } else if (kind === "boss_slam") {
-            chime(130.0, 0, 0.16, 0.11, "triangle", 48.0);
-            chime(92.5, 0.015, 0.22, 0.085, "sine", 42.0);
-          } else if (kind === "hurt") {
-            chime(196.0, 0, 0.16, 0.075, "triangle", 123.47);
-          } else if (kind === "win") {
-            chime(523.25, 0, 0.13, 0.06, "sine");
-            chime(659.25, 0.08, 0.15, 0.07, "sine");
-            chime(783.99, 0.16, 0.24, 0.08, "triangle");
-          } else if (kind === "node") {
-            chime(440.0, 0, 0.09, 0.06, "sine", 523.25);
-          } else {
-            chime(493.88, 0, 0.08, 0.06, "sine");
+
+          if (ctx.state === "running") {
+            runSynth();
+          } else if (ctx.state === "suspended") {
+            ctx.resume().then(runSynth).catch(() => {});
           }
         } catch (_) {}
       }
@@ -1136,6 +1260,13 @@
             <p class="small muted" style="margin:0">In real Mandarin speech, <strong>3rd + 3rd</strong> shifts to <strong>2nd + 3rd</strong> (你好 → ní hǎo), <strong>3rd + other</strong> uses a low <strong>Half-3rd (21)</strong>, <strong>一</strong> becomes <strong>yí</strong> before 4th tone &amp; <strong>yì</strong> before others, and <strong>不</strong> becomes <strong>bú</strong> before 4th tone.</p>
           </div>
           <div class="sheet-section">
+            <div class="sheet-label">Tactile Feedback</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px">
+              <button type="button" class="btn ${sfxEnabled ? "btn-primary" : "btn-soft"}" id="sheetSfxBtn" aria-pressed="${sfxEnabled ? "true" : "false"}">Sound FX: ${sfxEnabled ? "ON" : "OFF"}</button>
+              <button type="button" class="btn ${hapticsEnabled ? "btn-primary" : "btn-soft"}" id="sheetHapticBtn" aria-pressed="${hapticsEnabled ? "true" : "false"}">Haptics: ${hapticsEnabled ? "ON" : "OFF"}</button>
+            </div>
+          </div>
+          <div class="sheet-section">
             <div class="sheet-label">Progress Backup</div>
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px">
               <button type="button" class="btn btn-soft" id="sheetExportBtn">Share / Save</button>
@@ -1155,7 +1286,32 @@
           <button type="button" class="btn btn-primary btn-duo-cta" id="sheetCloseBtn" style="margin-top:12px">Let's Learn!</button>`,
           (el) => {
             const cb = el.querySelector("#sheetCloseBtn");
-            if (cb) cb.onclick = () => { haptic("tick"); closeSheet(); };
+            if (cb) cb.onclick = () => { haptic("tick"); playSfx("tick"); closeSheet(); };
+
+            const sfxBtn = el.querySelector("#sheetSfxBtn");
+            if (sfxBtn) {
+              sfxBtn.onclick = () => {
+                sfxEnabled = !sfxEnabled;
+                storage.set("nihao_sfx_v1", sfxEnabled ? "1" : "0");
+                sfxBtn.textContent = "Sound FX: " + (sfxEnabled ? "ON" : "OFF");
+                sfxBtn.className = "btn " + (sfxEnabled ? "btn-primary" : "btn-soft");
+                sfxBtn.setAttribute("aria-pressed", sfxEnabled ? "true" : "false");
+                haptic(sfxEnabled ? "ok" : "tick");
+                if (sfxEnabled) playSfx("ok");
+              };
+            }
+            const hapBtn = el.querySelector("#sheetHapticBtn");
+            if (hapBtn) {
+              hapBtn.onclick = () => {
+                hapticsEnabled = !hapticsEnabled;
+                storage.set("nihao_haptic_v1", hapticsEnabled ? "1" : "0");
+                hapBtn.textContent = "Haptics: " + (hapticsEnabled ? "ON" : "OFF");
+                hapBtn.className = "btn " + (hapticsEnabled ? "btn-primary" : "btn-soft");
+                hapBtn.setAttribute("aria-pressed", hapticsEnabled ? "true" : "false");
+                playSfx(hapticsEnabled ? "ok" : "tick");
+                if (hapticsEnabled) haptic("ok");
+              };
+            }
 
             const questBtns = el.querySelectorAll("button[data-sheet-quest]");
             const questBadge = el.querySelector("#sheetQuestBadge");
@@ -1961,6 +2117,7 @@
         }
         activeTabId = id;
         haptic(changed ? "tick" : "tap");
+        if (changed) playSfx("tick");
         document.querySelectorAll("#mainTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
         document.querySelectorAll("#bottomNav .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
         const slider = document.getElementById("bnavSlider");
@@ -2370,6 +2527,7 @@
           if (idx !== inlineTunedIdx) {
             inlineTunedIdx = idx;
             haptic("tick");
+            playSfx("tick");
             pulseInlineReticle();
             if (inlineReadout && inlineReadout.classList.contains("show")) showInlineReadout(HSK_LEVELS[idx], 0);
           }
@@ -2397,11 +2555,13 @@
             closeSheet();
             applyLevelChrome(st.lv, { announce: false, fromBarrel: true });
             haptic("ok");
+            playSfx("node");
           } else {
             drawInlineBarrel(-idx * WHEEL_STEP_DEG);
           }
         } else {
-          haptic("tap");
+          haptic("err");
+          playSfx("stroke_err");
           showToast(st.label + " · Coming soon");
           inlineBounceTimer = setTimeout(() => {
             inlineBounceTimer = null;
@@ -2471,6 +2631,7 @@
           } else if (tooth !== inlineLastTooth) {
             inlineLastTooth = tooth;
             haptic("tick");
+            playSfx("tick");
           }
           drawInlineBarrel(inlineWheelDeg);
         });
@@ -2538,6 +2699,7 @@
               if (idx !== inlineTunedIdx) {
                 inlineTunedIdx = idx;
                 haptic("tick");
+                playSfx("tick");
                 pulseInlineReticle();
               }
               drawInlineBarrel(inlineWheelDeg);
@@ -2638,6 +2800,7 @@
 
       themeBtn.onclick = () => {
         haptic("tap");
+        playSfx("tick");
         const dark = !document.body.classList.contains("dark");
         document.documentElement.classList.add("theme-switching");
         document.documentElement.classList.toggle("dark", dark);
@@ -2669,6 +2832,7 @@
       if (speedBtn) {
         speedBtn.onclick = () => {
           haptic("tap");
+          playSfx("tick");
           rate = rate === 1.0 ? 0.8 : 1.0;
           speedBtn.textContent = rate === 1.0 ? "1.0×" : "0.8×";
           showToast(rate === 1.0 ? "Speed: 1.0×" : "Speed: 0.8× (Slow)");

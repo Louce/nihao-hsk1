@@ -668,6 +668,11 @@
           api.haptic(kind);
         }
       },
+      playSfx: function (kind) {
+        if (api && typeof api.playSfx === "function") {
+          api.playSfx(kind);
+        }
+      },
       earnXp: function (pts, label, el, dedupeKey) {
         if (api && typeof api.earnXp === "function") {
           api.earnXp(pts, label, el, dedupeKey);
@@ -1820,11 +1825,13 @@
 
         if (isChestHit) {
           safeApi.haptic("celebrate");
+          safeApi.playSfx("win");
           safeApi.earnXp(25, "+25 XP · CHEST!", chestBadge);
           safeApi.burstConfetti();
           safeApi.showToast(streakCount + " in a row! Streak Chest unlocked!");
         } else {
           safeApi.haptic("ok");
+          safeApi.playSfx("ok");
           var pts = earMode === "pairs" ? 10 : 8;
           safeApi.earnXp(pts, "+" + pts + " XP", btn);
         }
@@ -1838,6 +1845,7 @@
           renderToneCards();
         }
         safeApi.haptic("err");
+        safeApi.playSfx("err");
         updateProgressBar(0, false);
 
         guessButtons.forEach(function (gBtn) {
