@@ -1,4 +1,4 @@
-const SHELL_CACHE = "nihao-shell-v20";
+const SHELL_CACHE = "nihao-shell-v21";
 const MEDIA_CACHE = "nihao-media-v1";
 
 const CORE_SHELL = [
@@ -123,7 +123,9 @@ self.addEventListener("install", (event) => {
       caches.open(MEDIA_CACHE).then((cache) =>
         Promise.all(
           CORE_MEDIA.map((u) =>
-            cache.match(u).then((hit) => (hit ? hit : cache.add(u)))
+            u.endsWith(".webp")
+              ? cache.add(u).catch(() => {})
+              : cache.match(u).then((hit) => (hit ? hit : cache.add(u)))
           )
         )
       )
