@@ -2871,11 +2871,11 @@ body.level-hsk3 .run-lobby-hero {
   position: absolute;
   right: 0;
   top: 0;
-  width: 58%;
+  width: 70%;
   height: 100%;
   object-fit: cover;
-  object-position: center 24%;
-  opacity: 0.72;
+  object-position: center 16%;
+  opacity: 0.94;
   pointer-events: none;
   z-index: 0;
 }
@@ -2885,12 +2885,12 @@ body.level-hsk3 .run-lobby-hero {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(10, 14, 22, 0.96) 0%, rgba(10, 14, 22, 0.78) 54%, rgba(10, 14, 22, 0.18) 100%);
+  background: linear-gradient(90deg, rgba(10, 14, 22, 0.93) 0%, rgba(10, 14, 22, 0.62) 44%, rgba(10, 14, 22, 0.08) 100%);
 }
 .run-lobby-hero-inner,
-.run-lobby-hero > :not(.lobby-boss-bg) {
+.run-lobby-hero > :not(.lobby-boss-bg):not(.art-svg-fx) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 .run-lobby-hero h2,
 .run-lobby-hero h3,
@@ -3417,14 +3417,15 @@ body:not(.dark) .map-node.boss.available {
   background: linear-gradient(150deg, var(--soft), color-mix(in srgb, var(--primary-soft) 58%, var(--card)));
   border: 1px solid var(--border);
 }
+.enemy-stage.is-illustrated,
 .enemy-stage.is-boss {
   position: relative;
   overflow: hidden;
-  min-height: 142px;
+  min-height: 162px;
   padding: 12px 14px;
   border-radius: 18px;
   background: #0c1118;
-  border: 1.5px solid color-mix(in srgb, var(--gold) 48%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 42%, rgba(255, 255, 255, 0.14));
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -3432,13 +3433,20 @@ body:not(.dark) .map-node.boss.available {
   gap: 6px;
   box-shadow: var(--shadow-md);
 }
+.enemy-stage.is-illustrated.is-elite {
+  border-color: color-mix(in srgb, var(--gold) 52%, transparent);
+}
+.enemy-stage.is-boss {
+  min-height: 184px;
+  border-color: color-mix(in srgb, var(--gold) 56%, transparent);
+}
 .boss-hero-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 26%;
+  object-position: center 18%;
   pointer-events: none;
   z-index: 0;
 }
@@ -3447,39 +3455,170 @@ body:not(.dark) .map-node.boss.available {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(to top, rgba(8, 12, 18, 0.95) 14%, rgba(8, 12, 18, 0.45) 58%, rgba(8, 12, 18, 0.12) 100%);
+  background: linear-gradient(to top, rgba(8, 12, 18, 0.94) 12%, rgba(8, 12, 18, 0.36) 52%, rgba(8, 12, 18, 0.04) 100%);
 }
 .boss-hero-content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   color: #f6f8fc;
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+.enemy-stage.is-illustrated .enemy-info,
 .enemy-stage.is-boss .enemy-info {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
+.enemy-stage.is-illustrated .enemy-name,
 .enemy-stage.is-boss .enemy-name {
   color: #ffffff;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
 }
+.enemy-stage.is-illustrated .small,
+.enemy-stage.is-illustrated .muted,
 .enemy-stage.is-boss .small,
 .enemy-stage.is-boss .muted {
-  color: rgba(232, 240, 252, 0.86);
+  color: rgba(236, 243, 255, 0.88);
 }
+.enemy-stage.is-illustrated strong,
 .enemy-stage.is-boss strong {
   color: #ffffff;
 }
+.enemy-stage.is-illustrated .tag {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: #f8fafc;
+}
+.enemy-stage.is-illustrated .enemy-hp-bar,
 .enemy-stage.is-boss .enemy-hp-bar {
   background: rgba(255, 255, 255, 0.22);
 }
+.enemy-stage.is-illustrated .armor-pip,
 .enemy-stage.is-boss .armor-pip {
   background: rgba(56, 196, 255, 0.22);
   border-color: #67d4ff;
   color: #e0f7ff;
+}
+
+/* Illustrated Adventure Room Headers + GPU Living SVG Motion Layers */
+.room-art-banner {
+  position: relative;
+  overflow: hidden;
+  min-height: 132px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  background: #0d131d;
+  border: 1px solid color-mix(in srgb, var(--primary) 34%, rgba(255, 255, 255, 0.14));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: var(--shadow-sm);
+}
+.room-art-banner .tag {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #f8fafc;
+}
+.room-art-banner .tag.gold {
+  background: rgba(255, 209, 59, 0.20);
+  border-color: rgba(255, 209, 59, 0.48);
+  color: #ffd13b;
+}
+.room-art-banner .muted {
+  color: rgba(234, 242, 255, 0.86);
+}
+.art-svg-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+@keyframes artBreathe {
+  0%, 100% { transform: scale(1.01) translate3d(0, 0, 0); }
+  50% { transform: scale(1.055) translate3d(-4px, -2px, 0); }
+}
+.art-live-img {
+  animation: artBreathe 11s ease-in-out infinite;
+}
+@keyframes fxRibbonFlow {
+  0%, 100% { transform: translate3d(-6px, 0, 0); opacity: 0.72; }
+  50% { transform: translate3d(8px, -3px, 0); opacity: 1; }
+}
+.fx-ribbon {
+  animation: fxRibbonFlow 6.5s ease-in-out infinite;
+}
+.fx-ribbon-2 {
+  animation-duration: 8.2s;
+  animation-direction: reverse;
+}
+@keyframes fxSealSpin {
+  from { transform: translate(318px, 68px) rotate(0deg); }
+  to { transform: translate(318px, 68px) rotate(360deg); }
+}
+.fx-seal-ring {
+  animation: fxSealSpin 22s linear infinite;
+}
+@keyframes fxHaloPulse {
+  0%, 100% { transform: scale(0.94); opacity: 0.55; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+.fx-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxHaloPulse 5.2s ease-in-out infinite;
+}
+@keyframes fxPetalDrift {
+  0% { transform: translate3d(0, -8px, 0) rotate(0deg); opacity: 0; }
+  18% { opacity: 0.92; }
+  82% { opacity: 0.82; }
+  100% { transform: translate3d(-34px, 118px, 0) rotate(135deg); opacity: 0; }
+}
+.fx-petal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxPetalDrift 6.4s linear infinite;
+}
+.fx-petal-2 { animation-duration: 7.8s; animation-delay: -2.4s; }
+.fx-petal-3 { animation-duration: 5.9s; animation-delay: -4.1s; }
+@keyframes fxEmberRise {
+  0% { transform: translate3d(0, 6px, 0) scale(0.8); opacity: 0; }
+  22% { opacity: 0.95; }
+  80% { opacity: 0.75; }
+  100% { transform: translate3d(18px, -112px, 0) scale(1.1); opacity: 0; }
+}
+.fx-ember {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxEmberRise 5.6s ease-out infinite;
+}
+.fx-ember-2 { animation-duration: 6.8s; animation-delay: -1.9s; }
+.fx-ember-3 { animation-duration: 5.2s; animation-delay: -3.2s; }
+.fx-ember-4 { animation-duration: 7.1s; animation-delay: -0.9s; }
+@keyframes fxSlashSweep {
+  0% { opacity: 0; transform: translate3d(-24px, 14px, 0) scale(0.85); }
+  28% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.04); }
+  100% { opacity: 0; transform: translate3d(16px, -10px, 0) scale(1.08); }
+}
+.fx-slash-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxSlashSweep 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes fxShieldPulse {
+  0% { opacity: 0; transform: scale(0.62); }
+  35% { opacity: 0.95; transform: scale(1.04); }
+  100% { opacity: 0; transform: scale(1.24); }
+}
+.fx-shield-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxShieldPulse 0.48s ease-out forwards;
 }
 .boss-phase-pips {
   display: inline-flex;
@@ -4895,7 +5034,15 @@ details.fb-details .grammar-tip {
   .armor-pip.just-broken,
   .is-armor-crack,
   .phase-banner,
-  .story-inspector {
+  .story-inspector,
+  .art-live-img,
+  .fx-ribbon,
+  .fx-seal-ring,
+  .fx-halo,
+  .fx-petal,
+  .fx-ember,
+  .fx-slash-burst,
+  .fx-shield-ring {
     animation: none !important;
     transform: none !important;
   }

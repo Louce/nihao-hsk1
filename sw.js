@@ -1,4 +1,4 @@
-const SHELL_CACHE = "nihao-shell-v19";
+const SHELL_CACHE = "nihao-shell-v20";
 const MEDIA_CACHE = "nihao-media-v1";
 
 const CORE_SHELL = [
@@ -29,6 +29,16 @@ const CORE_MEDIA = [
   "./assets/art/boss-hsk1.webp",
   "./assets/art/boss-hsk2.webp",
   "./assets/art/boss-hsk3.webp",
+  "./assets/art/enemy-tone-mimic.webp",
+  "./assets/art/enemy-sandhi-specter.webp",
+  "./assets/art/enemy-minimal-shade.webp",
+  "./assets/art/enemy-char-twin.webp",
+  "./assets/art/enemy-measure-golem.webp",
+  "./assets/art/enemy-syntax-weaver.webp",
+  "./assets/art/room-dialogue.webp",
+  "./assets/art/room-shrine.webp",
+  "./assets/art/room-peddler.webp",
+  "./assets/art/room-pact.webp",
   "./assets/fonts/nunito-600.woff2",
   "./assets/fonts/nunito-700.woff2",
   "./assets/fonts/nunito-800.woff2",

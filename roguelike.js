@@ -321,7 +321,8 @@
     tone_mimic: {
       id: "tone_mimic",
       name: "Tone Mimic",
-      hanzi: "声影",
+      hanzi: "声影狐女",
+      art: "assets/art/enemy-tone-mimic.webp",
       intent: "Tone Parry",
       intentDetail: "Single-syllable & tone-pair ear test",
       baseHp: 46,
@@ -332,7 +333,8 @@
     sandhi_specter: {
       id: "sandhi_specter",
       name: "Sandhi Specter",
-      hanzi: "变调灵",
+      hanzi: "变调灯灵",
+      art: "assets/art/enemy-sandhi-specter.webp",
       intent: "Sandhi Shift",
       intentDetail: "3+3, 一 & 不 spoken tone shifts",
       baseHp: 54,
@@ -343,7 +345,8 @@
     minimal_shade: {
       id: "minimal_shade",
       name: "Minimal-Pair Shade",
-      hanzi: "辨音魅",
+      hanzi: "辨音双剑",
+      art: "assets/art/enemy-minimal-shade.webp",
       intent: "Sound Ambush",
       intentDetail: "zh/z/j, ch/c/q, sh/s/x, u/ü contrasts",
       baseHp: 52,
@@ -354,7 +357,8 @@
     char_twin: {
       id: "char_twin",
       name: "Character Twin",
-      hanzi: "双字俑",
+      hanzi: "双墨仙",
+      art: "assets/art/enemy-char-twin.webp",
       intent: "Blind Hanzi",
       intentDetail: "Uncolored characters — test pure reading",
       baseHp: 56,
@@ -365,8 +369,9 @@
     },
     measure_golem: {
       id: "measure_golem",
-      name: "Measure-Word Golem",
-      hanzi: "量词傀",
+      name: "Measure-Word Sentinel",
+      hanzi: "翠玉守卫",
+      art: "assets/art/enemy-measure-golem.webp",
       intent: "2 Armor · Forge",
       intentDetail: "Shatter Armor with Sentence Forge",
       baseHp: 64,
@@ -377,7 +382,8 @@
     syntax_weaver: {
       id: "syntax_weaver",
       name: "Syntax Weaver",
-      hanzi: "句法织者",
+      hanzi: "锦书织女",
+      art: "assets/art/enemy-syntax-weaver.webp",
       intent: "Grammar Forge",
       intentDetail: "Clause order & structure strikes",
       baseHp: 68,
@@ -2444,7 +2450,7 @@
         id: tpl.id,
         name: (isElite ? "Elite " : "") + tpl.name,
         hanzi: tpl.hanzi,
-        art: null,
+        art: tpl.art || null,
         subtitle: tpl.intentDetail,
         isBoss: false,
         isElite: isElite,
@@ -4557,6 +4563,78 @@
       );
     }
 
+    function renderLivingSvgFx(mode, impactVariant) {
+      var lv = currentLevel || 1;
+      var accent = lv === 3 ? "#6e9eff" : (lv === 2 ? "#c084fc" : "#2dd4bf");
+      var warm = "#fbbf24";
+      var crimson = "#fb5370";
+      var slashHtml = "";
+      if (impactVariant === "crit" || impactVariant === "hit") {
+        slashHtml =
+          '<g class="fx-slash-burst' + (impactVariant === "crit" ? ' is-crit' : '') + '">' +
+            '<path d="M58 148 Q205 68 356 26" fill="none" stroke="' + (impactVariant === "crit" ? crimson : accent) + '" stroke-width="' + (impactVariant === "crit" ? '6.5' : '4.5') + '" stroke-linecap="round"/>' +
+            '<path d="M84 152 Q216 82 344 42" fill="none" stroke="' + warm + '" stroke-width="2.4" stroke-linecap="round"/>' +
+          '</g>';
+      } else if (impactVariant === "parry") {
+        slashHtml =
+          '<g class="fx-shield-ring">' +
+            '<circle cx="200" cy="86" r="46" fill="none" stroke="#38c4ff" stroke-width="3.5" stroke-dasharray="14 8"/>' +
+            '<circle cx="200" cy="86" r="28" fill="none" stroke="' + accent + '" stroke-width="2"/>' +
+          '</g>';
+      }
+
+      if (mode === "boss") {
+        return (
+          '<svg class="art-svg-fx" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+            '<g class="fx-seal-ring" transform="translate(318 68)">' +
+              '<circle cx="0" cy="0" r="44" fill="none" stroke="' + warm + '" stroke-opacity="0.34" stroke-width="1.3" stroke-dasharray="10 7"/>' +
+              '<circle cx="0" cy="0" r="32" fill="none" stroke="' + accent + '" stroke-opacity="0.44" stroke-width="1.1" stroke-dasharray="4 6"/>' +
+            '</g>' +
+            '<path class="fx-ribbon" d="M-20 124 C76 74 156 142 252 84 C320 44 374 62 422 36" fill="none" stroke="' + accent + '" stroke-opacity="0.32" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path class="fx-ribbon fx-ribbon-2" d="M-14 146 C96 106 188 158 292 104 C350 74 388 86 420 66" fill="none" stroke="' + warm + '" stroke-opacity="0.24" stroke-width="1.5" stroke-linecap="round"/>' +
+            '<g class="fx-ember fx-ember-1"><ellipse cx="78" cy="146" rx="4.5" ry="2.2" fill="' + crimson + '" transform="rotate(-24 78 146)"/></g>' +
+            '<g class="fx-ember fx-ember-2"><circle cx="192" cy="154" r="2.3" fill="' + warm + '"/></g>' +
+            '<g class="fx-ember fx-ember-3"><ellipse cx="294" cy="148" rx="4" ry="2" fill="' + crimson + '" transform="rotate(28 294 148)"/></g>' +
+            '<g class="fx-ember fx-ember-4"><circle cx="354" cy="138" r="2.2" fill="' + accent + '"/></g>' +
+            slashHtml +
+          '</svg>'
+        );
+      }
+      if (mode === "enemy") {
+        return (
+          '<svg class="art-svg-fx" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+            '<path class="fx-ribbon" d="M-18 112 C86 64 172 134 276 76 C336 42 382 54 420 34" fill="none" stroke="' + accent + '" stroke-opacity="0.30" stroke-width="2" stroke-linecap="round"/>' +
+            '<g class="fx-petal fx-petal-1"><ellipse cx="96" cy="24" rx="4.2" ry="2.1" fill="' + crimson + '" transform="rotate(-20 96 24)"/></g>' +
+            '<g class="fx-petal fx-petal-2"><ellipse cx="248" cy="18" rx="3.8" ry="1.9" fill="' + warm + '" transform="rotate(25 248 18)"/></g>' +
+            '<g class="fx-petal fx-petal-3"><circle cx="336" cy="30" r="2.2" fill="' + accent + '"/></g>' +
+            '<g class="fx-ember fx-ember-2"><circle cx="152" cy="136" r="2" fill="' + warm + '"/></g>' +
+            slashHtml +
+          '</svg>'
+        );
+      }
+      if (mode === "room") {
+        return (
+          '<svg class="art-svg-fx" viewBox="0 0 400 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+            '<circle class="fx-halo" cx="334" cy="36" r="26" fill="' + warm + '" fill-opacity="0.16"/>' +
+            '<path class="fx-ribbon" d="M-12 78 C98 44 190 96 296 52 C348 30 384 38 416 26" fill="none" stroke="' + warm + '" stroke-opacity="0.28" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<g class="fx-petal fx-petal-1"><ellipse cx="148" cy="16" rx="4" ry="1.9" fill="' + crimson + '" transform="rotate(-18 148 16)"/></g>' +
+            '<g class="fx-petal fx-petal-2"><circle cx="272" cy="22" r="2.1" fill="' + warm + '"/></g>' +
+            '<g class="fx-ember fx-ember-3"><circle cx="354" cy="86" r="2.1" fill="' + accent + '"/></g>' +
+          '</svg>'
+        );
+      }
+      return (
+        '<svg class="art-svg-fx" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+          '<circle class="fx-halo" cx="336" cy="40" r="34" fill="' + accent + '" fill-opacity="0.14"/>' +
+          '<path class="fx-ribbon" d="M138 118 C206 72 268 124 342 66 C374 42 396 42 418 28" fill="none" stroke="' + accent + '" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round"/>' +
+          '<g class="fx-petal fx-petal-1"><ellipse cx="218" cy="16" rx="4.4" ry="2.1" fill="' + crimson + '" transform="rotate(-24 218 16)"/></g>' +
+          '<g class="fx-petal fx-petal-2"><ellipse cx="308" cy="12" rx="3.8" ry="1.8" fill="' + warm + '" transform="rotate(22 308 12)"/></g>' +
+          '<g class="fx-petal fx-petal-3"><ellipse cx="366" cy="24" rx="4" ry="2" fill="' + crimson + '" transform="rotate(-14 366 24)"/></g>' +
+          '<g class="fx-ember fx-ember-4"><circle cx="276" cy="126" r="2.1" fill="' + warm + '"/></g>' +
+        '</svg>'
+      );
+    }
+
     function renderLobby() {
       var realm = REALM_META[currentLevel];
       var rStat = meta.realms[String(currentLevel)] || { clears: 0, bestAsc: -1, a5Cleared: false };
@@ -4626,7 +4704,8 @@
       return (
         '<div class="run-lobby">' +
           '<section class="run-lobby-hero">' +
-            '<img class="lobby-boss-bg" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
+            '<img class="lobby-boss-bg art-live-img" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
+            renderLivingSvgFx("lobby") +
             '<div class="row" style="align-items:flex-start;gap:10px">' +
               '<div style="flex:1;min-width:0">' +
                 '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
@@ -4736,6 +4815,7 @@
       return (
         renderHud(run) +
         '<section class="run-map">' +
+          '<div style="position:absolute;inset:0;opacity:0.5;pointer-events:none;z-index:0">' + renderLivingSvgFx("lobby") + '</div>' +
           '<div class="row" style="position:relative;z-index:2;padding:0 4px">' +
             '<div>' +
               '<h3 style="margin:0">' + esc(REALM_META[run.level].name) + ' · Map</h3>' +
@@ -4848,7 +4928,9 @@
       }
 
       var floatHtml = "";
+      var impactVariant = "";
       if (lastCombatFloatText) {
+        impactVariant = lastCombatFloatText.variant || "hit";
         var fCls = "dmg-float" + (lastCombatFloatText.variant ? " " + lastCombatFloatText.variant : "");
         floatHtml = '<div class="' + fCls + '">' + esc(lastCombatFloatText.text) + '</div>';
         lastCombatFloatText = null;
@@ -4864,6 +4946,7 @@
       var heat = combat.combo >= 5 ? 3 : (combat.combo >= 3 ? 2 : (combat.combo >= 1 ? 1 : 0));
       var comboHtml = '<span class="combo-pill" data-heat="' + heat + '" title="Hit Combo">' + ico("flame") + '<span>' + combat.combo + '×</span></span>';
 
+      var enemyArt = enemy.art || (ENEMY_ARCHETYPES[enemy.id] && ENEMY_ARCHETYPES[enemy.id].art) || null;
       var stageHtml = "";
       if (enemy.isBoss) {
         var phasePips = "";
@@ -4873,9 +4956,10 @@
           phasePips += '<span class="' + pCls + '">P' + pp + '</span>';
         }
         stageHtml =
-          '<div class="enemy-stage is-boss">' +
-            (enemy.art ? '<img class="boss-hero-img" src="' + esc(enemy.art) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' : '') +
+          '<div class="enemy-stage is-boss is-illustrated">' +
+            (enemyArt ? '<img class="boss-hero-img art-live-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' : '') +
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
+            renderLivingSvgFx("boss", impactVariant) +
             '<div class="boss-hero-content">' +
               '<div class="enemy-head-row">' +
                 '<div style="min-width:0">' +
@@ -4896,6 +4980,36 @@
               '</div>' +
               '<div class="row small muted">' +
                 (armorPipsHtml || '<span>' + esc(enemy.subtitle || '') + '</span>') +
+                '<strong>' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      } else if (enemyArt) {
+        stageHtml =
+          '<div class="enemy-stage is-illustrated' + (enemy.isElite ? ' is-elite' : '') + '">' +
+            '<img class="boss-hero-img art-live-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' +
+            '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
+            renderLivingSvgFx("enemy", impactVariant) +
+            '<div class="boss-hero-content">' +
+              '<div class="enemy-head-row">' +
+                '<div style="min-width:0">' +
+                  '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
+                    '<div class="enemy-name">' + esc(enemy.name) + '</div>' +
+                    '<span class="tag" style="padding:1px 7px;font-size:10.5px">' + esc(enemy.hanzi) + '</span>' +
+                  '</div>' +
+                  '<div class="small muted">' + esc(enemy.subtitle || '') + '</div>' +
+                '</div>' +
+                '<div class="gap">' +
+                  '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
+                  comboHtml +
+                '</div>' +
+              '</div>' +
+              '<div class="enemy-hp-bar">' +
+                '<div class="enemy-hp-trail" style="width:' + prevHpPct + '%"></div>' +
+                '<div class="enemy-hp-fill" style="width:' + hpPct + '%"></div>' +
+              '</div>' +
+              '<div class="row small muted">' +
+                (armorPipsHtml || '<span>' + esc(enemy.isElite ? 'Elite Encounter' : 'Realm Rival') + '</span>') +
                 '<strong>' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
               '</div>' +
             '</div>' +
@@ -5371,10 +5485,15 @@
       return (
         renderHud(run) +
         '<section class="story-box">' +
-          '<div>' +
-            '<span class="tag">Dialogue Event · HSK ' + esc(st.level) + '</span>' +
-            '<h3 style="margin:6px 0 2px">' + esc(st.title) + '</h3>' +
-            '<div class="small muted">' + esc(st.npc || "") + ' · ' + esc(st.setting || "") + ' · Tap any underlined word to inspect</div>' +
+          '<div class="room-art-banner">' +
+            '<img class="boss-hero-img art-live-img" src="assets/art/room-dialogue.webp" alt="" aria-hidden="true" style="object-position:center 22%" />' +
+            '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
+            renderLivingSvgFx("room") +
+            '<div class="boss-hero-content">' +
+              '<span class="tag">Dialogue Event · HSK ' + esc(st.level) + '</span>' +
+              '<h3 style="margin:4px 0 1px;color:#fff">' + esc(st.title) + '</h3>' +
+              '<div class="small muted">' + esc(st.npc || "") + ' · ' + esc(st.setting || "") + '</div>' +
+            '</div>' +
           '</div>' +
           '<div class="gap" style="flex-wrap:wrap">' +
             '<button type="button" class="btn btn-primary" data-action="story-play-all">' +
@@ -5417,8 +5536,15 @@
       return (
         renderHud(run) +
         '<section class="run-panel">' +
-          '<span class="tag gold">Pact Shrine</span>' +
-          '<h3 style="margin:6px 0 4px">Seal an Optional Challenge Pact</h3>' +
+          '<div class="room-art-banner">' +
+            '<img class="boss-hero-img art-live-img" src="assets/art/room-pact.webp" alt="" aria-hidden="true" style="object-position:center 16%" />' +
+            '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
+            renderLivingSvgFx("room") +
+            '<div class="boss-hero-content">' +
+              '<span class="tag gold">Pact Shrine</span>' +
+              '<h3 style="margin:4px 0 1px;color:#fff">Seal an Optional Challenge Pact</h3>' +
+            '</div>' +
+          '</div>' +
           '<div class="small muted" style="margin-bottom:12px">Accept higher mastery pressure for strong run rewards, or decline cleanly.</div>' +
           '<div class="relic-grid">' + cards + '</div>' +
           '<button type="button" class="btn btn-soft" style="width:100%;margin-top:12px" data-action="room-leave">Decline &amp; Continue</button>' +
@@ -5519,8 +5645,15 @@
       return (
         renderHud(run) +
         '<section class="run-panel">' +
-          '<span class="tag">Study Shrine</span>' +
-          '<h3 style="margin:6px 0 4px">Pause Before the Final Floors</h3>' +
+          '<div class="room-art-banner">' +
+            '<img class="boss-hero-img art-live-img" src="assets/art/room-shrine.webp" alt="" aria-hidden="true" style="object-position:center 22%" />' +
+            '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
+            renderLivingSvgFx("room") +
+            '<div class="boss-hero-content">' +
+              '<span class="tag">Study Shrine</span>' +
+              '<h3 style="margin:4px 0 1px;color:#fff">Pause Before the Final Floors</h3>' +
+            '</div>' +
+          '</div>' +
           '<div class="small muted" style="margin-bottom:12px">Restore your Cinnabar Seals or sharpen 3 weak words for permanent run power.</div>' +
           '<div class="relic-grid">' +
             '<button type="button" class="relic-card" data-action="shrine-heal">' +
@@ -5576,12 +5709,19 @@
       return (
         renderHud(run) +
         '<section class="run-panel">' +
-          '<div class="row" style="margin-bottom:8px">' +
-            '<div>' +
-              '<span class="tag gold">Ink Peddler</span>' +
-              '<h3 style="margin:6px 0 2px">Trade Run Shards</h3>' +
+          '<div class="room-art-banner">' +
+            '<img class="boss-hero-img art-live-img" src="assets/art/room-peddler.webp" alt="" aria-hidden="true" style="object-position:center 18%" />' +
+            '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
+            renderLivingSvgFx("room") +
+            '<div class="boss-hero-content">' +
+              '<div class="row">' +
+                '<div>' +
+                  '<span class="tag gold">Ink Peddler</span>' +
+                  '<h3 style="margin:4px 0 0;color:#fff">Trade Run Shards</h3>' +
+                '</div>' +
+                '<span class="run-hud-stat shards">' + ico("gem") + '<span>' + run.shards + ' Shards</span></span>' +
+              '</div>' +
             '</div>' +
-            '<span class="run-hud-stat shards">' + ico("gem") + '<span>' + run.shards + ' Shards</span></span>' +
           '</div>' +
           '<div class="small muted" style="margin-bottom:12px">Spend freely — 100% of total Shards earned this run still bank on victory (50% on defeat)!</div>' +
           '<div class="shrine-grid">' + itemsHtml + '</div>' +
