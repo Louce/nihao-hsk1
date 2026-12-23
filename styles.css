@@ -4076,14 +4076,14 @@ body:not(.dark) .map-bg-scrim {
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
+  color: #f4eee2;
+}
+body:not(.dark) .map-atmo-svg {
+  color: #ffffff;
 }
 .map-mist {
-  fill: rgba(244, 238, 226, 0.08);
   will-change: transform, opacity;
   animation: mapMistDrift 26s ease-in-out infinite alternate;
-}
-body:not(.dark) .map-mist {
-  fill: rgba(255, 253, 248, 0.34);
 }
 .map-mist-2 {
   animation-duration: 34s;

@@ -7314,8 +7314,15 @@
       var rollerBotHtml = '<div class="map-roller map-roller-bottom" aria-hidden="true"><i class="map-roller-rod"></i><i class="map-roller-finial"></i><i class="map-roller-rod"></i></div>';
       var atmoSvgHtml =
         '<svg class="map-atmo-svg" viewBox="0 0 360 1150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-          '<ellipse class="map-mist map-mist-1" cx="120" cy="240" rx="190" ry="44" />' +
-          '<ellipse class="map-mist map-mist-2" cx="250" cy="680" rx="200" ry="52" />' +
+          '<defs>' +
+            '<radialGradient id="mapMistGrad" cx="50%" cy="50%" r="50%">' +
+              '<stop offset="0%" stop-color="currentColor" stop-opacity="0.18"/>' +
+              '<stop offset="55%" stop-color="currentColor" stop-opacity="0.06"/>' +
+              '<stop offset="100%" stop-color="currentColor" stop-opacity="0"/>' +
+            '</radialGradient>' +
+          '</defs>' +
+          '<ellipse class="map-mist map-mist-1" cx="120" cy="240" rx="220" ry="64" fill="url(#mapMistGrad)" />' +
+          '<ellipse class="map-mist map-mist-2" cx="250" cy="680" rx="230" ry="72" fill="url(#mapMistGrad)" />' +
           '<g class="map-petal map-petal-1"><ellipse cx="72" cy="90" rx="4.2" ry="1.8" transform="rotate(-22 72 90)" /></g>' +
           '<g class="map-petal map-petal-2"><ellipse cx="290" cy="260" rx="3.8" ry="1.6" transform="rotate(18 290 260)" /></g>' +
           '<g class="map-petal map-petal-3"><ellipse cx="140" cy="520" rx="4.0" ry="1.7" transform="rotate(-14 140 520)" /></g>' +
