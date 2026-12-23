@@ -2873,18 +2873,20 @@ body.dark .chip-btn.active .hanko-mini {
 }
 .run-stage .hidden { display: none !important; }
 
-/* Slim Combat HUD */
+/* Slim Frameless Editorial HUD */
 .run-hud {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 10px;
-  padding: 9px 12px;
-  border-radius: 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm), var(--inner-hi);
+  gap: 6px 10px;
+  padding: 4px 2px 10px;
+  margin-bottom: 2px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
 }
 .run-hud-group,
 .run-hud-left,
@@ -2893,7 +2895,7 @@ body.dark .chip-btn.active .hanko-mini {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 .run-hud-right {
@@ -2906,10 +2908,12 @@ body.dark .chip-btn.active .hanko-mini {
 }
 .run-hud-right > .btn-icon,
 .run-hud-abandon {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   flex-shrink: 0;
+  background: transparent;
+  border-color: var(--border);
 }
 .run-hud-relics {
   display: flex;
@@ -2930,54 +2934,58 @@ body.dark .chip-btn.active .hanko-mini {
 .run-hud-stat {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
+  gap: 4px;
+  padding: 3px 8px;
   border-radius: 999px;
-  background: var(--soft);
+  background: transparent;
   border: 1px solid var(--border);
-  color: var(--text-strong);
-  font-size: 12px;
-  font-weight: 800;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
   white-space: nowrap;
 }
 .run-hud-stat.shards {
-  background: var(--gold-soft);
-  border-color: color-mix(in srgb, var(--gold) 36%, transparent);
+  background: rgba(180, 130, 52, 0.08);
+  border-color: rgba(180, 130, 52, 0.28);
   color: var(--gold);
 }
+body.dark .run-hud-stat.shards {
+  background: rgba(230, 188, 106, 0.08);
+  border-color: rgba(230, 188, 106, 0.24);
+  color: #e6c17a;
+}
 
-/* Cinnabar Seal HP Pips */
+/* Restrained Vermilion Ink Seal HP Pips */
 .seal-pip {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
   display: inline-grid;
   place-items: center;
-  font-size: 11px;
-  font-weight: 900;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  font-size: 10px;
+  font-weight: 700;
   line-height: 1;
-  background: linear-gradient(135deg, #d42b4c, #b91c1c);
-  border: 1.5px solid #ff8aa0;
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(212, 43, 76, 0.28);
+  background: #b5343c;
+  border: 1px solid rgba(255, 224, 220, 0.24);
+  color: #faf4ec;
+  box-shadow: none;
   flex-shrink: 0;
   transition: transform 0.2s var(--spring), opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 .seal-pip.lost {
-  background: var(--soft);
-  border: 1.5px dashed var(--border-hi);
+  background: transparent;
+  border: 1px dashed var(--border-hi);
   color: var(--muted);
-  opacity: 0.42;
+  opacity: 0.36;
   box-shadow: none;
-  transform: scale(0.9);
+  transform: scale(0.88);
 }
 .seal-pip.shield {
-  background: linear-gradient(135deg, var(--sky), var(--primary));
-  border: 1.5px solid #93c5fd;
-  border-color: color-mix(in srgb, var(--sky) 70%, #ffffff);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(3, 105, 161, 0.34);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--sky) 34%, transparent);
+  background: #2f6f7e;
+  border: 1px solid rgba(190, 232, 240, 0.32);
+  color: #edf7fa;
+  box-shadow: none;
 }
 .seal-pip.just-lost {
   border-color: var(--accent);
@@ -3031,19 +3039,19 @@ body.dark .chip-btn.active .hanko-mini {
   }
 }
 
-/* Clickable Relic Mini-Chips + Apple HIG 44pt Invisible Hit-Slop */
+/* Clickable Relic Mini-Chips (Quiet Matte Editorial) + 44pt Hit-Slop */
 .relic-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 30px;
+  min-height: 28px;
   padding: 3px 9px;
   border-radius: 999px;
-  border: 1px solid var(--border-hi);
-  background: var(--card);
-  color: var(--text-strong);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition: transform 0.18s var(--spring), border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
@@ -3897,115 +3905,124 @@ body.dark .daily-cleared-tag {
 }
 
 /* =========================================================
-   HAND-PAINTED GUOHUA EXPEDITION SCROLL MAP & 10 LANDMARKS
+   MINIMALIST GUOHUA GALLERY SCROLL MAP & CALLIGRAPHY SEALS
    ========================================================= */
-.run-map {
+.run-map,
+.run-map.map-scroll-frame {
   position: relative;
-  border-radius: 22px;
-  padding: 12px 10px;
-  background:
-    radial-gradient(ellipse 80% 42% at 50% 0%, var(--primary-soft), transparent 72%),
-    var(--card);
-  border: 1px solid var(--border-hi);
-  box-shadow: var(--shadow-sm), var(--inner-hi);
-  overflow: hidden;
+  border-radius: 0;
+  padding: 6px 0 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 0;
 }
-.run-map.map-scroll-frame {
-  padding: 12px 10px;
-}
 .run-map > .row,
 .run-map > .map-header {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  padding: 0 2px;
   flex-wrap: nowrap;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
 }
-.run-map > .map-header > .tag {
+.map-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--text-strong);
+  line-height: 1.25;
+}
+.map-subtitle {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.map-floor-count {
   flex-shrink: 0;
   white-space: nowrap;
-  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding-bottom: 2px;
+}
+.map-floor-count.is-endless {
+  color: var(--gold);
 }
 
-/* Turned Rosewood / Sandalwood & Brushed-Gold Hanging Scroll Rollers */
+/* Whisper-Thin Hairline Scroll Dividers (Zero Fake Plastic Rollers) */
 .map-roller {
   display: flex;
   align-items: center;
-  height: 14px;
-  margin: 0 2px;
+  gap: 8px;
+  height: 8px;
+  margin: 0 10px;
   position: relative;
   z-index: 3;
   pointer-events: none;
   user-select: none;
+  opacity: 0.72;
 }
 .map-roller.is-top,
 .map-roller-top {
-  margin-bottom: -2px;
+  margin-bottom: 4px;
 }
 .map-roller.is-bottom,
 .map-roller-bottom {
-  margin-top: -2px;
+  margin-top: 4px;
 }
 .map-roller-rod {
   flex: 1;
-  height: 9px;
+  height: 1px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #b08052 0%, #835732 52%, #57361b 100%);
-  box-shadow: 0 3px 7px rgba(64, 38, 16, 0.28), inset 0 1px 0 rgba(255, 242, 212, 0.48);
+  background: linear-gradient(90deg, transparent, rgba(160, 128, 82, 0.42), transparent);
 }
 body.dark .map-roller-rod {
-  background: linear-gradient(180deg, #5c3a24 0%, #3a2113 50%, #24130a 100%);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 220, 170, 0.28);
+  background: linear-gradient(90deg, transparent, rgba(224, 194, 136, 0.32), transparent);
 }
 .map-roller-finial {
-  width: 18px;
-  height: 14px;
-  border-radius: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
   flex-shrink: 0;
-  background: linear-gradient(180deg, #fef08a 0%, #d97706 54%, #92400e 100%);
-  box-shadow: 0 2px 5px rgba(72, 42, 12, 0.30), inset 0 1px 0 rgba(255, 253, 240, 0.62);
+  transform: rotate(45deg);
+  background: rgba(160, 128, 82, 0.65);
 }
 body.dark .map-roller-finial {
-  background: linear-gradient(180deg, #fde68a 0%, #d97706 55%, #78350f 100%);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 248, 220, 0.48);
+  background: rgba(224, 194, 136, 0.56);
 }
 
-/* Scrollable Painted Scroll Viewport (Zero backdrop-filter — 60fps Android Scroll) */
+/* Full-Bleed Painted Gallery Scroll Viewport (Zero backdrop-filter — 60fps Scroll) */
 .run-map-scroll {
   position: relative;
   z-index: 2;
-  max-height: min(520px, 60dvh);
+  max-height: min(560px, 60dvh);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  border-radius: 6px;
+  border-radius: 18px;
   padding: 0;
   background: #f5efe2;
-  border-left: 1px solid rgba(146, 102, 52, 0.28);
-  border-right: 1px solid rgba(146, 102, 52, 0.28);
+  border: 1px solid rgba(120, 96, 64, 0.16);
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-hi) transparent;
-  box-shadow: inset 0 10px 18px -10px rgba(45, 28, 12, 0.34), inset 0 -10px 18px -10px rgba(45, 28, 12, 0.34);
+  scrollbar-width: none;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
 }
 body.dark .run-map-scroll {
-  background: #0b101b;
-  border-left: 1px solid rgba(251, 191, 36, 0.16);
-  border-right: 1px solid rgba(251, 191, 36, 0.16);
-  box-shadow: inset 0 10px 18px -10px rgba(0, 0, 0, 0.55), inset 0 -10px 18px -10px rgba(0, 0, 0, 0.55);
+  background: #0a0e16;
+  border: 1px solid rgba(255, 248, 232, 0.09);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
 }
 .run-map-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-.run-map-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.run-map-scroll::-webkit-scrollbar-thumb {
-  background: var(--border-hi);
-  border-radius: 999px;
+  display: none;
 }
 
 .run-map-stage {
@@ -4019,7 +4036,7 @@ body.dark .run-map-scroll {
 .run-map-stage.is-map-6 { height: 680px; }
 .run-map-stage.is-map-endless { height: 420px; }
 
-/* Painted Guohua Scroll Artwork & Atmospheric Contrast Scrims */
+/* Hand-Painted Guohua Landscape & Soft Atmospheric Mist Vignette */
 .map-bg-art {
   position: absolute;
   inset: 0;
@@ -4029,13 +4046,13 @@ body.dark .run-map-scroll {
   object-position: center;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.96;
+  opacity: 0.94;
   display: block;
   user-select: none;
 }
 body:not(.dark) .map-bg-art {
-  opacity: 0.85;
-  filter: saturate(0.92) brightness(1.06);
+  opacity: 0.80;
+  filter: saturate(0.84) brightness(1.08);
 }
 .map-bg-scrim {
   position: absolute;
@@ -4044,221 +4061,139 @@ body:not(.dark) .map-bg-art {
   z-index: 0;
 }
 body.dark .map-bg-scrim {
-  background: linear-gradient(180deg, rgba(8, 12, 20, 0.48) 0%, rgba(10, 15, 26, 0.34) 50%, rgba(8, 11, 18, 0.54) 100%);
+  background: linear-gradient(180deg, rgba(10, 14, 22, 0.44) 0%, rgba(10, 14, 22, 0.24) 50%, rgba(10, 14, 22, 0.52) 100%);
 }
 body:not(.dark) .map-bg-scrim {
-  background: linear-gradient(180deg, rgba(248, 244, 235, 0.74) 0%, rgba(245, 240, 229, 0.60) 50%, rgba(247, 242, 232, 0.76) 100%);
+  background: linear-gradient(180deg, rgba(248, 244, 236, 0.62) 0%, rgba(247, 243, 234, 0.44) 50%, rgba(248, 244, 236, 0.66) 100%);
 }
 
-/* Compact Scrollable Room Legend Strip */
-.map-legend {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding: 2px 2px 6px;
-  margin-bottom: 4px;
+/* Living Guohua Mist Ribbons, Drifting Petals & Lantern Motes (GPU-Only 60fps) */
+.map-atmo-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
 }
-.map-legend::-webkit-scrollbar { display: none; }
-.map-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--solid);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 800;
-  line-height: 1.2;
-  white-space: nowrap;
+.map-mist {
+  fill: rgba(244, 238, 226, 0.08);
+  will-change: transform, opacity;
+  animation: mapMistDrift 26s ease-in-out infinite alternate;
 }
-.map-legend-item svg {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
+body:not(.dark) .map-mist {
+  fill: rgba(255, 253, 248, 0.34);
 }
-.map-legend-item.treasure,
-.map-legend-item.is-treasure {
-  border-color: rgba(217, 119, 6, 0.42);
-  color: #854d0e;
+.map-mist-2 {
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
 }
-body.dark .map-legend-item.treasure,
-body.dark .map-legend-item.is-treasure { color: #fde68a; border-color: rgba(251, 191, 36, 0.44); }
-.map-legend-item.mystery,
-.map-legend-item.is-mystery {
-  border-color: rgba(109, 40, 217, 0.40);
-  color: #5b21b6;
+@keyframes mapMistDrift {
+  0% { transform: translate3d(-28px, 0, 0); opacity: 0.55; }
+  100% { transform: translate3d(28px, -10px, 0); opacity: 1; }
 }
-body.dark .map-legend-item.mystery,
-body.dark .map-legend-item.is-mystery { color: #e9d5ff; border-color: rgba(167, 139, 250, 0.46); }
-.map-legend-item.elite,
-.map-legend-item.is-elite {
-  border-color: rgba(212, 43, 76, 0.42);
-  color: #9a1b34;
+.map-petal {
+  fill: rgba(226, 132, 138, 0.62);
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: mapPetalGlide 14s linear infinite;
 }
-body.dark .map-legend-item.elite,
-body.dark .map-legend-item.is-elite { color: #fecdd3; border-color: rgba(251, 113, 133, 0.46); }
-.map-legend-item.ambush,
-.map-legend-item.is-ambush {
-  border-color: rgba(2, 132, 199, 0.42);
-  color: #075985;
+body:not(.dark) .map-petal {
+  fill: rgba(185, 58, 68, 0.45);
 }
-body.dark .map-legend-item.ambush,
-body.dark .map-legend-item.is-ambush { color: #bae6fd; border-color: rgba(56, 189, 248, 0.46); }
-.map-legend-item.shrine,
-.map-legend-item.is-shrine {
-  border-color: rgba(5, 99, 64, 0.40);
-  color: #045637;
+.map-petal-2 { animation-duration: 18s; animation-delay: -4s; }
+.map-petal-3 { animation-duration: 16s; animation-delay: -9s; }
+.map-petal-4 { animation-duration: 20s; animation-delay: -6s; }
+@keyframes mapPetalGlide {
+  0% { transform: translate3d(0, -16px, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.82; }
+  85% { opacity: 0.72; }
+  100% { transform: translate3d(-44px, 140px, 0) rotate(145deg); opacity: 0; }
 }
-body.dark .map-legend-item.shrine,
-body.dark .map-legend-item.is-shrine { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.46); }
-.map-legend-item.shop,
-.map-legend-item.is-shop {
-  border-color: rgba(180, 83, 9, 0.40);
-  color: #78350f;
+.map-mote {
+  fill: rgba(242, 206, 132, 0.72);
+  will-change: transform, opacity;
+  animation: mapMoteFloat 9s ease-in-out infinite;
 }
-body.dark .map-legend-item.shop,
-body.dark .map-legend-item.is-shop { color: #fef08a; border-color: rgba(251, 191, 36, 0.44); }
-.map-legend-item.pact,
-.map-legend-item.is-pact {
-  border-color: rgba(190, 18, 60, 0.42);
-  color: #9f1239;
+body:not(.dark) .map-mote {
+  fill: rgba(180, 128, 48, 0.48);
 }
-body.dark .map-legend-item.pact,
-body.dark .map-legend-item.is-pact { color: #fda4af; border-color: rgba(255, 94, 126, 0.46); }
-.map-legend-item.story,
-.map-legend-item.is-story {
-  border-color: rgba(3, 105, 161, 0.40);
-  color: #075985;
+.map-mote-2 { animation-duration: 12s; animation-delay: -3s; }
+.map-mote-3 { animation-duration: 10.5s; animation-delay: -6s; }
+@keyframes mapMoteFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.22; }
+  50% { transform: translate3d(10px, -24px, 0) scale(1.2); opacity: 0.92; }
 }
-body.dark .map-legend-item.story,
-body.dark .map-legend-item.is-story { color: #bae6fd; border-color: rgba(56, 196, 255, 0.46); }
-.map-legend-item.boss,
-.map-legend-item.is-boss {
-  border-color: rgba(212, 43, 76, 0.50);
-  color: #a61b38;
-}
-body.dark .map-legend-item.boss,
-body.dark .map-legend-item.is-boss { color: #ff8aa0; border-color: rgba(255, 94, 126, 0.52); }
 
-/* Left-Edge Silk Act Bookmarks & Opaque Floor Rail Pills */
+/* Bare Editorial Act Chapters & Minimal Floor Numerals (Zero Clunky Pills) */
 .map-act-ribbon {
   position: absolute;
-  left: 32px;
+  left: 34px;
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  line-height: 1.3;
-  text-transform: uppercase;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  line-height: 1.2;
   white-space: nowrap;
   z-index: 2;
   pointer-events: none;
-  background: rgba(253, 250, 243, 0.94);
-  color: #7c2d12;
-  border: 1px solid rgba(180, 83, 9, 0.36);
-  border-left: 3px solid #b45309;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+  color: rgba(66, 52, 34, 0.84);
+  text-shadow: 0 1px 4px rgba(250, 246, 238, 0.96);
+}
+.map-act-ribbon::before {
+  content: "";
+  width: 12px;
+  height: 1px;
+  background: rgba(160, 118, 56, 0.65);
 }
 body.dark .map-act-ribbon {
-  background: rgba(11, 16, 28, 0.92);
-  color: #fde68a;
-  border: 1px solid rgba(251, 191, 36, 0.34);
-  border-left: 3px solid #f59e0b;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.48);
+  color: rgba(236, 212, 162, 0.86);
+  text-shadow: 0 1px 6px rgba(6, 10, 18, 0.95);
 }
-.map-act-divider {
-  position: absolute;
-  left: 32px;
-  right: 12px;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: none;
-  z-index: 2;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #7c2d12;
-  white-space: nowrap;
-}
-body.dark .map-act-divider {
-  color: #fde68a;
-}
-.map-act-divider > span {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(253, 250, 243, 0.94);
-  border: 1px solid rgba(180, 83, 9, 0.34);
-}
-body.dark .map-act-divider > span {
-  background: rgba(11, 16, 28, 0.92);
-  border-color: rgba(251, 191, 36, 0.34);
-}
-.map-act-divider::before,
-.map-act-divider::after {
-  content: "";
-  flex: 1 1 0;
-  height: 1px;
-  background: var(--border-hi);
-  opacity: 0.55;
-}
-.map-act-divider::before {
-  background: linear-gradient(90deg, transparent, var(--border-hi));
-}
-.map-act-divider::after {
-  background: linear-gradient(90deg, var(--border-hi), transparent);
+body.dark .map-act-ribbon::before {
+  background: rgba(232, 198, 130, 0.56);
 }
 .map-rail-floor {
   position: absolute;
-  left: 3px;
+  left: 6px;
   transform: translateY(-50%);
-  width: 24px;
-  padding: 2px 0;
+  width: 22px;
+  padding: 0;
   text-align: center;
-  border-radius: 7px;
-  background: rgba(253, 250, 243, 0.92);
-  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: transparent;
+  border: none;
   font-size: 9.5px;
-  font-weight: 900;
-  line-height: 1.25;
-  letter-spacing: 0.02em;
-  color: #1e293b;
-  opacity: 1;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: rgba(51, 65, 85, 0.58);
+  text-shadow: 0 1px 3px rgba(250, 246, 238, 0.95);
   pointer-events: none;
   z-index: 2;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
 }
 body.dark .map-rail-floor {
-  background: rgba(11, 16, 28, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #cbd5e1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+  color: rgba(203, 213, 225, 0.44);
+  text-shadow: 0 1px 5px rgba(6, 10, 18, 0.95);
 }
 .map-rail-floor.is-active,
 body.dark .map-rail-floor.is-active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 2px 8px rgba(13, 105, 98, 0.35);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 42%, transparent);
+  color: #e6c17a;
+  font-weight: 900;
+}
+body:not(.dark) .map-rail-floor.is-active {
+  color: #9e3038;
 }
 
-/* 3-Layer Organic Calligraphic Ink Trails (Aura + Brush Road + Silk Beads) */
+/* Delicate Calligraphic Sumi-e Ink Trails (Hairline Stipple -> Vermilion -> Flowing Gold) */
 .map-svg {
   position: absolute;
   inset: 0;
@@ -4269,69 +4204,66 @@ body.dark .map-rail-floor.is-active {
   overflow: visible;
 }
 .map-svg .map-edge-aura {
-  stroke-width: 7;
-  stroke: rgba(6, 10, 18, 0.55);
+  stroke-width: 5;
+  stroke: rgba(6, 10, 18, 0.28);
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 body:not(.dark) .map-svg .map-edge-aura {
-  stroke: rgba(255, 252, 244, 0.72);
+  stroke: rgba(255, 252, 244, 0.45);
 }
 .map-svg .map-edge-aura.is-visited {
-  stroke: rgba(220, 38, 70, 0.28);
-  stroke-width: 8;
-}
-body:not(.dark) .map-svg .map-edge-aura.is-visited {
-  stroke: rgba(255, 242, 242, 0.82);
+  stroke: rgba(185, 50, 58, 0.22);
+  stroke-width: 6;
 }
 .map-svg .map-edge-aura.is-open,
 body:not(.dark) .map-svg .map-edge-aura.is-open {
-  stroke: rgba(251, 191, 36, 0.42);
-  stroke-width: 9;
+  stroke: rgba(230, 188, 106, 0.30);
+  stroke-width: 7;
 }
 .map-svg .map-edge-aura.is-preview,
 body:not(.dark) .map-svg .map-edge-aura.is-preview {
-  stroke: rgba(96, 165, 250, 0.48);
-  stroke-width: 9;
+  stroke: rgba(147, 197, 253, 0.34);
+  stroke-width: 7;
 }
 
 .map-svg .map-edge-road {
-  stroke-width: 2.8;
-  stroke: rgba(148, 163, 184, 0.50);
-  stroke-dasharray: 5 4;
+  stroke-width: 1.4;
+  stroke: rgba(226, 232, 240, 0.28);
+  stroke-dasharray: 2 5;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 body:not(.dark) .map-svg .map-edge-road {
-  stroke: rgba(51, 65, 85, 0.52);
+  stroke: rgba(30, 41, 59, 0.34);
 }
 .map-svg .map-edge-road.is-visited,
 body:not(.dark) .map-svg .map-edge-road.is-visited {
-  stroke: #dc2646;
-  stroke-width: 3.4;
+  stroke: #c43a42;
+  stroke-width: 2.2;
   stroke-dasharray: none;
 }
 .map-svg .map-edge-road.is-open {
-  stroke: #f59e0b;
-  stroke-width: 3.6;
+  stroke: #e6c17a;
+  stroke-width: 2.2;
   stroke-dasharray: none;
 }
 body:not(.dark) .map-svg .map-edge-road.is-open {
-  stroke: #d97706;
-  stroke-width: 3.6;
+  stroke: #a87020;
+  stroke-width: 2.2;
   stroke-dasharray: none;
 }
 .map-svg .map-edge-road.is-preview {
-  stroke: #60a5fa;
-  stroke-width: 3.4;
-  stroke-dasharray: 4 3;
+  stroke: #93c5fd;
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
 }
 body:not(.dark) .map-svg .map-edge-road.is-preview {
-  stroke: #2563eb;
-  stroke-width: 3.4;
-  stroke-dasharray: 4 3;
+  stroke: #2c5f8a;
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
 }
 
 .map-svg .map-edge-bead {
@@ -4341,76 +4273,50 @@ body:not(.dark) .map-svg .map-edge-road.is-preview {
   stroke-linejoin: round;
 }
 .map-svg .map-edge-bead.is-open {
-  stroke: #fef08a;
+  stroke: #fff7dc;
   stroke-width: 2.4;
-  stroke-dasharray: 2 12;
-  animation: mapBeadFlow 1.6s linear infinite;
+  stroke-dasharray: 1.5 18;
+  animation: mapBeadFlow 2.4s linear infinite;
 }
 body:not(.dark) .map-svg .map-edge-bead.is-open {
   stroke: #fffbeb;
 }
 .map-svg .map-edge-bead.is-visited {
-  stroke: #fda4af;
-  stroke-width: 2;
-  stroke-dasharray: 1.5 14;
-  opacity: 0.72;
+  stroke: rgba(253, 186, 190, 0.55);
+  stroke-width: 1.6;
+  stroke-dasharray: 1 16;
 }
 .map-svg .map-edge-bead.is-preview {
-  stroke: #dbeafe;
-  stroke-width: 2.2;
-  stroke-dasharray: 2 10;
-  animation: mapBeadFlow 1.4s linear infinite;
+  stroke: #eff6ff;
+  stroke-width: 2;
+  stroke-dasharray: 1.5 14;
+  animation: mapBeadFlow 1.8s linear infinite;
 }
 @keyframes mapBeadFlow {
   from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -14; }
+  to { stroke-dashoffset: -19.5; }
 }
 
 /* Legacy Edge Compatibility */
 .map-svg .map-edge {
-  stroke: rgba(148, 163, 184, 0.50);
-  stroke-width: 2.4;
-  stroke-dasharray: 5 4;
+  stroke: rgba(226, 232, 240, 0.28);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 5;
   fill: none;
   stroke-linecap: round;
 }
 .map-svg .edge-active,
 .map-svg .edge-available,
 .map-svg .map-edge.active {
-  stroke: #f59e0b;
-  stroke-width: 3.2;
-  stroke-dasharray: 4 3;
-  animation: mapPathFlow 1.4s linear infinite;
-}
-@keyframes mapPathFlow {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -14; }
+  stroke: #e6c17a;
+  stroke-width: 2.2;
+  stroke-dasharray: none;
 }
 .map-svg .edge-visited,
 .map-svg .map-edge.visited {
-  stroke: #dc2646;
-  stroke-width: 3;
+  stroke: #c43a42;
+  stroke-width: 2.2;
   stroke-dasharray: none;
-}
-
-.map-floor {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 10px;
-  padding: 7px 4px;
-}
-.map-floor-tag {
-  position: absolute;
-  left: 4px;
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--muted);
-  letter-spacing: 0.04em;
-  opacity: 0.85;
-  pointer-events: none;
 }
 
 /* Node Positioning Wrapper */
@@ -4426,65 +4332,66 @@ body:not(.dark) .map-svg .map-edge-bead.is-open {
 .map-node-wrap:has(> .map-node.current),
 .map-node-wrap:has(> .map-node.boss) { z-index: 5; }
 
-/* Transparent Sculpted Landmark Trigger (NEVER a Rectangular Card Box) */
+/* Minimalist Ink-Stone Trigger */
 .map-node {
-  --crest-w: 48px;
-  --crest-h: 48px;
+  --crest-w: 44px;
+  --crest-h: 44px;
   --crest-pulse-top: 0px;
   --crest-pulse-radius: 50%;
-  --node-rim: #64748b;
-  --node-fg: #0f172a;
-  --node-pulse: var(--primary);
+  --node-pulse: rgba(230, 193, 122, 0.78);
   position: relative;
   z-index: 2;
   background: transparent;
   border: none;
   box-shadow: none;
   padding: 0;
-  border-radius: 16px;
-  min-width: 56px;
-  max-width: 92px;
+  border-radius: 50%;
+  min-width: 54px;
+  max-width: 88px;
   min-height: 48px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
+  gap: 5px;
   text-align: center;
   font-family: inherit;
   color: var(--text-strong);
   cursor: pointer;
   opacity: 1;
-  transition: transform 0.18s var(--spring), opacity 0.2s ease;
+  transition: transform 0.2s var(--spring), opacity 0.22s ease;
   -webkit-tap-highlight-color: transparent;
 }
-body.dark .map-node {
-  --node-pulse: #fbbf24;
+body:not(.dark) .map-node {
+  --node-pulse: rgba(168, 112, 32, 0.72);
 }
 .map-node:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 .map-node.available:active {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
-/* Base 48x48 Sculpted Medallion Crest */
+/* Unified Serene Monochrome Ink-Stone Medallion (Zero Rainbow Candy Polygons!) */
 .map-node-crest {
   position: relative;
   z-index: 2;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--solid);
-  border: 2px solid var(--node-rim, var(--border-hi));
-  color: var(--node-fg, var(--text-strong));
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.42));
-  transition: transform 0.2s var(--spring), filter 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+  background: rgba(252, 248, 240, 0.92);
+  border: 1.25px solid rgba(28, 34, 46, 0.22);
+  color: #1a202c;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  transition: transform 0.24s var(--spring), border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
 }
-body:not(.dark) .map-node-crest {
-  filter: drop-shadow(0 4px 7px rgba(15, 23, 42, 0.26));
+body.dark .map-node-crest {
+  background: rgba(14, 19, 28, 0.86);
+  border: 1.25px solid rgba(242, 235, 220, 0.22);
+  color: #f4efe4;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 252, 242, 0.10);
 }
 .map-node-glyph {
   position: relative;
@@ -4496,308 +4403,104 @@ body:not(.dark) .map-node-crest {
   color: inherit;
   pointer-events: none;
 }
+.map-node-hanzi {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "KaiTi", Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  transform: translateY(-0.5px);
+}
 .map-node-glyph svg,
 .map-node-crest > svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
-  stroke-width: 2.2;
+  stroke-width: 1.8;
 }
 
-/* === 10 DISTINCT SCULPTED NON-RECTANGULAR LANDMARK SILHOUETTES === */
-
-/* 1. Combat — Round Ink-Coin */
-.map-node.combat .map-node-crest {
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #ffffff 0%, #eae3d5 100%);
-  border-color: #475569;
-  color: #0f172a;
-  box-shadow: inset 0 0 0 3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
-}
-body.dark .map-node.combat .map-node-crest {
-  background: radial-gradient(circle at 35% 28%, #2a3750 0%, #141c2c 100%);
-  border-color: #94a3b8;
-  color: #f1f5f9;
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-/* 2. Elite — 8-Point Starburst Crest (Square + Rotated 45deg Diamond Twin) */
-.map-node.elite {
-  --crest-w: 50px;
-  --crest-h: 50px;
-  --crest-pulse-top: 4px;
-  --crest-pulse-radius: 14px;
-  --node-pulse: #f97316;
-}
+/* Whisper-Subtle Ink Tints per Room Archetype (Calm, Cohesive, Never Neon) */
 .map-node.elite .map-node-crest {
-  width: 50px;
-  height: 50px;
-  margin: 4px 0 4px;
-  border-radius: 10px;
-  isolation: isolate;
-  background: linear-gradient(145deg, #fff5eb 0%, #fed7aa 100%);
-  border: 2px solid #c2410c;
-  color: #7c2d12;
-}
-.map-node.elite .map-node-crest::before {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: 10px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, #f97316 0%, #dc2646 100%);
-  border: 2px solid #9a1b34;
-  z-index: -1;
-  pointer-events: none;
+  border-color: rgba(168, 112, 32, 0.56);
+  color: #7c4a12;
+  box-shadow: 0 0 0 3px rgba(168, 112, 32, 0.14), 0 4px 14px rgba(15, 23, 42, 0.14);
 }
 body.dark .map-node.elite .map-node-crest {
-  background: linear-gradient(145deg, #5e1726 0%, #2b0912 100%);
-  border-color: #fb923c;
-  color: #ffedd5;
-}
-body.dark .map-node.elite .map-node-crest::before {
-  background: linear-gradient(135deg, #dc2646 0%, #d97706 100%);
-  border-color: #fde68a;
-}
-
-/* 3. Ambush — Sound-Wave Diamond Rhombus (Rotated 45deg, Upright Glyph) */
-.map-node.ambush {
-  --crest-w: 48px;
-  --crest-h: 48px;
-  --crest-pulse-top: 3px;
-  --crest-pulse-radius: 50%;
-  --node-pulse: #38bdf8;
-}
-.map-node.ambush .map-node-crest {
-  width: 44px;
-  height: 44px;
-  margin: 5px 0 7px;
-  border-radius: 10px;
-  transform: rotate(45deg);
-  background: linear-gradient(145deg, #f0f9ff 0%, #cfeafe 100%);
-  border-color: #0284c7;
-  color: #0c4a6e;
-  box-shadow: inset 0 0 0 2.5px rgba(2, 132, 199, 0.22);
-}
-body.dark .map-node.ambush .map-node-crest {
-  background: linear-gradient(145deg, #163056 0%, #0c1932 100%);
-  border-color: #38bdf8;
-  color: #e0f2fe;
-  box-shadow: inset 0 0 0 2.5px rgba(56, 189, 248, 0.26);
-}
-.map-node.ambush .map-node-glyph,
-.map-node.ambush .map-node-crest > svg {
-  transform: rotate(-45deg);
-}
-
-/* 4. Story — Miniature Silk Scroll with Twin Gold Vertical Side-Rods */
-.map-node.story {
-  --crest-w: 52px;
-  --crest-h: 42px;
-  --crest-pulse-radius: 16px;
-  --node-pulse: #38c4ff;
-}
-.map-node.story .map-node-crest {
-  width: 52px;
-  height: 42px;
-  border-radius: 14px / 50%;
-  background: linear-gradient(180deg, #f0f9ff 0%, #dbeafe 100%);
-  border-color: #0369a1;
-  color: #075985;
-}
-.map-node.story .map-node-crest::before,
-.map-node.story .map-node-crest::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  width: 3.5px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fde68a 0%, #d97706 55%, #92400e 100%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
-  pointer-events: none;
-  z-index: 1;
-}
-.map-node.story .map-node-crest::before { left: 4px; }
-.map-node.story .map-node-crest::after { right: 4px; }
-body.dark .map-node.story .map-node-crest {
-  background: linear-gradient(180deg, #143252 0%, #0b1c30 100%);
-  border-color: #38c4ff;
-  color: #e0f2fe;
-}
-
-/* 5. Treasure — Imperial Gold Octagon (Double-Clip Metallic Rim) */
-.map-node.treasure {
-  --crest-w: 50px;
-  --crest-h: 50px;
-  --crest-pulse-radius: 50%;
-  --node-pulse: #fbbf24;
+  border-color: rgba(230, 193, 122, 0.54);
+  color: #f0d398;
+  box-shadow: 0 0 0 3px rgba(230, 193, 122, 0.12), 0 5px 16px rgba(0, 0, 0, 0.46);
 }
 .map-node.treasure .map-node-crest {
-  width: 50px;
-  height: 50px;
-  border: none;
-  border-radius: 0;
-  clip-path: polygon(29% 2%, 71% 2%, 98% 29%, 98% 71%, 71% 98%, 29% 98%, 2% 71%, 2% 29%);
-  background: linear-gradient(145deg, #fef08a 0%, #d97706 52%, #92400e 100%);
-  color: #78350f;
-}
-.map-node.treasure .map-node-crest::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  clip-path: inherit;
-  background: linear-gradient(145deg, #fffbeb 0%, #fde68a 100%);
-  z-index: 0;
-  pointer-events: none;
+  border-color: rgba(180, 130, 44, 0.52);
+  color: #855212;
 }
 body.dark .map-node.treasure .map-node-crest {
-  background: linear-gradient(145deg, #fef08a 0%, #f59e0b 50%, #92400e 100%);
-  color: #fef08a;
-}
-body.dark .map-node.treasure .map-node-crest::before {
-  background: linear-gradient(145deg, #523306 0%, #2a1803 100%);
-}
-
-/* 6. Mystery — Mystic Mist-Pin Teardrop (Rotated -45deg, Upright Glyph) */
-.map-node.mystery {
-  --crest-w: 46px;
-  --crest-h: 46px;
-  --crest-pulse-top: 2px;
-  --crest-pulse-radius: 50%;
-  --node-pulse: #c084fc;
-}
-.map-node.mystery .map-node-crest {
-  width: 44px;
-  height: 44px;
-  margin: 2px 0 6px;
-  border-radius: 50% 50% 50% 8%;
-  transform: rotate(-45deg);
-  background: linear-gradient(145deg, #faf5ff 0%, #e9d5ff 100%);
-  border-color: #7c3aed;
-  color: #4c1d95;
-}
-body.dark .map-node.mystery .map-node-crest {
-  background: linear-gradient(145deg, #3c1e6e 0%, #1d0e38 100%);
-  border-color: #c084fc;
-  color: #f3e8ff;
-}
-.map-node.mystery .map-node-glyph,
-.map-node.mystery .map-node-crest > svg {
-  transform: rotate(45deg);
-}
-
-/* 7. Shrine — Lotus Pagoda Arch with Emerald Jade Glow */
-.map-node.shrine {
-  --crest-w: 48px;
-  --crest-h: 50px;
-  --crest-pulse-radius: 50% 50% 12px 12px;
-  --node-pulse: #34d399;
+  border-color: rgba(236, 200, 122, 0.48);
+  color: #f3d89c;
 }
 .map-node.shrine .map-node-crest {
-  width: 48px;
-  height: 50px;
-  border-radius: 50% 50% 10px 10px / 62% 62% 12px 12px;
-  background: linear-gradient(180deg, #ecfdf5 0%, #bbf7d0 100%);
-  border-color: #059669;
-  color: #064e3b;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72), inset 0 -3px 0 rgba(5, 150, 105, 0.25);
-  filter: drop-shadow(0 4px 8px rgba(5, 99, 64, 0.28));
+  border-color: rgba(45, 118, 92, 0.48);
+  color: #1f5c47;
 }
 body.dark .map-node.shrine .map-node-crest {
-  background: linear-gradient(180deg, #0d4736 0%, #06241b 100%);
-  border-color: #34d399;
-  color: #d1fae5;
-  box-shadow: inset 0 2px 0 rgba(167, 243, 208, 0.30), inset 0 -3px 0 rgba(4, 120, 87, 0.38);
-  filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.38));
-}
-
-/* 8. Shop — Hexagonal Lantern Plaque (Double-Clip Amber Lacquer) */
-.map-node.shop {
-  --crest-w: 52px;
-  --crest-h: 46px;
-  --crest-pulse-radius: 16px;
-  --node-pulse: #f59e0b;
+  border-color: rgba(120, 204, 174, 0.42);
+  color: #9edcc6;
 }
 .map-node.shop .map-node-crest {
-  width: 52px;
-  height: 46px;
-  border: none;
-  border-radius: 0;
-  clip-path: polygon(24% 3%, 76% 3%, 98% 50%, 76% 97%, 24% 97%, 2% 50%);
-  background: linear-gradient(145deg, #fcd34d 0%, #b45309 55%, #78350f 100%);
-  color: #78350f;
-}
-.map-node.shop .map-node-crest::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  clip-path: inherit;
-  background: linear-gradient(180deg, #fff7ed 0%, #fed7aa 100%);
-  z-index: 0;
-  pointer-events: none;
+  border-color: rgba(166, 108, 46, 0.44);
+  color: #7a4c1c;
 }
 body.dark .map-node.shop .map-node-crest {
-  background: linear-gradient(145deg, #fde68a 0%, #d97706 55%, #92400e 100%);
-  color: #fef3c7;
-}
-body.dark .map-node.shop .map-node-crest::before {
-  background: linear-gradient(180deg, #542a0a 0%, #2b1404 100%);
-}
-
-/* 9. Pact — Blood-Talisman Shield (Double-Clip Cinnabar/Crimson) */
-.map-node.pact {
-  --crest-w: 48px;
-  --crest-h: 50px;
-  --crest-pulse-radius: 14px 14px 50% 50%;
-  --node-pulse: #ff5e7e;
+  border-color: rgba(224, 178, 116, 0.40);
+  color: #e8c798;
 }
 .map-node.pact .map-node-crest {
-  width: 48px;
-  height: 50px;
-  border: none;
-  border-radius: 0;
-  clip-path: polygon(10% 3%, 90% 3%, 95% 58%, 50% 98%, 5% 58%);
-  background: linear-gradient(180deg, #fb7185 0%, #be123c 55%, #881337 100%);
-  color: #881337;
-}
-.map-node.pact .map-node-crest::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  clip-path: inherit;
-  background: linear-gradient(180deg, #fff1f2 0%, #fecdd3 100%);
-  z-index: 0;
-  pointer-events: none;
+  border-color: rgba(176, 52, 62, 0.50);
+  color: #8f222a;
 }
 body.dark .map-node.pact .map-node-crest {
-  background: linear-gradient(180deg, #fda4af 0%, #e11d48 52%, #881337 100%);
-  color: #ffe4e6;
+  border-color: rgba(222, 104, 112, 0.46);
+  color: #eda0a5;
 }
-body.dark .map-node.pact .map-node-crest::before {
-  background: linear-gradient(180deg, #581024 0%, #2b0712 100%);
+.map-node.story .map-node-crest,
+.map-node.ambush .map-node-crest {
+  border-color: rgba(54, 108, 148, 0.46);
+  color: #244f70;
+}
+body.dark .map-node.story .map-node-crest,
+body.dark .map-node.ambush .map-node-crest {
+  border-color: rgba(144, 194, 232, 0.40);
+  color: #b4d8f2;
+}
+.map-node.mystery .map-node-crest {
+  border-color: rgba(108, 86, 152, 0.46);
+  color: #4f3b78;
+}
+body.dark .map-node.mystery .map-node-crest {
+  border-color: rgba(186, 166, 228, 0.40);
+  color: #d6c8f2;
 }
 
-/* 10. Boss — 82x82 Circular Imperial Boss Portrait Altar */
+/* Gallery Boss Portrait Medallion (Clean Circular Frame + Slow Hairline Halo) */
 .map-node.boss {
-  --crest-w: 82px;
-  --crest-h: 82px;
+  --crest-w: 78px;
+  --crest-h: 78px;
   --crest-pulse-radius: 50%;
-  --node-pulse: #f59e0b;
+  --node-pulse: rgba(230, 193, 122, 0.78);
   min-width: 86px;
-  max-width: 156px;
+  max-width: 164px;
 }
 .map-node.boss .map-node-crest,
 .map-node.boss .map-node-crest.is-boss-altar {
-  width: 82px;
-  height: 82px;
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
-  border: 3px solid #f59e0b;
+  border: 1.5px solid rgba(224, 186, 116, 0.78);
   padding: 3px;
-  background: #140c16;
-  color: #fde68a;
+  background: #10141c;
+  color: #f3e4c2;
   overflow: visible;
-  box-shadow: 0 0 0 2px rgba(220, 38, 70, 0.52), 0 8px 22px rgba(0, 0, 0, 0.50);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 .map-boss-portrait {
   width: 100%;
@@ -4810,21 +4513,17 @@ body.dark .map-node.pact .map-node-crest::before {
   z-index: 2;
   pointer-events: none;
 }
-.map-node.boss .map-node-glyph svg {
-  width: 30px;
-  height: 30px;
-}
 .map-boss-halo {
   position: absolute;
-  inset: -9px;
+  inset: -8px;
   border-radius: 50%;
-  border: 2px dashed rgba(180, 83, 9, 0.72);
+  border: 1px dashed rgba(168, 124, 58, 0.56);
   pointer-events: none;
   z-index: 0;
-  animation: bossHaloSpin 18s linear infinite;
+  animation: bossHaloSpin 28s linear infinite;
 }
 body.dark .map-boss-halo {
-  border-color: rgba(251, 191, 36, 0.72);
+  border-color: rgba(230, 193, 122, 0.48);
 }
 @keyframes bossHaloSpin {
   from { transform: rotate(0deg); }
@@ -4832,245 +4531,212 @@ body.dark .map-boss-halo {
 }
 .map-boss-crown {
   position: absolute;
-  top: -12px;
+  top: -9px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 4;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #b91c1c, #dc2646);
-  color: #fef9c3;
-  border: 1.5px solid #fde68a;
+  gap: 2px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #b52d36;
+  color: #faf3e6;
+  border: 1px solid rgba(246, 224, 180, 0.55);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
   font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
   white-space: nowrap;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   pointer-events: none;
 }
-
 .map-boss-crown svg {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   flex-shrink: 0;
 }
+
+/* Bare Clean Editorial Caption (Zero Clunky Black Boxes!) */
 .map-node-label {
   position: relative;
   z-index: 2;
-  max-width: 88px;
-  padding: 2px 7px;
-  border-radius: 8px;
+  max-width: 84px;
+  padding: 0 2px;
+  border-radius: 0;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   line-height: 1.2;
   text-align: center;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
-  background: rgba(253, 250, 243, 0.95);
-  color: #141d2e;
-  border: 1px solid rgba(15, 23, 42, 0.16);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
-  opacity: 1;
+  text-overflow: ellipsis;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #1c222e;
+  text-shadow: 0 1px 3px rgba(250, 246, 238, 0.98), 0 0 8px rgba(250, 246, 238, 0.92);
 }
 body.dark .map-node-label {
-  background: rgba(11, 16, 28, 0.90);
-  color: #f3f7ff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.48);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: rgba(244, 239, 228, 0.92);
+  text-shadow: 0 1px 4px rgba(5, 8, 14, 0.98), 0 0 10px rgba(5, 8, 14, 0.90);
 }
 .map-node-label.is-boss-label {
-  max-width: 152px;
-  padding: 3px 10px;
+  max-width: 158px;
+  margin-top: 2px;
   font-size: 11.5px;
-  font-weight: 900;
-  border-color: rgba(245, 158, 11, 0.55);
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
-/* === 4-STATE VISUAL HIERARCHY (GPU-ONLY COMPOSITOR PULSES) === */
+/* === 4-STATE QUIET VISUAL HIERARCHY & WATER-INK RIPPLES === */
 
-/* State 1: Locked / Future (Solid Atmospheric Tint, No Blur, Readable Plaque) */
+/* State 1: Locked / Future (Quiet & Receded so Painting Breathes) */
 .map-node.locked .map-node-crest,
 .map-node:not(.available):not(.current):not(.visited) .map-node-crest,
 body.dark .map-node.locked .map-node-crest,
 body.dark .map-node:not(.available):not(.current):not(.visited) .map-node-crest {
-  opacity: 0.84;
-  filter: saturate(0.76) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.34));
+  opacity: 0.62;
+  transform: scale(0.94);
 }
-body:not(.dark) .map-node.locked .map-node-crest,
-body:not(.dark) .map-node:not(.available):not(.current):not(.visited) .map-node-crest {
-  opacity: 0.84;
-  filter: saturate(0.78) drop-shadow(0 3px 5px rgba(15, 23, 42, 0.22));
+.map-node.locked .map-node-label,
+.map-node:not(.available):not(.current):not(.visited) .map-node-label {
+  opacity: 0.74;
 }
 
-/* State 2: Visited / Conquered + Tilted -12deg Crimson Hanko Seal Stamp */
+/* State 2: Visited + Minimalist Traditional Vermilion Chop Stamp */
 .map-node.visited .map-node-crest,
 body.dark .map-node.visited .map-node-crest {
-  opacity: 1;
-  filter: saturate(0.75) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+  opacity: 0.84;
 }
 .map-node-seal {
   position: absolute;
-  top: -4px;
-  right: 2px;
+  top: -3px;
+  right: 3px;
   z-index: 5;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 3px;
+  width: 17px;
+  height: 17px;
   display: grid;
   place-items: center;
-  background: #c81e3a;
-  color: #ffffff;
-  border: 1.5px solid #fde68a;
-  border-radius: 5px;
-  font-size: 10px;
-  font-weight: 900;
+  background: #b52d36;
+  color: #faf3e6;
+  border: 1px solid rgba(246, 224, 180, 0.52);
+  border-radius: 3px;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 700;
   line-height: 1;
-  transform: rotate(-12deg);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+  transform: rotate(-10deg);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.34);
   pointer-events: none;
 }
 .map-node.boss .map-node-seal {
-  top: 2px;
-  right: 2px;
+  top: 4px;
+  right: 4px;
 }
 .map-node.visited.current .map-node-seal {
-  left: 2px;
+  left: 3px;
   right: auto;
 }
 
-/* State 3: Available / Playable (Full Chroma + GPU Transform/Opacity Pulse Ring) */
+/* State 3: Available Next Room (Calm Ivory-Gold Halo + Concentric Water-Ink Ripples) */
 .map-node.available .map-node-crest {
   opacity: 1;
-  border-color: var(--primary);
-  filter: drop-shadow(0 0 8px rgba(13, 105, 98, 0.36)) drop-shadow(0 4px 8px rgba(15, 23, 42, 0.28));
+  transform: scale(1.04);
+  border-width: 1.5px;
+  border-color: #b07b2a;
+  box-shadow: 0 0 0 4px rgba(176, 123, 42, 0.14), 0 6px 16px rgba(15, 23, 42, 0.18);
   will-change: transform, opacity;
 }
 body.dark .map-node.available .map-node-crest {
-  border-color: #fbbf24;
-  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.44)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-}
-.map-node.boss.available .map-node-crest,
-.map-node.boss.available .map-node-crest.is-boss-altar {
-  border-color: #fbbf24;
-  filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.56)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.50));
+  border-color: #e6c17a;
+  box-shadow: 0 0 0 4px rgba(230, 193, 122, 0.15), 0 6px 18px rgba(0, 0, 0, 0.50);
 }
 .map-node.available .map-node-label {
-  border-color: var(--primary);
+  opacity: 1;
+  font-weight: 800;
 }
-body.dark .map-node.available .map-node-label {
-  border-color: rgba(251, 191, 36, 0.62);
-}
+.map-node.available::before,
 .map-node.available::after {
   content: "";
   position: absolute;
   top: var(--crest-pulse-top, 0px);
   left: 50%;
-  width: var(--crest-w, 48px);
-  height: var(--crest-h, 48px);
-  margin-left: calc(var(--crest-w, 48px) * -0.5);
+  width: var(--crest-w, 44px);
+  height: var(--crest-h, 44px);
+  margin-left: calc(var(--crest-w, 44px) * -0.5);
   border-radius: var(--crest-pulse-radius, 50%);
-  border: 2.5px solid var(--primary);
-  border-color: var(--node-pulse, var(--primary));
-  background: rgba(251, 191, 36, 0.16);
-  background: color-mix(in srgb, var(--node-pulse, var(--primary)) 20%, transparent);
+  border: 1.25px solid var(--node-pulse);
+  background: transparent;
   pointer-events: none;
   z-index: 0;
   will-change: transform, opacity;
-  animation: mapCrestPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: mapCrestPulse 2.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-body.dark .map-node.available::after {
-  border-color: #fbbf24;
-  border-color: var(--node-pulse, #fbbf24);
+.map-node.available::before {
+  animation-delay: -1.45s;
 }
 @keyframes mapCrestPulse {
   0% {
-    transform: scale(0.94);
-    opacity: 0.82;
+    transform: scale(0.98);
+    opacity: 0.72;
   }
-  72% {
-    transform: scale(1.42);
+  80% {
+    transform: scale(1.56);
     opacity: 0;
   }
   100% {
-    transform: scale(1.42);
+    transform: scale(1.56);
     opacity: 0;
   }
 }
 
-/* State 4: Current Player Location (Scale 1.08 + Double Rim + Bobbing Lantern Beacon) */
+/* State 4: Current Player Location */
 .map-node.current .map-node-crest,
 body.dark .map-node.current .map-node-crest {
   opacity: 1;
-  transform: scale(1.08);
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2.5px var(--solid), 0 0 0 5px var(--primary);
-  filter: drop-shadow(0 0 10px rgba(45, 212, 191, 0.44)) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.42));
-  will-change: transform, opacity;
-}
-.map-node.boss.current .map-node-crest,
-.map-node.boss.current .map-node-crest.is-boss-altar,
-body.dark .map-node.boss.current .map-node-crest,
-body.dark .map-node.boss.current .map-node-crest.is-boss-altar {
-  border-color: #fbbf24;
-  box-shadow: 0 0 0 2.5px #140c16, 0 0 0 5px #fbbf24, 0 8px 22px rgba(0, 0, 0, 0.54);
-}
-.map-node.ambush.current .map-node-crest,
-body.dark .map-node.ambush.current .map-node-crest {
-  transform: rotate(45deg) scale(1.08);
-}
-.map-node.mystery.current .map-node-crest,
-body.dark .map-node.mystery.current .map-node-crest {
-  transform: rotate(-45deg) scale(1.08);
-}
-.map-node.current .map-node-label {
-  border-color: var(--primary);
+  transform: scale(1.06);
+  border-color: #c43a42;
+  box-shadow: 0 0 0 3px rgba(196, 58, 66, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 .map-player-beacon {
   position: absolute;
-  top: -11px;
-  right: -12px;
+  top: -10px;
+  right: -10px;
   z-index: 6;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #d42b4c, #b91c1c);
-  color: #fffbeb;
-  border: 1.5px solid #fde68a;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #b52d36;
+  color: #faf3e6;
+  border: 1px solid rgba(246, 224, 180, 0.50);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
   font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  line-height: 1.15;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.44);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
   will-change: transform;
-  animation: lanternBob 2.4s ease-in-out infinite;
-}
-.map-player-beacon svg {
-  width: 11px;
-  height: 11px;
-  flex-shrink: 0;
+  animation: lanternBob 2.8s ease-in-out infinite;
 }
 .map-node.boss .map-player-beacon {
-  top: -6px;
-  right: -8px;
+  top: -4px;
+  right: -4px;
 }
 @keyframes lanternBob {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  50% { transform: translateY(-3px); }
 }
 
-/* Inspected / Previewed Route Node Selection Highlight */
+/* Inspected / Previewed Route Node Highlight */
 .map-node.is-selected .map-node-crest,
 .map-node.is-inspected .map-node-crest,
 .map-node.is-preview .map-node-crest,
@@ -5078,20 +4744,17 @@ body.dark .map-node.is-selected .map-node-crest,
 body.dark .map-node.is-inspected .map-node-crest,
 body.dark .map-node.is-preview .map-node-crest {
   opacity: 1;
-  filter: drop-shadow(0 0 9px rgba(96, 165, 250, 0.62)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.38));
+  transform: scale(1.06);
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.20), 0 6px 16px rgba(0, 0, 0, 0.36);
 }
 .map-node.is-selected .map-node-label,
 .map-node.is-inspected .map-node-label,
 .map-node.is-preview .map-node-label {
-  border-color: #2563eb;
-}
-body.dark .map-node.is-selected .map-node-label,
-body.dark .map-node.is-inspected .map-node-label,
-body.dark .map-node.is-preview .map-node-label {
-  border-color: #60a5fa;
+  opacity: 1;
 }
 
-/* Pinned Route-Preview Inspector Card (Below Bottom Scroll Roller) */
+/* Quiet Pinned Route-Preview Strip */
 .map-inspect-bar {
   display: flex;
   align-items: center;
@@ -5100,8 +4763,8 @@ body.dark .map-node.is-preview .map-node-label {
   margin-top: 8px;
   padding: 9px 12px;
   border-radius: 14px;
-  background: var(--solid);
-  border: 1.5px solid var(--border-hi);
+  background: var(--card);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
   animation: fbPopIn 0.2s var(--spring) both;
   position: relative;
@@ -5109,12 +4772,6 @@ body.dark .map-node.is-preview .map-node-label {
 }
 .map-inspect-bar.hidden {
   display: none;
-}
-.map-inspect-bar.is-available {
-  border-color: var(--primary);
-}
-.map-inspect-bar.is-boss {
-  border-color: rgba(245, 158, 11, 0.62);
 }
 .map-inspect-main,
 .map-inspect-info {
@@ -5126,37 +4783,40 @@ body.dark .map-node.is-preview .map-node-label {
 }
 .map-inspect-title {
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
   color: var(--text-strong);
   line-height: 1.25;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 .map-inspect-glyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--primary);
-  flex-shrink: 0;
-}
-.map-inspect-glyph svg {
-  width: 15px;
-  height: 15px;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--soft);
+  border: 1px solid var(--border-hi);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-strong);
   flex-shrink: 0;
 }
 .map-inspect-status {
   font-size: 11px;
-  font-weight: 800;
-  color: var(--primary);
+  font-weight: 700;
+  color: var(--muted);
   line-height: 1.25;
 }
 .map-inspect-close {
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0 !important;
+  background: transparent;
 }
 .map-inspect-sub,
 .map-inspect-desc {
@@ -5175,18 +4835,18 @@ body.dark .map-node.is-preview .map-node-label {
   padding: 7px 12px;
   font-size: 12px;
   border-radius: 11px;
-  min-height: 36px;
+  min-height: 34px;
   white-space: nowrap;
 }
 
-/* Guohua Boss Gallery & Enemy Crest Arena */
+/* Gallery-Grade Combat Stage & Sleek Calligraphic HP Bar */
 .arena-card {
   position: relative;
-  border-radius: 22px;
-  padding: 16px;
+  border-radius: 20px;
+  padding: 14px;
   background: var(--card);
-  border: 1px solid var(--border-hi);
-  box-shadow: var(--shadow-md), var(--inner-hi);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -5198,33 +4858,32 @@ body.dark .map-node.is-preview .map-node-label {
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--soft);
-  background: linear-gradient(150deg, var(--soft), color-mix(in srgb, var(--primary-soft) 58%, var(--card)));
   border: 1px solid var(--border);
 }
 .enemy-stage.is-illustrated,
 .enemy-stage.is-boss {
   position: relative;
   overflow: hidden;
-  min-height: 192px;
-  padding: 10px 13px;
-  border-radius: 18px;
-  background: #0c1118;
-  border: 1.5px solid color-mix(in srgb, var(--primary) 42%, rgba(255, 255, 255, 0.14));
+  min-height: 196px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #0c1017;
+  border: 1px solid rgba(255, 250, 240, 0.10);
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
   gap: 6px;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 .enemy-stage.is-illustrated.is-elite {
-  border-color: color-mix(in srgb, var(--gold) 52%, transparent);
+  border-color: rgba(230, 193, 122, 0.34);
 }
 .enemy-stage.is-boss {
-  min-height: 208px;
-  border-color: color-mix(in srgb, var(--gold) 56%, transparent);
+  min-height: 214px;
+  border-color: rgba(230, 193, 122, 0.40);
 }
 .stage-top-bar {
   position: relative;
@@ -5545,7 +5204,7 @@ body.dark .map-node.is-preview .map-node-label {
 .enemy-hp-bar {
   position: relative;
   width: 100%;
-  height: 11px;
+  height: 5px;
   border-radius: 999px;
   background: var(--track);
   overflow: hidden;
@@ -5558,8 +5217,8 @@ body.dark .map-node.is-preview .map-node-label {
   z-index: 1;
   height: 100%;
   border-radius: 999px;
-  background: rgba(255, 210, 110, 0.55);
-  transition: width 0.32s ease;
+  background: rgba(232, 198, 130, 0.52);
+  transition: width 0.36s ease;
   pointer-events: none;
 }
 .enemy-hp-fill {
@@ -5567,8 +5226,8 @@ body.dark .map-node.is-preview .map-node-label {
   z-index: 2;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #d42b4c, #f43f5e);
-  transition: width 0.22s var(--ease);
+  background: #c43a42;
+  transition: width 0.26s var(--ease);
 }
 .enemy-armor-row {
   display: flex;
@@ -5863,64 +5522,93 @@ body.dark .blind-gamble-btn[aria-pressed="true"] {
   box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28), 0 0 0 2px rgba(251, 191, 36, 0.34);
 }
 
-/* Tactical 3-Stance Selector */
+/* Minimalist Calligraphy 3-Stance Cards */
 .stance-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  margin: 10px 0;
+  gap: 8px;
+  margin: 10px 0 4px;
 }
 .stance-btn {
-  padding: 10px 6px;
+  position: relative;
+  overflow: hidden;
+  padding: 12px 8px 11px;
   border-radius: 14px;
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   background: var(--solid);
   color: var(--text-strong);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start;
+  justify-content: flex-end;
   gap: 3px;
   min-width: 0;
-  text-align: center;
+  min-height: 82px;
+  text-align: left;
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 800;
-  line-height: 1.2;
   cursor: pointer;
-  box-shadow: var(--shadow-sm), var(--inner-hi);
-  transition: transform 0.16s var(--spring), border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+  box-shadow: none;
+  transition: transform 0.18s var(--spring), border-color 0.2s ease, background 0.2s ease;
 }
-.stance-btn svg {
-  width: 18px;
-  height: 18px;
-  color: var(--primary);
-  flex-shrink: 0;
+.stance-wm {
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-strong);
+  opacity: 0.10;
+  pointer-events: none;
+  user-select: none;
 }
-.stance-btn:active:not(:disabled) { transform: scale(0.95); }
+.stance-btn-name {
+  position: relative;
+  z-index: 1;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-strong);
+  line-height: 1.2;
+}
+.stance-btn:active:not(:disabled) { transform: scale(0.96); }
 .stance-btn:disabled { opacity: 0.45; cursor: default; }
 .stance-btn.is-recommended {
   border-color: var(--primary);
   background: var(--primary-soft);
-  background: color-mix(in srgb, var(--primary) 11%, var(--solid));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent), var(--shadow-sm);
+  background: color-mix(in srgb, var(--primary) 9%, var(--solid));
+}
+.stance-btn.is-recommended .stance-wm {
+  color: var(--primary);
+  opacity: 0.20;
 }
 .stance-btn.active,
 .stance-btn.selected,
 .stance-btn[aria-pressed="true"] {
   border-color: var(--primary);
   background: var(--primary-soft);
-  background: color-mix(in srgb, var(--primary) 16%, var(--solid));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent), var(--shadow-md);
+  background: color-mix(in srgb, var(--primary) 14%, var(--solid));
 }
 .stance-btn-sub {
+  position: relative;
+  z-index: 1;
   font-size: 10.5px;
   font-weight: 700;
   color: var(--muted);
-  line-height: 1.25;
+  line-height: 1.2;
 }
-.stance-btn.is-recommended .stance-btn-sub {
+.stance-btn-eff {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  opacity: 0.86;
+  line-height: 1.2;
+}
+.stance-btn.is-recommended .stance-btn-eff {
   color: var(--primary);
+  opacity: 1;
 }
 
 /* Dramatic Boss Phase Transition Banner */
@@ -7207,26 +6895,16 @@ body.dark .codex-awake-line {
   .map-node.available:hover .map-node-crest,
   body.dark .map-node.available:hover .map-node-crest {
     transform: translateY(-2px) scale(1.07);
-    filter: drop-shadow(0 6px 14px rgba(251, 191, 36, 0.46)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.42));
-  }
-  .map-node.ambush.available:hover .map-node-crest,
-  body.dark .map-node.ambush.available:hover .map-node-crest {
-    transform: translateY(-2px) rotate(45deg) scale(1.07);
-  }
-  .map-node.mystery.available:hover .map-node-crest,
-  body.dark .map-node.mystery.available:hover .map-node-crest {
-    transform: translateY(-2px) rotate(-45deg) scale(1.07);
   }
   .map-node.boss.available:hover .map-node-crest,
   .map-node.boss.available:hover .map-node-crest.is-boss-altar,
   body.dark .map-node.boss.available:hover .map-node-crest,
   body.dark .map-node.boss.available:hover .map-node-crest.is-boss-altar {
     transform: translateY(-2px) scale(1.05);
-    filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.62)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.54));
   }
   .map-node.locked:hover .map-node-crest,
   body.dark .map-node.locked:hover .map-node-crest {
-    opacity: 0.96;
+    opacity: 0.88;
   }
   button.realm-prog-step:hover:not(:disabled) {
     border-color: var(--primary);
@@ -7593,8 +7271,8 @@ body.dark .codex-awake-line {
   .enemy-stage.is-boss { padding: 12px 14px; gap: 6px; }
   .boss-art-frame { width: 76px; height: 76px; }
   .run-map,
-  .run-map.map-scroll-frame { padding: 10px 4px; border-radius: 18px; }
-  .run-map-scroll { max-height: min(440px, 47dvh); }
+  .run-map.map-scroll-frame { padding: 4px 0 2px; border-radius: 0; }
+  .run-map-scroll { max-height: min(520px, 56dvh); border-radius: 16px; }
   .map-inspect-bar { padding: 8px 10px; gap: 6px; }
   .forge-slots { min-height: 54px; padding: 8px 10px; }
   .forge-tile { min-height: 44px; padding: 7px 11px; font-size: 15.5px; }
@@ -7690,10 +7368,14 @@ body.dark .codex-awake-line {
   .map-node.boss.available,
   .map-player-beacon,
   .map-boss-halo,
-  .map-inspect-bar {
+  .map-inspect-bar,
+  .map-mist,
+  .map-petal,
+  .map-mote {
     animation: none !important;
     transform: none !important;
   }
+  .map-node.available::before,
   .map-node.available::after {
     animation: none !important;
     opacity: 0 !important;

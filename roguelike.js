@@ -101,9 +101,9 @@
   };
 
   var STANCES = [
-    { id: "strike", name: "Strike", icon: "sword", modality: "Cloze / Meaning", effect: "1.0× DMG · +1 Combo" },
-    { id: "break", name: "Break", icon: "scroll", modality: "Forge / Blind", effect: "1.7× DMG · Shatters Armor" },
-    { id: "guard", name: "Guard", icon: "shield", modality: "Tone Parry", effect: "0.8× DMG · +1 Shield (+2 vs Heavy)" }
+    { id: "strike", name: "Strike", hanzi: "攻", icon: "sword", modality: "Cloze / Meaning", effect: "1.0× · +1 Combo" },
+    { id: "break", name: "Break", hanzi: "破", icon: "scroll", modality: "Sentence / Blind", effect: "1.7× · Break Armor" },
+    { id: "guard", name: "Guard", hanzi: "守", icon: "shield", modality: "Tone Parry", effect: "0.8× · +1 Shield" }
   ];
 
   var REALM_META = {
@@ -7175,6 +7175,31 @@
         return "combat";
       }
 
+      function nodeCalligraphyChar(type) {
+        if (type === "skirmish") return "练";
+        if (type === "combat") return "战";
+        if (type === "story") return "话";
+        if (type === "elite_forge") return "句";
+        if (type === "ambush") return "听";
+        if (type === "treasure") return "宝";
+        if (type === "mystery") return "遇";
+        if (type === "pact") return "约";
+        if (type === "shrine") return "茶";
+        if (type === "shop") return "店";
+        if (type === "elite") return "高";
+        return "道";
+      }
+
+      function nodeShortCaption(n) {
+        if (!n || !n.title) return "";
+        if (n.type === "boss") return n.title;
+        var parts = String(n.title).trim().split(/\s+/);
+        if (parts.length >= 2 && /[\u4e00-\u9fff]/.test(parts[0])) {
+          return parts.slice(1).join(" ");
+        }
+        return n.title;
+      }
+
       var nodesHtml = run.map.nodes.map(function (n) {
         var isAvail = !!availSet[n.id];
         var isCur = run.currentNodeId === n.id;
@@ -7198,17 +7223,17 @@
             '<span class="map-node-crest is-boss-altar">' +
               '<span class="map-boss-halo" aria-hidden="true"></span>' +
               '<img class="map-boss-portrait" src="' + esc(bossArt) + '" alt="" decoding="async" />' +
-              '<span class="map-boss-crown">' + ico("crown") + '<span>终考</span></span>' +
+              '<span class="map-boss-crown"><span>终考</span></span>' +
             '</span>' +
             (isCleared ? '<span class="map-node-seal" aria-label="Cleared">印</span>' : '') +
             '<span class="map-node-label is-boss-label">' + esc(n.title) + '</span>';
         } else {
           innerHtml =
             '<span class="map-node-crest">' +
-              '<span class="map-node-glyph">' + ico(n.icon) + '</span>' +
+              '<span class="map-node-glyph"><span class="map-node-hanzi">' + nodeCalligraphyChar(n.type) + '</span></span>' +
             '</span>' +
             (isCleared ? '<span class="map-node-seal" aria-label="Cleared">印</span>' : '') +
-            '<span class="map-node-label">' + esc(n.title) + '</span>';
+            '<span class="map-node-label">' + esc(nodeShortCaption(n)) + '</span>';
         }
 
         var wrapCls = "map-node-wrap" +
@@ -7224,7 +7249,7 @@
               (isAvail ? '' : 'aria-disabled="true"') + '>' +
               innerHtml +
             '</button>' +
-            (isCur ? '<span class="map-player-beacon" aria-label="Current location">' + ico("lantern") + '<span>在这</span></span>' : '') +
+            (isCur ? '<span class="map-player-beacon" aria-label="Current location"><span>在此</span></span>' : '') +
           '</div>'
         );
       }).join("");
@@ -7234,12 +7259,12 @@
       var isTenFloor = !isEndlessMap && runTotalFloors >= 10;
       var stageCls = isEndlessMap ? "is-map-endless" : (isTenFloor ? "is-map-10" : "is-map-6");
       var mapTitle = isEndlessMap
-        ? ("无尽模式 · Endless Cycle " + (run.endlessCycle || 1))
-        : (REALM_META[run.level].name + " · 地图");
+        ? ("无尽 · Endless Cycle " + (run.endlessCycle || 1))
+        : REALM_META[run.level].name;
       var endlessStartFl = (run.map && run.map.startFloor) ? run.map.startFloor : (runTotalFloors + 1);
       var mapFloorBadge = isEndlessMap
-        ? ("Floors " + endlessStartFl + "–" + (endlessStartFl + 2))
-        : ("Floor " + Math.min(runTotalFloors, (run.floor || 0) + 1) + "/" + runTotalFloors);
+        ? ("F" + endlessStartFl + "–" + (endlessStartFl + 2))
+        : ("Floor " + Math.min(runTotalFloors, (run.floor || 0) + 1) + " / " + runTotalFloors);
 
       var railHtml = Object.keys(floorYMap).map(function (fk) {
         var flNum = Number(fk);
@@ -7252,23 +7277,13 @@
         var realmActs = REALM_ACTS[run.level] || REALM_ACTS[1];
         for (var ai = 0; ai < realmActs.length; ai++) {
           var actObj = realmActs[ai];
-          var actY = typeof actObj.y === "number" ? actObj.y : (ai === 0 ? 0.8 : (ai === 1 ? 29.2 : 59.0));
+          var actY = typeof actObj.y === "number" ? actObj.y : (ai === 0 ? 2.0 : (ai === 1 ? 29.2 : 59.0));
           actRibbonsHtml +=
             '<div class="map-act-ribbon is-act-' + actObj.id + '" style="top:' + actY + '%" title="' + esc(actObj.title) + '" aria-hidden="true">' +
               '<span>' + esc(actObj.ribbon || actObj.title) + '</span>' +
             '</div>';
         }
       }
-
-      var legendHtml =
-        '<div class="map-legend" aria-label="Room legend">' +
-          '<span class="map-legend-item combat">' + ico("sword") + '<span>对话 Practice</span></span>' +
-          '<span class="map-legend-item elite is-elite">' + ico("flame") + '<span>高手 Master</span></span>' +
-          '<span class="map-legend-item treasure is-treasure">' + ico("chest") + '<span>宝箱 Treasure</span></span>' +
-          '<span class="map-legend-item mystery is-mystery">' + ico("question") + '<span>奇遇 Event</span></span>' +
-          '<span class="map-legend-item shrine is-shrine">' + ico("shrine") + '<span>茶馆 Teahouse</span></span>' +
-          '<span class="map-legend-item shop is-shop">' + ico("shop") + '<span>商店 Shop</span></span>' +
-        '</div>';
 
       var inspectBarHtml = "";
       if (inspectedNode) {
@@ -7285,7 +7300,7 @@
           '<div class="map-inspect-bar" role="status" aria-live="polite">' +
             '<div class="map-inspect-info">' +
               '<div class="map-inspect-title">' +
-                '<span class="map-inspect-glyph">' + ico(inspectedNode.icon) + '</span>' +
+                '<span class="map-inspect-glyph">' + (inspectedNode.type === "boss" ? "终" : nodeCalligraphyChar(inspectedNode.type)) + '</span>' +
                 '<strong>F' + inspectedNode.floor + ' · ' + esc(inspectedNode.title) + '</strong>' +
                 (inspectedNode.sub ? '<span class="map-inspect-sub">— ' + esc(inspectedNode.sub) + '</span>' : '') +
               '</div>' +
@@ -7295,25 +7310,37 @@
           '</div>';
       }
 
-      var rollerTopHtml = '<div class="map-roller map-roller-top" aria-hidden="true"><i class="map-roller-finial"></i><i class="map-roller-rod"></i><i class="map-roller-finial"></i></div>';
-      var rollerBotHtml = '<div class="map-roller map-roller-bottom" aria-hidden="true"><i class="map-roller-finial"></i><i class="map-roller-rod"></i><i class="map-roller-finial"></i></div>';
+      var rollerTopHtml = '<div class="map-roller map-roller-top" aria-hidden="true"><i class="map-roller-rod"></i><i class="map-roller-finial"></i><i class="map-roller-rod"></i></div>';
+      var rollerBotHtml = '<div class="map-roller map-roller-bottom" aria-hidden="true"><i class="map-roller-rod"></i><i class="map-roller-finial"></i><i class="map-roller-rod"></i></div>';
+      var atmoSvgHtml =
+        '<svg class="map-atmo-svg" viewBox="0 0 360 1150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+          '<ellipse class="map-mist map-mist-1" cx="120" cy="240" rx="190" ry="44" />' +
+          '<ellipse class="map-mist map-mist-2" cx="250" cy="680" rx="200" ry="52" />' +
+          '<g class="map-petal map-petal-1"><ellipse cx="72" cy="90" rx="4.2" ry="1.8" transform="rotate(-22 72 90)" /></g>' +
+          '<g class="map-petal map-petal-2"><ellipse cx="290" cy="260" rx="3.8" ry="1.6" transform="rotate(18 290 260)" /></g>' +
+          '<g class="map-petal map-petal-3"><ellipse cx="140" cy="520" rx="4.0" ry="1.7" transform="rotate(-14 140 520)" /></g>' +
+          '<g class="map-petal map-petal-4"><ellipse cx="264" cy="840" rx="3.8" ry="1.7" transform="rotate(24 264 840)" /></g>' +
+          '<circle class="map-mote map-mote-1" cx="96" cy="360" r="2.1" />' +
+          '<circle class="map-mote map-mote-2" cx="254" cy="590" r="1.8" />' +
+          '<circle class="map-mote map-mote-3" cx="176" cy="960" r="2.2" />' +
+        '</svg>';
 
       return (
         renderHud(run) +
         '<section class="run-map map-scroll-frame" data-realm="' + run.level + '">' +
-          '<div class="row map-header" style="padding:0 4px">' +
-            '<div>' +
-              '<h3 style="margin:0">' + esc(mapTitle) + '</h3>' +
-              '<div class="small muted">Tap a glowing room to enter, or tap ahead to preview.</div>' +
+          '<div class="row map-header">' +
+            '<div style="min-width:0">' +
+              '<h3 class="map-title">' + esc(mapTitle) + '</h3>' +
+              '<div class="map-subtitle">Tap a glowing seal to enter, or tap ahead to preview</div>' +
             '</div>' +
-            '<span class="tag' + (isEndlessMap ? ' gold' : '') + '">' + esc(mapFloorBadge) + '</span>' +
+            '<span class="map-floor-count' + (isEndlessMap ? ' is-endless' : '') + '">' + esc(mapFloorBadge) + '</span>' +
           '</div>' +
-          legendHtml +
           rollerTopHtml +
           '<div class="run-map-scroll">' +
             '<div class="run-map-stage ' + stageCls + '">' +
               '<img class="map-bg-art" src="assets/art/map-hsk' + run.level + '.webp" alt="" decoding="async" aria-hidden="true" />' +
               '<div class="map-bg-scrim" aria-hidden="true"></div>' +
+              atmoSvgHtml +
               '<svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
                 '<g class="map-edges-aura">' + auraPaths.join("") + '</g>' +
                 '<g class="map-edges-road">' + roadPaths.join("") + '</g>' +
@@ -7371,10 +7398,10 @@
         }
         return (
           '<button type="button" class="stance-btn' + (isRec ? ' is-recommended' : '') + '" data-action="pick-stance" data-stance="' + esc(st.id) + '">' +
-            ico(st.icon) +
-            '<span>' + esc(st.name) + '</span>' +
+            (st.hanzi ? '<span class="stance-wm" aria-hidden="true">' + esc(st.hanzi) + '</span>' : '') +
+            '<span class="stance-btn-name">' + esc(st.name) + '</span>' +
             '<span class="stance-btn-sub">' + esc(modText) + '</span>' +
-            '<span class="stance-btn-sub">' + esc(effText) + '</span>' +
+            '<span class="stance-btn-eff">' + esc(effText) + '</span>' +
           '</button>'
         );
       }).join("");

@@ -1,4 +1,4 @@
-const SHELL_CACHE = "nihao-shell-v27";
+const SHELL_CACHE = "nihao-shell-v28";
 const MEDIA_CACHE = "nihao-media-v1";
 
 const CORE_SHELL = [
