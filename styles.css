@@ -3919,6 +3919,14 @@ body.dark .daily-cleared-tag {
 .run-map > .row,
 .run-map > .map-header {
   margin-bottom: 6px;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.run-map > .map-header > .tag {
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-top: 2px;
 }
 
 /* Turned Rosewood / Sandalwood & Brushed-Gold Hanging Scroll Rollers */
@@ -4036,7 +4044,7 @@ body:not(.dark) .map-bg-art {
   z-index: 0;
 }
 body.dark .map-bg-scrim {
-  background: linear-gradient(180deg, rgba(8, 12, 20, 0.66) 0%, rgba(10, 15, 26, 0.52) 50%, rgba(8, 11, 18, 0.70) 100%);
+  background: linear-gradient(180deg, rgba(8, 12, 20, 0.48) 0%, rgba(10, 15, 26, 0.34) 50%, rgba(8, 11, 18, 0.54) 100%);
 }
 body:not(.dark) .map-bg-scrim {
   background: linear-gradient(180deg, rgba(248, 244, 235, 0.74) 0%, rgba(245, 240, 229, 0.60) 50%, rgba(247, 242, 232, 0.76) 100%);
@@ -7586,7 +7594,7 @@ body.dark .codex-awake-line {
   .boss-art-frame { width: 76px; height: 76px; }
   .run-map,
   .run-map.map-scroll-frame { padding: 10px 4px; border-radius: 18px; }
-  .run-map-scroll { max-height: min(480px, 58dvh); }
+  .run-map-scroll { max-height: min(440px, 47dvh); }
   .map-inspect-bar { padding: 8px 10px; gap: 6px; }
   .forge-slots { min-height: 54px; padding: 8px 10px; }
   .forge-tile { min-height: 44px; padding: 7px 11px; font-size: 15.5px; }

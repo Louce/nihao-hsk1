@@ -1752,21 +1752,39 @@
 
   var REALM_ACTS = {
     1: [
-      { id: 1, title: "第一站 · 学校 School (F1–F3)", ribbon: "第一站 学校", startFloor: 1, endFloor: 3, y: 0.8 },
+      { id: 1, title: "第一站 · 学校 School (F1–F3)", ribbon: "第一站 学校", startFloor: 1, endFloor: 3, y: 2.0 },
       { id: 2, title: "第二站 · 街市 Market (F4–F6)", ribbon: "第二站 街市", startFloor: 4, endFloor: 6, y: 29.2 },
       { id: 3, title: "第三站 · 家宴 Dinner (F7–F10)", ribbon: "第三站 家宴", startFloor: 7, endFloor: 10, y: 59.0 }
     ],
     2: [
-      { id: 1, title: "第一站 · 车站 Station (F1–F3)", ribbon: "第一站 车站", startFloor: 1, endFloor: 3, y: 0.8 },
+      { id: 1, title: "第一站 · 车站 Station (F1–F3)", ribbon: "第一站 车站", startFloor: 1, endFloor: 3, y: 2.0 },
       { id: 2, title: "第二站 · 饭馆 Restaurant (F4–F6)", ribbon: "第二站 饭馆", startFloor: 4, endFloor: 6, y: 29.2 },
       { id: 3, title: "第三站 · 旅行 Travel (F7–F10)", ribbon: "第三站 旅行", startFloor: 7, endFloor: 10, y: 59.0 }
     ],
     3: [
-      { id: 1, title: "第一站 · 书院 Academy (F1–F3)", ribbon: "第一站 书院", startFloor: 1, endFloor: 3, y: 0.8 },
+      { id: 1, title: "第一站 · 书院 Academy (F1–F3)", ribbon: "第一站 书院", startFloor: 1, endFloor: 3, y: 2.0 },
       { id: 2, title: "第二站 · 文化 Culture (F4–F6)", ribbon: "第二站 文化", startFloor: 4, endFloor: 6, y: 29.2 },
       { id: 3, title: "第三站 · 大考 Grand Exam (F7–F10)", ribbon: "第三站 大考", startFloor: 7, endFloor: 10, y: 59.0 }
     ]
   };
+
+  function getCanonicalNodeLabel(type, level, bossLevel) {
+    var lv = normalizeLevel(bossLevel || level || 1);
+    var bossInfo = (REALM_META[lv] && REALM_META[lv].boss) || REALM_META[1].boss;
+    if (type === "skirmish") return { title: "对话 Practice", sub: "Warmup · Item", icon: "sword" };
+    if (type === "combat") return { title: "挑战 Challenge", sub: "Practice · Item", icon: "sword" };
+    if (type === "story") return { title: "故事 Story", sub: "Real Dialogue", icon: "chat" };
+    if (type === "elite_forge") return { title: "造句 Sentence", sub: "Hard · High Coins", icon: "scroll" };
+    if (type === "ambush") return { title: "听声 Listen", sub: "Tone Check · Item", icon: "ear" };
+    if (type === "treasure") return { title: "宝箱 Treasure", sub: "Rare Item or Coins", icon: "chest" };
+    if (type === "mystery") return { title: "奇遇 Event", sub: "Surprise Encounter", icon: "question" };
+    if (type === "pact") return { title: "立约 Vow", sub: "Risk & Reward", icon: "pact" };
+    if (type === "shrine") return { title: "茶馆 Teahouse", sub: "Rest, Study or Upgrade", icon: "shrine" };
+    if (type === "shop") return { title: "商店 Shop", sub: "Spend Coins (钱)", icon: "shop" };
+    if (type === "elite") return { title: "高手 Master", sub: "Hard · +32 Coins", icon: "flame" };
+    if (type === "boss") return { title: bossInfo.name, sub: "Level Boss", icon: "crown" };
+    return { title: "房间 Room", sub: "", icon: "sparkle" };
+  }
 
   function getRunTotalFloors(run) {
     if (run && run.map && typeof run.map.totalFloors === "number" && run.map.totalFloors > 0) {
@@ -3029,13 +3047,41 @@
         }
       }
       if (run.combat && run.combat.enemy) {
-        run.combat.enemy.exposed = !!run.combat.enemy.exposed;
-        if (!run.combat.enemy.nextIntent) {
-          run.combat.enemy.nextIntent = rollEnemyNextIntent(run, run.combat);
-          run.combat.enemy.intent = run.combat.enemy.nextIntent.label;
+        var enObj = run.combat.enemy;
+        enObj.exposed = !!enObj.exposed;
+        if (enObj.isBoss) {
+          var bossDef = (REALM_META[normalizeLevel(enObj.bossLevel || run.level)] || REALM_META[1]).boss;
+          if (bossDef) {
+            enObj.name = bossDef.name;
+            enObj.hanzi = bossDef.hanzi;
+          }
+        } else if (enObj.id && ENEMY_ARCHETYPES[enObj.id]) {
+          enObj.name = ENEMY_ARCHETYPES[enObj.id].name;
+          enObj.hanzi = ENEMY_ARCHETYPES[enObj.id].hanzi;
         }
-        if (typeof run.combat.enemy.prevHp !== "number") {
-          run.combat.enemy.prevHp = run.combat.enemy.hp;
+        if (typeof enObj.intent === "string" && enObj.intent.indexOf("Tone Hex") !== -1) {
+          enObj.intent = enObj.intent.replace(/Tone Hex/g, "Tone Check");
+        }
+        if (enObj.nextIntent && typeof enObj.nextIntent.label === "string" && enObj.nextIntent.label.indexOf("Tone Hex") !== -1) {
+          enObj.nextIntent.label = enObj.nextIntent.label.replace(/Tone Hex/g, "Tone Check");
+        }
+        if (!enObj.nextIntent) {
+          enObj.nextIntent = rollEnemyNextIntent(run, run.combat);
+          enObj.intent = enObj.nextIntent.label;
+        }
+        if (typeof enObj.prevHp !== "number") {
+          enObj.prevHp = enObj.hp;
+        }
+      }
+      if (run.map && Array.isArray(run.map.nodes)) {
+        for (var ni = 0; ni < run.map.nodes.length; ni++) {
+          var nodeItem = run.map.nodes[ni];
+          if (!nodeItem) continue;
+          var canonLbl = getCanonicalNodeLabel(nodeItem.type, run.level, nodeItem.bossLevel);
+          if (canonLbl && canonLbl.title) {
+            nodeItem.title = canonLbl.title;
+            if (!run.map.isEndless) nodeItem.sub = canonLbl.sub;
+          }
         }
       }
       if (run.map && !run.map.isEndless && Array.isArray(run.map.nodes) && run.map.nodes.length === 23) {
