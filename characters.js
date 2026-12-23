@@ -879,8 +879,10 @@
     return { y: -3.2 * env, rot: 2.2 * Math.sin(u * Math.PI * 2), prop: 8 * env };         // Neutral light bounce
   }
 
-  // ---------- 3. Pooled Single-Context WebGL 32x32 Live2D Mesh Deformer ----------
+  // ---------- 3. Persistent Single-Canvas Pooled WebGL 32x32 Live2D Mesh Deformer ----------
+  var imageCache = new Map();
   var meshState = {
+    pooledCanvas: null,
     canvas: null,
     gl: null,
     program: null,
@@ -892,7 +894,9 @@
     imgW: 1,
     imgH: 1,
     loadedSrc: "",
+    pendingSrc: "",
     ready: false,
+    contextLost: false,
     mood: "idle",
     heavy: false,
     tiltX: makeSpring(0, 72, 10.5),
@@ -904,6 +908,8 @@
     hitImpulse: 0,
     patGlow: 0,
     koMix: 0,
+    rect: null,
+    ro: null,
     uniforms: null
   };
 
@@ -1034,7 +1040,36 @@
     "}"
   ].join("\n");
 
+  function disconnectMeshObserver() {
+    if (meshState.ro) {
+      try { meshState.ro.disconnect(); } catch (_) {}
+      meshState.ro = null;
+    }
+  }
+
+  function refreshMeshRect() {
+    if (!meshState.canvas || !meshState.canvas.isConnected) {
+      meshState.rect = null;
+      return null;
+    }
+    var r = meshState.canvas.getBoundingClientRect();
+    if (r.width >= 10 && r.height >= 10) {
+      meshState.rect = { left: r.left, top: r.top, width: r.width, height: r.height };
+    }
+    return meshState.rect;
+  }
+
+  function detachMeshFromDom() {
+    disconnectMeshObserver();
+    meshState.rect = null;
+    if (meshState.canvas && meshState.canvas.parentNode) {
+      try { meshState.canvas.parentNode.classList.remove("has-webgl-mesh"); } catch (_) {}
+    }
+    meshState.canvas = null;
+  }
+
   function disposeMeshGl() {
+    detachMeshFromDom();
     if (meshState.gl) {
       try {
         if (meshState.tex) meshState.gl.deleteTexture(meshState.tex);
@@ -1046,13 +1081,15 @@
         if (loseExt) loseExt.loseContext();
       } catch (_) {}
     }
-    meshState.canvas = null;
+    meshState.pooledCanvas = null;
     meshState.gl = null;
     meshState.program = null;
     meshState.tex = null;
     meshState.uniforms = null;
     meshState.ready = false;
     meshState.loadedSrc = "";
+    meshState.pendingSrc = "";
+    meshState.contextLost = false;
   }
 
   function compileShader(gl, type, src) {
@@ -1066,35 +1103,24 @@
     return sh;
   }
 
-  function attachLiveMeshCanvas(canvas) {
-    if (!canvas || typeof canvas.getContext !== "function") return;
-    var src = canvas.getAttribute("data-mesh-src") || "";
-    if (!src) return;
-    var nextMood = canvas.getAttribute("data-mesh-mood") || "idle";
-    var nextHeavy = canvas.getAttribute("data-mesh-heavy") === "1";
-
-    if (meshState.canvas === canvas && meshState.loadedSrc === src && meshState.gl) {
-      if (nextMood === "hurt" && meshState.mood !== "hurt") {
-        meshState.hitImpulse = 1.0;
-        meshState.hairLag.v += 18;
-      }
-      meshState.mood = nextMood;
-      meshState.heavy = nextHeavy;
-      return;
-    }
-
-    var prevMood = meshState.mood;
-    disposeMeshGl();
-    meshState.mood = nextMood;
-    meshState.heavy = nextHeavy;
-    meshState.koMix = nextMood === "ko" ? 1.0 : 0.0;
-    if (nextMood === "hurt") {
-      meshState.hitImpulse = 1.0;
-      meshState.hairLag.v += 18;
-    } else if (nextMood === "taunt" && prevMood !== "taunt") {
-      meshState.poke.v += 5.5;
-    } else if (nextMood === "cheer") {
-      meshState.poke.v += 6.5;
+  function initPooledMeshGl() {
+    if (meshState.gl && !meshState.contextLost && meshState.pooledCanvas) return true;
+    var canvas = meshState.pooledCanvas || document.createElement("canvas");
+    if (!meshState.pooledCanvas) {
+      meshState.pooledCanvas = canvas;
+      canvas.addEventListener("webglcontextlost", function (ev) {
+        ev.preventDefault();
+        meshState.contextLost = true;
+        meshState.ready = false;
+        canvas.classList.remove("is-webgl-ready");
+        if (canvas.parentNode) canvas.parentNode.classList.remove("has-webgl-mesh");
+      }, false);
+      canvas.addEventListener("webglcontextrestored", function () {
+        meshState.contextLost = false;
+        meshState.gl = null;
+        meshState.loadedSrc = "";
+        syncLiveStage();
+      }, false);
     }
 
     var gl = null;
@@ -1102,19 +1128,19 @@
       gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: false }) ||
            canvas.getContext("experimental-webgl", { alpha: true, antialias: true });
     } catch (_) {}
-    if (!gl) return; // Graceful fallback: underlying <img> stays visible!
+    if (!gl) return false;
 
     var vs = compileShader(gl, gl.VERTEX_SHADER, MESH_VS);
     var fs = compileShader(gl, gl.FRAGMENT_SHADER, MESH_FS);
-    if (!vs || !fs) return;
+    if (!vs || !fs) return false;
     var prog = gl.createProgram();
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
     gl.useProgram(prog);
 
-    // Build 32x32 Live2D UV subdivision mesh (1,024 quads / 2,048 triangles)
+    // Build 32x32 Live2D UV subdivision mesh ONCE (1,024 quads / 2,048 triangles)
     var cols = 32, rows = 32;
     var positions = [];
     var uvs = [];
@@ -1164,8 +1190,14 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-    // Cache all uniform locations once (zero per-frame lookup allocations!)
-    var uLoc = {
+    meshState.gl = gl;
+    meshState.program = prog;
+    meshState.posBuf = posBuf;
+    meshState.uvBuf = uvBuf;
+    meshState.idxBuf = idxBuf;
+    meshState.idxCount = indices.length;
+    meshState.tex = tex;
+    meshState.uniforms = {
       uTime: gl.getUniformLocation(prog, "uTime"),
       uTilt: gl.getUniformLocation(prog, "uTilt"),
       uHairLag: gl.getUniformLocation(prog, "uHairLag"),
@@ -1178,45 +1210,113 @@
       uScale: gl.getUniformLocation(prog, "uScale"),
       uOffset: gl.getUniformLocation(prog, "uOffset")
     };
+    return true;
+  }
 
-    meshState.canvas = canvas;
-    meshState.gl = gl;
-    meshState.program = prog;
-    meshState.posBuf = posBuf;
-    meshState.uvBuf = uvBuf;
-    meshState.idxBuf = idxBuf;
-    meshState.idxCount = indices.length;
-    meshState.tex = tex;
-    meshState.uniforms = uLoc;
-    meshState.loadedSrc = src;
+  function uploadMeshTexture(img, src) {
+    if (!meshState.gl || meshState.contextLost || !meshState.canvas || !meshState.canvas.isConnected) return;
+    try {
+      meshState.imgW = img.naturalWidth || 512;
+      meshState.imgH = img.naturalHeight || 512;
+      meshState.gl.bindTexture(meshState.gl.TEXTURE_2D, meshState.tex);
+      meshState.gl.texImage2D(meshState.gl.TEXTURE_2D, 0, meshState.gl.RGBA, meshState.gl.RGBA, meshState.gl.UNSIGNED_BYTE, img);
+      meshState.loadedSrc = src;
+      meshState.ready = true;
+      meshState.canvas.classList.add("is-webgl-ready");
+      if (meshState.canvas.parentNode) meshState.canvas.parentNode.classList.add("has-webgl-mesh");
+      refreshMeshRect();
+      ensureAnimLoop();
+    } catch (_) {}
+  }
+
+  function attachLiveMeshCanvas(targetCanvas) {
+    if (!targetCanvas || typeof targetCanvas.getContext !== "function") return;
+    var src = targetCanvas.getAttribute("data-mesh-src") || "";
+    if (!src) return;
+    var nextMood = targetCanvas.getAttribute("data-mesh-mood") || "idle";
+    var nextHeavy = targetCanvas.getAttribute("data-mesh-heavy") === "1";
+
+    if (!initPooledMeshGl()) return; // Graceful fallback: underlying <img> stays visible!
+
+    var prevMood = meshState.mood;
+    var pooled = meshState.pooledCanvas;
+    if (targetCanvas !== pooled && targetCanvas.parentNode) {
+      pooled.className = targetCanvas.className;
+      pooled.setAttribute("data-mesh-src", src);
+      pooled.setAttribute("data-mesh-mood", nextMood);
+      pooled.setAttribute("data-mesh-heavy", nextHeavy ? "1" : "0");
+      pooled.setAttribute("aria-hidden", "true");
+      targetCanvas.parentNode.replaceChild(pooled, targetCanvas);
+    }
+
+    var isSameMounted = meshState.canvas === pooled && meshState.loadedSrc === src && meshState.ready;
+    meshState.canvas = pooled;
+    meshState.mood = nextMood;
+    meshState.heavy = nextHeavy;
+
+    if (nextMood === "hurt" && (!isSameMounted || prevMood !== "hurt")) {
+      meshState.hitImpulse = 1.0;
+      meshState.hairLag.v += 18;
+    } else if (nextMood === "taunt" && prevMood !== "taunt") {
+      meshState.poke.v += 5.5;
+    } else if (nextMood === "cheer" && prevMood !== "cheer") {
+      meshState.poke.v += 6.5;
+    }
+    if (!isSameMounted) {
+      meshState.koMix = nextMood === "ko" ? 1.0 : 0.0;
+    }
+
+    disconnectMeshObserver();
+    if (typeof ResizeObserver === "function") {
+      try {
+        meshState.ro = new ResizeObserver(function () { refreshMeshRect(); });
+        meshState.ro.observe(pooled);
+      } catch (_) {}
+    }
+    refreshMeshRect();
+
+    // Instant 0ms reuse when same heroine texture is already resident in GPU memory!
+    if (meshState.loadedSrc === src && meshState.ready) {
+      pooled.classList.add("is-webgl-ready");
+      if (pooled.parentNode) pooled.parentNode.classList.add("has-webgl-mesh");
+      ensureAnimLoop();
+      return;
+    }
+
+    meshState.pendingSrc = src;
+    var cachedImg = imageCache.get(src);
+    if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
+      uploadMeshTexture(cachedImg, src);
+      return;
+    }
+
     meshState.ready = false;
+    pooled.classList.remove("is-webgl-ready");
+    if (pooled.parentNode) pooled.parentNode.classList.remove("has-webgl-mesh");
 
     var img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = function () {
-      if (meshState.canvas !== canvas || !meshState.gl) return;
-      try {
-        meshState.imgW = img.naturalWidth || 512;
-        meshState.imgH = img.naturalHeight || 512;
-        meshState.gl.bindTexture(meshState.gl.TEXTURE_2D, meshState.tex);
-        meshState.gl.texImage2D(meshState.gl.TEXTURE_2D, 0, meshState.gl.RGBA, meshState.gl.RGBA, meshState.gl.UNSIGNED_BYTE, img);
-        meshState.ready = true;
-        canvas.classList.add("is-webgl-ready");
-        if (canvas.parentNode) canvas.parentNode.classList.add("has-webgl-mesh");
-      } catch (_) {}
+      if (imageCache.size >= 16) {
+        var firstKey = imageCache.keys().next().value;
+        imageCache.delete(firstKey);
+      }
+      imageCache.set(src, img);
+      if (meshState.pendingSrc !== src || meshState.canvas !== pooled || !meshState.gl) return;
+      uploadMeshTexture(img, src);
     };
     img.src = src;
   }
 
   function renderMeshFrame(nowSec, dt, audioLevel) {
-    if (!meshState.canvas || !meshState.gl || !meshState.ready || !meshState.uniforms) return;
+    if (!meshState.canvas || !meshState.gl || !meshState.ready || !meshState.uniforms || meshState.contextLost) return false;
     if (!meshState.canvas.isConnected) {
-      disposeMeshGl();
-      return;
+      detachMeshFromDom();
+      return false;
     }
     var canvas = meshState.canvas;
-    var rect = canvas.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
+    var rect = meshState.rect || refreshMeshRect();
+    if (!rect || rect.width < 10 || rect.height < 10) return true;
 
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var targetW = Math.round(rect.width * dpr);
@@ -1295,28 +1395,45 @@
     gl.uniform2f(u.uScale, sx, sy);
     gl.uniform2f(u.uOffset, ox, oy);
     gl.drawElements(gl.TRIANGLES, meshState.idxCount, gl.UNSIGNED_SHORT, 0);
+    return true;
+  }
+
+  function hasActiveAnimTarget() {
+    if (meshState.canvas && meshState.canvas.isConnected && meshState.ready && !meshState.contextLost) return true;
+    return !!(typeof document !== "undefined" && document.querySelector(".view.active .nihao-char"));
   }
 
   function syncLiveStage() {
-    if (typeof document === "undefined" || prefersReducedMotion()) return;
-    ensureAnimLoop();
+    if (typeof document === "undefined" || prefersReducedMotion()) {
+      stopAnimLoop();
+      return;
+    }
     var activeCanvas = document.querySelector(".view.active .live2d-mesh-canvas");
     if (activeCanvas) {
       attachLiveMeshCanvas(activeCanvas);
-    } else if (meshState.canvas && !meshState.canvas.isConnected) {
-      disposeMeshGl();
+      ensureAnimLoop();
+    } else {
+      detachMeshFromDom();
+      if (!hasActiveAnimTarget()) stopAnimLoop();
     }
   }
 
-  // ---------- 4. Master 60fps Animation Loop (Springs + Audio Lip-Sync + Blinks + WebGL Mesh) ----------
-  var loopStarted = false;
+  // ---------- 4. Master 60fps Animation Loop (Zero-Idle Sleep when Hidden or on Study Tabs) ----------
+  var rafId = null;
   var lastFrameMs = 0;
 
+  function stopAnimLoop() {
+    if (rafId !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(rafId);
+    }
+    rafId = null;
+    lastFrameMs = 0;
+  }
+
   function tickAnimation(now) {
-    if (typeof document === "undefined") return;
-    if (document.hidden || prefersReducedMotion()) {
+    rafId = null;
+    if (typeof document === "undefined" || document.hidden || prefersReducedMotion()) {
       lastFrameMs = 0;
-      requestAnimationFrame(tickAnimation);
       return;
     }
     var dt = lastFrameMs ? Math.min(0.05, Math.max(0.004, (now - lastFrameMs) / 1000)) : 0.016;
@@ -1330,15 +1447,13 @@
       try { audioLevel = Number(window.__nihaoAudioLevel()) || 0; } catch (_) {}
     }
     if (isAudioOn && audioLevel < 0.05) {
-      // Smooth organic fallback when speechSynthesis is active instead of Web Audio
       audioLevel = 0.35 + 0.45 * Math.abs(Math.sin(nowSec * 12.5)) * (0.65 + 0.35 * Math.cos(nowSec * 5.3));
     }
 
-    // 2. Active Tone 1-4 choreography curve (if triggered recently)
-    var tonePose = evalToneChoreo(now);
-
-    // 3. Step 2.5D Spring Physics on every visible SVG character
-    var chars = document.querySelectorAll(".nihao-char");
+    // 2. Step 2.5D Spring Physics ONLY if any legacy .nihao-char exists in active view
+    var activeView = document.querySelector(".view.active");
+    var chars = activeView ? activeView.querySelectorAll(".nihao-char") : [];
+    var tonePose = chars.length ? evalToneChoreo(now) : null;
     for (var i = 0; i < chars.length; i++) {
       var el = chars[i];
       var rect = el.getBoundingClientRect();
@@ -1482,16 +1597,21 @@
       el.style.setProperty("--mouth-wide", mWide.toFixed(3));
     }
 
-    // 4. Render Live2D WebGL Mesh Stage (1 active stage max, 0 leaks)
-    renderMeshFrame(nowSec, dt, audioLevel);
+    // 4. Render Live2D WebGL Mesh Stage (1 persistent pooled context, 0 leaks)
+    var renderedMesh = renderMeshFrame(nowSec, dt, audioLevel);
 
-    requestAnimationFrame(tickAnimation);
+    // Sleep completely (0% CPU/GPU) when neither WebGL mesh nor SVG character is mounted!
+    if (renderedMesh || chars.length > 0) {
+      rafId = requestAnimationFrame(tickAnimation);
+    } else {
+      lastFrameMs = 0;
+    }
   }
 
   function ensureAnimLoop() {
-    if (loopStarted || typeof requestAnimationFrame !== "function") return;
-    loopStarted = true;
-    requestAnimationFrame(tickAnimation);
+    if (rafId !== null || typeof requestAnimationFrame !== "function" || document.hidden || prefersReducedMotion()) return;
+    if (!hasActiveAnimTarget()) return;
+    rafId = requestAnimationFrame(tickAnimation);
   }
 
   // ---------- 5. Interactive Speech Bubbles, Poke & Drag-to-Headpat ----------
@@ -1605,8 +1725,19 @@
     globalApi = api || globalApi;
     if (boundGlobal || typeof document === "undefined") return;
     boundGlobal = true;
-    ensureAnimLoop();
     syncLiveStage();
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        stopAnimLoop();
+      } else {
+        refreshMeshRect();
+        syncLiveStage();
+      }
+    });
+    window.addEventListener("resize", function () {
+      refreshMeshRect();
+    }, { passive: true });
 
     // Drag-to-Headpat tracker
     var patTrack = { el: null, lastX: 0, travel: 0, triggered: false, suppressClickUntil: 0 };

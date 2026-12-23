@@ -1356,11 +1356,24 @@
     function prefersReducedMotion() {
       return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     }
-    const colorize = typeof safeApi.colorize === "function"
+    const rawColorize = typeof safeApi.colorize === "function"
       ? safeApi.colorize
       : function (hanzi, pinyin) {
           return { hanziHtml: esc(hanzi), pinyinHtml: esc(pinyin) };
         };
+    const colorizeCache = new Map();
+    function colorize(hanzi, pinyin) {
+      const ck = String(hanzi || "") + "\u0001" + String(pinyin || "");
+      const hit = colorizeCache.get(ck);
+      if (hit) return hit;
+      const res = rawColorize(hanzi, pinyin);
+      if (colorizeCache.size >= 1200) {
+        const oldest = colorizeCache.keys().next().value;
+        colorizeCache.delete(oldest);
+      }
+      colorizeCache.set(ck, res);
+      return res;
+    }
 
     function colorizeExamText(hz, py) {
       if (!/[A-Z]:/.test(hz)) return colorize(hz, py);
@@ -2182,7 +2195,20 @@
     const panelRoadmap = root.querySelector("#hsk-panel-roadmap");
 
     let wordsDirty = false;
+    let lastWordsGridSig = "";
+    let lastCardsSig = "";
     let searchDebounceTimer = null;
+
+    function computeWordsGridSig() {
+      const hankoCount = hanko && typeof hanko.count === "function" ? hanko.count() : 0;
+      return state.level + "|" + state.unit + "|" + state.query + "|" + state.mastered.size + "|" + hankoCount;
+    }
+
+    function computeCardsSig() {
+      const hankoCount = hanko && typeof hanko.count === "function" ? hanko.count() : 0;
+      const q = getCardQueue();
+      return state.level + "|" + q.list.length + "|" + q.dueCount + "|" + state.cardIndex + "|" + (state.currentCardHanzi || "") + "|" + (state.cardFlipped ? 1 : 0) + "|" + (state.blindFront ? 1 : 0) + "|" + (state.autoAudio ? 1 : 0) + "|" + state.mastered.size + "|" + hankoCount;
+    }
 
     function updateHeaderCounter() {
       const list = getActiveWords();
@@ -2343,6 +2369,7 @@
       }
       html += '</div>';
       container.innerHTML = html;
+      lastWordsGridSig = computeWordsGridSig();
     }
 
     function openWordDetailSheet(word, tile) {
@@ -2573,6 +2600,7 @@
               ? '<button type="button" class="btn btn-primary" data-card="more-new">Study 10 More New Words</button>'
               : '<button type="button" class="btn btn-soft" data-card="go-quiz">Practice Quiz Instead</button>') +
           '</div>';
+        lastCardsSig = computeCardsSig();
         return;
       }
 
@@ -2637,6 +2665,7 @@
           '<button type="button" class="btn btn-icon btn-soft" data-card="write" title="Write character" aria-label="Write character">' + ico("pen") + '</button>' +
           '<button type="button" class="btn btn-soft" data-card="next" style="display:inline-flex;align-items:center;gap:6px"><span>Next</span>' + ico("arrowRight") + '</button>' +
         '</div>';
+      lastCardsSig = computeCardsSig();
 
       if (playAuto && state.autoAudio && !state.cardFlipped) {
         speak(w.h);
@@ -2650,6 +2679,7 @@
       haptic("tap");
       state.cardFlipped = !state.cardFlipped;
       cardInner.classList.toggle("flipped", state.cardFlipped);
+      lastCardsSig = computeCardsSig();
       if (srsRow) {
         const w = resolveCurrentCard(getCardQueue());
         srsRow.innerHTML = renderSrsRowInner(w, state.cardFlipped);
@@ -4113,10 +4143,23 @@
       cancelPendingPopup: clearWritePopupTimer,
       refresh: function () {
         if (state.tab === "words") {
-          if (wordsDirty) { wordsDirty = false; renderWordsControls(false); }
-          else renderWordsGrid(false);
+          if (wordsDirty) {
+            wordsDirty = false;
+            lastWordsGridSig = "";
+            renderWordsControls(false);
+          } else {
+            const nextSig = computeWordsGridSig();
+            if (nextSig !== lastWordsGridSig) {
+              renderWordsGrid(false);
+            }
+          }
+        } else if (state.tab === "cards") {
+          const nextCardSig = computeCardsSig();
+          if (nextCardSig !== lastCardsSig) {
+            lastCardsSig = nextCardSig;
+            renderCards(false);
+          }
         }
-        else if (state.tab === "cards") renderCards(false);
       }
     };
   };

@@ -375,8 +375,12 @@
             activeAudio.onerror = null;
             activeAudio.onloadedmetadata = null;
             activeAudio.pause();
-            activeAudio.removeAttribute("src");
-            activeAudio.load();
+            if (activeAudio === sharedHtmlAudio) {
+              try { activeAudio.currentTime = 0; } catch (_) {}
+            } else {
+              activeAudio.removeAttribute("src");
+              activeAudio.load();
+            }
           } catch (_) {}
           activeAudio = null;
         }
@@ -1129,12 +1133,13 @@
       }
 
       const BACKUP_PREFIX = "nihao_";
+      const BACKUP_SKIP_RE = /^nihao_offline_cached_/;
       function exportBackupJson() {
         const data = {};
         try {
           for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
-            if (k && k.indexOf(BACKUP_PREFIX) === 0) {
+            if (k && k.indexOf(BACKUP_PREFIX) === 0 && !BACKUP_SKIP_RE.test(k)) {
               data[k] = localStorage.getItem(k);
             }
           }
@@ -1148,7 +1153,7 @@
         if (!data || typeof data !== "object") throw new Error("Invalid backup file");
         let count = 0;
         Object.keys(data).forEach((k) => {
-          if (k.indexOf(BACKUP_PREFIX) === 0 && typeof data[k] === "string") {
+          if (k.indexOf(BACKUP_PREFIX) === 0 && !BACKUP_SKIP_RE.test(k) && typeof data[k] === "string") {
             storage.set(k, data[k]);
             count++;
           }
@@ -2187,6 +2192,9 @@
           if (prevTabId === "run" && runCtrl && typeof runCtrl.pauseTimers === "function") {
             try { runCtrl.pauseTimers(); } catch (_) {}
           }
+          if (prevTabId === "tones" && tonesCtrl && typeof tonesCtrl.pause === "function") {
+            try { tonesCtrl.pause(); } catch (_) {}
+          }
           if (hskCtrl && typeof hskCtrl.cancelPendingPopup === "function") hskCtrl.cancelPendingPopup();
           stopAudio();
         }
@@ -2245,7 +2253,7 @@
           return;
         }
         const t = e.target;
-        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .cv-char-pills, .fc-stage, .tw-inline-wrap, .tw-inline-bay, .run-stage, .run-map, .forge-tray, .story-box, .relic-grid, input, select, textarea"));
+        swipeSkip = !!(t && t.closest && t.closest(".sheet, .sheet-backdrop, .canvas-frame, .chip-row, .cv-char-pills, .fc-stage, .tw-inline-wrap, .tw-inline-bay, .run-stage, .run-map, .scroll-map-stage, .run-map-scroll, .blitz-grid, .live2d-touch-zone, [data-char-interactive='1'], .run-lobby-hero, .run-victory-hero, .forge-tray, .story-box, .relic-grid, input, select, textarea"));
         if (swipeSkip) return;
         const x0 = e.touches[0].clientX;
         if (x0 < 24 || x0 > window.innerWidth - 24) {

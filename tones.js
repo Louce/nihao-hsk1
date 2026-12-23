@@ -2024,16 +2024,28 @@
     root.appendChild(toneCardWrap);
     root.appendChild(earCard);
 
+    var lastMissSig = JSON.stringify(missCounts);
+    function pause() {
+      if (listenAnimTimer) { clearTimeout(listenAnimTimer); listenAnimTimer = null; }
+      if (nudgeTimer) { clearTimeout(nudgeTimer); nudgeTimer = null; }
+      listenBtn.classList.remove("is-playing", "nudge");
+    }
+
     function refresh() {
       missCounts = loadMissCounts();
-      updateWeakChipBadge();
-      if (activeSetKey === "pairs") {
-        renderToneCards();
+      var nextSig = JSON.stringify(missCounts);
+      if (nextSig !== lastMissSig) {
+        lastMissSig = nextSig;
+        updateWeakChipBadge();
+        if (activeSetKey === "pairs") {
+          renderToneCards();
+        }
       }
     }
 
     return {
       refresh: refresh,
+      pause: pause,
       setLevel: function (lv) {
         missCounts = loadMissCounts();
         var nextLv = normalizeLevel(lv);

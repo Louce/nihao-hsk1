@@ -9392,8 +9392,28 @@
       );
     }
 
+    var lastRenderSig = "";
+
+    function computeRunRenderSig() {
+      var run = getRun(currentLevel);
+      var prog = getProgressForLevel(currentLevel);
+      var dueCnt = 0;
+      try {
+        var b = getHskBridge();
+        if (b && typeof b.getDueCount === "function") dueCnt = Number(b.getDueCount(currentLevel)) || 0;
+      } catch (_) {}
+      var hankoCnt = (safeApi.hanko && typeof safeApi.hanko.count === "function") ? (Number(safeApi.hanko.count()) || 0) : 0;
+      if (!run) {
+        return "lobby|" + currentLevel + "|" + prog.done + "|" + dueCnt + "|" + hankoCnt + "|" + (lobbyUi.selectedUnit || "all") + "|" + (lobbyUi.selectedStyle || "") + "|" + (lobbyUi.selectedAscByLevel[currentLevel] || 0) + "|" + (lobbyUi.dailyMode ? 1 : 0);
+      }
+      var turn = run.combat ? (run.combat.turn || 0) : 0;
+      var fb = run.combat && run.combat.feedback ? 1 : 0;
+      return "run|" + currentLevel + "|" + run.phase + "|" + (run.floor || 0) + "|" + (run.hp || 0) + "|" + (run.shield || 0) + "|" + turn + "|" + fb + "|" + (run.relics ? run.relics.length : 0) + "|" + prog.done + "|" + dueCnt + "|" + hankoCnt + "|" + (inspectedMapNodeId || "");
+    }
+
     function render() {
       var run = getRun(currentLevel);
+      lastRenderSig = computeRunRenderSig();
       var html = "";
       if (!run) {
         html = renderLobby();
@@ -11062,6 +11082,14 @@
         startNewRun(targetLv, lobbyUi.selectedStyle, selAsc, { focusUnit: mappedUnit });
       },
       refresh: function () {
+        var nextSig = computeRunRenderSig();
+        if (rootEl.firstElementChild && nextSig === lastRenderSig) {
+          if (window.NIHAO_CHARS && typeof window.NIHAO_CHARS.syncLiveStage === "function") {
+            window.NIHAO_CHARS.syncLiveStage();
+          }
+          resumeParryTimerIfActive();
+          return;
+        }
         render();
         resumeParryTimerIfActive();
       },
