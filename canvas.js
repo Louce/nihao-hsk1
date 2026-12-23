@@ -171,11 +171,15 @@
     return out.join("");
   }
 
-  function flashFrame(frame) {
+  function flashFrame(frame, cls) {
     if (!frame) return;
-    frame.classList.remove("flash");
+    var animCls = cls || "flash";
+    frame.classList.remove("flash", "cv-stroke-ok-flash", "cv-stroke-err-flash");
     void frame.offsetWidth;
-    frame.classList.add("flash");
+    frame.classList.add(animCls);
+    setTimeout(function () {
+      frame.classList.remove(animCls);
+    }, 320);
   }
 
   function dist2D(ax, ay, bx, by) {
@@ -2055,6 +2059,7 @@
           if (isReversed) {
             safeApi.haptic("err");
             safeApi.playSfx("stroke_err");
+            flashFrame(pad.frame, "cv-stroke-err-flash");
             if (pad.countEl) {
               pad.countEl.textContent = "Stroke " + pad.strokes.length + " reversed — tap Undo";
               pad.countEl.classList.add("cv-stroke-warn");
@@ -2063,6 +2068,7 @@
           } else {
             safeApi.haptic("stroke");
             safeApi.playSfx("stroke_ok");
+            flashFrame(pad.frame, "cv-stroke-ok-flash");
           }
         }
 

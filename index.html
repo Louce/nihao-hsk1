@@ -257,7 +257,7 @@
         download: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>'
       };
 
-      let sfxEnabled = storage.get("nihao_sfx_v1", "1") !== "0";
+      let sfxEnabled = storage.get("nihao_sfx_v2", "0") === "1";
       let hapticsEnabled = storage.get("nihao_haptic_v1", "1") !== "0";
       let sfxNoiseBuffer = null;
 
@@ -429,6 +429,35 @@
         }
         return audioCtx;
       }
+
+      // Global Tactile Ink Touch Ripple (Pure visual confirmation on tap, zero sound required)
+      (function bindInkTouchRipple() {
+        const RIPPLE_SEL = ".btn, .opt, .duo-opt-btn, .stance-btn, .relic-card, .pact-card, .map-node.available, .forge-tile, .word-tile, .tone-card, .bnav-btn, .style-card, .asc-pill, .daily-toggle-bar";
+        window.addEventListener("pointerdown", (e) => {
+          if (e.button && e.button !== 0) return;
+          const target = e.target && e.target.closest ? e.target.closest(RIPPLE_SEL) : null;
+          if (!target || target.disabled || target.classList.contains("locked")) return;
+          try {
+            const cs = getComputedStyle(target);
+            if (cs.position === "static") target.style.position = "relative";
+            if (cs.overflow === "visible" && !target.classList.contains("syn-pill") && !target.classList.contains("btn-icon") && !target.classList.contains("bounty-pill")) {
+              target.style.overflow = "hidden";
+            }
+            const rect = target.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height) * 1.45;
+            const wave = document.createElement("span");
+            wave.className = "ink-ripple-wave";
+            wave.style.width = size + "px";
+            wave.style.height = size + "px";
+            wave.style.left = (e.clientX - rect.left) + "px";
+            wave.style.top = (e.clientY - rect.top) + "px";
+            target.appendChild(wave);
+            const clean = () => { if (wave.parentNode) wave.remove(); };
+            wave.addEventListener("animationend", clean, { once: true });
+            setTimeout(clean, 480);
+          } catch (_) {}
+        }, { passive: true });
+      })();
 
       // Persistent AudioContext unlock (re-arms automatically whenever OS suspends audio after backgrounding)
       (function bindAudioContextUnlock() {
@@ -1292,7 +1321,7 @@
             if (sfxBtn) {
               sfxBtn.onclick = () => {
                 sfxEnabled = !sfxEnabled;
-                storage.set("nihao_sfx_v1", sfxEnabled ? "1" : "0");
+                storage.set("nihao_sfx_v2", sfxEnabled ? "1" : "0");
                 sfxBtn.textContent = "Sound FX: " + (sfxEnabled ? "ON" : "OFF");
                 sfxBtn.className = "btn " + (sfxEnabled ? "btn-primary" : "btn-soft");
                 sfxBtn.setAttribute("aria-pressed", sfxEnabled ? "true" : "false");

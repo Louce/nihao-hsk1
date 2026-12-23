@@ -1005,6 +1005,112 @@
       }
     }
 
+    const BEGINNER_GLOSS_FALLBACK = {
+      "的": { p: "de", m: "'s / of" },
+      "了": { p: "le", m: "completed" },
+      "吗": { p: "ma", m: "yes/no ?" },
+      "呢": { p: "ne", m: "how about?" },
+      "吧": { p: "ba", m: "suggestion" },
+      "过": { p: "guò", m: "ever / past" },
+      "着": { p: "zhe", m: "-ing state" },
+      "得": { p: "de", m: "degree" },
+      "地": { p: "de", m: "-ly" },
+      "们": { p: "men", m: "plural" },
+      "把": { p: "bǎ", m: "object marker" },
+      "被": { p: "bèi", m: "passive (by)" },
+      "比": { p: "bǐ", m: "compared to" },
+      "很": { p: "hěn", m: "very" },
+      "太": { p: "tài", m: "too / very" },
+      "不": { p: "bù", m: "not" },
+      "没": { p: "méi", m: "not / have not" },
+      "都": { p: "dōu", m: "all / both" },
+      "也": { p: "yě", m: "also" },
+      "在": { p: "zài", m: "at / -ing" },
+      "是": { p: "shì", m: "am / is / are" },
+      "有": { p: "yǒu", m: "have / there is" },
+      "和": { p: "hé", m: "and" },
+      "跟": { p: "gēn", m: "with" },
+      "就": { p: "jiù", m: "then / right away" },
+      "才": { p: "cái", m: "only then" },
+      "再": { p: "zài", m: "again (future)" },
+      "又": { p: "yòu", m: "again (past)" },
+      "个": { p: "gè", m: "measure word" },
+      "本": { p: "běn", m: "for books" },
+      "杯": { p: "bēi", m: "cup of" },
+      "块": { p: "kuài", m: "yuan / piece" },
+      "件": { p: "jiàn", m: "for clothes" },
+      "条": { p: "tiáo", m: "for long items" },
+      "张": { p: "zhāng", m: "for flat items" },
+      "只": { p: "zhī", m: "for animals" }
+    };
+
+    function formatToneGuideHtml(pinyin) {
+      if (!pinyin) return "";
+      const sylRe = new RegExp(SYL_RE_SRC, "gi");
+      const syls = String(pinyin).match(sylRe) || [];
+      if (!syls.length) return "";
+      const names = ["Neutral", "T1 High", "T2 Rise", "T3 Dip", "T4 Fall"];
+      const parts = [];
+      for (let i = 0; i < Math.min(syls.length, 4); i++) {
+        const s = syls[i];
+        let t = 0;
+        if (/[āēīōūǖ]/i.test(s)) t = 1;
+        else if (/[áéíóúǘ]/i.test(s)) t = 2;
+        else if (/[ǎěǐǒǔǚ]/i.test(s)) t = 3;
+        else if (/[àèìòùǜ]/i.test(s)) t = 4;
+        parts.push('<span class="t' + t + '">' + esc(s) + ' (' + names[t] + ')</span>');
+      }
+      return '<div class="fb-tone-guide"><span>Tones:</span> ' + parts.join(' <span>·</span> ') + '</div>';
+    }
+
+    function buildSentenceGlossHtml(sentence, highlightHanzi) {
+      if (!sentence) return "";
+      const raw = String(sentence).trim();
+      if (!raw) return "";
+      const chars = Array.from(raw);
+      const chips = [];
+      let i = 0;
+      while (i < chars.length) {
+        const ch = chars[i];
+        if (!/[\u4e00-\u9fff]/.test(ch)) {
+          i++;
+          continue;
+        }
+        let matched = null;
+        let matchLen = 0;
+        for (let len = Math.min(4, chars.length - i); len >= 1; len--) {
+          const slice = chars.slice(i, i + len).join("");
+          if (WORD_MAP[slice]) {
+            matched = WORD_MAP[slice];
+            matchLen = len;
+            break;
+          }
+          if (len === 1 && BEGINNER_GLOSS_FALLBACK[slice]) {
+            matched = { h: slice, p: BEGINNER_GLOSS_FALLBACK[slice].p, m: BEGINNER_GLOSS_FALLBACK[slice].m };
+            matchLen = 1;
+            break;
+          }
+        }
+        if (matched) {
+          const isTarget = !!(highlightHanzi && (matched.h === highlightHanzi || highlightHanzi.indexOf(matched.h) !== -1));
+          const col = colorize(matched.h, matched.p || "");
+          const shortMean = String(matched.m || "").split(/[;,/]/)[0].trim();
+          chips.push(
+            '<span class="gloss-chip' + (isTarget ? ' is-target' : '') + '">' +
+              '<span class="gloss-zh">' + col.hanziHtml + '</span>' +
+              (matched.p ? '<span class="gloss-py">' + col.pinyinHtml + '</span>' : '') +
+              (shortMean ? '<span class="gloss-en">' + esc(shortMean) + '</span>' : '') +
+            '</span>'
+          );
+          i += matchLen;
+        } else {
+          i += 1;
+        }
+      }
+      if (chips.length < 2) return "";
+      return '<div class="gloss-strip" aria-label="Word-by-word breakdown">' + chips.join("") + '</div>';
+    }
+
     function hasHankoSeal(hanzi) {
       if (!hanko || typeof hanko.has !== "function" || !hanzi) return false;
       const key = String(hanzi).trim();
@@ -2222,6 +2328,8 @@
           '<div style="display:flex;align-items:center;gap:8px">' + ico("speaker") + '<span>' + exC.hanziHtml + '</span></div>' +
           '<div class="small muted" style="margin-top:3px">' + exC.pinyinHtml + ' · ' + esc(ex.m) + '</div>' +
         '</div>' +
+        buildSentenceGlossHtml(ex.h, word.h) +
+        formatToneGuideHtml(word.p) +
         getSandhiTip(ex.h, ex.p) +
         getGrammarTip(word) +
         getIntelHtml(word.h) +
@@ -3119,14 +3227,47 @@
           ? '<div style="margin-top:6px"><span class="tag" style="background:var(--solid);color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 35%, transparent)">Queued for 3D Card review</span></div>'
           : '';
         const canWrite = !!(q.wordHanzi && openSheet && typeof window.initCanvasModule === "function");
+        const qWord = q.wordHanzi ? WORD_MAP[q.wordHanzi] : null;
+        const qEx = qWord ? getExample(qWord) : null;
+        const qCol = qWord ? colorize(qWord.h, qWord.p) : null;
+        const qExCol = qEx ? colorize(qEx.h, qEx.p) : null;
+        const pickCompareHtml = !answered.correct
+          ? '<div class="fb-pick-compare">' +
+              '<span class="fb-pick-wrong">✗ You picked: ' + esc(String(q.options[answered.choice] || "")) + '</span>' +
+              '<span class="fb-pick-right">✓ Answer: ' + esc(String(q.options[q.answer] || "")) + '</span>' +
+            '</div>'
+          : '';
+        let detailStudyHtml = '';
+        if (qWord) {
+          detailStudyHtml =
+            '<div class="fb-study-card">' +
+              '<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:6px">' +
+                '<span class="hanzi" style="font-size:22px">' + qCol.hanziHtml + '</span>' +
+                '<span class="pinyin" style="font-size:13.5px">' + qCol.pinyinHtml + '</span>' +
+                '<span class="small muted">— ' + esc(qWord.m) + '</span>' +
+              '</div>' +
+              formatToneGuideHtml(qWord.p) +
+              (qEx
+                ? '<div class="small" style="line-height:1.4"><strong>Example:</strong> ' + qExCol.hanziHtml + ' <span class="muted">(' + esc(qEx.p) + ') — ' + esc(qEx.m) + '</span></div>' +
+                  buildSentenceGlossHtml(qEx.h, qWord.h)
+                : '') +
+              getSandhiTip(qEx ? qEx.h : qWord.h, qEx ? qEx.p : qWord.p) +
+              getGrammarTip(qWord) +
+              getIntelHtml(qWord.h) +
+            '</div>';
+        }
         feedbackHtml =
-          '<div class="banner ' + (answered.correct ? "ok" : "err") + '" style="display:flex;align-items:flex-start;gap:10px">' +
-            '<span style="flex-shrink:0;display:inline-flex;margin-top:2px">' + (answered.correct ? ico("check") : ico("x")) + '</span>' +
-            '<div>' +
-              '<div style="font-weight:800">' + (answered.correct ? "Correct!" : "Not quite") + '</div>' +
-              '<div class="small" style="margin-top:2px">' + esc(q.note) + '</div>' +
-              srsPill +
+          '<div class="banner fb-enter ' + (answered.correct ? "ok" : "err") + '" style="display:flex;flex-direction:column;gap:6px">' +
+            '<div style="display:flex;align-items:flex-start;gap:10px">' +
+              '<span style="flex-shrink:0;display:inline-flex;margin-top:2px">' + (answered.correct ? ico("check") : ico("x")) + '</span>' +
+              '<div style="flex:1;min-width:0">' +
+                '<div style="font-weight:800">' + (answered.correct ? "Correct!" : "Not quite — here is the breakdown:") + '</div>' +
+                '<div class="small" style="margin-top:2px">' + esc(q.note) + '</div>' +
+                pickCompareHtml +
+                srsPill +
+              '</div>' +
             '</div>' +
+            detailStudyHtml +
           '</div>' +
           '<div class="gap" style="margin-top:12px;flex-wrap:nowrap">' +
             (canWrite
