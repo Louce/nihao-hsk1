@@ -4960,28 +4960,26 @@
             (enemyArt ? '<img class="boss-hero-img art-live-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' : '') +
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
             renderLivingSvgFx("boss", impactVariant) +
+            '<div class="stage-top-bar">' +
+              '<div class="boss-phase-pips" aria-label="Boss Phase ' + enemy.phase + ' of ' + maxP + '">' + phasePips + '</div>' +
+              '<div class="gap">' +
+                '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
+                comboHtml +
+              '</div>' +
+            '</div>' +
             '<div class="boss-hero-content">' +
-              '<div class="enemy-head-row">' +
-                '<div style="min-width:0">' +
-                  '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
-                    '<div class="enemy-name">' + esc(enemy.name) + '</div>' +
-                    '<div class="boss-phase-pips" aria-label="Boss Phase ' + enemy.phase + ' of ' + maxP + '">' + phasePips + '</div>' +
-                  '</div>' +
-                  '<div class="small muted">' + esc(enemy.hanzi) + '</div>' +
+              '<div class="row" style="align-items:baseline;gap:8px">' +
+                '<div class="row" style="justify-content:flex-start;gap:6px;min-width:0">' +
+                  '<div class="enemy-name">' + esc(enemy.name) + '</div>' +
+                  '<span class="tag" style="padding:1px 7px;font-size:10.5px">' + esc(enemy.hanzi) + '</span>' +
                 '</div>' +
-                '<div class="gap">' +
-                  '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
-                  comboHtml +
-                '</div>' +
+                '<strong class="small">' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
               '</div>' +
               '<div class="enemy-hp-bar">' +
                 '<div class="enemy-hp-trail" style="width:' + prevHpPct + '%"></div>' +
                 '<div class="enemy-hp-fill" style="width:' + hpPct + '%"></div>' +
               '</div>' +
-              '<div class="row small muted">' +
-                (armorPipsHtml || '<span>' + esc(enemy.subtitle || '') + '</span>') +
-                '<strong>' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
-              '</div>' +
+              (armorPipsHtml ? '<div class="row small muted">' + armorPipsHtml + '</div>' : '') +
             '</div>' +
           '</div>';
       } else if (enemyArt) {
@@ -4990,28 +4988,23 @@
             '<img class="boss-hero-img art-live-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' +
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
             renderLivingSvgFx("enemy", impactVariant) +
+            '<div class="stage-top-bar">' +
+              '<span class="tag" style="padding:2px 8px;font-size:10.5px">' + esc(enemy.hanzi) + '</span>' +
+              '<div class="gap">' +
+                '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
+                comboHtml +
+              '</div>' +
+            '</div>' +
             '<div class="boss-hero-content">' +
-              '<div class="enemy-head-row">' +
-                '<div style="min-width:0">' +
-                  '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
-                    '<div class="enemy-name">' + esc(enemy.name) + '</div>' +
-                    '<span class="tag" style="padding:1px 7px;font-size:10.5px">' + esc(enemy.hanzi) + '</span>' +
-                  '</div>' +
-                  '<div class="small muted">' + esc(enemy.subtitle || '') + '</div>' +
-                '</div>' +
-                '<div class="gap">' +
-                  '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
-                  comboHtml +
-                '</div>' +
+              '<div class="row" style="align-items:baseline;gap:8px">' +
+                '<div class="enemy-name">' + esc(enemy.name) + '</div>' +
+                '<strong class="small">' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
               '</div>' +
               '<div class="enemy-hp-bar">' +
                 '<div class="enemy-hp-trail" style="width:' + prevHpPct + '%"></div>' +
                 '<div class="enemy-hp-fill" style="width:' + hpPct + '%"></div>' +
               '</div>' +
-              '<div class="row small muted">' +
-                (armorPipsHtml || '<span>' + esc(enemy.isElite ? 'Elite Encounter' : 'Realm Rival') + '</span>') +
-                '<strong>' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
-              '</div>' +
+              (armorPipsHtml ? '<div class="row small muted">' + armorPipsHtml + '</div>' : '') +
             '</div>' +
           '</div>';
       } else {
@@ -5088,23 +5081,24 @@
       var intel = getIntel(w.h);
       var ex = prompt.example;
       return (
-        '<div class="run-prompt-box">' +
-          '<div class="row" style="margin-bottom:8px">' +
-            '<span class="tag gold">NEW · SCOUT</span>' +
-            '<button type="button" class="btn btn-soft btn-icon" data-action="speak-text" data-text="' + esc(w.h) + '" aria-label="Replay audio">' + ico("speaker") + '</button>' +
+        '<div class="run-prompt-box" style="padding:12px 14px">' +
+          '<div class="row" style="margin-bottom:4px">' +
+            '<div class="gap">' +
+              '<span class="tag gold">NEW · SCOUT</span>' +
+              '<span class="small muted" style="font-size:11px">0 DMG · Queued for Echo</span>' +
+            '</div>' +
+            '<button type="button" class="btn btn-soft btn-icon" style="width:34px;height:34px" data-action="speak-text" data-text="' + esc(w.h) + '" aria-label="Replay audio">' + ico("speaker") + '</button>' +
           '</div>' +
-          '<div class="hanzi" style="font-size:48px;line-height:1.15">' + col.hanziHtml + '</div>' +
-          '<div class="pinyin" style="font-size:17px;margin-top:4px">' + col.pinyinHtml + '</div>' +
-          '<div style="font-size:16px;font-weight:800;margin-top:4px">' + esc(w.m || "") + '</div>' +
-          (intel && intel.summary ? renderIntelHook("Radical Memory Hook", intel.summary) : '') +
+          '<div class="hanzi" style="font-size:38px;line-height:1.1">' + col.hanziHtml + '</div>' +
+          '<div style="font-size:15px;font-weight:800;margin-top:2px">' + col.pinyinHtml + ' · ' + esc(w.m || "") + '</div>' +
+          (intel && intel.summary ? renderIntelHook("Radical Hook", intel.summary) : '') +
           (ex && ex.h
-            ? '<div class="tile" style="margin-top:10px;padding:10px 12px;text-align:left">' +
-                '<div style="font-weight:800">' + esc(ex.h) + '</div>' +
-                '<div class="small muted">' + esc(ex.p || "") + ' · ' + esc(ex.m || "") + '</div>' +
+            ? '<div class="tile" style="margin-top:7px;padding:8px 11px;text-align:left">' +
+                '<div style="font-weight:800;font-size:14.5px">' + esc(ex.h) + '</div>' +
+                '<div class="small muted" style="font-size:11.5px">' + esc(ex.p || "") + ' · ' + esc(ex.m || "") + '</div>' +
               '</div>'
             : '') +
-          '<div class="small muted" style="margin:10px 0">Zero damage on first sight — queued into Memory Echo for active recall!</div>' +
-          '<button type="button" class="btn btn-primary" style="width:100%" data-action="scout-engage">' +
+          '<button type="button" class="btn btn-primary" style="width:100%;margin-top:9px" data-action="scout-engage">' +
             ico("check") + '<span>Got It — Engage!</span>' +
           '</button>' +
         '</div>'
