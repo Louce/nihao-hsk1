@@ -1581,9 +1581,13 @@
 
       const coachHeroEl = document.getElementById("coachHero");
       if (coachHeroEl) {
-        coachHeroEl.addEventListener("click", openCoachGuideSheet);
+        coachHeroEl.addEventListener("click", (e) => {
+          if (e.target && e.target.closest && e.target.closest('[data-char-interactive="1"]')) return;
+          openCoachGuideSheet();
+        });
         coachHeroEl.addEventListener("keydown", (e) => {
           if (e.target === coachDueBtn) return;
+          if (e.target && e.target.closest && e.target.closest('[data-char-interactive="1"]')) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             openCoachGuideSheet();

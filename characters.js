@@ -656,12 +656,12 @@
 
               // 3. Playful Wink (poke!)
               '<g class="eyes-state eyes-wink">' +
-                '<ellipse cx="91" cy="100" rx="10.5" ry="11.5" fill="#ffffff"/>' +
-                '<ellipse cx="91" cy="101" rx="7.6" ry="9" fill="url(#' + uid + '_eye)"/>' +
-                '<circle cx="91" cy="102" r="3.8" fill="#0b1020"/>' +
-                '<circle cx="88" cy="96" r="2.7" fill="#ffffff"/>' +
+                '<ellipse cx="91" cy="100" rx="10.2" ry="11" fill="#ffffff"/>' +
+                '<ellipse cx="91" cy="101" rx="7.4" ry="8.8" fill="url(#' + uid + '_eye)"/>' +
+                '<circle cx="91" cy="102" r="3.6" fill="#0b1020"/>' +
+                '<circle cx="88" cy="96" r="2.6" fill="#ffffff"/>' +
                 '<path d="M79 94 Q91 84 103 94" fill="none" stroke="' + p.hair + '" stroke-width="3.2" stroke-linecap="round"/>' +
-                '<path d="M119 99 L136 94 M119 99 L136 105" fill="none" stroke="' + p.hair + '" stroke-width="3.4" stroke-linecap="round"/>' +
+                '<path d="M119 102 Q129 91 139 102" fill="none" stroke="' + p.hair + '" stroke-width="3.6" stroke-linecap="round"/>' +
               '</g>' +
 
               // 4. Shocked > < flinch eyes (hurt / hit!)
@@ -716,13 +716,13 @@
               '<path class="mouth-state mouth-smirk" d="M101 119 Q106 124 110 119 Q114 124 119 118" fill="none" stroke="#a64354" stroke-width="2.6" stroke-linecap="round"/>' +
             '</g>' +
 
-            // Front Hair Bangs + Side Locks + Glossy Hair Highlight
+            // Front Hair Bangs (Sleek Curved Anime-Vector Sweep) + Side Locks + Glossy Hair Highlight
             '<g class="char-hair-front">' +
-              '<path d="M64 92 C64 52 84 40 110 40 C136 40 156 52 156 92 C152 72 142 62 134 62 L130 82 L120 64 L110 84 L98 63 L88 81 L84 62 C76 64 68 74 64 92 Z" fill="' + p.hair + '"/>' +
-              '<path class="char-sidelock-l" d="M68 82 C62 104 64 128 73 142 C76 124 76 104 75 84 Z" fill="' + p.hair + '"/>' +
-              '<path class="char-sidelock-r" d="M152 82 C158 104 156 128 147 142 C144 124 144 104 145 84 Z" fill="' + p.hair + '"/>' +
-              // Soft glossy hair crescent highlight (Duolingo/anime polish)
-              '<path d="M84 56 Q110 48 136 56" fill="none" stroke="' + p.hairHi + '" stroke-width="4.2" stroke-linecap="round" opacity="0.65"/>' +
+              '<path d="M63 94 C62 54 83 39 110 39 C137 39 158 54 157 94 C153 74 145 64 136 63 C134 73 129 80 124 83 C124 72 120 65 114 62 C110 74 104 82 97 84 C97 73 94 65 89 62 C82 65 71 74 63 94 Z" fill="' + p.hair + '"/>' +
+              '<path class="char-sidelock-l" d="M68 82 C61 106 63 130 73 144 C76 125 76 104 75 84 Z" fill="' + p.hair + '"/>' +
+              '<path class="char-sidelock-r" d="M152 82 C159 106 157 130 147 144 C144 125 144 104 145 84 Z" fill="' + p.hair + '"/>' +
+              '<path d="M82 56 Q110 47 138 56" fill="none" stroke="' + p.hairHi + '" stroke-width="4.2" stroke-linecap="round" opacity="0.68"/>' +
+              '<path d="M90 61 Q110 55 130 61" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.22"/>' +
             '</g>' +
           '</g>' +
 
@@ -833,13 +833,13 @@
     if (boundGlobal || typeof document === "undefined") return;
     boundGlobal = true;
 
-    // 1. Tap / Click any interactive SVG character -> bounce, wink/cheer, speech bubble + native Mandarin audio!
+    // 1. Tap / Click any interactive SVG character (capture phase so parent cards like coachHero never hijack!)
     document.addEventListener("click", function (e) {
       var target = e.target && e.target.closest ? e.target.closest('[data-char-interactive="1"]') : null;
       if (!target) return;
       e.stopPropagation();
       pokeCharacter(target, api);
-    });
+    }, true);
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
@@ -848,7 +848,7 @@
       e.preventDefault();
       e.stopPropagation();
       pokeCharacter(target, api);
-    });
+    }, true);
 
     // 2. Live Eye-Tracking & Subtle Head Lean toward pointer taps / touches (rAF-throttled, zero layout thrash)
     var pendingPt = null;

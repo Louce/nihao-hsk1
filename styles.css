@@ -7547,11 +7547,13 @@ body:not(.dark) .fb-revenge-pill {
 /* Stage & Hero Framing for Living SVG Characters */
 .run-lobby-hero.has-live-char {
   overflow: visible;
+  min-height: 152px;
+  justify-content: center;
 }
 .run-lobby-hero.has-live-char .lobby-boss-bg {
   left: 0;
   width: 100%;
-  opacity: 0.24;
+  opacity: 0.22;
   filter: blur(1px) saturate(0.85);
   border-radius: inherit;
   -webkit-mask-image: linear-gradient(120deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.72) 100%);
@@ -7564,12 +7566,12 @@ body:not(.dark) .fb-revenge-pill {
 .run-lobby-hero.has-live-char .lobby-hero-copy {
   max-width: calc(100% - 134px);
 }
-.nihao-char.lobby-hero-char {
+.run-lobby-hero.has-live-char > .nihao-char.lobby-hero-char {
   position: absolute;
   right: 4px;
-  bottom: -4px;
-  width: 146px;
-  height: 146px;
+  bottom: 0;
+  width: 142px;
+  height: 142px;
   z-index: 4;
 }
 
@@ -7581,7 +7583,7 @@ body:not(.dark) .fb-revenge-pill {
   min-height: 186px;
 }
 .enemy-stage.has-live-char .boss-hero-img.is-stage-bg {
-  opacity: 0.26;
+  opacity: 0.24;
   filter: blur(1.2px) saturate(0.82);
   border-radius: inherit;
 }
@@ -7593,16 +7595,17 @@ body:not(.dark) .fb-revenge-pill {
 }
 .nihao-char.combat-stage-char {
   position: absolute;
-  left: 50%;
+  left: 16px;
   bottom: 24px;
-  transform: translateX(-50%);
-  width: 138px;
-  height: 138px;
+  transform: none;
+  width: 132px;
+  height: 132px;
   z-index: 2;
 }
 .enemy-stage.is-boss .nihao-char.combat-stage-char {
-  width: 150px;
-  height: 150px;
+  width: 144px;
+  height: 144px;
+  left: 14px;
   bottom: 24px;
 }
 
@@ -7685,24 +7688,26 @@ body:not(.dark) .fb-revenge-pill {
   transform: translate(0, -98%) scale(1);
 }
 .nihao-char.combat-stage-char .char-bubble {
-  top: 8px;
-  left: -8px;
-  transform: translate(-88%, 0) scale(0.8);
+  top: 48px;
+  left: calc(100% - 6px);
+  right: auto;
+  transform: translate(-6px, 0) scale(0.82);
 }
 .nihao-char.combat-stage-char .char-bubble.is-open {
-  transform: translate(-94%, 0) scale(1);
+  transform: translate(0, 0) scale(1);
 }
 .nihao-char.combat-stage-char .char-bubble::after {
-  left: auto;
-  right: -5px;
+  left: -5px;
+  right: auto;
   bottom: auto;
   top: 50%;
-  transform: translateY(-50%) rotate(-45deg);
+  transform: translateY(-50%) rotate(135deg);
 }
 .coach-char-slot .char-bubble {
-  top: 6px;
+  top: 12px;
   right: 78px;
-  transform: translate(8px, 0) scale(0.8);
+  left: auto;
+  transform: translate(8px, 0) scale(0.82);
 }
 .coach-char-slot .char-bubble.is-open {
   transform: translate(0, 0) scale(1);
