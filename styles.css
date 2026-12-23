@@ -4866,7 +4866,7 @@ body.dark .map-node.is-preview .map-node-crest {
 .enemy-stage.is-boss {
   position: relative;
   overflow: hidden;
-  min-height: 196px;
+  min-height: 162px;
   padding: 12px 14px;
   border-radius: 16px;
   background: #0c1017;
@@ -4882,7 +4882,7 @@ body.dark .map-node.is-preview .map-node-crest {
   border-color: rgba(230, 193, 122, 0.34);
 }
 .enemy-stage.is-boss {
-  min-height: 214px;
+  min-height: 184px;
   border-color: rgba(230, 193, 122, 0.40);
 }
 .stage-top-bar {
@@ -7337,6 +7337,180 @@ body:not(.dark) .fb-revenge-pill {
   color: var(--primary);
 }
 .hsk-run-topic-btn svg { width: 14px; height: 14px; }
+
+/* Minimalist Decluttered Run Lobby & Run Setup Sheet */
+.run-lobby-hero.lobby-clean-hero {
+  min-height: 148px;
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 20px;
+}
+.lobby-clean-hero .lobby-boss-bg {
+  width: 68%;
+  opacity: 0.92;
+  object-position: center 14%;
+}
+.lobby-clean-hero::after {
+  background: linear-gradient(96deg, rgba(10, 14, 22, 0.95) 0%, rgba(10, 14, 22, 0.78) 46%, rgba(10, 14, 22, 0.12) 100%);
+}
+.lobby-hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 72%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lobby-hero-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: #f8fafc;
+}
+.lobby-hero-sub {
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgba(226, 236, 250, 0.80);
+}
+.lobby-meta-line {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: rgba(226, 236, 250, 0.72);
+}
+
+.lobby-launch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.lobby-focus-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lobby-focus-head strong {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.lobby-start-cta {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.lobby-setup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease), transform 0.14s var(--ease);
+}
+.lobby-setup-row:active { transform: scale(0.985); }
+.lobby-setup-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.lobby-setup-left svg { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
+.lobby-setup-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--primary);
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.lobby-setup-right svg { width: 14px; height: 14px; }
+.lobby-milestone-dot {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.lobby-footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 2px;
+}
+.lobby-quiet-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease), transform 0.14s var(--ease);
+}
+.lobby-quiet-link svg { width: 14px; height: 14px; opacity: 0.78; flex-shrink: 0; }
+.lobby-quiet-link:active { transform: scale(0.97); }
+
+.run-setup-sheet {
+  display: flex;
+  flex-direction: column;
+}
+.run-setup-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 66vh;
+  overflow-y: auto;
+  padding-bottom: 4px;
+}
+.run-setup-group {
+  display: flex;
+  flex-direction: column;
+}
+.run-setup-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.setup-pace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
 
 @media (max-width: 680px) {
 

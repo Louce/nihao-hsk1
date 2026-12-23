@@ -856,6 +856,7 @@
     calendar: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
     infinity: '<svg class="ico" viewBox="0 0 24 24"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"></path></svg>',
     chest: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M3 11h18"></path><path d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"></path><rect x="10" y="10" width="4" height="4" rx="1"></rect></svg>',
+    sliders: '<svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>',
     question: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
   };
 
@@ -3059,6 +3060,7 @@
     var activeCanvasCleanup = null;
     var isArchiveOpen = false;
     var isRelicCodexOpen = false;
+    var isSetupSheetOpen = false;
     var isConfirmSheetOpen = false;
     var inspectedMapNodeId = null;
 
@@ -6943,6 +6945,219 @@
       );
     }
 
+    // ---------- Run Setup Bottom Sheet (Style, Pace, Difficulty, Daily, Milestones) ----------
+    function openRunSetupSheet() {
+      var boundSheetBody = null;
+
+      function renderSetupHtml() {
+        var selectedAsc = lobbyUi.selectedAscByLevel[currentLevel] || 0;
+        if (!getAscensionLockState(currentLevel, selectedAsc).unlocked) {
+          selectedAsc = 0;
+          lobbyUi.selectedAscByLevel[currentLevel] = 0;
+        }
+        var ascCfg = getAscConfig(selectedAsc);
+        var selectedStyleObj = RUN_STYLES[0];
+        var stylesHtml = RUN_STYLES.map(function (st) {
+          var isSel = lobbyUi.selectedStyle === st.id;
+          if (isSel) selectedStyleObj = st;
+          return (
+            '<button type="button" class="style-card' + (isSel ? ' selected active' : '') + '" data-setup-action="pick-style" data-style="' + esc(st.id) + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+              '<div class="style-card-title">' + ico(st.icon) + '<span>' + esc(st.name) + '</span></div>' +
+            '</button>'
+          );
+        }).join("");
+        var selStarter = RELICS[selectedStyleObj.starterRelic];
+
+        var flowOn = isFastFlowEnabled();
+
+        var ascPillsHtml = ASCENSIONS.map(function (a) {
+          var lock = getAscensionLockState(currentLevel, a.level);
+          var isSel = selectedAsc === a.level;
+          return (
+            '<button type="button" class="asc-pill' + (isSel ? ' active' : '') + (!lock.unlocked ? ' locked' : '') + '" ' +
+              'data-setup-action="pick-asc" data-asc="' + a.level + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" ' +
+              'title="' + esc(lock.unlocked ? (a.name + ": " + a.desc) : lock.reason) + '">' +
+              (!lock.unlocked ? ico("lock") : '') +
+              '<span>' + esc(a.code) + '</span>' +
+            '</button>'
+          );
+        }).join("");
+
+        var dailyMut = getDailyMutator();
+        var dailyClearedToday = meta.dailyClearedDay === dailyMut.date;
+
+        var upgradesHtml = META_UPGRADES.map(function (up) {
+          var curLv = meta.upgrades[up.id] || 0;
+          var maxed = curLv >= up.max;
+          var ms = maxed ? { unlocked: false, label: "", progressText: "" } : getUpgradeMilestoneStatus(up, curLv);
+          return (
+            '<div class="shrine-card">' +
+              '<div class="shrine-info">' +
+                '<div class="shrine-name">' + esc(up.name) + ' <span class="tag" style="margin-left:4px">' + curLv + '/' + up.max + '</span></div>' +
+                '<div class="shrine-desc">' + esc(up.desc) + (!maxed && ms.label ? (' · Goal: ' + esc(ms.label)) : '') + '</div>' +
+              '</div>' +
+              (maxed
+                ? '<span class="tag gold">Maxed</span>'
+                : (ms.unlocked
+                  ? '<button type="button" class="btn btn-primary" data-setup-action="buy-upgrade" data-upgrade="' + esc(up.id) + '">' + ico("check") + '<span>Unlock</span></button>'
+                  : '<span class="tag" title="' + esc(ms.label) + '">' + esc(ms.progressText || "Locked") + '</span>')) +
+            '</div>'
+          );
+        }).join("");
+
+        return (
+          '<div class="run-setup-sheet">' +
+            '<div class="row" style="margin-bottom:12px">' +
+              '<div>' +
+                '<h3 style="margin:0">Run Setup</h3>' +
+                '<div class="small muted">HSK ' + currentLevel + ' · Customize style, pace &amp; milestones</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-soft btn-icon" data-setup-close aria-label="Close">' + ico("x") + '</button>' +
+            '</div>' +
+
+            '<div class="run-setup-scroll">' +
+              '<div class="run-setup-group">' +
+                '<div class="run-setup-label">Style</div>' +
+                '<div class="style-grid">' + stylesHtml + '</div>' +
+                '<div class="style-detail-strip">' +
+                  ico(selStarter.icon) +
+                  '<span><strong>' + esc(selStarter.name) + ':</strong> ' + esc(selStarter.desc) + '</span>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="run-setup-group">' +
+                '<div class="row" style="margin-bottom:6px">' +
+                  '<span class="run-setup-label" style="margin:0">Turn Pace</span>' +
+                  '<span class="small muted">' + (flowOn ? '1-tap auto stance' : 'Manual 3-stance picker') + '</span>' +
+                '</div>' +
+                '<div class="setup-pace-grid">' +
+                  '<button type="button" class="style-card' + (flowOn ? ' selected active' : '') + '" data-setup-action="set-flow" data-flow="1" aria-pressed="' + (flowOn ? 'true' : 'false') + '">' +
+                    '<div class="style-card-title">' + ico("bolt") + '<span>Fast Flow</span></div>' +
+                  '</button>' +
+                  '<button type="button" class="style-card' + (!flowOn ? ' selected active' : '') + '" data-setup-action="set-flow" data-flow="0" aria-pressed="' + (!flowOn ? 'true' : 'false') + '">' +
+                    '<div class="style-card-title">' + ico("sword") + '<span>Tactical</span></div>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="run-setup-group">' +
+                '<div class="row" style="margin-bottom:6px">' +
+                  '<span class="run-setup-label" style="margin:0">Difficulty</span>' +
+                  '<span class="small muted">' + esc(ascCfg.code + " · " + ascCfg.name) + '</span>' +
+                '</div>' +
+                '<div class="asc-row">' + ascPillsHtml + '</div>' +
+                '<div class="small muted" style="margin-top:5px;font-size:11.5px">' + esc(ascCfg.desc) + '</div>' +
+              '</div>' +
+
+              '<div class="run-setup-group">' +
+                '<div class="run-setup-label">Daily Challenge</div>' +
+                '<button type="button" class="daily-toggle-bar' + (lobbyUi.dailyMode ? ' active' : '') + '" style="margin-top:0" data-setup-action="toggle-daily" aria-pressed="' + (lobbyUi.dailyMode ? 'true' : 'false') + '">' +
+                  '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">' +
+                    ico(dailyMut.icon) +
+                    '<div style="min-width:0;flex:1">' +
+                      '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">' +
+                        '<span>Daily · ' + esc(dailyMut.name) + '</span>' +
+                        (dailyClearedToday ? '<span class="daily-cleared-tag">Cleared</span>' : '<span class="daily-badge">+35 XP</span>') +
+                      '</div>' +
+                      '<div class="small muted" style="font-size:11px;line-height:1.28">' + esc(dailyMut.desc) + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<span class="daily-badge">' + (lobbyUi.dailyMode ? 'ON' : 'OFF') + '</span>' +
+                '</button>' +
+              '</div>' +
+
+              '<div class="run-setup-group">' +
+                '<div class="run-setup-label">茶馆升级 · Study Milestones</div>' +
+                '<div class="shrine-grid">' + upgradesHtml + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      isSetupSheetOpen = true;
+      safeApi.openSheet(
+        renderSetupHtml(),
+        function (sheetBody) {
+          boundSheetBody = sheetBody;
+          sheetBody.onclick = function (e) {
+            if (e.target.closest("[data-setup-close]")) {
+              safeApi.closeSheet();
+              return;
+            }
+            var btn = e.target.closest("[data-setup-action]");
+            if (!btn || btn.disabled) return;
+            var act = btn.getAttribute("data-setup-action");
+
+            if (act === "pick-style") {
+              lobbyUi.selectedStyle = btn.getAttribute("data-style") || "listener";
+              safeApi.haptic("tap");
+              sheetBody.innerHTML = renderSetupHtml();
+              render();
+              return;
+            }
+            if (act === "set-flow") {
+              var on = btn.getAttribute("data-flow") === "1";
+              setFastFlowEnabled(on);
+              safeApi.haptic("tap");
+              safeApi.showToast(on ? "Fast Flow ON — instant 1-tap turns" : "Tactical Mode — manual stance choice");
+              sheetBody.innerHTML = renderSetupHtml();
+              render();
+              return;
+            }
+            if (act === "pick-asc") {
+              var asc = Number(btn.getAttribute("data-asc")) || 0;
+              var lock = getAscensionLockState(currentLevel, asc);
+              if (!lock.unlocked) {
+                safeApi.haptic("tick");
+                safeApi.showToast(lock.reason);
+                return;
+              }
+              lobbyUi.selectedAscByLevel[currentLevel] = asc;
+              safeApi.haptic("tap");
+              sheetBody.innerHTML = renderSetupHtml();
+              render();
+              return;
+            }
+            if (act === "toggle-daily") {
+              lobbyUi.dailyMode = !lobbyUi.dailyMode;
+              safeApi.haptic("tap");
+              sheetBody.innerHTML = renderSetupHtml();
+              render();
+              return;
+            }
+            if (act === "buy-upgrade") {
+              var upId = btn.getAttribute("data-upgrade");
+              var up = META_UPGRADES.find(function (u) { return u.id === upId; });
+              if (!up) return;
+              var curLv = meta.upgrades[upId] || 0;
+              if (curLv >= up.max) return;
+              var ms = getUpgradeMilestoneStatus(up, curLv);
+              if (!ms.unlocked) {
+                safeApi.showToast("Milestone: " + ms.label);
+                return;
+              }
+              meta.upgrades[upId] = curLv + 1;
+              saveMeta();
+              safeApi.haptic("ok");
+              safeApi.showToast("Unlocked: " + up.name + " (" + meta.upgrades[upId] + "/" + up.max + ")");
+              sheetBody.innerHTML = renderSetupHtml();
+              render();
+            }
+          };
+        },
+        function () {
+          isSetupSheetOpen = false;
+          if (boundSheetBody) {
+            boundSheetBody.onclick = null;
+            boundSheetBody = null;
+          }
+          var sb = document.getElementById("sheetBody");
+          if (sb) sb.onclick = null;
+        }
+      );
+    }
+
     // ---------- HTML Renderers ----------
     function renderMiniToneSvg(t1, t2, sandhiYi) {
       function segPath(tone, x0, x1, halfThird) {
@@ -7080,9 +7295,10 @@
 
       var runTotalFloors = getRunTotalFloors(run);
       var endlessMinFloor = runTotalFloors + 1;
+      var ascSuffix = run.ascension > 0 ? (' · A' + run.ascension) : '';
       var floorLabel = run.endlessCycle > 0
-        ? ('∞ F' + Math.max(endlessMinFloor, run.floor || endlessMinFloor) + ' · A' + run.ascension)
-        : ('F' + Math.max(1, run.floor || 1) + '/' + runTotalFloors + ' · A' + run.ascension);
+        ? ('∞ F' + Math.max(endlessMinFloor, run.floor || endlessMinFloor) + ascSuffix)
+        : ('F' + Math.max(1, run.floor || 1) + '/' + runTotalFloors + ascSuffix);
       var dailyMutObj = run.dailyMutatorId ? DAILY_MUTATORS.find(function (m) { return m.id === run.dailyMutatorId; }) : null;
       var focusBadgeHtml = "";
       if (run.focusUnit && run.focusUnit !== "all") {
@@ -7114,6 +7330,8 @@
     }
 
     function renderLivingSvgFx(mode, impactVariant) {
+      // Keep idle artwork serene and gallery-clean; render SVG bursts only on real combat impacts.
+      if (!impactVariant) return "";
       var lv = currentLevel || 1;
       var accent = lv === 3 ? "#6e9eff" : (lv === 2 ? "#c084fc" : "#2dd4bf");
       var warm = "#fbbf24";
@@ -7163,57 +7381,12 @@
             '<circle class="fx-spark-dot" cx="-28" cy="28" r="' + (spHeavy ? '3.1' : '2.1') + '" fill="' + spCol1 + '"/>' +
           '</g>';
       }
-
-      if (mode === "boss") {
-        return (
-          '<svg class="art-svg-fx" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-            '<g class="fx-seal-ring" transform="translate(318 68)">' +
-              '<circle cx="0" cy="0" r="44" fill="none" stroke="' + warm + '" stroke-opacity="0.34" stroke-width="1.3" stroke-dasharray="10 7"/>' +
-              '<circle cx="0" cy="0" r="32" fill="none" stroke="' + accent + '" stroke-opacity="0.44" stroke-width="1.1" stroke-dasharray="4 6"/>' +
-            '</g>' +
-            '<path class="fx-ribbon" d="M-20 124 C76 74 156 142 252 84 C320 44 374 62 422 36" fill="none" stroke="' + accent + '" stroke-opacity="0.32" stroke-width="2.2" stroke-linecap="round"/>' +
-            '<path class="fx-ribbon fx-ribbon-2" d="M-14 146 C96 106 188 158 292 104 C350 74 388 86 420 66" fill="none" stroke="' + warm + '" stroke-opacity="0.24" stroke-width="1.5" stroke-linecap="round"/>' +
-            '<g class="fx-ember fx-ember-1"><ellipse cx="78" cy="146" rx="4.5" ry="2.2" fill="' + crimson + '" transform="rotate(-24 78 146)"/></g>' +
-            '<g class="fx-ember fx-ember-2"><circle cx="192" cy="154" r="2.3" fill="' + warm + '"/></g>' +
-            '<g class="fx-ember fx-ember-3"><ellipse cx="294" cy="148" rx="4" ry="2" fill="' + crimson + '" transform="rotate(28 294 148)"/></g>' +
-            '<g class="fx-ember fx-ember-4"><circle cx="354" cy="138" r="2.2" fill="' + accent + '"/></g>' +
-            slashHtml +
-            sparksHtml +
-          '</svg>'
-        );
-      }
-      if (mode === "enemy") {
-        return (
-          '<svg class="art-svg-fx" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-            '<path class="fx-ribbon" d="M-18 112 C86 64 172 134 276 76 C336 42 382 54 420 34" fill="none" stroke="' + accent + '" stroke-opacity="0.30" stroke-width="2" stroke-linecap="round"/>' +
-            '<g class="fx-petal fx-petal-1"><ellipse cx="96" cy="24" rx="4.2" ry="2.1" fill="' + crimson + '" transform="rotate(-20 96 24)"/></g>' +
-            '<g class="fx-petal fx-petal-2"><ellipse cx="248" cy="18" rx="3.8" ry="1.9" fill="' + warm + '" transform="rotate(25 248 18)"/></g>' +
-            '<g class="fx-petal fx-petal-3"><circle cx="336" cy="30" r="2.2" fill="' + accent + '"/></g>' +
-            '<g class="fx-ember fx-ember-2"><circle cx="152" cy="136" r="2" fill="' + warm + '"/></g>' +
-            slashHtml +
-            sparksHtml +
-          '</svg>'
-        );
-      }
-      if (mode === "room") {
-        return (
-          '<svg class="art-svg-fx" viewBox="0 0 400 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-            '<circle class="fx-halo" cx="334" cy="36" r="26" fill="' + warm + '" fill-opacity="0.16"/>' +
-            '<path class="fx-ribbon" d="M-12 78 C98 44 190 96 296 52 C348 30 384 38 416 26" fill="none" stroke="' + warm + '" stroke-opacity="0.28" stroke-width="1.8" stroke-linecap="round"/>' +
-            '<g class="fx-petal fx-petal-1"><ellipse cx="148" cy="16" rx="4" ry="1.9" fill="' + crimson + '" transform="rotate(-18 148 16)"/></g>' +
-            '<g class="fx-petal fx-petal-2"><circle cx="272" cy="22" r="2.1" fill="' + warm + '"/></g>' +
-            '<g class="fx-ember fx-ember-3"><circle cx="354" cy="86" r="2.1" fill="' + accent + '"/></g>' +
-          '</svg>'
-        );
-      }
+      if (!slashHtml && !sparksHtml) return "";
+      var vb = mode === "boss" ? "0 0 400 180" : "0 0 400 160";
       return (
-        '<svg class="art-svg-fx" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-          '<circle class="fx-halo" cx="336" cy="40" r="34" fill="' + accent + '" fill-opacity="0.14"/>' +
-          '<path class="fx-ribbon" d="M138 118 C206 72 268 124 342 66 C374 42 396 42 418 28" fill="none" stroke="' + accent + '" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round"/>' +
-          '<g class="fx-petal fx-petal-1"><ellipse cx="218" cy="16" rx="4.4" ry="2.1" fill="' + crimson + '" transform="rotate(-24 218 16)"/></g>' +
-          '<g class="fx-petal fx-petal-2"><ellipse cx="308" cy="12" rx="3.8" ry="1.8" fill="' + warm + '" transform="rotate(22 308 12)"/></g>' +
-          '<g class="fx-petal fx-petal-3"><ellipse cx="366" cy="24" rx="4" ry="2" fill="' + crimson + '" transform="rotate(-14 366 24)"/></g>' +
-          '<g class="fx-ember fx-ember-4"><circle cx="276" cy="126" r="2.1" fill="' + warm + '"/></g>' +
+        '<svg class="art-svg-fx" viewBox="' + vb + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+          slashHtml +
+          sparksHtml +
         '</svg>'
       );
     }
@@ -7225,7 +7398,6 @@
       var masteryPct = prog.total > 0 ? Math.round((prog.done / prog.total) * 100) : 0;
       var frontier = getFrontierPool(currentLevel);
       var dueCount = (frontier.due ? frontier.due.length : 0) + (frontier.learning ? frontier.learning.length : 0);
-      var weakTonesCount = Object.keys(loadToneMisses()).length;
       var hankoPower = getHankoPower();
 
       var selectedAsc = lobbyUi.selectedAscByLevel[currentLevel] || 0;
@@ -7236,48 +7408,16 @@
       var ascCfg = getAscConfig(selectedAsc);
 
       var selectedStyleObj = RUN_STYLES[0];
-      var stylesHtml = RUN_STYLES.map(function (st) {
-        var isSel = lobbyUi.selectedStyle === st.id;
-        if (isSel) selectedStyleObj = st;
-        return (
-          '<button type="button" class="style-card' + (isSel ? ' selected active' : '') + '" data-action="pick-style" data-style="' + esc(st.id) + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
-            '<div class="style-card-title">' + ico(st.icon) + '<span>' + esc(st.name) + '</span></div>' +
-          '</button>'
-        );
-      }).join("");
-      var selStarter = RELICS[selectedStyleObj.starterRelic];
+      for (var si = 0; si < RUN_STYLES.length; si++) {
+        if (RUN_STYLES[si].id === lobbyUi.selectedStyle) { selectedStyleObj = RUN_STYLES[si]; break; }
+      }
 
-      var ascPillsHtml = ASCENSIONS.map(function (a) {
-        var lock = getAscensionLockState(currentLevel, a.level);
-        var isSel = selectedAsc === a.level;
-        return (
-          '<button type="button" class="asc-pill' + (isSel ? ' active' : '') + (!lock.unlocked ? ' locked' : '') + '" ' +
-            'data-action="pick-asc" data-asc="' + a.level + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" ' +
-            'title="' + esc(lock.unlocked ? (a.name + ": " + a.desc) : lock.reason) + '">' +
-            (!lock.unlocked ? ico("lock") : '') +
-            '<span>' + esc(a.code) + '</span>' +
-          '</button>'
-        );
-      }).join("");
-
-      var upgradesHtml = META_UPGRADES.map(function (up) {
-        var curLv = meta.upgrades[up.id] || 0;
-        var maxed = curLv >= up.max;
-        var ms = maxed ? { unlocked: false, label: "", progressText: "" } : getUpgradeMilestoneStatus(up, curLv);
-        return (
-          '<div class="shrine-card">' +
-            '<div class="shrine-info">' +
-              '<div class="shrine-name">' + esc(up.name) + ' <span class="tag" style="margin-left:4px">' + curLv + '/' + up.max + '</span></div>' +
-              '<div class="shrine-desc">' + esc(up.desc) + (!maxed && ms.label ? (' · Goal: ' + esc(ms.label)) : '') + '</div>' +
-            '</div>' +
-            (maxed
-              ? '<span class="tag gold">Maxed</span>'
-              : (ms.unlocked
-                ? '<button type="button" class="btn btn-primary" data-action="buy-upgrade" data-upgrade="' + esc(up.id) + '">' + ico("check") + '<span>Unlock</span></button>'
-                : '<span class="tag" title="' + esc(ms.label) + '">' + esc(ms.progressText || "Locked") + '</span>')) +
-          '</div>'
-        );
-      }).join("");
+      var readyMilestones = 0;
+      for (var mi = 0; mi < META_UPGRADES.length; mi++) {
+        var mUp = META_UPGRADES[mi];
+        var mLv = meta.upgrades[mUp.id] || 0;
+        if (mLv < mUp.max && getUpgradeMilestoneStatus(mUp, mLv).unlocked) readyMilestones += 1;
+      }
 
       var levelUnits = getUnitsForLevel(currentLevel);
       var selUnit = lobbyUi.selectedUnit || "all";
@@ -7292,124 +7432,72 @@
           var isU = selUnit === u.name;
           return '<button type="button" class="focus-chip' + (isU ? ' active' : '') + '" data-action="pick-focus" data-unit="' + esc(u.name) + '" aria-pressed="' + (isU ? 'true' : 'false') + '">' + esc(u.name) + ' (' + u.count + ')</button>';
         }).join("");
-      var flowOn = isFastFlowEnabled();
-      var startFocusTag = selUnit === "all" ? "" : (" · " + (selUnit === "__weak__" ? "Weak" : selUnit));
 
+      var flowOn = isFastFlowEnabled();
       var stories = getStoriesBank();
       var doneCount = stories.filter(function (s) { return meta.storiesDone.indexOf(s.id) !== -1; }).length;
       var discRelicCount = (meta.discoveredRelics || []).filter(function (id) { return !!RELICS[id]; }).length;
       var totalRelicCount = DRAFTABLE_RELIC_IDS.length;
-      var dailyMut = getDailyMutator();
-      var dailyClearedToday = meta.dailyClearedDay === dailyMut.date;
-      var hankoLabel = hankoPower.count + " 优" +
-        (hankoPower.startShield ? " · +" + hankoPower.startShield + " Shield" : "") +
-        (hankoPower.dmgBonus ? " · +" + hankoPower.dmgBonus + " DMG" : "");
 
-      var realmProgSteps = [1, 2, 3].map(function (lv) {
-        var lp = getProgressForLevel(lv);
-        var pct = lp.total > 0 ? Math.round((lp.done / lp.total) * 100) : 0;
-        var isCurLv = lv === currentLevel;
-        return (
-          '<button type="button" class="realm-prog-step' + (isCurLv ? ' is-current' : '') + (pct >= 80 ? ' is-done' : '') + '" data-action="switch-realm" data-level="' + lv + '" aria-pressed="' + (isCurLv ? 'true' : 'false') + '">' +
-            '<span>HSK ' + lv + '</span><strong>' + pct + '%</strong>' +
-          '</button>'
-        );
-      }).join('<span class="realm-prog-arrow" aria-hidden="true">→</span>');
+      var metaParts = [masteryPct + "% mastered"];
+      if (dueCount > 0) metaParts.push(dueCount + " due");
+      if (hankoPower.count > 0) metaParts.push(hankoPower.count + " 优" + (hankoPower.startShield ? " (+1 Shield)" : ""));
+      if (rStat.bestAsc >= 0) metaParts.push("Best A" + rStat.bestAsc);
+      if (rStat.a5Cleared) metaParts.push("Certified");
+
+      var setupParts = [selectedStyleObj.name];
+      if (selectedAsc > 0) setupParts.push(ascCfg.code);
+      setupParts.push(flowOn ? "Fast Flow" : "Tactical");
+      if (lobbyUi.dailyMode) setupParts.push("Daily ON");
+
+      var ctaLabel = lobbyUi.dailyMode
+        ? ('Start Daily Trial' + (selectedAsc > 0 ? (' (' + ascCfg.code + ')') : ''))
+        : (selUnit === "all"
+          ? ('Start Run' + (selectedAsc > 0 ? (' (' + ascCfg.code + ')') : ''))
+          : ('Start ' + (selUnit === "__weak__" ? 'Weak Review' : selUnit) + ' Run'));
 
       return (
         '<div class="run-lobby">' +
-          '<section class="run-lobby-hero">' +
-            '<img class="lobby-boss-bg art-live-img" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
-            renderLivingSvgFx("lobby") +
-            '<div class="row" style="align-items:flex-start;gap:10px">' +
-              '<div style="flex:1;min-width:0">' +
-                '<div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">' +
-                  '<span class="tag">Realm ' + currentLevel + ' · ' + masteryPct + '%</span>' +
-                  (rStat.bestAsc >= 0 ? '<span class="tag">Best A' + rStat.bestAsc + '</span>' : '') +
-                  (rStat.bestEndless >= 7 ? '<span class="endless-badge">' + ico("infinity") + ' F' + rStat.bestEndless + '</span>' : '') +
-                  (rStat.a5Cleared ? '<span class="tag gold">' + ico("seal") + ' Certified</span>' : '') +
-                '</div>' +
-                '<h2 style="margin:5px 0 2px;font-size:19px">' + esc(realm.name) + '</h2>' +
-                '<div class="small muted">' + esc(realm.subtitle) + '</div>' +
-              '</div>' +
-              '<button type="button" class="flow-toggle-pill' + (flowOn ? ' is-on' : '') + '" data-action="toggle-flow-mode" aria-pressed="' + (flowOn ? 'true' : 'false') + '" title="Fast Flow auto-picks stance for instant 1-tap turns">' +
-                ico("bolt") + '<span>' + (flowOn ? 'Fast Flow' : 'Tactical') + '</span>' +
-              '</button>' +
+          '<section class="run-lobby-hero lobby-clean-hero">' +
+            '<img class="lobby-boss-bg" src="' + esc(realm.boss.art) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
+            '<div class="lobby-hero-copy">' +
+              '<h2 class="lobby-hero-title">' + esc(realm.name) + '</h2>' +
+              '<div class="lobby-hero-sub">' + esc(realm.subtitle) + '</div>' +
+              '<div class="lobby-meta-line">' + esc(metaParts.join(" · ")) + '</div>' +
             '</div>' +
-            '<div class="bounty-strip" style="margin-top:8px">' +
-              '<span class="bounty-pill ' + (dueCount > 0 ? 'is-due' : 'is-ready') + '">' + ico("flame") + '<span>' + (dueCount > 0 ? (dueCount + ' Due SRS') : 'SRS Ready') + '</span></span>' +
-              '<span class="bounty-pill is-tones">' + ico("ear") + '<span>' + (weakTonesCount > 0 ? (weakTonesCount + ' Weak Tones') : 'Tones Sharp') + '</span></span>' +
-              '<span class="bounty-pill is-hanko">' + ico("seal") + '<span>' + esc(hankoLabel) + '</span></span>' +
-            '</div>' +
-            '<div class="realm-prog-strip" aria-label="HSK 1 to HSK 3 progression">' + realmProgSteps + '</div>' +
           '</section>' +
 
-          '<section class="run-lobby-card" style="padding:13px 14px">' +
-            '<div class="style-grid">' + stylesHtml + '</div>' +
-            '<div class="style-detail-strip">' +
-              ico(selStarter.icon) +
-              '<span><strong>' + esc(selStarter.name) + ':</strong> ' + esc(selStarter.desc) + '</span>' +
+          '<section class="run-lobby-card lobby-launch-card">' +
+            '<div class="lobby-focus-head">' +
+              '<strong>Study Focus</strong>' +
+              '<span class="small muted">' + esc(selUnit === "all" ? ("All HSK " + currentLevel) : (selUnit === "__weak__" ? "Due & Weak Words" : selUnit)) + '</span>' +
             '</div>' +
+            '<div class="focus-chip-row" role="group" aria-label="Study topic focus">' + focusChipsHtml + '</div>' +
 
-            '<div style="margin-top:10px">' +
-              '<div class="row" style="margin-bottom:5px">' +
-                '<strong style="font-size:13px">Study Focus</strong>' +
-                '<span class="small muted">' + esc(selUnit === "all" ? ("All HSK " + currentLevel) : (selUnit === "__weak__" ? "Due & Weak Words" : selUnit)) + '</span>' +
-              '</div>' +
-              '<div class="focus-chip-row" role="group" aria-label="Study topic focus">' + focusChipsHtml + '</div>' +
-            '</div>' +
-
-            '<div style="margin-top:10px">' +
-              '<div class="row" style="margin-bottom:5px">' +
-                '<strong style="font-size:13px">Difficulty</strong>' +
-                '<span class="small muted">' + esc(ascCfg.code + " · " + ascCfg.name) + '</span>' +
-              '</div>' +
-              '<div class="asc-row">' + ascPillsHtml + '</div>' +
-              '<div class="small muted" style="margin-top:4px;font-size:11.5px">' + esc(ascCfg.desc) + '</div>' +
-            '</div>' +
-
-            '<button type="button" class="daily-toggle-bar' + (lobbyUi.dailyMode ? ' active' : '') + '" data-action="toggle-daily" aria-pressed="' + (lobbyUi.dailyMode ? 'true' : 'false') + '">' +
-              '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">' +
-                ico(dailyMut.icon) +
-                '<div style="min-width:0;flex:1">' +
-                  '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">' +
-                    '<span>Daily · ' + esc(dailyMut.name) + '</span>' +
-                    (dailyClearedToday ? '<span class="daily-cleared-tag">Cleared</span>' : '<span class="daily-badge">+35 XP</span>') +
-                  '</div>' +
-                  '<div class="small muted" style="font-size:11px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(dailyMut.desc) + '</div>' +
-                '</div>' +
-              '</div>' +
-              '<span class="daily-badge">' + (lobbyUi.dailyMode ? 'ON' : 'OFF') + '</span>' +
+            '<button type="button" class="btn btn-primary lobby-start-cta" data-action="start-run">' +
+              ico(lobbyUi.dailyMode ? "calendar" : "sword") +
+              '<span>' + esc(ctaLabel) + '</span>' +
             '</button>' +
 
-            '<div style="margin-top:10px;display:flex;flex-direction:column;gap:7px">' +
-              '<button type="button" class="btn btn-primary" style="width:100%;padding:11px 12px" data-action="start-run">' +
-                ico(lobbyUi.dailyMode ? "calendar" : "sword") +
-                '<span>' + (lobbyUi.dailyMode ? ('Daily Trial (' + esc(ascCfg.code) + ')') : ('Start Run (' + esc(ascCfg.code) + esc(startFocusTag) + ')')) + '</span>' +
-              '</button>' +
-              '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">' +
-                '<button type="button" class="btn btn-soft" style="width:100%;padding:10px 8px;font-size:12.5px" data-action="open-relic-codex">' +
-                  ico("gem") +
-                  '<span>宝物 Items (' + discRelicCount + '/' + totalRelicCount + ')</span>' +
-                '</button>' +
-                '<button type="button" class="btn btn-soft" style="width:100%;padding:10px 8px;font-size:12.5px" data-action="open-archive">' +
-                  ico("scroll") +
-                  '<span>故事 Stories (' + doneCount + '/' + stories.length + ')</span>' +
-                '</button>' +
-              '</div>' +
-            '</div>' +
-          '</section>' +
+            '<button type="button" class="lobby-setup-row" data-action="open-run-settings">' +
+              '<span class="lobby-setup-left">' +
+                ico("sliders") +
+                '<span>' + esc(setupParts.join(" · ")) + '</span>' +
+                (readyMilestones > 0 ? '<span class="lobby-milestone-dot">' + readyMilestones + ' unlock</span>' : '') +
+              '</span>' +
+              '<span class="lobby-setup-right">Setup ' + ico("arrowRight") + '</span>' +
+            '</button>' +
 
-          '<section class="run-panel">' +
-            '<div class="row">' +
-              '<span class="row" style="gap:8px;justify-content:flex-start">' + ico("shrine") + '<strong>茶馆升级 · Study Milestones</strong></span>' +
-              '<button type="button" class="btn btn-soft" data-action="toggle-shrine" aria-expanded="' + (lobbyUi.shrineOpen ? 'true' : 'false') + '">' +
-                (lobbyUi.shrineOpen ? 'Hide' : 'Open') +
+            '<div class="lobby-footer-links">' +
+              '<button type="button" class="lobby-quiet-link" data-action="open-relic-codex">' +
+                ico("gem") +
+                '<span>宝物 Items (' + discRelicCount + '/' + totalRelicCount + ')</span>' +
+              '</button>' +
+              '<button type="button" class="lobby-quiet-link" data-action="open-archive">' +
+                ico("scroll") +
+                '<span>故事 Stories (' + doneCount + '/' + stories.length + ')</span>' +
               '</button>' +
             '</div>' +
-            (lobbyUi.shrineOpen
-              ? '<div class="shrine-grid" style="margin-top:12px">' + upgradesHtml + '</div>'
-              : '') +
           '</section>' +
         '</div>'
       );
@@ -7798,7 +7886,9 @@
       else if (enemy.armor > 0) intentVariant = " armor";
 
       var heat = combat.combo >= 5 ? 3 : (combat.combo >= 3 ? 2 : (combat.combo >= 1 ? 1 : 0));
-      var comboHtml = '<span class="combo-pill" data-heat="' + heat + '" title="Hit Combo">' + ico("flame") + '<span>' + combat.combo + '×</span></span>';
+      var comboHtml = combat.combo > 0
+        ? '<span class="combo-pill" data-heat="' + heat + '" title="Hit Combo">' + ico("flame") + '<span>' + combat.combo + '×</span></span>'
+        : '';
 
       var isKoStage = !!(enemy.hp <= 0 || combat.pendingKill);
       var impactFlashHtml = impactVariant
@@ -7816,7 +7906,7 @@
         }
         stageHtml =
           '<div class="enemy-stage is-boss is-illustrated' + (isKoStage ? ' is-ko-stage' : '') + '">' +
-            (enemyArt ? '<img class="boss-hero-img art-live-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' : '') +
+            (enemyArt ? '<img class="boss-hero-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' : '') +
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
             impactFlashHtml +
             renderLivingSvgFx("boss", impactVariant) +
@@ -7830,10 +7920,7 @@
             '</div>' +
             '<div class="boss-hero-content">' +
               '<div class="row" style="align-items:baseline;gap:8px">' +
-                '<div class="row" style="justify-content:flex-start;gap:6px;min-width:0">' +
-                  '<div class="enemy-name">' + esc(enemy.name) + '</div>' +
-                  '<span class="tag" style="padding:1px 7px;font-size:10.5px">' + esc(enemy.hanzi) + '</span>' +
-                '</div>' +
+                '<div class="enemy-name">' + esc(enemy.name) + '</div>' +
                 '<strong class="small">' + enemy.hp + ' / ' + enemy.maxHp + ' HP</strong>' +
               '</div>' +
               '<div class="enemy-hp-bar">' +
@@ -7846,12 +7933,11 @@
       } else if (enemyArt) {
         stageHtml =
           '<div class="enemy-stage is-illustrated' + (enemy.isElite ? ' is-elite' : '') + (isKoStage ? ' is-ko-stage' : '') + '">' +
-            '<img class="boss-hero-img art-live-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' +
+            '<img class="boss-hero-img" src="' + esc(enemyArt) + '" alt="' + esc(enemy.name) + '" onerror="this.style.display=\'none\'" />' +
             '<div class="boss-hero-scrim" aria-hidden="true"></div>' +
             impactFlashHtml +
             renderLivingSvgFx("enemy", impactVariant) +
-            '<div class="stage-top-bar">' +
-              '<span class="tag" style="padding:2px 8px;font-size:10.5px">' + esc(enemy.hanzi) + '</span>' +
+            '<div class="stage-top-bar" style="justify-content:flex-end">' +
               '<div class="gap">' +
                 exposedHtml +
                 '<span class="intent-badge' + intentVariant + '">' + ico(enemy.icon) + '<span>' + esc(intent.label || enemy.intent) + '</span></span>' +
@@ -7922,30 +8008,11 @@
         bodyHtml = renderClozePrompt(run, combat, prompt);
       }
 
-      var flowOnCombat = isFastFlowEnabled();
-      var showQuickStanceBar = !combat.feedback && !enemy.sealActive && (!prompt || (prompt.kind !== "scout" && prompt.kind !== "boss_seal"));
-      var flowToolbarHtml = showQuickStanceBar
-        ? '<div class="combat-flow-bar">' +
-            '<button type="button" class="flow-toggle-pill' + (flowOnCombat ? ' is-on' : '') + '" data-action="toggle-flow-mode" aria-pressed="' + (flowOnCombat ? 'true' : 'false') + '">' +
-              ico("bolt") + '<span>' + (flowOnCombat ? 'Fast Flow' : 'Tactical') + '</span>' +
-            '</button>' +
-            (flowOnCombat && prompt
-              ? '<div class="combat-stance-mini" role="group" aria-label="Switch turn stance">' +
-                  STANCES.map(function (st) {
-                    var activeS = combat.selectedStance === st.id;
-                    return '<button type="button" class="stance-mini-btn' + (activeS ? ' active' : '') + '" data-action="pick-stance" data-stance="' + esc(st.id) + '" title="' + esc(st.name + " · " + st.modality) + '" aria-pressed="' + (activeS ? 'true' : 'false') + '">' + esc(st.hanzi) + ' ' + esc(st.name) + '</button>';
-                  }).join("") +
-                '</div>'
-              : '') +
-          '</div>'
-        : '';
-
       return (
         renderHud(run) +
         '<section class="arena-card">' +
           floatHtml +
           stageHtml +
-          flowToolbarHtml +
 
           (canVoluntaryFinisher
             ? '<button type="button" class="btn btn-primary" style="width:100%" data-action="brush-finisher">' +
@@ -9500,6 +9567,12 @@
         return;
       }
 
+      if (action === "open-run-settings") {
+        safeApi.haptic("tap");
+        openRunSetupSheet();
+        return;
+      }
+
       if (action === "open-relic-codex") {
         safeApi.haptic("tap");
         openRelicCodexSheet();
@@ -10772,7 +10845,7 @@
     }
 
     function handleBack() {
-      if (isArchiveOpen || isRelicCodexOpen || isConfirmSheetOpen) {
+      if (isArchiveOpen || isRelicCodexOpen || isSetupSheetOpen || isConfirmSheetOpen) {
         pauseTimers();
         safeApi.closeSheet();
         resumeParryTimerIfActive();
